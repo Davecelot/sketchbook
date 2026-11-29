@@ -17,6 +17,7 @@ import { dispatch } from '../cli/run.mjs';
 import { presentation } from '../cli/presentation.mjs';
 import { interactive, wantsInteractive, type InteractiveIO } from '../cli/interactive.mjs';
 import { parseJson } from '../lib/files.mjs';
+import type { Report } from '../checks/types.mjs';
 import type { Envelope } from '../cli/types.mjs';
 import type { KnownCommands } from '../lib/claude-layer.mjs';
 import type { ComponentRegistry } from '../../generated/types/registry.js';
@@ -89,6 +90,64 @@ test('L3 unknown command and bad option fail with a fix', async () => {
   assert.equal(b.json?.ok, false);
   assert.equal(b.code, 1);
   await rm(dir, { recursive: true });
+});
+
+test('check --only rejects invalid selections before running checks or applying --fix', async (t) => {
+  const dir = await fixture();
+  t.after(() => rm(dir, { recursive: true }));
+  const barrel = join(dir, 'src/index.ts');
+  const staleBarrel = '// stale generated output\n';
+  await writeFile(barrel, staleBarrel);
+
+  const runner = (...args: string[]) => {
+    const { status, stdout, stderr } = spawnSync(
+      process.execPath, [join(ROOT, 'harness/checks/run.mjs'), ...args], { cwd: dir, encoding: 'utf8' },
+    );
+    return { code: status, out: stdout, err: stderr };
+  };
+  for (const [filters, message] of [
+    [['T66'], /Unknown check ID.*T66/],
+    [['T1,T66'], /Unknown check ID.*T66/],
+    [[''], /--only.*check IDs/],
+    [['T1,'], /--only.*empty/],
+    [['T66', 'T1'], /Pass --only once/],
+    [['T1', 'T3'], /Pass --only once/],
+  ] as const) {
+    const command = cli(dir, 'check', ...filters.map((filter) => `--only=${filter}`), '--fix', '--json');
+    envelope(command.json, 'check');
+    assert.equal(command.code, 1, command.out + command.err);
+    assert.equal(command.err, '');
+    assert.equal(command.json.ok, false);
+    assert.deepEqual(command.json.changed, []);
+    assert.match(must(command.json.errors[0], 'invalid filter error').msg, message);
+
+    // This is the runner behind `npm run check`, including the space-separated form.
+    const direct = runner(...filters.flatMap((filter) => ['--only', filter]), '--fix', '--json');
+    assert.equal(direct.code, 1, direct.out + direct.err);
+    assert.equal(direct.err, '');
+    const report = parseJson<Report>(direct.out);
+    assert.equal(report.ok, false);
+    assert.equal(report.exitCode, 1);
+    assert.deepEqual(report.results, []);
+    assert.match(must(report.errors?.[0], 'invalid filter error').msg, message);
+    assert.equal(await readFile(barrel, 'utf8'), staleBarrel);
+  }
+  for (const result of [cli(dir, 'check', '--only', 'T1,T66'), runner('--only=T1,T66')]) {
+    assert.equal(result.code, 1);
+    assert.equal(result.out, '');
+    assert.match(result.err, /Unknown check ID.*T66/);
+    assert.match(result.err, /fix:/);
+  }
+  for (const result of [cli(dir, 'check', '--only', '--fix'), runner('--only', '--fix')]) {
+    assert.equal(result.code, 1);
+    assert.equal(result.out, '');
+    assert.match(result.err, /--only/);
+  }
+  assert.equal(await readFile(barrel, 'utf8'), staleBarrel);
+
+  const valid = cli<Report>(dir, 'check', '--only', 'T1,T3', '--json');
+  assert.equal(valid.code, 0, valid.out + valid.err);
+  assert.deepEqual(valid.json?.data.results.map((result) => result.id), ['T1', 'T3']);
 });
 
 test('L4 status reports prefix, brand, components, overrides and design sync', async () => {

@@ -60,6 +60,8 @@ export interface Report {
   exitCode: 0 | 1 | 2;
   results: CheckOutcome[];
   overrides: ReportOverride[];
+  // Invocation errors reported before any checks or fixes run.
+  errors?: CheckIssue[];
 }
 
 // The engine ships every schema; a missing one fails the check loudly, as validating null always did.

@@ -14,6 +14,7 @@ export interface CommandOption {
   description: string;
   value?: string;
   short?: string;
+  repeatFix?: string;
 }
 
 export type OptionSpecs = Record<string, CommandOption>;

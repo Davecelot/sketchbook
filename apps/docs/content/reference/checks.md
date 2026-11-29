@@ -4,7 +4,7 @@ description: "Look up a check by ID and see what it verifies."
 order: 30
 ---
 
-Run `sketchbook check` for the project checks or use `--only <ids>` with a comma-separated list to focus on specific IDs. Use `--maintainer` in the Sketchbook source repository to include the checks for shipped component documentation and current site and Storybook builds. [Read the exit codes](/concepts/checks/#run-the-checks).
+Run `sketchbook check` for the project checks or pass `--only` once with a comma-separated list, such as `--only T1,T6`. Unknown IDs, empty entries, and repeated `--only` options exit `1` before checks or `--fix` run. Use `--maintainer` in the Sketchbook source repository to include the checks for shipped component documentation and current site and Storybook builds. [Read the exit codes](/concepts/checks/#run-the-checks).
 
 ## Tokens
 

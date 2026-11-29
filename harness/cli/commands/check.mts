@@ -7,7 +7,7 @@ import type { Command, OptionSpecs } from '../types.mjs';
 const RUN = fileURLToPath(new URL('../../checks/run.mjs', import.meta.url));
 
 const options = {
-  only: { type: 'string', value: 'T1,T6', description: 'Run a subset of checks by id' },
+  only: { type: 'string', value: 'T1,T6', description: 'Run one comma-separated list of check IDs; invalid IDs and repeated --only options fail before any checks or fixes run', repeatFix: 'Use --only=T1,T6.' },
   fix: { type: 'boolean', description: 'Rebuild generated outputs first (the only automatic fix)' },
   verbose: { type: 'boolean', description: 'List every check, not only failures and warnings' },
   maintainer: { type: 'boolean', description: 'Also require the Storybook and docs site builds to be current (O1) and that every shipped component is documented in every output (M1); maintainers only' },
@@ -23,10 +23,11 @@ export default {
   mutates: false,
   dryRun: false,
   run({ root, options, json }) {
-    const args = [RUN, ...(options.only ? [`--only=${options.only}`] : []), ...(options.fix ? ['--fix'] : []), ...(options.maintainer ? ['--maintainer'] : []), ...(options.verbose ? ['--verbose'] : [])];
+    const args = [RUN, ...(options.only !== undefined ? [`--only=${options.only}`] : []), ...(options.fix ? ['--fix'] : []), ...(options.maintainer ? ['--maintainer'] : []), ...(options.verbose ? ['--verbose'] : [])];
     if (!json) return { exitCode: spawnSync('node', args, { stdio: 'inherit', cwd: root }).status ?? 1 };
     const r = spawnSync('node', [...args, '--json'], { cwd: root, encoding: 'utf8' });
     const report = parseJson<Report>(r.stdout);
+    if (report.errors) return { exitCode: report.exitCode, errors: report.errors, next: report.errors[0]?.fix, data: report };
     const flat = (k: 'errors' | 'warnings') => report.results.flatMap((x) => x[k].map((e: CheckIssue) => ({ ...e, id: x.id })));
     return {
       exitCode: report.exitCode,

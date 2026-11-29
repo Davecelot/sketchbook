@@ -2,15 +2,16 @@
 // --json for agents and CI. --verbose lists every check, not only the ones with findings. --only=T1,T6 to run a subset. --fix rebuilds generated outputs first.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { parseArgs } from 'node:util';
 import { loadAll } from '../lib/tokens.mjs';
 import { loadComponentCss } from '../lib/css.mjs';
-import { engineSchema, HARNESS, parseJson, isMain } from '../lib/files.mjs';
+import { engineSchema, errorMessage, HARNESS, parseJson, isMain } from '../lib/files.mjs';
 import type { BrandConfig } from '../../generated/types/brand-config.js';
 import type { HarnessConfigJson } from '../../generated/types/harness-config.js';
 import type { ComponentRegistry } from '../../generated/types/registry.js';
 import type { OverridesDoc, Overrides } from '../generators/foundation.mjs';
 import type { ContrastPair } from '../lib/interface.mjs';
-import type { Check, CheckContext, CheckOutcome, Report } from './types.mjs';
+import type { Check, CheckContext, CheckIssue, CheckOutcome, Report } from './types.mjs';
 import * as t1 from './t1-tokens-valid.mjs';
 import * as t2 from './t2-aliases.mjs';
 import * as t3 from './t3-modes.mjs';
@@ -107,11 +108,58 @@ const printHuman = (report: Report, opts: { verbose?: boolean }) => {
   }
 };
 
-if (isMain(import.meta.url)) {
-  const args = process.argv.slice(2);
-  const onlyArg = args.find((a) => a.startsWith('--only='));
+function invalidSelection(only: string[]): CheckIssue | undefined {
+  if (only.some((id) => !id.trim())) {
+    return {
+      msg: '--only requires comma-separated check IDs with no empty entries.',
+      fix: 'Use --only=T1,T6, or omit --only to run all checks.',
+    };
+  }
+  const unknown = only.filter((id) => !CHECKS.some((check) => check.id === id));
+  if (unknown.length) {
+    return {
+      msg: `Unknown check ${unknown.length === 1 ? 'ID' : 'IDs'} in --only: ${unknown.map((id) => JSON.stringify(id)).join(', ')}.`,
+      fix: `Use check IDs from this list: ${CHECKS.map((check) => check.id).join(', ')}.`,
+    };
+  }
+}
+
+function usageFailure(issue: CheckIssue, json: boolean): 1 {
+  if (json) {
+    const report: Report = { ok: false, exitCode: 1, results: [], overrides: [], errors: [issue] };
+    console.log(JSON.stringify(report, null, 2));
+  } else console.error(`${issue.msg}\n  fix: ${issue.fix}`);
+  return 1;
+}
+
+async function main(args: string[]): Promise<number> {
+  let options;
+  try {
+    options = parseArgs({ args, options: {
+      only: { type: 'string', multiple: true },
+      fix: { type: 'boolean' },
+      json: { type: 'boolean' },
+      maintainer: { type: 'boolean' },
+      verbose: { type: 'boolean' },
+    } }).values;
+  } catch (e) {
+    const separator = args.indexOf('--');
+    const json = (separator === -1 ? args : args.slice(0, separator)).includes('--json');
+    return usageFailure({ msg: errorMessage(e), fix: 'Run sketchbook check --help.' }, json);
+  }
+  if (options.only && options.only.length > 1) {
+    return usageFailure({
+      msg: 'Pass --only once with a comma-separated list of check IDs.',
+      fix: 'Use --only=T1,T6.',
+    }, Boolean(options.json));
+  }
+  const only = options.only?.[0]?.split(',');
+  if (only) {
+    const issue = invalidSelection(only);
+    if (issue) return usageFailure(issue, Boolean(options.json));
+  }
   // --fix applies only safe mechanical fixes: rebuild generated outputs (tokens, styles, barrel). Everything else is reported.
-  if (args.includes('--fix')) {
+  if (options.fix) {
     const { regenerate } = await import('../commands/prefix.mjs');
     await regenerate(process.cwd());
     // The CLI docs, the command allowlist and the catalog are rebuilt only where the harness source lives.
@@ -120,10 +168,13 @@ if (isMain(import.meta.url)) {
       const { execFileSync } = await import('node:child_process');
       for (const script of ['cli/docs.mjs', 'cli/known.mjs', '../scripts/build-catalog.mjs']) execFileSync('node', [join(HARNESS, script)], { stdio: 'ignore', cwd: process.cwd() });
     }
-    if (!args.includes('--json')) console.log('fixed: generated outputs rebuilt (tokens.css, brand css, component tokens, *.styles.ts, src/index.ts, spec/tokens/interface.json, docs/cli.md, known-commands.json)\n');
+    if (!options.json) console.log('fixed: generated outputs rebuilt (tokens.css, brand css, component tokens, *.styles.ts, src/index.ts, spec/tokens/interface.json, docs/cli.md, known-commands.json)\n');
   }
-  const report = await runChecks(process.cwd(), { only: onlyArg?.slice(7).split(','), maintainer: args.includes('--maintainer') });
-  if (args.includes('--json')) console.log(JSON.stringify(report, null, 2));
-  else printHuman(report, { verbose: args.includes('--verbose') });
-  process.exitCode = report.exitCode; // not process.exit(): a large --json report on a pipe would be cut at 64 KB
+  const report = await runChecks(process.cwd(), { only, maintainer: options.maintainer });
+  if (options.json) console.log(JSON.stringify(report, null, 2));
+  else printHuman(report, { verbose: options.verbose });
+  return report.exitCode;
 }
+
+// Let Node flush a large --json report to a pipe before exiting.
+if (isMain(import.meta.url)) process.exitCode = await main(process.argv.slice(2));

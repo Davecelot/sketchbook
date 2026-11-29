@@ -764,7 +764,7 @@ Read-only.
 
 | Option | Meaning |
 | --- | --- |
-| `--only` | Run a subset of checks by id |
+| `--only` | Run one comma-separated list of check IDs; invalid IDs and repeated --only options fail before any checks or fixes run |
 | `--fix` | Rebuild generated outputs first (the only automatic fix) |
 | `--verbose` | List every check, not only failures and warnings |
 | `--maintainer` | Also require the Storybook and docs site builds to be current (O1) and that every shipped component is documented in every output (M1); maintainers only |

@@ -81,17 +81,21 @@ export async function dispatch(argv: string[], { root = process.cwd(), stdout = 
   const known = new Set([...Object.keys(GLOBAL_OPTIONS), ...Object.keys(cmd.options)]);
   const MARK = '\u0000';
   if (cmd.cssVarArgs) rest = rest.map((a) => (/^--[a-z0-9]+-[a-z0-9-]+$/i.test(a) && !known.has(a.slice(2)) ? MARK + a : a));
-  // No option is `multiple`, so parseArgs types every value as string | boolean.
-  const config: Record<string, { type: 'string' | 'boolean'; short?: string }> = { ...GLOBAL_OPTIONS, ...Object.fromEntries(Object.entries(cmd.options).map(([k, o]) => [k, { type: o.type, ...(o.short ? { short: o.short } : {}) }])) };
+  const config = { ...GLOBAL_OPTIONS, ...cmd.options };
   let parsed;
   try {
-    parsed = parseArgs({ args: rest, options: config, allowPositionals: true, strict: true });
+    parsed = parseArgs({ args: rest, options: config, allowPositionals: true, strict: true, tokens: true });
   } catch (e) {
     return fail(name, errorMessage(e), `Run sketchbook help ${name}.`);
   }
   const values: OptionValues = parsed.values;
   const positionals = parsed.positionals.map((p) => (p.startsWith(MARK) ? p.slice(1) : p));
   if (values.help) return finish(name, help.run({ root, args: [name, ...positionals.slice(0, 1)], options: {}, json, out, human: ui.enabled, details: Boolean(values.details) }));
+  for (const [option, { repeatFix }] of Object.entries(cmd.options)) {
+    if (repeatFix && parsed.tokens.filter((token) => token.kind === 'option' && token.name === option).length > 1) {
+      return fail(name, `Pass --${option} once.`, repeatFix);
+    }
+  }
   if (cmd.project !== false && !existsSync(join(root, 'harness.config.json'))) {
     const ancestor = ancestorProject(root);
     return fail(name, `Not a Sketchbook project (no harness.config.json in ${root}).`, ancestor
