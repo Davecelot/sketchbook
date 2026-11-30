@@ -31,6 +31,8 @@ The npm tarball ships the engine and the reference library together. The [public
 | --- | --- |
 | `npm run sketchbook -- help` | The CLI from this checkout |
 | `npm run check`, `npm run test:harness` | Deterministic checks and harness tests |
+| `npm run test:plugin` | Build and test the OpenCode plugin |
+| `npm run check:plugin` | The plugin gate: regenerate its baselines from the CLI, fail if they drifted, then build and test |
 | `npm run typecheck`, `npm run typecheck:harness`, `npm run lint` | Types and lint |
 | `npm run storybook` | The reference library preview |
 | `npm run test:install`, `npm run test:component` | Install Chromium once, then run behavior tests |

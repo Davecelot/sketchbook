@@ -1,6 +1,6 @@
 {
   "name": "@usesketchbook/cli",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Provider-neutral harness for building an accessible, white-label Web Components design system from a spec.",
   "type": "module",
   "publishConfig": {
@@ -86,6 +86,9 @@
     "test:wall": "node --test harness/test/wall.mjs",
     "pretest:reference-sync": "npm run -s build:harness",
     "test:reference-sync": "node harness/test/sync-reference.mjs",
+    "test:plugin": "npm run build --workspace @usesketchbook/opencode-plugin && npm test --workspace @usesketchbook/opencode-plugin",
+    "check:plugin": "npm run -s build:harness && npm run sync --workspace @usesketchbook/opencode-plugin && git diff --exit-code -- plugins/opencode/src/generated && npm run -s test:plugin",
+    "sandbox:scenarios": "node plugins/opencode/scripts/run-sandbox-scenarios.mjs",
     "build:styles": "node scripts/build-styles.mjs",
     "build:barrel": "node scripts/build-barrel.mjs",
     "build:cli-docs": "node harness/cli/docs.mjs && node harness/cli/known.mjs",

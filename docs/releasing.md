@@ -15,3 +15,7 @@ This runbook is for maintainers. Contributors don’t need to update the public 
 3. Review and commit the updated [changelog snapshot](../apps/docs/content/changelog/index.md). The next docs deployment picks up the change.
 
 Run the same sync after editing published release notes. Regular docs builds read the checked-in snapshot without contacting GitHub or npm for release data.
+
+## Releasing the OpenCode plugin
+
+`@usesketchbook/opencode-plugin` ships on its own schedule after the CLI it was built against. See the [OpenCode plugin release checklist](./opencode-plugin-release.md).
