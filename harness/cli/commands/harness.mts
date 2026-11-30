@@ -11,9 +11,9 @@ export default {
   group: 'project',
   summary: 'Find and install agent skills, rules, and named workflows.',
   subcommands: [
-    { name: 'list', usage: 'sketchbook harness list [--details]', summary: 'Find item IDs. Use `--details` to include integration references.', mutates: false, examples: [] },
-    { name: 'show', usage: 'sketchbook harness show <item>', summary: 'See the item’s files, dependencies, and setup steps for your client.', mutates: false, examples: [] },
-    { name: 'add', usage: 'sketchbook harness add <item...> [--dry-run]', summary: 'Install the items you select and their dependencies without activating hooks. Preview new files, updates, and conflicts with `--dry-run`.', mutates: true, examples: [] },
+    { name: 'list', usage: 'sketchbook harness list [--details]', summary: 'Find item IDs. Use `--details` to include integration references.', mutates: false, risk: 'read', examples: [] },
+    { name: 'show', usage: 'sketchbook harness show <item>', summary: 'See the item’s files, dependencies, and setup steps for your client.', mutates: false, risk: 'read', examples: [] },
+    { name: 'add', usage: 'sketchbook harness add <item...> [--dry-run]', summary: 'Install the items you select and their dependencies without activating hooks. Preview new files, updates, and conflicts with `--dry-run`.', mutates: true, risk: 'install', examples: [] },
   ],
   args: [
     { name: 'action', required: false, description: '`list` (default outside the interactive picker), `show`, or `add`' },
@@ -22,6 +22,7 @@ export default {
   options,
   project: false,
   mutates: true,
+  risk: 'install',
   dryRun: true,
   examples: ['sketchbook harness list', 'sketchbook harness show hammock --agent opencode', 'sketchbook harness add hammock --agent opencode --dry-run'],
   run({ root, args, options, dryRun, out, details, expectedHarnessPlan }) {

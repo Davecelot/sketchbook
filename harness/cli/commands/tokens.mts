@@ -225,7 +225,7 @@ const SUBCOMMANDS: TokensSubcommand[] = [
     },
   },
   {
-    name: 'remove', usage: 'remove <semantic.path>', mutates: true,
+    name: 'remove', usage: 'remove <semantic.path>', mutates: true, risk: 'delete',
     summary: 'Remove a semantic token from every semantic file; refused (with the impact) while anything depends on it.',
     examples: ['sketchbook tokens remove color.legacy-accent --dry-run'],
     async run(ctx) { need(ctx.args, 1, this.usage); const [path] = ctx.args; return mutate(ctx, (dir) => planRemove(dir, path)); },
@@ -414,7 +414,7 @@ export default {
     { name: 'args', required: false, variadic: true, description: 'The subcommand\'s arguments (see below)' },
   ],
   options,
-  subcommands: SUBCOMMANDS.map(({ name, usage, summary, mutates, examples }) => ({ name, usage: `sketchbook tokens ${usage}`, summary, mutates, examples })),
+  subcommands: SUBCOMMANDS.map(({ name, usage, summary, mutates, risk, examples }) => ({ name, usage: `sketchbook tokens ${usage}`, summary, mutates, risk, examples })),
   examples: ['sketchbook tokens rename-plan', renamePlanExample, renamePreviewExample, 'sketchbook tokens set typography.family Inter --dry-run', 'sketchbook tokens impact color.border', 'sketchbook tokens import theme.css --from css'],
   mutates: true,
   dryRun: true,

@@ -20,7 +20,11 @@ export default {
   name: 'kits',
   group: 'components',
   summary: 'Browse template kits, install a kit with its components, or remove one.',
-  subcommands: ['list', 'add', 'remove'],
+  subcommands: [
+    { name: 'list', usage: 'sketchbook kits list', summary: 'List available and installed template kits.', mutates: false, risk: 'read', examples: ['sketchbook kits list'] },
+    { name: 'add', usage: 'sketchbook kits add <kit...>', summary: 'Install template kits and their components.', mutates: true, risk: 'install', examples: ['sketchbook kits add sign-in --dry-run'] },
+    { name: 'remove', usage: 'sketchbook kits remove <kit...>', summary: 'Remove installed template kits.', mutates: true, risk: 'delete', examples: ['sketchbook kits remove dashboard'] },
+  ],
   args: [
     { name: 'action', required: false, description: 'list (default) | add | remove' },
     { name: 'kit', required: false, variadic: true, description: 'Kit id(s), e.g. sign-in settings' },

@@ -21,6 +21,7 @@ export default {
   options,
   examples: ['sketchbook upgrade --from ../sketchbook --dry-run', 'sketchbook upgrade --from ../sketchbook --yes', 'sketchbook upgrade --from https://example.com/sketchbook.git --dry-run'],
   mutates: true,
+  risk: 'upgrade',
   dryRun: true,
   async run({ root, options, dryRun, out, checks }) {
     // A project that runs the engine from node_modules (no harness/ of its own): npm update brings the engine; upgrade

@@ -38,9 +38,15 @@ export function commandPermissions(
   input: Record<string, unknown>,
 ): CommandPermissions {
   const actions: string[] = [ACTIONS.run];
-  // Older engines may not report risk yet. Until the manifest is upgraded, use
-  // the same conservative mutation-based default the CLI emits.
-  const risk = command.risk ?? (command.mutates ? "write" : "read");
+  // Nested operations may be safer or riskier than their parent command. Use the
+  // selected subcommand first, then the command risk, then the conservative
+  // mutation-based default for older manifests.
+  const subcommand = typeof input.subcommand === "string"
+    ? command.subcommands?.find((s) => s.name === input.subcommand)
+    : undefined;
+  const risk = subcommand?.risk
+    ?? command.risk
+    ?? (command.mutates ? "write" : "read");
   if (risk !== "read") actions.push(ACTIONS.mutate);
   if (risk === "delete") actions.push(ACTIONS.delete);
   if (risk === "external-write") actions.push(ACTIONS.external);

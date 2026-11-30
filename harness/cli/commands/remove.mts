@@ -15,6 +15,7 @@ export default {
   options,
   examples: ['sketchbook remove badge', 'sketchbook remove spinner --dry-run', 'sketchbook remove my-widget --yes'],
   mutates: true,
+  risk: 'delete',
   dryRun: true,
   async run({ root, args, options, dryRun, out }) {
     const name = kebab(args.join(' '));

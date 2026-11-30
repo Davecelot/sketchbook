@@ -9,7 +9,11 @@ export default {
   name: 'icons',
   group: 'design',
   summary: 'List the icons in your project or add icons from Lucide.',
-  subcommands: ACTIONS,
+  subcommands: [
+    { name: 'list', usage: 'sketchbook icons list', summary: 'List the icons selected in your project.', mutates: false, risk: 'read', examples: ['sketchbook icons list'] },
+    { name: 'add', usage: 'sketchbook icons add <name...>', summary: 'Add icons from Lucide.', mutates: true, risk: 'write', examples: ['sketchbook icons add chevron-down check --category navigation'] },
+    { name: 'remove', usage: 'sketchbook icons remove <name...>', summary: 'Remove icons from the selected set.', mutates: true, risk: 'delete', examples: ['sketchbook icons remove star'] },
+  ],
   args: [
     { name: 'action', required: false, description: 'list (default) | add | remove' },
     { name: 'names', required: false, variadic: true, description: 'Lucide icon names, e.g. chevron-down check' },

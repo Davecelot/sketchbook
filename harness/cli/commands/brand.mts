@@ -13,7 +13,12 @@ export default {
   name: 'brand',
   group: 'tokens',
   summary: 'Add, list, or switch brands that share the same semantic token names.',
-  subcommands: ['add', 'list', 'use', 'build'],
+  subcommands: [
+    { name: 'add', usage: 'sketchbook brand add <name>', summary: 'Add a brand file from the current brand or another brand.', mutates: true, risk: 'write', examples: ['sketchbook brand add ocean --from current'] },
+    { name: 'list', usage: 'sketchbook brand list', summary: 'List available and active brands.', mutates: false, risk: 'read', examples: ['sketchbook brand list'] },
+    { name: 'use', usage: 'sketchbook brand use <name>', summary: 'Switch the active brand.', mutates: true, risk: 'write', examples: ['sketchbook brand use ocean'] },
+    { name: 'build', usage: 'sketchbook brand build', summary: 'Build brand CSS outputs.', mutates: true, risk: 'write', examples: ['sketchbook brand build'] },
+  ],
   args: [
     { name: 'action', required: false, description: 'list (default) | add | use | build' },
     { name: 'name', required: false, description: 'Brand name (lowercase), for add and use' },

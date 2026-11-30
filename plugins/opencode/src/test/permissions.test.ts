@@ -35,6 +35,18 @@ test("init outside the location asserts external_directory", () => {
   assert.ok(perm.checks.some((check) => check.action === "external_directory"));
 });
 
+test("selected subcommand risk overrides the parent command risk", () => {
+  const spec = command({
+    risk: "write",
+    subcommands: [
+      { name: "remove", usage: "mutate remove", summary: "Remove", mutates: true, risk: "delete", examples: [] },
+    ],
+  });
+  const perm = commandPermissions("/project", spec, { subcommand: "remove" });
+  assert.ok(perm.actions.includes("sketchbook.delete"));
+  assert.equal(perm.metadata.risk, "delete");
+});
+
 test("init inside the location does not assert external_directory", () => {
   const perm = commandPermissions(
     "/project",

@@ -161,7 +161,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         "sketchbook harness add hammock --agent opencode --dry-run"
       ],
       "mutates": true,
-      "risk": "write",
+      "risk": "install",
       "dryRun": true,
       "project": false,
       "subcommands": [
@@ -186,7 +186,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
           "usage": "sketchbook harness add <item...> [--dry-run]",
           "summary": "Install the items you select and their dependencies without activating hooks. Preview new files, updates, and conflicts with `--dry-run`.",
           "mutates": true,
-          "risk": "write",
+          "risk": "install",
           "examples": []
         }
       ]
@@ -256,7 +256,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         "sketchbook upgrade --from https://example.com/sketchbook.git --dry-run"
       ],
       "mutates": true,
-      "risk": "write",
+      "risk": "upgrade",
       "dryRun": true
     },
     {
@@ -456,7 +456,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         "sketchbook remove my-widget --yes"
       ],
       "mutates": true,
-      "risk": "write",
+      "risk": "delete",
       "dryRun": true
     },
     {
@@ -521,26 +521,32 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         {
           "name": "list",
           "usage": "sketchbook kits list",
-          "summary": "See `sketchbook help kits`.",
-          "mutates": true,
-          "risk": "write",
-          "examples": []
+          "summary": "List available and installed template kits.",
+          "mutates": false,
+          "risk": "read",
+          "examples": [
+            "sketchbook kits list"
+          ]
         },
         {
           "name": "add",
-          "usage": "sketchbook kits add",
-          "summary": "See `sketchbook help kits`.",
+          "usage": "sketchbook kits add <kit...>",
+          "summary": "Install template kits and their components.",
           "mutates": true,
-          "risk": "write",
-          "examples": []
+          "risk": "install",
+          "examples": [
+            "sketchbook kits add sign-in --dry-run"
+          ]
         },
         {
           "name": "remove",
-          "usage": "sketchbook kits remove",
-          "summary": "See `sketchbook help kits`.",
+          "usage": "sketchbook kits remove <kit...>",
+          "summary": "Remove installed template kits.",
           "mutates": true,
-          "risk": "write",
-          "examples": []
+          "risk": "delete",
+          "examples": [
+            "sketchbook kits remove dashboard"
+          ]
         }
       ]
     },
@@ -751,7 +757,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
           "usage": "sketchbook tokens remove <semantic.path>",
           "summary": "Remove a semantic token from every semantic file; refused (with the impact) while anything depends on it.",
           "mutates": true,
-          "risk": "write",
+          "risk": "delete",
           "examples": [
             "sketchbook tokens remove color.legacy-accent --dry-run"
           ]
@@ -877,35 +883,43 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
       "subcommands": [
         {
           "name": "add",
-          "usage": "sketchbook brand add",
-          "summary": "See `sketchbook help brand`.",
+          "usage": "sketchbook brand add <name>",
+          "summary": "Add a brand file from the current brand or another brand.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook brand add ocean --from current"
+          ]
         },
         {
           "name": "list",
           "usage": "sketchbook brand list",
-          "summary": "See `sketchbook help brand`.",
-          "mutates": true,
-          "risk": "write",
-          "examples": []
+          "summary": "List available and active brands.",
+          "mutates": false,
+          "risk": "read",
+          "examples": [
+            "sketchbook brand list"
+          ]
         },
         {
           "name": "use",
-          "usage": "sketchbook brand use",
-          "summary": "See `sketchbook help brand`.",
+          "usage": "sketchbook brand use <name>",
+          "summary": "Switch the active brand.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook brand use ocean"
+          ]
         },
         {
           "name": "build",
           "usage": "sketchbook brand build",
-          "summary": "See `sketchbook help brand`.",
+          "summary": "Build brand CSS outputs.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook brand build"
+          ]
         }
       ]
     },
@@ -946,26 +960,32 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         {
           "name": "list",
           "usage": "sketchbook icons list",
-          "summary": "See `sketchbook help icons`.",
-          "mutates": true,
-          "risk": "write",
-          "examples": []
+          "summary": "List the icons selected in your project.",
+          "mutates": false,
+          "risk": "read",
+          "examples": [
+            "sketchbook icons list"
+          ]
         },
         {
           "name": "add",
-          "usage": "sketchbook icons add",
-          "summary": "See `sketchbook help icons`.",
+          "usage": "sketchbook icons add <name...>",
+          "summary": "Add icons from Lucide.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook icons add chevron-down check --category navigation"
+          ]
         },
         {
           "name": "remove",
-          "usage": "sketchbook icons remove",
-          "summary": "See `sketchbook help icons`.",
+          "usage": "sketchbook icons remove <name...>",
+          "summary": "Remove icons from the selected set.",
           "mutates": true,
-          "risk": "write",
-          "examples": []
+          "risk": "delete",
+          "examples": [
+            "sketchbook icons remove star"
+          ]
         }
       ]
     },
