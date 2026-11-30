@@ -11,9 +11,14 @@ import { sourceRepoOnly } from './helpers.mjs';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const generator = `${ROOT}apps/docs/scripts/sync-changelog.mjs`;
 
-const load = async () => {
+interface ChangelogSync {
+  parseReleaseTag(tag: string): { plugin: boolean; version: string } | null;
+  pluginPackage: string;
+}
+
+const load = async (): Promise<ChangelogSync> => {
   await access(generator);
-  return import(generator);
+  return import(generator) as Promise<ChangelogSync>;
 };
 
 test('plugin release tags map to the plugin package and their own version', sourceRepoOnly, async () => {
