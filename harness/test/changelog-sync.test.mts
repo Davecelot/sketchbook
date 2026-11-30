@@ -12,7 +12,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const generator = `${ROOT}apps/docs/scripts/sync-changelog.mjs`;
 
 interface ChangelogSync {
-  parseReleaseTag(tag: string): { plugin: boolean; version: string } | null;
+  parseReleaseTag: (tag: string) => { plugin: boolean; version: string } | null;
   pluginPackage: string;
 }
 
