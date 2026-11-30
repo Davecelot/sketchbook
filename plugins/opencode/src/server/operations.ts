@@ -10,7 +10,7 @@ import {
   type ManifestCommand,
 } from "../shared/manifest.js";
 import type { Envelope } from "../shared/envelope.js";
-import { assertPermission, commandPermissions } from "./permissions.js";
+import { assertPermission, commandPermissions, directoryInputFrom } from "./permissions.js";
 import type { Plugin } from "@opencode/plugin";
 
 export class OperationError extends Error {
@@ -186,7 +186,15 @@ export async function executeOperation(input: OperationInput): Promise<Operation
   }
   // Mutating operations preview by default so a missing apply flag cannot write.
   const dryRun = command.dryRun ? (input.dryRun ?? true) : false;
-  const permissionInput = { subcommand: input.subcommand, dryRun };
+  // A directory-like option (init --dir) moves the permission target; the
+  // shared commandPermissions logic decides whether that asserts
+  // external_directory.
+  const directory = directoryInputFrom(input.options);
+  const permissionInput = {
+    subcommand: input.subcommand,
+    dryRun,
+    ...(directory ? { directory } : {}),
+  };
 
   if (input.permission && input.sessionID) {
     await assertPermission(
