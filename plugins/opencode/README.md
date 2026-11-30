@@ -1,10 +1,88 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/Davecelot/sketchbook/main/brand/sketchbook-icon.svg" alt="Sketchbook" width="96" height="96" />
+
 # @usesketchbook/opencode-plugin
 
-An OpenCode V2 plugin that brings Sketchbook into OpenCode as a first-class way to use the design system.
+**Use your Sketchbook design system from inside OpenCode.** The plugin turns the Sketchbook CLI into OpenCode tools, skills, slash commands and subagents — previewing every write before it happens and asking permission on every risky step.
 
-The plugin is a thin, permission-aware adapter over the Sketchbook CLI. It discovers the project's installed engine, reads its `capabilities` manifest, and registers the matching OpenCode tools, skills, commands, and UI surfaces. The CLI stays the source of truth; the plugin does not reimplement Sketchbook operations.
+<br />
 
-## How it works
+[![npm version](https://img.shields.io/npm/v/@usesketchbook/opencode-plugin?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=readme)
+[![Sketchbook CLI](https://img.shields.io/badge/CLI-%E2%89%A5%200.10.0-3d85c6?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
+[![verified on OpenCode 2.4.3](https://img.shields.io/badge/verified%20on%20OpenCode-2.4.3-6aa84f?style=flat-square&labelColor=555)](#status-and-evidence)
+![license](https://img.shields.io/badge/license-MIT-111111?style=flat-square&labelColor=555)
+
+[Quick start](#quick-start) · [Preview and apply](#preview-and-apply) · [Permissions](#permissions) · [TUI](#the-tui) · [Docs](#docs) · [Development](#development)
+
+</div>
+
+<br />
+
+## Quick start
+
+The plugin needs an OpenCode V2 host and Sketchbook CLI 0.10.0 or later (`sketchbook capabilities` ships in 0.10.0). The CLI it bundles covers `sketchbook init` in a folder without a project.
+
+1. **Install the plugin.** Add `@usesketchbook/opencode-plugin` to the plugins in your OpenCode configuration and restart OpenCode.
+2. **Add the CLI to your project** so your pinned version is what runs:
+
+   ```sh
+   npm install --save-dev @usesketchbook/cli
+   ```
+
+3. **Verify what loaded.** In a session, call the `sketchbook capabilities` tool. It returns the manifest of the engine the plugin resolved for your location — the engine source (`project` or `bundled`), its path and its version. If the manifest is missing or incompatible, the plugin reports a single compatibility error instead of registering a partial tool set.
+
+The plugin needs no configuration and never writes your project or global OpenCode config; permissions run through OpenCode's own permission settings.
+
+## What you get
+
+| Surface | What you get |
+| --- | --- |
+| **Tools** | A `sketchbook` tool namespace, one tool per command in the engine's capabilities manifest, plus `sketchbook capabilities` and `sketchbook apply_preview`. Interactive-only commands get native TUI/Desktop experiences instead. |
+| **Previews** | Mutations preview by default and return a preview ID and fingerprint; apply revalidates before it writes ([Preview and apply](#preview-and-apply)). |
+| **Skills** | The shared Sketchbook agent catalog as OpenCode skills — 11 registered on the verified host ([Skills, commands, and subagents](#skills-commands-and-subagents)). |
+| **Slash commands** | 12 `/sketchbook-*` commands generated from the same catalog. |
+| **Subagents** | 8 native subagents, one per agent brief in the catalog. |
+| **TUI** | Palette commands for status, running operations and the preview/apply flow ([The TUI](#the-tui)). |
+| **Typed RPC** | A programmatic interface with typed, coded errors ([RPC and experimental Desktop](#rpc-and-experimental-desktop)). |
+| **Permissions** | Risk-mapped `sketchbook.*` actions composed with OpenCode's built-in checks ([Permissions](#permissions)). |
+
+The CLI stays the source of truth: the plugin registers what the engine's manifest describes and does not reimplement Sketchbook operations.
+
+## Preview and apply
+
+Mutating operations that support `--dry-run` follow a two-step flow:
+
+1. **Preview.** The tool runs the operation as a dry run, stores the plan in a preview store keyed by an operation ID, and records a SHA-256 fingerprint of the plan plus the exact operation (root, engine version, command, arguments).
+2. **Apply.** `sketchbook apply_preview` re-runs the same operation as a dry run. Only if the fresh fingerprint matches the stored one does it apply for real.
+
+Apply is rejected as stale (`SKETCHBOOK_STALE_PREVIEW`) when the preview is unknown, already applied, made in a different location, made with a different engine version, or when the project changed since the preview was made. Marked-stale previews are never applied; make a new preview instead. One mutation runs at a time per project location, and a preview created in one project cannot be applied in another.
+
+## Permissions
+
+The plugin composes OpenCode's built-in permission checks with custom `sketchbook.*` actions, so you can allow or prompt on Sketchbook separately from general file edits:
+
+| Action | When it is asserted |
+| --- | --- |
+| `sketchbook.run` | Every Sketchbook tool call |
+| `sketchbook.mutate` | Operations whose risk is above `read` |
+| `sketchbook.delete` | `delete`-risk operations |
+| `sketchbook.external` | Operations that write outside the project |
+| `sketchbook.install` | Operations that install packages |
+| `sketchbook.upgrade` | Operations that upgrade Sketchbook itself |
+| `sketchbook.privileged` | Privileged operations |
+| `sketchbook.init` | `init`, which may create a directory |
+| `sketchbook.engine` | Running a project-local engine (engine trust) |
+| `edit`, `external_directory` | Composed on top: file mutations also assert `edit`, and targets outside the active location also assert `external_directory` |
+
+Risk comes from the selected subcommand first, then the command, then a conservative mutation-based default for older manifests. Sketchbook tools are never a way around OpenCode's own boundaries; on the verified host, a denial produced zero engine runs.
+
+## Skills, commands, and subagents
+
+The plugin embeds the shared Sketchbook agent catalog as OpenCode surfaces: skills, `/sketchbook-*` slash commands, and one native subagent per skill agent brief. All of it is generated from the same catalog source the harness renders other client projections from — nothing is copied by hand. Project-owned skills and commands take precedence: the plugin skips any surface name your location already provides.
+
+<details>
+<summary><b>Engine discovery and the capabilities manifest</b></summary>
 
 ### Engine discovery
 
@@ -26,68 +104,32 @@ Validation is all-or-nothing. A missing, malformed, or version-incompatible mani
 
 Registration itself uses a bundled baseline manifest generated from the CLI at plugin build time, so loading the plugin never executes a project-local engine. Operations and the `sketchbook capabilities` tool load and validate the active engine on first use, then cache it per location and engine version.
 
-### Permissions
+</details>
 
-The plugin composes OpenCode's built-in permission checks with custom `sketchbook.*` actions, so you can allow or prompt on Sketchbook separately from general file edits:
+## The TUI
 
-| Action | When it is asserted |
+When the host exposes TUI APIs, the plugin registers three palette commands over the shared RPC surface:
+
+| Palette command | What it does |
 | --- | --- |
-| `sketchbook.run` | Every Sketchbook tool call |
-| `sketchbook.mutate` | Operations whose risk is above `read` |
-| `sketchbook.delete` | `delete`-risk operations |
-| `sketchbook.external` | Operations that write outside the project |
-| `sketchbook.install` | Operations that install packages |
-| `sketchbook.upgrade` | Operations that upgrade Sketchbook itself |
-| `sketchbook.privileged` | Privileged operations |
-| `sketchbook.init` | `init`, which may create a directory |
-| `sketchbook.engine` | Running a project-local engine (engine trust) |
-| `edit`, `external_directory` | Composed on top: file mutations also assert `edit`, and targets outside the active location also assert `external_directory` |
+| `sketchbook.status` | Shows the resolved engine, its version, and a summary of registered surfaces. |
+| `sketchbook.operations` | Lists running Sketchbook operations with their progress. |
+| `sketchbook.apply` | Walks the preview/apply flow: pick a command, review its dry-run plan, confirm to apply. Cancelling discards the preview. |
 
-Risk comes from the selected subcommand first, then the command, then a conservative mutation-based default for older manifests. Sketchbook tools are never a way around OpenCode's own boundaries.
+On a host without TUI APIs (headless or an older host), setup reports the gap instead of throwing, and nothing is registered.
 
-## Tool surfaces
+## RPC and experimental Desktop
 
-### Tools
+For programmatic clients, the plugin exposes a typed RPC interface (`SketchbookRpc`) with the methods `capabilities`, `run`, `preview`, `apply`, `cancel`, and `status`, and the events `progress` and `operation`. Errors are typed and coded (`SKETCHBOOK_STALE_PREVIEW`, `SKETCHBOOK_TIMEOUT`, `SKETCHBOOK_PERMISSION_DENIED`, …), so clients never parse message text. Import it from `@usesketchbook/opencode-plugin/rpc`. The TUI routes live in `./tui` and the experimental Desktop UI in `./gui-experimental`; the Desktop experience is experimental and its surface may change.
 
-The plugin registers a `sketchbook` tool namespace, one tool per capabilities command (interactive-only commands get native TUI/Desktop experiences instead), plus:
+## Status and evidence
 
-- `sketchbook capabilities` — return the active engine's full manifest.
-- `sketchbook apply_preview` — apply a stored preview after revalidating it (see below).
+The plugin is stable at 0.1.1 and depends on CLI 0.10.0 or later.
 
-Mutation tools preview by default and return a preview ID and fingerprint in their metadata.
-
-### Typed RPC
-
-For programmatic clients, the plugin exposes a typed RPC interface (`SketchbookRpc`) with the methods `capabilities`, `run`, `preview`, `apply`, `cancel`, and `status`, and the events `progress` and `operation`. Errors are typed and coded (`SKETCHBOOK_STALE_PREVIEW`, `SKETCHBOOK_TIMEOUT`, `SKETCHBOOK_PERMISSION_DENIED`, …), so clients never parse message text. Import it from `@usesketchbook/opencode-plugin/rpc`; the TUI routes live in `./tui` and the experimental Desktop UI in `./gui-experimental`.
-
-### Skills, commands, and subagents
-
-The plugin embeds the shared Sketchbook agent catalog as OpenCode surfaces: skills, `/sketchbook-*` slash commands, and one native subagent per skill agent brief. All of it is generated from the same catalog source the harness renders other client projections from — nothing is copied by hand. Project-owned skills and commands take precedence: the plugin skips any surface name your location already provides.
-
-## Previews and stale detection
-
-Mutating operations that support `--dry-run` follow a two-step flow:
-
-1. **Preview.** The tool runs the operation as a dry run, stores the plan in a preview store keyed by an operation ID, and records a SHA-256 fingerprint of the plan plus the exact operation (root, engine version, command, arguments).
-2. **Apply.** `sketchbook apply_preview` re-runs the same operation as a dry run. Only if the fresh fingerprint matches the stored one does it apply for real.
-
-Apply is rejected as stale (`SKETCHBOOK_STALE_PREVIEW`) when the preview is unknown, already applied, made in a different location, made with a different engine version, or when the project changed since the preview was made. Marked-stale previews are never applied; make a new preview instead. One mutation runs at a time per project location, and a preview created in one project cannot be applied in another.
-
-## Installation and configuration
-
-Install the plugin the way you install any OpenCode V2 npm plugin — add `@usesketchbook/opencode-plugin` to your OpenCode plugins and restart OpenCode. The plugin requires no configuration and never writes your project or global OpenCode config; permissions are managed through OpenCode's own permission settings.
-
-To use the project engine, add the CLI to your project:
-
-```sh
-npm install --save-dev @usesketchbook/cli
-```
-
-Verify what the plugin sees by calling the `sketchbook capabilities` tool in a session: it returns the manifest of the engine the plugin resolved for your location, engine version included.
-
-## Status
-
-The CLI's `capabilities` command ships in `@usesketchbook/cli` 0.10.0 and later. The plugin is preparing its first prerelease; see [the release checklist](../../docs/opencode-plugin-release.md) for how the packages ship.
+- **148 of 148 plugin unit tests pass** (November 30, 2026). The unit tests run a temporary CLI stub, so they do not depend on the published package or this checkout.
+- **7 of 7 sandbox scenarios pass** (November 30, 2026) against the packed npm artifacts: engine fallback and project-engine discovery, preview with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping. [Release checklist](../../docs/opencode-plugin-release.md)
+- **Verified on a real OpenCode Desktop 2.4.3 host** (November 30, 2026): the plugin loaded without compatibility errors and registered 11 skills, 12 commands and 8 subagents; the `sketchbook capabilities` tool ran against the project engine; a permission denial produced zero engine runs (fail closed); and path arguments targeted an `external_directory` location as expected.
+- **Not yet verified:** Windows and Linux, the Desktop GUI beyond the registration checks, live TUI behavior beyond registration and tool invocation, and the minimum OpenCode version the plugin supports. [Agent compatibility map](../../docs/agent-compatibility.md)
 
 ## Development
 
@@ -101,7 +143,7 @@ npm test --workspace @usesketchbook/opencode-plugin
 
 The plugin is built as an npm workspace under `plugins/opencode`. Unit tests use a temporary CLI stub so they do not depend on the published package or the current checkout.
 
-From the repository root, two npm scripts cover the plugin locally (there is no hosted CI; the pre-push hook runs `test:plugin` alongside the other gates):
+Two npm scripts cover the plugin locally (there is no hosted CI; the pre-push hook runs `test:plugin` alongside the other gates):
 
 ```sh
 npm run test:plugin   # build and test the plugin
@@ -122,3 +164,9 @@ Two generated files in `src/generated/` must stay in sync with the CLI (`npm run
 
 - `baseline-manifest.ts` — the tool registry baseline, generated from `sketchbook capabilities --json`.
 - `catalog-baseline.ts` — the skills/commands/subagents baseline, generated from the harness agent catalog.
+
+## Docs
+
+- [Plugins guide on Sketchbook Docs](https://sketchbook-docs.vercel.app/plugins/opencode/) for a walkthrough of installing, verifying and using the plugin.
+- [Release checklist](../../docs/opencode-plugin-release.md) for how the CLI and plugin ship together.
+- [Agent compatibility](../../docs/agent-compatibility.md) for what is verified per client, including the OpenCode entries.
