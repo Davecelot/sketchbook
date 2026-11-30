@@ -47,7 +47,7 @@
   },
   "dependencies": {
     "@opencode/plugin": "2.4.3",
-    "@usesketchbook/cli": "^0.9.1"
+    "@usesketchbook/cli": "^0.10.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
