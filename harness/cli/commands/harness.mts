@@ -11,9 +11,9 @@ export default {
   group: 'project',
   summary: 'Find and install agent skills, rules, and named workflows.',
   subcommands: [
-    { name: 'list', usage: 'sketchbook harness list [--details]', summary: 'Find item IDs. Use `--details` to include integration references.', mutates: false, risk: 'read', examples: [] },
-    { name: 'show', usage: 'sketchbook harness show <item>', summary: 'See the item’s files, dependencies, and setup steps for your client.', mutates: false, risk: 'read', examples: [] },
-    { name: 'add', usage: 'sketchbook harness add <item...> [--dry-run]', summary: 'Install the items you select and their dependencies without activating hooks. Preview new files, updates, and conflicts with `--dry-run`.', mutates: true, risk: 'install', examples: [] },
+    { name: 'list', usage: 'sketchbook harness list [--details]', summary: 'Find item IDs. Use `--details` to include integration references.', mutates: false, risk: 'read', examples: ['sketchbook harness list', 'sketchbook harness list --details'] },
+    { name: 'show', usage: 'sketchbook harness show <item>', summary: 'Show the item’s files, dependencies, and setup steps for your client.', mutates: false, risk: 'read', examples: ['sketchbook harness show hammock --agent opencode'] },
+    { name: 'add', usage: 'sketchbook harness add <item...> [--dry-run]', summary: 'Install the items you select and their dependencies without activating hooks. Preview new files, updates, and conflicts with `--dry-run`.', mutates: true, risk: 'install', examples: ['sketchbook harness add hammock --agent opencode --dry-run', 'sketchbook harness add recommended --agent opencode'] },
   ],
   args: [
     { name: 'action', required: false, description: '`list` (default outside the interactive picker), `show`, or `add`' },

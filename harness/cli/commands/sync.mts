@@ -57,6 +57,22 @@ async function verify({ root, options, dryRun, out, file }: VerifyContext) {
   };
 }
 
+const TARGET_INFO: { name: string; summary: string; usage?: string }[] = [
+  { name: 'tokens', summary: 'Prepare the use_figma script that pushes the semantic and foundation tokens to the Figma file.' },
+  { name: 'pages', summary: 'Prepare the script that creates and orders the documentation pages in the Figma file.' },
+  { name: 'brand', summary: 'Prepare the script that renders the brand page (color, type, icons).' },
+  { name: 'guide', summary: 'Prepare the script that renders the guide pages from docs/design-docs.' },
+  { name: 'foundations', summary: 'Prepare the scripts that create foundation variable styles in the Figma file.' },
+  { name: 'icons', summary: 'Prepare the scripts that render the selected Lucide icons as components.' },
+  { name: 'library', summary: 'Prepare the scripts that draw the component variants from the registry.' },
+  { name: 'describe', summary: 'Prepare the scripts that write each component’s anatomy and description into the Figma file.' },
+  { name: 'verify-library', summary: 'Prepare the verify-all script that reads the drawn library back for the realize gate.' },
+  { name: 'layout', summary: 'Prepare the script that lays out the drawn components on their pages.' },
+  { name: 'theme-matrix', summary: 'Prepare the scripts that render the theme matrix per component.' },
+  { name: 'components', summary: 'Prepare the scripts that draw the design-doc batches of components.' },
+  { name: 'patterns', summary: 'Prepare the scripts that render the pattern (kit) screens.' },
+];
+
 export default {
   name: 'sync',
   group: 'design',
@@ -67,7 +83,21 @@ export default {
   ],
   options,
   examples: ['sketchbook sync tokens', 'sketchbook sync verify', 'sketchbook sync verify --ingest figma-verify.json', 'sketchbook sync stamp tokens', 'sketchbook sync stamp library button', 'sketchbook sync compare settings --url http://localhost:6006', 'sketchbook sync compare --ingest generated/design/compare'],
-  subcommands: [...TARGETS, 'verify', 'stamp', 'progress', 'realize', 'compare'],
+  subcommands: [
+    ...TARGET_INFO.map(({ name, summary }) => ({
+      name,
+      usage: `sketchbook sync ${name}${name === 'library' || name === 'describe' ? ' [components...]' : name === 'components' ? ' <batch>' : ''}`,
+      summary,
+      mutates: true,
+      risk: 'write' as const,
+      examples: [`sketchbook sync ${name}`],
+    })),
+    { name: 'verify', usage: 'sketchbook sync verify --ingest <file.json>', summary: 'Compare a verify read-back with the spec per theme combination and write generated/design/verify.json (check D1).', mutates: true, risk: 'write', examples: ['sketchbook sync verify --ingest figma-verify.json'] },
+    { name: 'stamp', usage: 'sketchbook sync stamp tokens|foundations|components <names> | library|doc|checked|note|clear <names>', summary: 'Record what the agent pushed to the Figma file, or component stages, checks, and fix notes.', mutates: true, risk: 'write', examples: ['sketchbook sync stamp tokens', 'sketchbook sync stamp library button', 'sketchbook sync stamp note button "label color"'] },
+    { name: 'progress', usage: 'sketchbook sync progress', summary: 'Write the parity progress view from the recorded sync stages.', mutates: true, risk: 'write', examples: ['sketchbook sync progress'] },
+    { name: 'realize', usage: 'sketchbook sync realize [components...]', summary: 'Write design realizations from the library verify read-back (check D4 reads the result).', mutates: true, risk: 'write', examples: ['sketchbook sync realize'] },
+    { name: 'compare', usage: 'sketchbook sync compare [patterns] [--url <storybook>] | --ingest <dir>', summary: 'Render pattern states from Storybook and compare digests; with --ingest, write docs/design-docs/parity.md.', mutates: true, risk: 'write', examples: ['sketchbook sync compare settings --url http://localhost:6006', 'sketchbook sync compare --ingest generated/design/compare'] },
+  ],
   mutates: true,
   dryRun: true,
   async run({ root, args, options, dryRun, out }) {

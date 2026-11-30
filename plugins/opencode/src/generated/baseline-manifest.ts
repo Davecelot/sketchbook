@@ -171,15 +171,20 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
           "summary": "Find item IDs. Use `--details` to include integration references.",
           "mutates": false,
           "risk": "read",
-          "examples": []
+          "examples": [
+            "sketchbook harness list",
+            "sketchbook harness list --details"
+          ]
         },
         {
           "name": "show",
           "usage": "sketchbook harness show <item>",
-          "summary": "See the item’s files, dependencies, and setup steps for your client.",
+          "summary": "Show the item’s files, dependencies, and setup steps for your client.",
           "mutates": false,
           "risk": "read",
-          "examples": []
+          "examples": [
+            "sketchbook harness show hammock --agent opencode"
+          ]
         },
         {
           "name": "add",
@@ -187,7 +192,10 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
           "summary": "Install the items you select and their dependencies without activating hooks. Preview new files, updates, and conflicts with `--dry-run`.",
           "mutates": true,
           "risk": "install",
-          "examples": []
+          "examples": [
+            "sketchbook harness add hammock --agent opencode --dry-run",
+            "sketchbook harness add recommended --agent opencode"
+          ]
         }
       ]
     },
@@ -1019,42 +1027,53 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         {
           "name": "list",
           "usage": "sketchbook api list",
-          "summary": "See `sketchbook help api`.",
+          "summary": "List every registered prop, event, and state name with its status.",
           "mutates": false,
           "risk": "read",
-          "examples": []
+          "examples": [
+            "sketchbook api list",
+            "sketchbook api list button"
+          ]
         },
         {
           "name": "check",
           "usage": "sketchbook api check",
-          "summary": "See `sketchbook help api`.",
+          "summary": "Report unregistered or unmapped names across every contract (exit 1 when found).",
           "mutates": false,
           "risk": "read",
-          "examples": []
+          "examples": [
+            "sketchbook api check"
+          ]
         },
         {
           "name": "explain",
           "usage": "sketchbook api explain",
-          "summary": "See `sketchbook help api`.",
+          "summary": "Explain one prop, content, or state name and where contracts use it.",
           "mutates": false,
           "risk": "read",
-          "examples": []
+          "examples": [
+            "sketchbook api explain selected"
+          ]
         },
         {
           "name": "figma",
           "usage": "sketchbook api figma",
-          "summary": "See `sketchbook help api`.",
+          "summary": "Show the axes and properties drawn for one component in the design file.",
           "mutates": false,
           "risk": "read",
-          "examples": []
+          "examples": [
+            "sketchbook api figma button"
+          ]
         },
         {
           "name": "practices",
           "usage": "sketchbook api practices",
-          "summary": "See `sketchbook help api`.",
+          "summary": "Show the adopted Figma practices and why one option was adopted per aspect.",
           "mutates": false,
           "risk": "read",
-          "examples": []
+          "examples": [
+            "sketchbook api practices density"
+          ]
         }
       ]
     },
@@ -1158,35 +1177,43 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
       "subcommands": [
         {
           "name": "red",
-          "usage": "sketchbook evidence red",
-          "summary": "See `sketchbook help evidence`.",
+          "usage": "sketchbook evidence red <component>",
+          "summary": "Run the behavior spec against the approved plan and record the failing run as red (test-first).",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook evidence red banner"
+          ]
         },
         {
           "name": "green",
-          "usage": "sketchbook evidence green",
-          "summary": "See `sketchbook help evidence`.",
+          "usage": "sketchbook evidence green <component>",
+          "summary": "Run the same behavior spec against the implementation and record the passing run as green.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook evidence green banner --json"
+          ]
         },
         {
           "name": "stub",
-          "usage": "sketchbook evidence stub",
-          "summary": "See `sketchbook help evidence`.",
+          "usage": "sketchbook evidence stub <component>",
+          "summary": "Run the spec with the element stubbed out and record which tests still pass without it.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook evidence stub switch"
+          ]
         },
         {
           "name": "ready",
-          "usage": "sketchbook evidence ready",
-          "summary": "See `sketchbook help evidence`.",
+          "usage": "sketchbook evidence ready <component>",
+          "summary": "Run the done-gate checks (C1–C5, A1, R1, S1) and set the plan stage to ready when they pass.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook evidence ready banner"
+          ]
         }
       ]
     },
@@ -1249,146 +1276,185 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         {
           "name": "tokens",
           "usage": "sketchbook sync tokens",
-          "summary": "See `sketchbook help sync`.",
+          "summary": "Prepare the use_figma script that pushes the semantic and foundation tokens to the Figma file.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync tokens"
+          ]
         },
         {
           "name": "pages",
           "usage": "sketchbook sync pages",
-          "summary": "See `sketchbook help sync`.",
+          "summary": "Prepare the script that creates and orders the documentation pages in the Figma file.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync pages"
+          ]
         },
         {
           "name": "brand",
           "usage": "sketchbook sync brand",
-          "summary": "See `sketchbook help sync`.",
+          "summary": "Prepare the script that renders the brand page (color, type, icons).",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync brand"
+          ]
         },
         {
           "name": "guide",
           "usage": "sketchbook sync guide",
-          "summary": "See `sketchbook help sync`.",
+          "summary": "Prepare the script that renders the guide pages from docs/design-docs.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync guide"
+          ]
         },
         {
           "name": "foundations",
           "usage": "sketchbook sync foundations",
-          "summary": "See `sketchbook help sync`.",
+          "summary": "Prepare the scripts that create foundation variable styles in the Figma file.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync foundations"
+          ]
         },
         {
           "name": "icons",
           "usage": "sketchbook sync icons",
-          "summary": "See `sketchbook help sync`.",
+          "summary": "Prepare the scripts that render the selected Lucide icons as components.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync icons"
+          ]
         },
         {
           "name": "library",
-          "usage": "sketchbook sync library",
-          "summary": "See `sketchbook help sync`.",
+          "usage": "sketchbook sync library [components...]",
+          "summary": "Prepare the scripts that draw the component variants from the registry.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync library"
+          ]
         },
         {
           "name": "describe",
-          "usage": "sketchbook sync describe",
-          "summary": "See `sketchbook help sync`.",
+          "usage": "sketchbook sync describe [components...]",
+          "summary": "Prepare the scripts that write each component’s anatomy and description into the Figma file.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync describe"
+          ]
         },
         {
           "name": "verify-library",
           "usage": "sketchbook sync verify-library",
-          "summary": "See `sketchbook help sync`.",
+          "summary": "Prepare the verify-all script that reads the drawn library back for the realize gate.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync verify-library"
+          ]
         },
         {
           "name": "layout",
           "usage": "sketchbook sync layout",
-          "summary": "See `sketchbook help sync`.",
+          "summary": "Prepare the script that lays out the drawn components on their pages.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync layout"
+          ]
         },
         {
           "name": "theme-matrix",
           "usage": "sketchbook sync theme-matrix",
-          "summary": "See `sketchbook help sync`.",
+          "summary": "Prepare the scripts that render the theme matrix per component.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync theme-matrix"
+          ]
         },
         {
           "name": "components",
-          "usage": "sketchbook sync components",
-          "summary": "See `sketchbook help sync`.",
+          "usage": "sketchbook sync components <batch>",
+          "summary": "Prepare the scripts that draw the design-doc batches of components.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync components"
+          ]
         },
         {
           "name": "patterns",
           "usage": "sketchbook sync patterns",
-          "summary": "See `sketchbook help sync`.",
+          "summary": "Prepare the scripts that render the pattern (kit) screens.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync patterns"
+          ]
         },
         {
           "name": "verify",
-          "usage": "sketchbook sync verify",
-          "summary": "See `sketchbook help sync`.",
+          "usage": "sketchbook sync verify --ingest <file.json>",
+          "summary": "Compare a verify read-back with the spec per theme combination and write generated/design/verify.json (check D1).",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync verify --ingest figma-verify.json"
+          ]
         },
         {
           "name": "stamp",
-          "usage": "sketchbook sync stamp",
-          "summary": "See `sketchbook help sync`.",
+          "usage": "sketchbook sync stamp tokens|foundations|components <names> | library|doc|checked|note|clear <names>",
+          "summary": "Record what the agent pushed to the Figma file, or component stages, checks, and fix notes.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync stamp tokens",
+            "sketchbook sync stamp library button",
+            "sketchbook sync stamp note button \"label color\""
+          ]
         },
         {
           "name": "progress",
           "usage": "sketchbook sync progress",
-          "summary": "See `sketchbook help sync`.",
+          "summary": "Write the parity progress view from the recorded sync stages.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync progress"
+          ]
         },
         {
           "name": "realize",
-          "usage": "sketchbook sync realize",
-          "summary": "See `sketchbook help sync`.",
+          "usage": "sketchbook sync realize [components...]",
+          "summary": "Write design realizations from the library verify read-back (check D4 reads the result).",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync realize"
+          ]
         },
         {
           "name": "compare",
-          "usage": "sketchbook sync compare",
-          "summary": "See `sketchbook help sync`.",
+          "usage": "sketchbook sync compare [patterns] [--url <storybook>] | --ingest <dir>",
+          "summary": "Render pattern states from Storybook and compare digests; with --ingest, write docs/design-docs/parity.md.",
           "mutates": true,
           "risk": "write",
-          "examples": []
+          "examples": [
+            "sketchbook sync compare settings --url http://localhost:6006",
+            "sketchbook sync compare --ingest generated/design/compare"
+          ]
         }
       ]
     },

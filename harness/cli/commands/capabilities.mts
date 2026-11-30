@@ -33,6 +33,10 @@ export interface ManifestSubcommand {
   examples: string[];
 }
 
+const RISKS: readonly CommandRisk[] = ['read', 'write', 'delete', 'external-write', 'install', 'upgrade', 'privileged'];
+const isRisk = (v: unknown): v is CommandRisk => typeof v === 'string' && (RISKS as readonly string[]).includes(v);
+const isPlaceholder = (summary: string): boolean => summary.startsWith('See `sketchbook help');
+
 export interface ManifestCommand {
   name: string;
   group: string;
@@ -67,6 +71,85 @@ const describeOption = (o: CommandOption): ManifestOption => ({
 // Commands may declare a more precise risk. Until they do, use the conservative
 // mutation-based default so adapters never have to guess.
 const riskOf = (mutates: boolean, risk?: CommandRisk): CommandRisk => risk ?? (mutates ? 'write' : 'read');
+
+// The operation identity external clients use for one invocation: the command,
+// or `command/subcommand` for a nested command. Duplicate identities would make
+// a tool call ambiguous, so the manifest validation fails loudly instead.
+export const operationId = (name: string, subcommand?: string): string => (subcommand ? `${name}/${subcommand}` : name);
+
+// One shared tool input schema per command, mirroring the OpenCode plugin's
+// `commandInputSchema` (plugins/opencode/src/server/schema.ts). A declared
+// `subcommand` argument is represented by the `subcommand` enum and must not
+// also appear as a plain property — that was the nested-commands schema
+// collision on `tokens`; keep the skip for every nested command.
+export function toolInputSchema(c: Pick<ManifestCommand, 'name' | 'args' | 'options' | 'subcommands' | 'dryRun'>): {
+  type: 'object';
+  properties: Record<string, unknown>;
+  required: string[];
+  additionalProperties: false;
+} {
+  const properties: Record<string, unknown> = {};
+  const required: string[] = [];
+  const subcommandArg = c.args.find((a) => a.name === 'subcommand');
+  if (c.subcommands?.length) {
+    properties.subcommand = {
+      type: 'string',
+      enum: c.subcommands.map((s) => s.name),
+      description: subcommandArg?.description ?? `Subcommand for ${c.name}.`,
+    };
+    if (subcommandArg?.required ?? true) required.push('subcommand');
+  }
+  for (const a of c.args) {
+    if (a.name === 'subcommand' && c.subcommands?.length) continue;
+    properties[a.name] = a.variadic
+      ? { type: 'array', items: { type: 'string' }, description: a.description }
+      : { type: 'string', description: a.description };
+    if (a.required) required.push(a.name);
+  }
+  for (const [name, o] of Object.entries(c.options)) {
+    properties[name] = o.type === 'boolean'
+      ? { type: 'boolean', description: o.description }
+      : { type: 'string', description: o.description, ...(o.value ? { enum: [o.value] } : {}) };
+  }
+  if (c.dryRun) properties.dryRun = { type: 'boolean', description: 'Preview changes without writing files.' };
+  return { type: 'object', properties, required, additionalProperties: false };
+}
+
+// Fail loudly instead of handing adapters an ambiguous or incomplete manifest.
+// Exported for the harness tests, which also pin the bundled baseline to this.
+export function validate(data: CapabilitiesData): void {
+  const fail = (msg: string): never => { throw new Error(`capabilities manifest: ${msg}`); };
+  const seen = new Set<string>();
+  for (const c of data.commands) {
+    if (seen.has(operationId(c.name))) fail(`duplicate command ${c.name}`);
+    seen.add(operationId(c.name));
+    if (!c.summary || !c.usage) fail(`${c.name} needs a summary and usage`);
+    if (!(c.group in data.groups)) fail(`${c.name} has unknown group ${c.group}`);
+    if (typeof c.mutates !== 'boolean') fail(`${c.name} needs a boolean mutates`);
+    if (!isRisk(c.risk)) fail(`${c.name} has unknown risk ${String(c.risk)}`);
+    if (c.mutates && c.risk === 'read') fail(`${c.name} mutates but is classified read`);
+    if (!c.mutates && c.risk !== 'read') fail(`${c.name} is read-only but classified ${c.risk}`);
+    if (!Array.isArray(c.args) || c.args.some((a) => !a.name || !a.description || typeof a.required !== 'boolean')) {
+      fail(`${c.name} args need name, required and description`);
+    }
+    if (!c.examples.length) fail(`${c.name} needs at least one example`);
+    for (const [k, o] of Object.entries(c.options)) {
+      if (!o.description) fail(`${c.name} option --${k} needs a description`);
+    }
+    const subs = new Set<string>();
+    for (const s of c.subcommands ?? []) {
+      if (subs.has(operationId(c.name, s.name))) fail(`duplicate subcommand ${c.name} ${s.name}`);
+      subs.add(operationId(c.name, s.name));
+      if (!s.summary || isPlaceholder(s.summary)) fail(`${c.name}/${s.name} needs a real summary`);
+      if (!s.usage || !s.usage.startsWith(`sketchbook ${c.name} `)) fail(`${c.name}/${s.name} usage must start with "sketchbook ${c.name} "`);
+      if (typeof s.mutates !== 'boolean') fail(`${c.name}/${s.name} needs a boolean mutates`);
+      if (!isRisk(s.risk)) fail(`${c.name}/${s.name} has unknown risk ${String(s.risk)}`);
+      if (s.mutates && s.risk === 'read') fail(`${c.name}/${s.name} mutates but is classified read`);
+      if (!s.mutates && s.risk !== 'read') fail(`${c.name}/${s.name} is read-only but classified ${s.risk}`);
+      if (!s.examples.length) fail(`${c.name}/${s.name} needs at least one example`);
+    }
+  }
+}
 
 const describeCommand = (c: Command): ManifestCommand => {
   const base: ManifestCommand = {
@@ -116,6 +199,7 @@ export default {
       groups: GROUPS,
       commands: commands().map(describeCommand),
     };
+    validate(data);
     if (human) {
       const ui = presentation(true);
       out(`${ui.section('Engine')}\n  ${data.engine.name}@${data.engine.version}\n  Protocol ${data.protocolVersion} · Envelope ${data.envelopeVersion}\n`);

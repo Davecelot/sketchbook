@@ -92,7 +92,7 @@ Changes files; supports `--dry-run`.
 | Subcommand | What it does |
 | --- | --- |
 | `sketchbook harness list [--details]` | Find item IDs. Use `--details` to include integration references. Read-only. |
-| `sketchbook harness show <item>` | See the item’s files, dependencies, and setup steps for your client. Read-only. |
+| `sketchbook harness show <item>` | Show the item’s files, dependencies, and setup steps for your client. Read-only. |
 | `sketchbook harness add <item...> [--dry-run]` | Install the items you select and their dependencies without activating hooks. Preview new files, updates, and conflicts with `--dry-run`. |
 
 Examples:
@@ -100,6 +100,8 @@ Examples:
 - `sketchbook harness list`
 - `sketchbook harness show hammock --agent opencode`
 - `sketchbook harness add hammock --agent opencode --dry-run`
+- `sketchbook harness list --details`
+- `sketchbook harness add recommended --agent opencode`
 
 ### workspace
 
@@ -396,11 +398,11 @@ Read-only.
 
 | Subcommand | What it does |
 | --- | --- |
-| `sketchbook api list` | See `sketchbook help api`. Read-only. |
-| `sketchbook api check` | See `sketchbook help api`. Read-only. |
-| `sketchbook api explain` | See `sketchbook help api`. Read-only. |
-| `sketchbook api figma` | See `sketchbook help api`. Read-only. |
-| `sketchbook api practices` | See `sketchbook help api`. Read-only. |
+| `sketchbook api list` | List every registered prop, event, and state name with its status. Read-only. |
+| `sketchbook api check` | Report unregistered or unmapped names across every contract (exit 1 when found). Read-only. |
+| `sketchbook api explain` | Explain one prop, content, or state name and where contracts use it. Read-only. |
+| `sketchbook api figma` | Show the axes and properties drawn for one component in the design file. Read-only. |
+| `sketchbook api practices` | Show the adopted Figma practices and why one option was adopted per aspect. Read-only. |
 
 Examples:
 
@@ -408,6 +410,8 @@ Examples:
 - `sketchbook api list button`
 - `sketchbook api check`
 - `sketchbook api explain selected`
+- `sketchbook api figma button`
+- `sketchbook api practices density`
 
 ## Tokens
 
@@ -630,24 +634,24 @@ Changes files; supports `--dry-run`.
 
 | Subcommand | What it does |
 | --- | --- |
-| `sketchbook sync tokens` | See `sketchbook help sync`. |
-| `sketchbook sync pages` | See `sketchbook help sync`. |
-| `sketchbook sync brand` | See `sketchbook help sync`. |
-| `sketchbook sync guide` | See `sketchbook help sync`. |
-| `sketchbook sync foundations` | See `sketchbook help sync`. |
-| `sketchbook sync icons` | See `sketchbook help sync`. |
-| `sketchbook sync library` | See `sketchbook help sync`. |
-| `sketchbook sync describe` | See `sketchbook help sync`. |
-| `sketchbook sync verify-library` | See `sketchbook help sync`. |
-| `sketchbook sync layout` | See `sketchbook help sync`. |
-| `sketchbook sync theme-matrix` | See `sketchbook help sync`. |
-| `sketchbook sync components` | See `sketchbook help sync`. |
-| `sketchbook sync patterns` | See `sketchbook help sync`. |
-| `sketchbook sync verify` | See `sketchbook help sync`. |
-| `sketchbook sync stamp` | See `sketchbook help sync`. |
-| `sketchbook sync progress` | See `sketchbook help sync`. |
-| `sketchbook sync realize` | See `sketchbook help sync`. |
-| `sketchbook sync compare` | See `sketchbook help sync`. |
+| `sketchbook sync tokens` | Prepare the use_figma script that pushes the semantic and foundation tokens to the Figma file. |
+| `sketchbook sync pages` | Prepare the script that creates and orders the documentation pages in the Figma file. |
+| `sketchbook sync brand` | Prepare the script that renders the brand page (color, type, icons). |
+| `sketchbook sync guide` | Prepare the script that renders the guide pages from docs/design-docs. |
+| `sketchbook sync foundations` | Prepare the scripts that create foundation variable styles in the Figma file. |
+| `sketchbook sync icons` | Prepare the scripts that render the selected Lucide icons as components. |
+| `sketchbook sync library [components...]` | Prepare the scripts that draw the component variants from the registry. |
+| `sketchbook sync describe [components...]` | Prepare the scripts that write each component’s anatomy and description into the Figma file. |
+| `sketchbook sync verify-library` | Prepare the verify-all script that reads the drawn library back for the realize gate. |
+| `sketchbook sync layout` | Prepare the script that lays out the drawn components on their pages. |
+| `sketchbook sync theme-matrix` | Prepare the scripts that render the theme matrix per component. |
+| `sketchbook sync components <batch>` | Prepare the scripts that draw the design-doc batches of components. |
+| `sketchbook sync patterns` | Prepare the scripts that render the pattern (kit) screens. |
+| `sketchbook sync verify --ingest <file.json>` | Compare a verify read-back with the spec per theme combination and write generated/design/verify.json (check D1). |
+| `sketchbook sync stamp tokens\|foundations\|components <names> \| library\|doc\|checked\|note\|clear <names>` | Record what the agent pushed to the Figma file, or component stages, checks, and fix notes. |
+| `sketchbook sync progress` | Write the parity progress view from the recorded sync stages. |
+| `sketchbook sync realize [components...]` | Write design realizations from the library verify read-back (check D4 reads the result). |
+| `sketchbook sync compare [patterns] [--url <storybook>] \| --ingest <dir>` | Render pattern states from Storybook and compare digests; with --ingest, write docs/design-docs/parity.md. |
 
 Examples:
 
@@ -658,6 +662,21 @@ Examples:
 - `sketchbook sync stamp library button`
 - `sketchbook sync compare settings --url http://localhost:6006`
 - `sketchbook sync compare --ingest generated/design/compare`
+- `sketchbook sync pages`
+- `sketchbook sync brand`
+- `sketchbook sync guide`
+- `sketchbook sync foundations`
+- `sketchbook sync icons`
+- `sketchbook sync library`
+- `sketchbook sync describe`
+- `sketchbook sync verify-library`
+- `sketchbook sync layout`
+- `sketchbook sync theme-matrix`
+- `sketchbook sync components`
+- `sketchbook sync patterns`
+- `sketchbook sync stamp note button "label color"`
+- `sketchbook sync progress`
+- `sketchbook sync realize`
 
 ### docs
 
@@ -740,10 +759,10 @@ Changes files; supports `--dry-run`.
 
 | Subcommand | What it does |
 | --- | --- |
-| `sketchbook evidence red` | See `sketchbook help evidence`. |
-| `sketchbook evidence green` | See `sketchbook help evidence`. |
-| `sketchbook evidence stub` | See `sketchbook help evidence`. |
-| `sketchbook evidence ready` | See `sketchbook help evidence`. |
+| `sketchbook evidence red <component>` | Run the behavior spec against the approved plan and record the failing run as red (test-first). |
+| `sketchbook evidence green <component>` | Run the same behavior spec against the implementation and record the passing run as green. |
+| `sketchbook evidence stub <component>` | Run the spec with the element stubbed out and record which tests still pass without it. |
+| `sketchbook evidence ready <component>` | Run the done-gate checks (C1–C5, A1, R1, S1) and set the plan stage to ready when they pass. |
 
 Examples:
 

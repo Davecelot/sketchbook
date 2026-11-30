@@ -9,11 +9,19 @@ import type { Command } from '../types.mjs';
 const ACTIONS = ['list', 'check', 'explain', 'figma', 'practices'];
 const MARK = { canonical: ' ', alias: '~', extension: '+', unregistered: '!' };
 
+const SUBS: { name: string; summary: string; examples: string[] }[] = [
+  { name: 'list', summary: 'List every registered prop, event, and state name with its status.', examples: ['sketchbook api list', 'sketchbook api list button'] },
+  { name: 'check', summary: 'Report unregistered or unmapped names across every contract (exit 1 when found).', examples: ['sketchbook api check'] },
+  { name: 'explain', summary: 'Explain one prop, content, or state name and where contracts use it.', examples: ['sketchbook api explain selected'] },
+  { name: 'figma', summary: 'Show the axes and properties drawn for one component in the design file.', examples: ['sketchbook api figma button'] },
+  { name: 'practices', summary: 'Show the adopted Figma practices and why one option was adopted per aspect.', examples: ['sketchbook api practices density'] },
+];
+
 export default {
   name: 'api',
   group: 'components',
   summary: 'Look up component property, event, and state names in the shared API vocabulary.',
-  subcommands: ACTIONS,
+  subcommands: SUBS.map(({ name, summary, examples }) => ({ name, usage: `sketchbook api ${name}`, summary, mutates: false, risk: 'read' as const, examples })),
   args: [
     { name: 'action', required: false, description: 'list (default) | check | explain' },
     { name: 'name', required: false, description: 'list: a component; explain: a prop, content or state name; practices: an aspect' },

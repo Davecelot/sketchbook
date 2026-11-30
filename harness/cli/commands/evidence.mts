@@ -41,7 +41,12 @@ export default {
   summary: 'Record a component’s behavior spec failing (red) and passing (green) with the same test setup. Stub reports which tests pass without the element. Ready requires current green evidence and clean component checks. A test setup failure records nothing.',
   args: [{ name: 'step', required: true, description: 'red | green | stub | ready' }, { name: 'Component Name', required: true, variadic: true, description: 'Component whose contract names realizations.web.spec' }],
   options,
-  subcommands: ['red', 'green', 'stub', 'ready'],
+  subcommands: [
+    { name: 'red', usage: 'sketchbook evidence red <component>', summary: 'Run the behavior spec against the approved plan and record the failing run as red (test-first).', mutates: true, risk: 'write', examples: ['sketchbook evidence red banner'] },
+    { name: 'green', usage: 'sketchbook evidence green <component>', summary: 'Run the same behavior spec against the implementation and record the passing run as green.', mutates: true, risk: 'write', examples: ['sketchbook evidence green banner --json'] },
+    { name: 'stub', usage: 'sketchbook evidence stub <component>', summary: 'Run the spec with the element stubbed out and record which tests still pass without it.', mutates: true, risk: 'write', examples: ['sketchbook evidence stub switch'] },
+    { name: 'ready', usage: 'sketchbook evidence ready <component>', summary: 'Run the done-gate checks (C1–C5, A1, R1, S1) and set the plan stage to ready when they pass.', mutates: true, risk: 'write', examples: ['sketchbook evidence ready banner'] },
+  ],
   examples: ['sketchbook evidence red banner', 'sketchbook evidence green banner --json', 'sketchbook evidence stub switch', 'sketchbook evidence ready banner'],
   mutates: true,
   dryRun: true,
