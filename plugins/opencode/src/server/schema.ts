@@ -1,0 +1,73 @@
+import type { JsonSchema } from "effect";
+import type { ManifestCommand, ManifestOption, ManifestArg, ManifestSubcommand } from "../shared/manifest.js";
+
+export type ToolInputSchema = JsonSchema.JsonSchema;
+
+export function commandInputSchema(command: ManifestCommand): ToolInputSchema {
+  const properties: Record<string, ToolInputSchema> = {};
+  const required: string[] = [];
+
+  if (command.subcommands && command.subcommands.length > 0) {
+    properties.subcommand = {
+      type: "string",
+      enum: command.subcommands.map((s) => s.name),
+      description: `Subcommand for ${command.name}.`,
+    };
+    required.push("subcommand");
+  }
+
+  for (const arg of command.args) {
+    properties[arg.name] = argSchema(arg);
+    if (arg.required) required.push(arg.name);
+  }
+
+  for (const [name, option] of Object.entries(command.options)) {
+    properties[name] = optionSchema(option);
+  }
+
+  if (command.dryRun) {
+    properties.dryRun = {
+      type: "boolean",
+      description: "Preview changes without writing files.",
+    };
+  }
+
+  return {
+    type: "object",
+    properties,
+    required,
+    additionalProperties: false,
+    description: `${command.summary} Usage: ${command.usage}`,
+  };
+}
+
+function argSchema(arg: ManifestArg): ToolInputSchema {
+  if (arg.variadic) {
+    return {
+      type: "array",
+      items: { type: "string" },
+      description: arg.description,
+    };
+  }
+  return {
+    type: "string",
+    description: arg.description,
+  };
+}
+
+function optionSchema(option: ManifestOption): ToolInputSchema {
+  if (option.type === "boolean") {
+    return {
+      type: "boolean",
+      description: option.description,
+    };
+  }
+  const schema: ToolInputSchema = {
+    type: "string",
+    description: option.description,
+  };
+  if (option.value) {
+    schema.enum = [option.value];
+  }
+  return schema;
+}

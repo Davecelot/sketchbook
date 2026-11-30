@@ -15,6 +15,9 @@
     "url": "https://github.com/Davecelot/sketchbook/issues"
   },
   "homepage": "https://sketchbook-docs.vercel.app",
+  "workspaces": [
+    "plugins/opencode"
+  ],
   "engines": {
     "node": "^22.18 || >=24"
   },
@@ -29,7 +32,8 @@
     "./tokens.css": "./generated/css/tokens.css",
     "./fonts.css": "./generated/css/fonts.css",
     "./bundle": "./dist/sketchbook.js",
-    "./harness/*": "./harness/*"
+    "./harness/*": "./harness/*",
+    "./package.json": "./package.json"
   },
   "imports": {
     "#harness/*": "./harness/*"

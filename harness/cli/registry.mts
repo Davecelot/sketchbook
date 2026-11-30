@@ -30,9 +30,10 @@ import tokens from './commands/tokens.mjs';
 import generate from './commands/generate.mjs';
 import selftest from './commands/selftest.mjs';
 import propagate from './commands/propagate.mjs';
+import capabilities from './commands/capabilities.mjs';
 import type { Command, GroupId, SubcommandInfo } from './types.mjs';
 
-const ALL: Command[] = [init, harness, workspace, status, doctor, upgrade, propagate, generate, prefix, swap, add, approve, remove, list, kits, tokens, presets, brand, icons, api, auditCss, auditPage, auditDecisions, evidence, sync, docs, check, selftest, explain, help];
+const ALL: Command[] = [init, harness, workspace, status, doctor, upgrade, propagate, generate, prefix, swap, add, approve, remove, list, kits, tokens, presets, brand, icons, api, auditCss, auditPage, auditDecisions, evidence, sync, docs, check, selftest, explain, help, capabilities];
 export const GROUPS: Record<GroupId, string> = { project: 'Project', components: 'Components', tokens: 'Tokens', design: 'Design file', quality: 'Quality', meta: 'Help' };
 
 export const commands = (): Command[] => ALL;

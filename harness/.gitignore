@@ -101,6 +101,8 @@
 /cli/commands/audit-page.d.mts
 /cli/commands/brand.mjs
 /cli/commands/brand.d.mts
+/cli/commands/capabilities.mjs
+/cli/commands/capabilities.d.mts
 /cli/commands/check.mjs
 /cli/commands/check.d.mts
 /cli/commands/docs.mjs
@@ -297,6 +299,8 @@
 /test/bootstrap.test.d.mts
 /test/build.test.mjs
 /test/build.test.d.mts
+/test/capabilities.test.mjs
+/test/capabilities.test.d.mts
 /test/checks.test.mjs
 /test/checks.test.d.mts
 /test/claude-layer.test.mjs

@@ -831,3 +831,18 @@ Examples:
 
 - `sketchbook help`
 - `sketchbook help init`
+
+### capabilities
+
+List the engine version, automation protocol, and a structured manifest of every command.
+
+```
+sketchbook capabilities [--json]
+```
+
+Read-only.
+
+Examples:
+
+- `sketchbook capabilities`
+- `sketchbook capabilities --json`

@@ -1,0 +1,151 @@
+import { spawn } from "node:child_process";
+import { resolveEngine, type ResolvedEngine } from "./engine.js";
+import { parseEnvelope, type Envelope } from "../shared/envelope.js";
+
+export interface RunOptions {
+  root: string;
+  command: string;
+  subcommand?: string;
+  args?: string[];
+  options?: Record<string, string | boolean | undefined>;
+  dryRun?: boolean;
+  signal?: AbortSignal;
+  onLine?: (line: string, source: "stdout" | "stderr") => void;
+  timeoutMs?: number;
+  maxOutputBytes?: number;
+}
+
+export interface RunResult {
+  engine: ResolvedEngine;
+  envelope: Envelope;
+}
+
+export async function runSketchbook(options: RunOptions): Promise<RunResult> {
+  if (options.signal?.aborted) {
+    throw new Error(`sketchbook ${options.command} aborted before it could start`);
+  }
+  const engine = resolveEngine(options.root);
+  const argv = buildArgv(options.command, options.subcommand, options.args, options.options, options.dryRun);
+
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let stdout = "";
+    let stderr = "";
+    let outputBytes = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const finish = (fn: () => void): void => {
+      if (settled) return;
+      settled = true;
+      cleanupTimer();
+      options.signal?.removeEventListener("abort", abort);
+      fn();
+    };
+
+    const cleanupTimer = (): void => {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+    };
+
+    const child = spawn(process.execPath, [engine.path, ...argv], {
+      cwd: options.root,
+      shell: false,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+
+    const abort = () => {
+      cleanupTimer();
+      child.kill("SIGTERM");
+    };
+    options.signal?.addEventListener("abort", abort);
+
+    if (options.timeoutMs !== undefined) {
+      timer = setTimeout(() => {
+        abort();
+        finish(() =>
+          reject(
+            new Error(
+              `sketchbook ${options.command} timed out after ${options.timeoutMs}ms`,
+            ),
+          ),
+        );
+      }, options.timeoutMs);
+    }
+
+    const record = (text: string, source: "stdout" | "stderr"): void => {
+      if (options.maxOutputBytes !== undefined) {
+        outputBytes += Buffer.byteLength(text, "utf8");
+        if (outputBytes > options.maxOutputBytes) {
+          abort();
+          finish(() =>
+            reject(
+              new Error(
+                `sketchbook ${options.command} output exceeded ${options.maxOutputBytes} bytes`,
+              ),
+            ),
+          );
+          return;
+        }
+      }
+      if (source === "stdout") stdout += text;
+      else stderr += text;
+      for (const line of text.split("\n")) {
+        if (line) options.onLine?.(line, source);
+      }
+    };
+
+    child.stdout?.on("data", (chunk: Buffer) => record(chunk.toString("utf8"), "stdout"));
+    child.stderr?.on("data", (chunk: Buffer) => record(chunk.toString("utf8"), "stderr"));
+
+    child.on("error", (err: Error) => {
+      finish(() => reject(err));
+    });
+
+    child.on("close", (code: number | null) => {
+      // The CLI uses 0 for success, 1 for failure, and 2 for success with flags
+      // such as retained overrides. Treat 2 as a parseable success outcome.
+      finish(() => {
+        if (code !== 0 && code !== 2) {
+          reject(
+            new Error(
+              `sketchbook ${options.command} failed (${code ?? "killed"}): ${stderr || stdout}`,
+            ),
+          );
+          return;
+        }
+        try {
+          const envelope = parseEnvelope(stdout, options.command);
+          resolve({ engine, envelope });
+        } catch (err) {
+          reject(err);
+        }
+      });
+    });
+  });
+}
+
+function buildArgv(
+  command: string,
+  subcommand: string | undefined,
+  args: string[] = [],
+  options: Record<string, string | boolean | undefined> = {},
+  dryRun?: boolean,
+): string[] {
+  const argv = [command];
+  if (subcommand) argv.push(subcommand);
+  for (const [key, value] of Object.entries(options)) {
+    if (value === undefined) continue;
+    const flag = `--${key}`;
+    if (value === true) {
+      argv.push(flag);
+    } else if (value !== false) {
+      argv.push(flag, String(value));
+    }
+  }
+  argv.push(...args);
+  if (dryRun) argv.push("--dry-run");
+  argv.push("--json");
+  return argv;
+}

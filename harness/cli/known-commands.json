@@ -169,6 +169,9 @@
     },
     "help": {
       "summary": "Find a command or look up its usage, options, and examples."
+    },
+    "capabilities": {
+      "summary": "List the engine version, automation protocol, and a structured manifest of every command."
     }
   }
 }
