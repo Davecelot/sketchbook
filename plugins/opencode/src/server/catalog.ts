@@ -73,8 +73,11 @@ function nativeSubagent(id: string, brief: { name: string; description: string; 
   };
 }
 
-// OpenCode 2.4 agent editors expose list/get/update but no add; new plugin
-// subagents are appended to the list directly. Revisit if `add` appears upstream.
+// OpenCode 2.4's agent editor exposes list/get/default/update/remove but no
+// `add`, and `list()` returns a copy, so mutating it is silently dropped on a
+// real host. `update()` on a new id creates the agent.
 function pushAgent(editor: AgentEditor, agent: Agent.Info): void {
-  (editor.list() as unknown as Agent.Info[]).push(agent);
+  editor.update(agent.id as string, (created) => {
+    Object.assign(created, agent);
+  });
 }

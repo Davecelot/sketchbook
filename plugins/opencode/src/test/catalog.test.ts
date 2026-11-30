@@ -179,7 +179,19 @@ function makeContext(baseline: CatalogBaseline): { ctx: Plugin.Context; captured
     agent: {
       transform: async (callback: (editor: unknown) => void) => {
         const list: unknown[] = [];
-        callback({ list: () => list });
+        const byID = new Map<string, unknown>();
+        callback({
+          list: () => list,
+          update: (id: string, update: (agent: Record<string, unknown>) => void) => {
+            let agent = byID.get(id) as Record<string, unknown> | undefined;
+            if (!agent) {
+              agent = { id };
+              byID.set(id, agent);
+              list.push(agent);
+            }
+            update(agent);
+          },
+        });
         captured.agents.push(...list);
       },
     },
@@ -214,6 +226,28 @@ test("setupCatalogSurfaces registers every skill, command and subagent from the 
     assert.equal((agent as { mode: string }).mode, "subagent");
     assert.ok(((agent as { system: string }).system ?? "").trim().length > 0);
     assert.equal((agent as { hidden: boolean }).hidden, false);
+  }
+});
+
+test("agents register through update(), even when list() returns a copy", async () => {
+  // A real OpenCode 2.4 host returns a copy from list(); mutating it is a
+  // silent no-op. Regression test for the pushAgent bug found on-host.
+  const { ctx, captured } = makeContext(CATALOG_BASELINE);
+  (ctx.agent as { transform: unknown }).transform = async (callback: (editor: unknown) => void) => {
+    callback({
+      list: () => [{ id: "build" }, { id: "explore" }], // fresh copies every call
+      update: (id: string, update: (agent: { id: string }) => void) => {
+        const agent = { id } as { id: string; [key: string]: unknown };
+        update(agent);
+        captured.agents.push(agent);
+      },
+    });
+  };
+  await setupCatalogSurfaces(ctx, CATALOG_BASELINE);
+  const expectedBriefs = CATALOG_BASELINE.skills.flatMap((skill) => skill.briefs);
+  assert.equal(captured.agents.length, expectedBriefs.length);
+  for (const agent of captured.agents) {
+    assert.equal((agent as { mode: string }).mode, "subagent");
   }
 });
 
