@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
 import { resolveEngine } from "./engine.js";
 import { runSketchbook } from "./runner.js";
 import { parseEnvelope } from "../shared/envelope.js";
@@ -97,7 +98,11 @@ export interface OperationResult {
   engine: ReturnType<typeof resolveEngine>;
   envelope: ReturnType<typeof parseEnvelope>;
   command: ManifestCommand;
+  dryRun: boolean;
 }
+
+// One write at a time per resolved project location. Read operations stay concurrent.
+const mutationQueues = new Map<string, Promise<unknown>>();
 
 /**
  * Runs one validated Sketchbook operation.
@@ -107,7 +112,15 @@ export interface OperationResult {
  */
 export async function executeOperation(input: OperationInput): Promise<OperationResult> {
   const command = findCommand(input.manifest, input.command, input.subcommand);
-  const permissionInput = { subcommand: input.subcommand, dryRun: input.dryRun === true };
+  if (input.dryRun === true && !command.dryRun) {
+    throw new OperationError(
+      command.name,
+      `sketchbook ${command.name} does not support --dry-run.`,
+    );
+  }
+  // Mutating operations preview by default so a missing apply flag cannot write.
+  const dryRun = command.dryRun ? (input.dryRun ?? true) : false;
+  const permissionInput = { subcommand: input.subcommand, dryRun };
 
   if (input.permission && input.sessionID) {
     await assertPermission(
@@ -117,16 +130,30 @@ export async function executeOperation(input: OperationInput): Promise<Operation
     );
   }
 
-  const { engine, envelope } = await runSketchbook({
-    root: input.root,
-    command: command.name,
-    subcommand: input.subcommand,
-    args: input.args,
-    options: input.options,
-    dryRun: input.dryRun,
-    signal: input.signal,
-    onLine: input.onLine,
-  });
+  const run = async (): Promise<OperationResult> => {
+    const { engine, envelope } = await runSketchbook({
+      root: input.root,
+      command: command.name,
+      subcommand: input.subcommand,
+      args: input.args,
+      options: input.options,
+      dryRun,
+      signal: input.signal,
+      onLine: input.onLine,
+    });
+    return { engine, envelope, command, dryRun };
+  };
 
-  return { engine, envelope, command };
+  if (!command.mutates) return run();
+
+  const key = resolve(input.root);
+  const previous = mutationQueues.get(key) ?? Promise.resolve();
+  const current = previous.catch(() => {}).then(run);
+  mutationQueues.set(
+    key,
+    current.finally(() => {
+      if (mutationQueues.get(key) === current) mutationQueues.delete(key);
+    }),
+  );
+  return current;
 }

@@ -64,7 +64,9 @@ function registerCommandTool(
     execute: async (input: unknown, context: ToolContext) => {
       const params = input as Record<string, unknown>;
       const subcommand = typeof params.subcommand === "string" ? params.subcommand : undefined;
-      const dryRun = params.dryRun === true;
+      // Let the operation service choose the safe preview default; only an explicit
+      // false from the caller means "apply".
+      const dryRun = typeof params.dryRun === "boolean" ? params.dryRun : undefined;
       const engineInfo = resolveEngine(root);
       const { args, options } = splitInput(params, command);
 
