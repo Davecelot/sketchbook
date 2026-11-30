@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { resolveEngine } from "./engine.js";
@@ -8,6 +9,7 @@ import {
   type CapabilitiesManifest,
   type ManifestCommand,
 } from "../shared/manifest.js";
+import type { Envelope } from "../shared/envelope.js";
 import { assertPermission, commandPermissions } from "./permissions.js";
 import type { Plugin } from "@opencode/plugin";
 
@@ -17,6 +19,13 @@ export class OperationError extends Error {
     readonly command: string,
     message: string,
   ) {
+    super(message);
+  }
+}
+
+export class StalePreviewError extends Error {
+  readonly code = "SKETCHBOOK_STALE_PREVIEW";
+  constructor(message: string) {
     super(message);
   }
 }
@@ -215,4 +224,212 @@ export async function executeOperation(input: OperationInput): Promise<Operation
     }),
   );
   return current;
+}
+
+export interface OperationIdentity {
+  root: string;
+  engine: { path: string; version: string };
+  command: string;
+  subcommand?: string;
+  args: string[];
+  options: Record<string, string | boolean>;
+  dryRun: boolean;
+}
+
+export type PreviewStatus = "pending" | "applied" | "stale";
+
+export interface PreviewRecord {
+  readonly id: string;
+  readonly createdAt: string;
+  status: PreviewStatus;
+  readonly identity: OperationIdentity;
+  readonly fingerprint: string;
+  readonly plan: Envelope;
+  readonly manifest?: CapabilitiesManifest;
+  lock?: Promise<unknown>;
+}
+
+const stableValue = (value: unknown): unknown => {
+  if (value === undefined) return null;
+  if (Array.isArray(value)) return value.map(stableValue);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, item]) => item !== undefined)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, item]) => [key, stableValue(item)]),
+    );
+  }
+  return value;
+};
+
+export function stableStringify(value: unknown): string {
+  return JSON.stringify(stableValue(value));
+}
+
+export function operationIdentity(
+  input: Pick<OperationInput, "root" | "command" | "subcommand" | "args" | "options">,
+  engine: ReturnType<typeof resolveEngine>,
+  dryRun: boolean,
+): OperationIdentity {
+  return {
+    root: resolve(input.root),
+    engine: { path: engine.path, version: engine.version },
+    command: input.command,
+    ...(input.subcommand ? { subcommand: input.subcommand } : {}),
+    args: [...(input.args ?? [])],
+    options: Object.fromEntries(
+      Object.entries(input.options ?? {})
+        .filter(([, value]) => value !== undefined)
+        .sort(([a], [b]) => a.localeCompare(b)),
+    ) as Record<string, string | boolean>,
+    dryRun,
+  };
+}
+
+export function fingerprintOperation(
+  identity: OperationIdentity,
+  plan: Envelope,
+): string {
+  const canonical = stableStringify({
+    identity,
+    plan: {
+      changed: plan.changed,
+      warnings: plan.warnings,
+      errors: plan.errors,
+      next: plan.next,
+      data: plan.data,
+    },
+  });
+  return createHash("sha256").update(canonical).digest("hex");
+}
+
+// A bounded preview cache shared by all surfaces. Entries are isolated by
+// operation ID and validated against the stored location before use.
+const previewStore = new Map<string, PreviewRecord>();
+const PREVIEW_STORE_LIMIT = 64;
+
+function rememberPreview(record: PreviewRecord): void {
+  if (previewStore.size >= PREVIEW_STORE_LIMIT) {
+    const oldest = previewStore.keys().next().value;
+    if (oldest) previewStore.delete(oldest);
+  }
+  previewStore.set(record.id, record);
+}
+
+export type PreviewInput = Omit<OperationInput, "dryRun">;
+
+export async function previewOperation(input: PreviewInput): Promise<PreviewRecord> {
+  const result = await executeOperation({ ...input, dryRun: true });
+  const identity = operationIdentity(input, result.engine, true);
+  const fingerprint = fingerprintOperation(identity, result.envelope);
+  const record: PreviewRecord = {
+    id: randomUUID(),
+    createdAt: new Date().toISOString(),
+    status: "pending",
+    identity,
+    fingerprint,
+    plan: result.envelope,
+    ...(input.manifest ? { manifest: input.manifest } : {}),
+  };
+  rememberPreview(record);
+  return record;
+}
+
+export interface ApplyPreviewInput {
+  operationID: string;
+  root: string;
+  permission?: Plugin.Context["permission"];
+  sessionID?: string;
+  signal?: AbortSignal;
+  onLine?: (line: string, source: "stdout" | "stderr") => void;
+  timeoutMs?: number;
+  maxOutputBytes?: number;
+}
+
+export async function applyPreview(input: ApplyPreviewInput): Promise<OperationResult> {
+  const record = previewStore.get(input.operationID);
+  if (!record) {
+    throw new StalePreviewError(`Unknown Sketchbook preview ${input.operationID}.`);
+  }
+  if (resolve(input.root) !== record.identity.root) {
+    throw new StalePreviewError(
+      `Sketchbook preview ${input.operationID} belongs to ${record.identity.root}.`,
+    );
+  }
+
+  const run = async (): Promise<OperationResult> => {
+    if (record.status === "applied") {
+      throw new StalePreviewError(`Sketchbook preview ${record.id} was already applied.`);
+    }
+    if (record.status === "stale") {
+      throw new StalePreviewError(`Sketchbook preview ${record.id} is stale.`);
+    }
+
+    const engine = resolveEngine(record.identity.root);
+    if (
+      engine.path !== record.identity.engine.path
+      || engine.version !== record.identity.engine.version
+    ) {
+      record.status = "stale";
+      throw new StalePreviewError(
+        `Sketchbook preview ${record.id} was made with ${record.identity.engine.version}; the active engine is ${engine.version}.`,
+      );
+    }
+
+    // Re-run the same operation as a preview. If the current plan differs, the
+    // stored preview is stale and no apply is attempted.
+    const current = await executeOperation({
+      root: record.identity.root,
+      manifest: record.manifest,
+      command: record.identity.command,
+      subcommand: record.identity.subcommand,
+      args: record.identity.args,
+      options: record.identity.options,
+      dryRun: true,
+      permission: input.permission,
+      sessionID: input.sessionID,
+      signal: input.signal,
+      onLine: input.onLine,
+      timeoutMs: input.timeoutMs,
+      maxOutputBytes: input.maxOutputBytes,
+    });
+    const currentFingerprint = fingerprintOperation(
+      record.identity,
+      current.envelope,
+    );
+    if (currentFingerprint !== record.fingerprint) {
+      record.status = "stale";
+      throw new StalePreviewError(
+        `Sketchbook preview ${record.id} is stale: the project or command result changed since it was made.`,
+      );
+    }
+
+    const applied = await executeOperation({
+      root: record.identity.root,
+      manifest: record.manifest,
+      command: record.identity.command,
+      subcommand: record.identity.subcommand,
+      args: record.identity.args,
+      options: record.identity.options,
+      dryRun: false,
+      permission: input.permission,
+      sessionID: input.sessionID,
+      signal: input.signal,
+      onLine: input.onLine,
+      timeoutMs: input.timeoutMs,
+      maxOutputBytes: input.maxOutputBytes,
+    });
+    record.status = "applied";
+    return applied;
+  };
+
+  const previous = record.lock ?? Promise.resolve();
+  const current = previous.catch(() => {}).then(run);
+  record.lock = current;
+  return current;
+}
+
+export function getPreview(operationID: string): PreviewRecord | undefined {
+  return previewStore.get(operationID);
 }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { writeFile } from "node:fs/promises";
-import { executeOperation, findCommand, loadCapabilities, splitInput, OperationError } from "../server/operations.js";
+import { executeOperation, findCommand, loadCapabilities, splitInput, previewOperation, applyPreview, getPreview, OperationError, StalePreviewError } from "../server/operations.js";
 import type { CapabilitiesManifest, ManifestCommand } from "../shared/manifest.js";
 import { makeEngineProject } from "./fixtures.js";
 
@@ -38,6 +38,33 @@ process.stdout.write(
     ok: true,
     command,
     changed: [],
+    warnings: [],
+    errors: [],
+    next: null,
+    data: rest,
+  }),
+);
+`,
+  );
+  return dir;
+};
+
+const stateProject = async () => {
+  const dir = await makeEngineProject("sketchbook-plugin-preview-");
+  await writeFile(join(dir, "plan.txt"), "plan-a\n");
+  await writeFile(
+    join(dir, "node_modules/@usesketchbook/cli/harness/cli.mjs"),
+    `#!/usr/bin/env node
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+const [, , command, ...rest] = process.argv;
+const plan = readFileSync(join(process.cwd(), "plan.txt"), "utf8").trim();
+if (!rest.includes("--dry-run")) writeFileSync(join(process.cwd(), "applied"), plan);
+process.stdout.write(
+  JSON.stringify({
+    ok: true,
+    command,
+    changed: [plan],
     warnings: [],
     errors: [],
     next: null,
@@ -148,6 +175,119 @@ test("executeOperation rejects previews for commands without dry-run support", a
         command: "hard",
         args: ["target"],
         dryRun: true,
+      }),
+      OperationError,
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("previews have deterministic fingerprints and unique operation IDs", async () => {
+  const dir = await echoProject();
+  try {
+    const first = await previewOperation({
+      root: dir,
+      manifest: manifest([command({ dryRun: true })]),
+      command: "mutate",
+      args: ["target"],
+      options: { yes: true },
+    });
+    const second = await previewOperation({
+      root: dir,
+      manifest: manifest([command({ dryRun: true })]),
+      command: "mutate",
+      args: ["target"],
+      options: { yes: true },
+    });
+    assert.notEqual(first.id, second.id);
+    assert.equal(first.fingerprint, second.fingerprint);
+    assert.equal(first.status, "pending");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("applyPreview applies the current plan once", async () => {
+  const dir = await stateProject();
+  try {
+    const preview = await previewOperation({
+      root: dir,
+      manifest: manifest([command({ dryRun: true })]),
+      command: "mutate",
+      args: ["target"],
+    });
+    assert.equal(preview.status, "pending");
+
+    const applied = await applyPreview({ operationID: preview.id, root: dir });
+    assert.equal(applied.dryRun, false);
+    assert.equal(applied.envelope.changed[0], "plan-a");
+    assert.equal(preview.status, "applied");
+
+    await assert.rejects(
+      applyPreview({ operationID: preview.id, root: dir }),
+      StalePreviewError,
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("applyPreview rejects stale plans without applying", async () => {
+  const dir = await stateProject();
+  try {
+    const preview = await previewOperation({
+      root: dir,
+      manifest: manifest([command({ dryRun: true })]),
+      command: "mutate",
+      args: ["target"],
+    });
+    await writeFile(join(dir, "plan.txt"), "plan-b\n");
+
+    await assert.rejects(
+      applyPreview({ operationID: preview.id, root: dir }),
+      StalePreviewError,
+    );
+    assert.equal(preview.status, "stale");
+    assert.equal(getPreview(preview.id)?.status, "stale");
+
+    const exists = await (await import("node:fs/promises")).access(join(dir, "applied")).then(() => true, () => false);
+    assert.equal(exists, false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("applyPreview rejects a preview from another location", async () => {
+  const first = await stateProject();
+  const second = await echoProject();
+  try {
+    const preview = await previewOperation({
+      root: first,
+      manifest: manifest([command({ dryRun: true })]),
+      command: "mutate",
+      args: ["target"],
+    });
+    await assert.rejects(
+      applyPreview({ operationID: preview.id, root: second }),
+      StalePreviewError,
+    );
+    assert.equal(preview.status, "pending");
+  } finally {
+    await rm(first, { recursive: true, force: true });
+    await rm(second, { recursive: true, force: true });
+  }
+});
+
+test("previewOperation requires dry-run support", async () => {
+  const dir = await echoProject();
+  try {
+    await assert.rejects(
+      previewOperation({
+        root: dir,
+        manifest: manifest([command({ name: "hard", dryRun: false })]),
+        command: "hard",
+        args: ["target"],
       }),
       OperationError,
     );
