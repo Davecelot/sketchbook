@@ -39,6 +39,8 @@
     "build": "tsc -p tsconfig.json",
     "test": "node --test dist/test/*.test.js",
     "generate:baseline": "node scripts/generate-baseline-manifest.mjs",
+    "generate:catalog": "node scripts/generate-catalog-baseline.mjs",
+    "sync": "npm run generate:baseline && npm run generate:catalog",
     "prepack": "npm run build"
   },
   "dependencies": {
