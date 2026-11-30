@@ -4,6 +4,7 @@ import type { ToolEditor, ToolContext } from "@opencode/plugin/promise/tool";
 import { commandInputSchema } from "./schema.js";
 import { executeOperation, loadCapabilities, splitInput } from "./operations.js";
 import { resolveEngine } from "./engine.js";
+import { BASELINE_MANIFEST } from "../generated/baseline-manifest.js";
 import type { ManifestCommand } from "../shared/manifest.js";
 
 const NAMESPACE = "sketchbook";
@@ -11,12 +12,15 @@ const NAMESPACE = "sketchbook";
 export async function setupTools(ctx: Plugin.Context): Promise<void> {
   const root = ctx.location.directory;
   const permission = ctx.permission;
-  const manifest = loadCapabilities(root);
+  // Registration uses the bundled baseline so plugin setup never executes a
+  // project-local engine. Operations and explicit capabilities requests still
+  // load and validate the active engine lazily.
+  const manifest = BASELINE_MANIFEST;
 
   await ctx.tool.transform((editor) => {
     editor.namespace({
       name: NAMESPACE,
-      description: `Sketchbook design-system operations (${manifest.engine.name}@${manifest.engine.version}, protocol ${manifest.protocolVersion}).`,
+      description: `Sketchbook design-system operations (baseline protocol ${manifest.protocolVersion}).`,
     });
 
     for (const command of manifest.commands) {
@@ -38,6 +42,7 @@ export async function setupTools(ctx: Plugin.Context): Promise<void> {
       } satisfies Tool.ValueSchema,
       options: { namespace: NAMESPACE, codemode: true },
       execute: async () => {
+        const manifest = loadCapabilities(root);
         return {
           content: JSON.stringify(manifest, null, 2),
           metadata: { engine: manifest.engine },
