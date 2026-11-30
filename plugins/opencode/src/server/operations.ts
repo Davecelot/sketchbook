@@ -28,17 +28,30 @@ const CAPABILITY_CACHE_LIMIT = 32;
 
 export interface LoadCapabilitiesOptions {
   refresh?: boolean;
+  permission?: Plugin.Context["permission"];
+  sessionID?: string;
 }
 
-export function loadCapabilities(
+export async function loadCapabilities(
   root: string,
-  { refresh = false }: LoadCapabilitiesOptions = {},
-): CapabilitiesManifest {
+  { refresh = false, permission, sessionID }: LoadCapabilitiesOptions = {},
+): Promise<CapabilitiesManifest> {
   const engine = resolveEngine(root);
   const key = `${resolve(root)}\u0000${engine.path}\u0000${engine.version}`;
   if (!refresh) {
     const cached = capabilityCache.get(key);
     if (cached) return cached;
+  }
+
+  // Loading capabilities executes the project-local engine, so it needs explicit
+  // engine trust. The bundled fallback is the plugin's own reviewed dependency.
+  if (engine.source === "project" && permission && sessionID) {
+    await permission.assert({
+      sessionID: sessionID as never,
+      action: "sketchbook.engine",
+      resources: [engine.path],
+      metadata: { root, version: engine.version },
+    });
   }
 
   const result = spawnSync(
@@ -107,7 +120,7 @@ export function splitInput(
 
 export interface OperationInput {
   root: string;
-  manifest: CapabilitiesManifest;
+  manifest?: CapabilitiesManifest;
   command: string;
   subcommand?: string;
   args?: string[];
@@ -141,7 +154,21 @@ const DEFAULT_MAX_OUTPUT_BYTES = 4 * 1024 * 1024;
  * tools, RPC, TUI, and Desktop without re-executing the engine for registration.
  */
 export async function executeOperation(input: OperationInput): Promise<OperationResult> {
-  const command = findCommand(input.manifest, input.command, input.subcommand);
+  const engine = resolveEngine(input.root);
+  if (engine.source === "project" && input.permission && input.sessionID) {
+    await input.permission.assert({
+      sessionID: input.sessionID as never,
+      action: "sketchbook.engine",
+      resources: [engine.path],
+      metadata: { root: input.root, version: engine.version },
+    });
+  }
+
+  const manifest = input.manifest ?? await loadCapabilities(input.root, {
+    permission: input.permission,
+    sessionID: input.sessionID,
+  });
+  const command = findCommand(manifest, input.command, input.subcommand);
   if (input.dryRun === true && !command.dryRun) {
     throw new OperationError(
       command.name,

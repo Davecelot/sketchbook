@@ -52,10 +52,10 @@ process.stdout.write(
 test("loadCapabilities caches by location and refreshes on request", async () => {
   const dir = await makeEngineProject("sketchbook-plugin-capabilities-");
   try {
-    const first = loadCapabilities(dir);
-    const second = loadCapabilities(dir);
+    const first = await loadCapabilities(dir);
+    const second = await loadCapabilities(dir);
     assert.equal(first, second);
-    const refreshed = loadCapabilities(dir, { refresh: true });
+    const refreshed = await loadCapabilities(dir, { refresh: true });
     assert.notEqual(first, refreshed);
     assert.equal(first.protocolVersion, refreshed.protocolVersion);
   } finally {
@@ -76,6 +76,33 @@ test("splitInput separates manifest args from options", () => {
   const { args, options } = splitInput({ target: ["one", "two"], yes: true, unknown: "ignored" }, spec);
   assert.deepEqual(args, ["one", "two"]);
   assert.deepEqual(options, { yes: true });
+});
+
+test("executeOperation requires engine trust for project-local engines", async () => {
+  const dir = await echoProject();
+  try {
+    const asserted: Array<{ action: string; resources: string[] }> = [];
+    const permission = {
+      assert: async (input: { action: string; resources: string[] }) => {
+        asserted.push(input);
+      },
+    } as unknown as Parameters<typeof executeOperation>[0]["permission"];
+
+    const result = await executeOperation({
+      root: dir,
+      manifest: manifest([command({ mutates: false, risk: "read" })]),
+      command: "mutate",
+      args: ["target"],
+      permission,
+      sessionID: "session",
+    });
+
+    assert.equal(result.envelope.ok, true);
+    assert.ok(asserted.some((check) => check.action === "sketchbook.engine"));
+    assert.ok(asserted.some((check) => check.action === "sketchbook.run"));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test("executeOperation previews supported mutations by default", async () => {

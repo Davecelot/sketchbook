@@ -44,8 +44,11 @@ export async function setupTools(ctx: Plugin.Context): Promise<void> {
         additionalProperties: false,
       } satisfies Tool.ValueSchema,
       options: { namespace: NAMESPACE, codemode: true },
-      execute: async () => {
-        const manifest = loadCapabilities(root);
+      execute: async (input: unknown, context: ToolContext) => {
+        const manifest = await loadCapabilities(root, {
+          permission,
+          sessionID: context.sessionID,
+        });
         return {
           content: JSON.stringify(manifest, null, 2),
           metadata: { engine: manifest.engine },
@@ -80,7 +83,6 @@ function registerCommandTool(
 
       const { envelope, engine } = await executeOperation({
         root,
-        manifest: loadCapabilities(root),
         command: command.name,
         subcommand,
         args,
