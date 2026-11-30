@@ -17,6 +17,21 @@ const releaseApi = `https://api.github.com/repos${repo.pathname}/releases`;
 const destination = 'apps/docs/content/changelog/index.md';
 const pageSize = 100;
 const versionTag = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
+// Plugin releases use a prefixed tag so they can never collide with the CLI's
+// own v0.1.x history; the npm link targets the plugin package.
+export const pluginPackage = '@usesketchbook/opencode-plugin';
+export const pluginVersionTag = new RegExp(`^opencode-plugin-v(\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)$`);
+
+/** Maps a release tag to its package and npm version, or null when it is not a release tag. */
+export function parseReleaseTag(
+  tag: string,
+): { plugin: boolean; version: string } | null {
+  const plugin = tag.match(pluginVersionTag);
+  if (plugin?.[1]) return { plugin: true, version: plugin[1] };
+  const cli = tag.match(versionTag);
+  if (cli?.[1]) return { plugin: false, version: cli[1] };
+  return null;
+}
 
 async function getJson<T>(url: string, accept: string): Promise<T> {
   const response = await fetch(url, { headers: { accept }, signal: AbortSignal.timeout(15_000) });
@@ -26,6 +41,10 @@ async function getJson<T>(url: string, accept: string): Promise<T> {
 
 const { versions } = await getJson<{ versions: Record<string, unknown> }>(
   `https://registry.npmjs.org/${encodeURIComponent(name)}`,
+  'application/vnd.npm.install-v1+json'
+);
+const { versions: pluginVersions } = await getJson<{ versions: Record<string, unknown> }>(
+  `https://registry.npmjs.org/${encodeURIComponent(pluginPackage)}`,
   'application/vnd.npm.install-v1+json'
 );
 const releases: Release[] = [];
@@ -40,16 +59,17 @@ const entries = releases
   .filter((release): release is Release & { published_at: string } => !release.draft && !!release.published_at)
   .sort((a, b) => b.published_at.localeCompare(a.published_at) || b.tag_name.localeCompare(a.tag_name))
   .flatMap(({ tag_name: tag, body, published_at: published, prerelease }) => {
-    const version = tag.match(versionTag)?.[1];
-    if (!version || !Object.hasOwn(versions, version)) {
+    const release = parseReleaseTag(tag);
+    if (!release || !Object.hasOwn(release.plugin ? pluginVersions : versions, release.version)) {
       console.warn(`Skipping ${tag}: no matching public npm version.`);
       return [];
     }
+    const { plugin: isPlugin, version } = release;
     const tagPath = encodeURIComponent(tag);
     const links = [
       `[GitHub release ${tag}](${repo}/releases/tag/${tagPath})`,
       `[Tagged source ${tag}](${repo}/tree/${tagPath})`,
-      `[npm package ${version}](https://www.npmjs.com/package/${name}/v/${encodeURIComponent(version)})`
+      `[npm package ${version}](https://www.npmjs.com/package/${isPlugin ? pluginPackage : name}/v/${encodeURIComponent(version)})`
     ];
     const notes = body?.replace(/\r\n?/g, '\n').trim();
     return [`## ${tag}\n\n${date.format(new Date(published))}${prerelease ? ' · Prerelease' : ''}\n\n${links.join(' · ')}${notes ? `\n\n${notes}` : ''}`];

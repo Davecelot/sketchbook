@@ -301,6 +301,8 @@
 /test/build.test.d.mts
 /test/capabilities.test.mjs
 /test/capabilities.test.d.mts
+/test/changelog-sync.test.mjs
+/test/changelog-sync.test.d.mts
 /test/checks.test.mjs
 /test/checks.test.d.mts
 /test/claude-layer.test.mjs
