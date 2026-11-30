@@ -5,7 +5,7 @@ import { commands, GROUPS, subcommandsOf } from '../registry.mjs';
 import { usage, GLOBAL_OPTIONS } from '../run.mjs';
 import { readJson } from '../../lib/files.mjs';
 import { presentation } from '../presentation.mjs';
-import type { Command, CommandContext, CommandOption } from '../types.mjs';
+import type { Command, CommandContext, CommandOption, CommandRisk } from '../types.mjs';
 
 export const AUTOMATION_PROTOCOL_VERSION = '1.0.0';
 export const ENVELOPE_VERSION = 1;
@@ -29,6 +29,7 @@ export interface ManifestSubcommand {
   usage: string;
   summary: string;
   mutates: boolean;
+  risk: CommandRisk;
   examples: string[];
 }
 
@@ -41,6 +42,7 @@ export interface ManifestCommand {
   options: Record<string, ManifestOption>;
   examples: string[];
   mutates: boolean;
+  risk: CommandRisk;
   dryRun?: boolean;
   interactiveOnly?: boolean;
   project?: boolean;
@@ -62,6 +64,10 @@ const describeOption = (o: CommandOption): ManifestOption => ({
   ...(o.short ? { short: o.short } : {}),
 });
 
+// Commands may declare a more precise risk. Until they do, use the conservative
+// mutation-based default so adapters never have to guess.
+const riskOf = (mutates: boolean, risk?: CommandRisk): CommandRisk => risk ?? (mutates ? 'write' : 'read');
+
 const describeCommand = (c: Command): ManifestCommand => {
   const base: ManifestCommand = {
     name: c.name,
@@ -72,12 +78,23 @@ const describeCommand = (c: Command): ManifestCommand => {
     options: Object.fromEntries(Object.entries(c.options).map(([k, o]) => [k, describeOption(o)])),
     examples: c.examples,
     mutates: c.mutates,
+    risk: riskOf(c.mutates, c.risk),
     ...(c.dryRun ? { dryRun: true } : {}),
     ...(c.interactiveOnly ? { interactiveOnly: true } : {}),
     ...(c.project === false ? { project: false } : {}),
   };
   if (!c.subcommands) return base;
-  return { ...base, subcommands: subcommandsOf(c).map((s) => ({ name: s.name, usage: s.usage, summary: s.summary, mutates: s.mutates, examples: s.examples })) };
+  return {
+    ...base,
+    subcommands: subcommandsOf(c).map((s) => ({
+      name: s.name,
+      usage: s.usage,
+      summary: s.summary,
+      mutates: s.mutates,
+      risk: riskOf(s.mutates, s.risk),
+      examples: s.examples,
+    })),
+  };
 };
 
 export default {

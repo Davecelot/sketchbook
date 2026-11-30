@@ -2,6 +2,10 @@ import type { ReportOverride } from '../checks/types.mjs';
 
 export type GroupId = 'project' | 'components' | 'tokens' | 'design' | 'quality' | 'meta';
 
+// How much trust an operation needs, independent of the client invoking it.
+// Commands can override the conservative default derived from `mutates`.
+export type CommandRisk = 'read' | 'write' | 'delete' | 'external-write' | 'install' | 'upgrade' | 'privileged';
+
 export interface CommandArg {
   name: string;
   required: boolean;
@@ -28,6 +32,7 @@ export interface SubcommandInfo {
   usage: string;
   summary: string;
   mutates: boolean;
+  risk?: CommandRisk;
   examples: string[];
 }
 
@@ -96,6 +101,7 @@ export interface Command<S extends OptionSpecs = OptionSpecs> {
   options: S;
   examples: string[];
   mutates: boolean;
+  risk?: CommandRisk;
   dryRun?: boolean;
   interactiveOnly?: boolean;
   // false: runs outside a project; every other command needs harness.config.json.

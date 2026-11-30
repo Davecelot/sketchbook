@@ -51,6 +51,10 @@ test('capabilities returns a versioned manifest with every registered command', 
     assert.ok(typeof c.options === 'object');
     assert.ok(Array.isArray(c.examples));
     assert.equal(typeof c.mutates, 'boolean');
+    assert.ok(
+      ['read', 'write', 'delete', 'external-write', 'install', 'upgrade', 'privileged'].includes(c.risk),
+      `${c.name} has an unknown risk ${c.risk}`,
+    );
     if (c.subcommands) {
       assert.ok(Array.isArray(c.subcommands));
       for (const s of c.subcommands) {
@@ -58,6 +62,10 @@ test('capabilities returns a versioned manifest with every registered command', 
         assert.ok(s.usage);
         assert.ok(s.summary);
         assert.equal(typeof s.mutates, 'boolean');
+        assert.ok(
+          ['read', 'write', 'delete', 'external-write', 'install', 'upgrade', 'privileged'].includes(s.risk),
+          `${c.name} ${s.name} has an unknown risk ${s.risk}`,
+        );
       }
     }
   }

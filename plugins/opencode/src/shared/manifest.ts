@@ -21,6 +21,7 @@ export interface ManifestSubcommand {
   usage: string;
   summary: string;
   mutates: boolean;
+  risk?: ManifestCommand["risk"];
   examples: string[];
 }
 
@@ -33,6 +34,7 @@ export interface ManifestCommand {
   options: Record<string, ManifestOption>;
   examples: string[];
   mutates: boolean;
+  risk?: "read" | "write" | "delete" | "external-write" | "install" | "upgrade" | "privileged";
   dryRun?: boolean;
   interactiveOnly?: boolean;
   project?: boolean;
