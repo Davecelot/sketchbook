@@ -53,11 +53,26 @@ export async function runSketchbook(options: RunOptions): Promise<RunResult> {
       cwd: options.root,
       shell: false,
       stdio: ["ignore", "pipe", "pipe"],
+      // On POSIX this gives the CLI its own process group so cancellation can
+      // stop descendants such as check subprocesses.
+      detached: process.platform !== "win32",
     });
+
+    const killTree = (): void => {
+      if (child.pid && process.platform !== "win32") {
+        try {
+          process.kill(-child.pid, "SIGTERM");
+          return;
+        } catch {
+          // Fall through to the direct-child kill.
+        }
+      }
+      child.kill("SIGTERM");
+    };
 
     const abort = () => {
       cleanupTimer();
-      child.kill("SIGTERM");
+      killTree();
     };
     options.signal?.addEventListener("abort", abort);
 

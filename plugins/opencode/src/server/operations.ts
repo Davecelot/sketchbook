@@ -115,6 +115,8 @@ export interface OperationInput {
   dryRun?: boolean;
   signal?: AbortSignal;
   onLine?: (line: string, source: "stdout" | "stderr") => void;
+  timeoutMs?: number;
+  maxOutputBytes?: number;
   permission?: Plugin.Context["permission"];
   sessionID?: string;
 }
@@ -128,6 +130,9 @@ export interface OperationResult {
 
 // One write at a time per resolved project location. Read operations stay concurrent.
 const mutationQueues = new Map<string, Promise<unknown>>();
+
+const DEFAULT_OPERATION_TIMEOUT_MS = 300_000;
+const DEFAULT_MAX_OUTPUT_BYTES = 4 * 1024 * 1024;
 
 /**
  * Runs one validated Sketchbook operation.
@@ -165,6 +170,8 @@ export async function executeOperation(input: OperationInput): Promise<Operation
       dryRun,
       signal: input.signal,
       onLine: input.onLine,
+      timeoutMs: input.timeoutMs ?? DEFAULT_OPERATION_TIMEOUT_MS,
+      maxOutputBytes: input.maxOutputBytes ?? DEFAULT_MAX_OUTPUT_BYTES,
     });
     return { engine, envelope, command, dryRun };
   };
