@@ -1,5 +1,4 @@
 import { createHash, randomUUID } from "node:crypto";
-import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { resolveEngine } from "./engine.js";
 import { runSketchbook } from "./runner.js";
@@ -23,6 +22,18 @@ export class OperationError extends Error {
   }
 }
 
+/**
+ * Fail-closed guard: a mutating command (or a project-local engine, which
+ * needs engine trust) cannot run without a host permission context. The code
+ * matches the RPC permission surface so classification stays structural.
+ */
+export class PermissionRequiredError extends Error {
+  readonly code = "SKETCHBOOK_PERMISSION_DENIED";
+  constructor(message: string) {
+    super(message);
+  }
+}
+
 export class StalePreviewError extends Error {
   readonly code = "SKETCHBOOK_STALE_PREVIEW";
   constructor(message: string) {
@@ -35,15 +46,20 @@ export class StalePreviewError extends Error {
 const capabilityCache = new Map<string, CapabilitiesManifest>();
 const CAPABILITY_CACHE_LIMIT = 32;
 
+const DEFAULT_CAPABILITIES_TIMEOUT_MS = 60_000;
+const DEFAULT_CAPABILITIES_MAX_OUTPUT_BYTES = 4 * 1024 * 1024;
+
 export interface LoadCapabilitiesOptions {
   refresh?: boolean;
   permission?: Plugin.Context["permission"];
   sessionID?: string;
+  timeoutMs?: number;
+  maxOutputBytes?: number;
 }
 
 export async function loadCapabilities(
   root: string,
-  { refresh = false, permission, sessionID }: LoadCapabilitiesOptions = {},
+  { refresh = false, permission, sessionID, timeoutMs, maxOutputBytes }: LoadCapabilitiesOptions = {},
 ): Promise<CapabilitiesManifest> {
   const engine = resolveEngine(root);
   const key = `${resolve(root)}\u0000${engine.path}\u0000${engine.version}`;
@@ -53,8 +69,13 @@ export async function loadCapabilities(
   }
 
   // Loading capabilities executes the project-local engine, so it needs explicit
-  // engine trust. The bundled fallback is the plugin's own reviewed dependency.
-  if (engine.source === "project" && permission && sessionID) {
+  // engine trust: fail closed when no host permission context is available.
+  if (engine.source === "project") {
+    if (!permission || !sessionID) {
+      throw new PermissionRequiredError(
+        "A project-local Sketchbook engine requires a permission context; engine trust could not be asserted.",
+      );
+    }
     await permission.assert({
       sessionID: sessionID as never,
       action: "sketchbook.engine",
@@ -63,18 +84,14 @@ export async function loadCapabilities(
     });
   }
 
-  const result = spawnSync(
-    process.execPath,
-    [engine.path, "capabilities", "--json"],
-    { cwd: root, shell: false, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-  );
-  if (result.status !== 0) {
-    throw new OperationError(
-      "capabilities",
-      `sketchbook capabilities failed (${result.status ?? "killed"}): ${result.stderr || result.stdout}`,
-    );
-  }
-  const envelope = parseEnvelope(result.stdout, "capabilities");
+  // Routed through runSketchbook so the capability load is bounded by the same
+  // timeout and output budgets as every other engine invocation.
+  const { envelope } = await runSketchbook({
+    root,
+    command: "capabilities",
+    timeoutMs: timeoutMs ?? DEFAULT_CAPABILITIES_TIMEOUT_MS,
+    maxOutputBytes: maxOutputBytes ?? DEFAULT_CAPABILITIES_MAX_OUTPUT_BYTES,
+  });
   const manifest = validateManifest(envelope.data);
 
   if (capabilityCache.size >= CAPABILITY_CACHE_LIMIT) {
@@ -164,8 +181,16 @@ const DEFAULT_MAX_OUTPUT_BYTES = 4 * 1024 * 1024;
  */
 export async function executeOperation(input: OperationInput): Promise<OperationResult> {
   const engine = resolveEngine(input.root);
-  if (engine.source === "project" && input.permission && input.sessionID) {
-    await input.permission.assert({
+  const hasPermissionContext = input.permission !== undefined && input.sessionID !== undefined;
+  // Fail closed: executing a project-local engine requires asserted engine
+  // trust, and there is no context to assert it with.
+  if (engine.source === "project" && !hasPermissionContext) {
+    throw new PermissionRequiredError(
+      "A project-local Sketchbook engine requires a permission context; engine trust could not be asserted.",
+    );
+  }
+  if (engine.source === "project" && hasPermissionContext) {
+    await input.permission!.assert({
       sessionID: input.sessionID as never,
       action: "sketchbook.engine",
       resources: [engine.path],
@@ -186,6 +211,13 @@ export async function executeOperation(input: OperationInput): Promise<Operation
   }
   // Mutating operations preview by default so a missing apply flag cannot write.
   const dryRun = command.dryRun ? (input.dryRun ?? true) : false;
+  // Fail closed: an actual write (mutating command, no dry run) requires a
+  // host permission context. Previews stay read-only against the engine.
+  if (command.mutates && !dryRun && !hasPermissionContext) {
+    throw new PermissionRequiredError(
+      `sketchbook ${command.name} mutates the project and requires a permission context.`,
+    );
+  }
   // A directory-like option (init --dir) moves the permission target; the
   // shared commandPermissions logic decides whether that asserts
   // external_directory.
@@ -194,12 +226,14 @@ export async function executeOperation(input: OperationInput): Promise<Operation
     subcommand: input.subcommand,
     dryRun,
     ...(directory ? { directory } : {}),
+    args: input.args ?? [],
+    options: input.options ?? {},
   };
 
-  if (input.permission && input.sessionID) {
+  if (hasPermissionContext) {
     await assertPermission(
-      input.permission,
-      input.sessionID,
+      input.permission!,
+      input.sessionID!,
       commandPermissions(input.root, command, permissionInput),
     );
   }
@@ -317,10 +351,27 @@ export function fingerprintOperation(
 // A bounded preview cache shared by all surfaces. Entries are isolated by
 // operation ID and validated against the stored location before use.
 const previewStore = new Map<string, PreviewRecord>();
-const PREVIEW_STORE_LIMIT = 64;
+let previewStoreLimit = 64;
+
+/**
+ * The eviction bound for the preview store. Test-only adjustment hook: the
+ * production default keeps previews bounded without configuration.
+ */
+export function setPreviewStoreLimit(limit: number): void {
+  previewStoreLimit = limit;
+}
+
+/** Clears every stored preview (tests share the module-global store). */
+export function resetPreviewStore(): void {
+  previewStore.clear();
+}
+
+export function previewStoreLimitValue(): number {
+  return previewStoreLimit;
+}
 
 function rememberPreview(record: PreviewRecord): void {
-  if (previewStore.size >= PREVIEW_STORE_LIMIT) {
+  if (previewStore.size >= previewStoreLimit) {
     const oldest = previewStore.keys().next().value;
     if (oldest) previewStore.delete(oldest);
   }

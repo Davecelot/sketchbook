@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { writeFile } from "node:fs/promises";
-import { executeOperation, findCommand, loadCapabilities, splitInput, previewOperation, applyPreview, getPreview, OperationError, StalePreviewError } from "../server/operations.js";
+import { executeOperation, findCommand, loadCapabilities, splitInput, previewOperation, applyPreview, getPreview, OperationError, PermissionRequiredError, StalePreviewError, setPreviewStoreLimit, resetPreviewStore } from "../server/operations.js";
 import type { CapabilitiesManifest, ManifestCommand } from "../shared/manifest.js";
-import { makeEngineProject } from "./fixtures.js";
+import { allowPermission, makeEngineProject, TEST_SESSION_ID } from "./fixtures.js";
 
 const command = (overrides: Partial<ManifestCommand> = {}): ManifestCommand => ({
   name: "mutate",
@@ -79,10 +79,20 @@ process.stdout.write(
 test("loadCapabilities caches by location and refreshes on request", async () => {
   const dir = await makeEngineProject("sketchbook-plugin-capabilities-");
   try {
-    const first = await loadCapabilities(dir);
-    const second = await loadCapabilities(dir);
+    const first = await loadCapabilities(dir, {
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
+    });
+    const second = await loadCapabilities(dir, {
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
+    });
     assert.equal(first, second);
-    const refreshed = await loadCapabilities(dir, { refresh: true });
+    const refreshed = await loadCapabilities(dir, {
+      refresh: true,
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
+    });
     assert.notEqual(first, refreshed);
     assert.equal(first.protocolVersion, refreshed.protocolVersion);
   } finally {
@@ -140,6 +150,8 @@ test("executeOperation previews supported mutations by default", async () => {
       manifest: manifest([command({ dryRun: true })]),
       command: "mutate",
       args: ["target"],
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
     });
     assert.equal(result.dryRun, true);
     assert.ok((result.envelope.data as string[]).includes("--dry-run"));
@@ -157,6 +169,8 @@ test("executeOperation applies when dryRun is false", async () => {
       command: "mutate",
       args: ["target"],
       dryRun: false,
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
     });
     assert.equal(result.dryRun, false);
     assert.ok(!(result.envelope.data as string[]).includes("--dry-run"));
@@ -175,6 +189,8 @@ test("executeOperation rejects previews for commands without dry-run support", a
         command: "hard",
         args: ["target"],
         dryRun: true,
+        permission: allowPermission(),
+        sessionID: TEST_SESSION_ID,
       }),
       OperationError,
     );
@@ -192,6 +208,8 @@ test("previews have deterministic fingerprints and unique operation IDs", async 
       command: "mutate",
       args: ["target"],
       options: { yes: true },
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
     });
     const second = await previewOperation({
       root: dir,
@@ -199,6 +217,8 @@ test("previews have deterministic fingerprints and unique operation IDs", async 
       command: "mutate",
       args: ["target"],
       options: { yes: true },
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
     });
     assert.notEqual(first.id, second.id);
     assert.equal(first.fingerprint, second.fingerprint);
@@ -216,16 +236,28 @@ test("applyPreview applies the current plan once", async () => {
       manifest: manifest([command({ dryRun: true })]),
       command: "mutate",
       args: ["target"],
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
     });
     assert.equal(preview.status, "pending");
 
-    const applied = await applyPreview({ operationID: preview.id, root: dir });
+    const applied = await applyPreview({
+      operationID: preview.id,
+      root: dir,
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
+    });
     assert.equal(applied.dryRun, false);
     assert.equal(applied.envelope.changed[0], "plan-a");
     assert.equal(preview.status, "applied");
 
     await assert.rejects(
-      applyPreview({ operationID: preview.id, root: dir }),
+      applyPreview({
+        operationID: preview.id,
+        root: dir,
+        permission: allowPermission(),
+        sessionID: TEST_SESSION_ID,
+      }),
       StalePreviewError,
     );
   } finally {
@@ -241,11 +273,18 @@ test("applyPreview rejects stale plans without applying", async () => {
       manifest: manifest([command({ dryRun: true })]),
       command: "mutate",
       args: ["target"],
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
     });
     await writeFile(join(dir, "plan.txt"), "plan-b\n");
 
     await assert.rejects(
-      applyPreview({ operationID: preview.id, root: dir }),
+      applyPreview({
+        operationID: preview.id,
+        root: dir,
+        permission: allowPermission(),
+        sessionID: TEST_SESSION_ID,
+      }),
       StalePreviewError,
     );
     assert.equal(preview.status, "stale");
@@ -267,9 +306,16 @@ test("applyPreview rejects a preview from another location", async () => {
       manifest: manifest([command({ dryRun: true })]),
       command: "mutate",
       args: ["target"],
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
     });
     await assert.rejects(
-      applyPreview({ operationID: preview.id, root: second }),
+      applyPreview({
+        operationID: preview.id,
+        root: second,
+        permission: allowPermission(),
+        sessionID: TEST_SESSION_ID,
+      }),
       StalePreviewError,
     );
     assert.equal(preview.status, "pending");
@@ -288,10 +334,199 @@ test("previewOperation requires dry-run support", async () => {
         manifest: manifest([command({ name: "hard", dryRun: false })]),
         command: "hard",
         args: ["target"],
+        permission: allowPermission(),
+        sessionID: TEST_SESSION_ID,
       }),
       OperationError,
     );
   } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+// ------------------------------------------------------------ fail-closed gates
+
+test("a mutating apply without a permission context is rejected and the engine never runs", async () => {
+  const dir = await makeEngineProject("sketchbook-plugin-failclosed-");
+  await writeFile(
+    join(dir, "node_modules/@usesketchbook/cli/harness/cli.mjs"),
+    `#!/usr/bin/env node
+import { appendFileSync } from "node:fs";
+import { join } from "node:path";
+appendFileSync(join(process.cwd(), "runs.log"), process.argv.slice(2).join(" ") + "\\n");
+process.stdout.write(JSON.stringify({ ok: true, command: process.argv[2], changed: [], warnings: [], errors: [], next: null, data: null }));
+`,
+  );
+  try {
+    await assert.rejects(
+      executeOperation({
+        root: dir,
+        manifest: manifest([command({ dryRun: true })]),
+        command: "mutate",
+        args: ["target"],
+        dryRun: false,
+      }),
+      (error: PermissionRequiredError) => {
+        assert.equal(error.code, "SKETCHBOOK_PERMISSION_DENIED");
+        assert.match(error.message, /permission context/);
+        return true;
+      },
+    );
+    // Zero engine runs: not even a capabilities load or a dry run happened.
+    const ran = await readFile(join(dir, "runs.log"), "utf8").then(
+      () => true,
+      () => false,
+    );
+    assert.equal(ran, false, "no permission context means zero engine invocations");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("a project-local engine cannot be executed without engine trust", async () => {
+  const dir = await makeEngineProject("sketchbook-plugin-trust-");
+  try {
+    await assert.rejects(
+      loadCapabilities(dir),
+      PermissionRequiredError,
+    );
+    // A read command against a project engine still needs the context.
+    await assert.rejects(
+      executeOperation({
+        root: dir,
+        manifest: manifest([command({ mutates: false, risk: "read" })]),
+        command: "mutate",
+        args: ["target"],
+      }),
+      PermissionRequiredError,
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("a read-only operation against the bundled engine works without a permission context", async () => {
+  // No package.json in the location: engine resolution falls back to the
+  // plugin's own reviewed bundled engine, which stays permissionless.
+  const dir = await mkdtemp(join(tmpdir(), "sketchbook-plugin-bundled-"));
+  try {
+    const result = await executeOperation({
+      root: dir,
+      manifest: manifest([command({ name: "capabilities", mutates: false, risk: "read" })]),
+      command: "capabilities",
+      args: [],
+    });
+    assert.equal(result.engine.source, "bundled");
+    assert.equal(result.envelope.ok, true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+// ------------------------------------------------------------ bounded capability load
+
+test("a hanging engine capability load is aborted with a typed timeout", async () => {
+  const dir = await makeEngineProject("sketchbook-plugin-caps-hang-", { delayMs: 500 });
+  try {
+    await assert.rejects(
+      loadCapabilities(dir, {
+        permission: allowPermission(),
+        sessionID: TEST_SESSION_ID,
+        timeoutMs: 50,
+      }),
+      (error: { code?: string }) => {
+        assert.equal(error.code, "SKETCHBOOK_TIMEOUT");
+        return true;
+      },
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+// ------------------------------------------------------------ staleness pin
+
+test("a preview made with engine A is unapplyable once the engine changes", async () => {
+  const dir = await stateProject();
+  try {
+    const preview = await previewOperation({
+      root: dir,
+      manifest: manifest([command({ dryRun: true })]),
+      command: "mutate",
+      args: ["target"],
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
+    });
+    // The engine dependency changes between preview and apply.
+    const engineManifest = join(dir, "node_modules/@usesketchbook/cli/package.json");
+    await writeFile(engineManifest, JSON.stringify({ name: "@usesketchbook/cli", version: "9.9.9" }));
+
+    await assert.rejects(
+      applyPreview({
+        operationID: preview.id,
+        root: dir,
+        permission: allowPermission(),
+        sessionID: TEST_SESSION_ID,
+      }),
+      (error: StalePreviewError) => {
+        assert.equal(error.code, "SKETCHBOOK_STALE_PREVIEW");
+        assert.match(error.message, /was made with 0\.0\.0-test/);
+        assert.match(error.message, /9\.9\.9/);
+        return true;
+      },
+    );
+    assert.equal(preview.status, "stale");
+    // Nothing was applied.
+    const applied = await readFile(join(dir, "applied"), "utf8").then(
+      () => true,
+      () => false,
+    );
+    assert.equal(applied, false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+// ------------------------------------------------------------ preview eviction pin
+
+test("the oldest preview becomes unapplyable after the store bound", async () => {
+  const previousLimit = 64;
+  resetPreviewStore();
+  setPreviewStoreLimit(2);
+  const dir = await echoProject();
+  try {
+    const makePreview = () =>
+      previewOperation({
+        root: dir,
+        manifest: manifest([command({ dryRun: true })]),
+        command: "mutate",
+        args: ["target"],
+        permission: allowPermission(),
+        sessionID: TEST_SESSION_ID,
+      });
+    const first = await makePreview();
+    await makePreview();
+    const third = await makePreview();
+
+    await assert.rejects(
+      applyPreview({ operationID: first.id, root: dir }),
+      (error: StalePreviewError) => {
+        assert.equal(error.code, "SKETCHBOOK_STALE_PREVIEW");
+        assert.match(error.message, /Unknown Sketchbook preview/);
+        return true;
+      },
+    );
+    assert.equal(getPreview(first.id), undefined);
+    // A newer preview is still applyable.
+    const applied = await applyPreview({
+      operationID: third.id,
+      root: dir,
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
+    });
+    assert.equal(applied.dryRun, false);
+  } finally {
+    setPreviewStoreLimit(previousLimit);
     await rm(dir, { recursive: true, force: true });
   }
 });

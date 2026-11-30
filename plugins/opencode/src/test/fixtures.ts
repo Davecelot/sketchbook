@@ -1,16 +1,32 @@
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Plugin } from "@opencode/plugin";
 
 export const STUB_ENGINE_VERSION = "0.0.0-test";
+
+/** Session id used by test permission contexts. */
+export const TEST_SESSION_ID = "test-session";
+
+/**
+ * A permissive host permission surface: every assert is recorded but allowed.
+ * Permission-bearing tests use their own mocks; this one only satisfies the
+ * fail-closed contract so read/dry-run operations can run the engine.
+ */
+export function allowPermission(): NonNullable<Plugin.Context["permission"]> {
+  return {
+    assert: async () => {},
+  } as unknown as NonNullable<Plugin.Context["permission"]>;
+}
 
 export interface StubOptions {
   exitCode?: number;
   delayMs?: number;
   outputBytes?: number;
+  ignoreSigterm?: boolean;
 }
 
-const stubCliSource = ({ exitCode = 0, delayMs = 0, outputBytes = 0 }: StubOptions): string => {
+const stubCliSource = ({ exitCode = 0, delayMs = 0, outputBytes = 0, ignoreSigterm = false }: StubOptions): string => {
   const exitLine = exitCode === 0 ? "" : `  process.exitCode = ${exitCode};\n`;
   const delayLine = delayMs === 0 ? "" : `  await new Promise((resolve) => setTimeout(resolve, ${delayMs}));\n`;
   const successCondition = outputBytes === 0 ? `command === "capabilities" && json` : "true";
@@ -39,6 +55,11 @@ const stubCliSource = ({ exitCode = 0, delayMs = 0, outputBytes = 0 }: StubOptio
   return `#!/usr/bin/env node
 const [, , command, ...rest] = process.argv;
 const json = rest.includes("--json");
+if (${ignoreSigterm ? "true" : "false"}) {
+  process.on("SIGTERM", () => {
+    // Deliberately ignores SIGTERM, like an engine stuck in a native call.
+  });
+}
 ${delayLine}if (${successCondition}) {
 ${successOutput}${exitLine}} else {
   process.exitCode = 1;

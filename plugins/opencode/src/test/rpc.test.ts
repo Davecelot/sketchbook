@@ -3,16 +3,22 @@ import assert from "node:assert/strict";
 import { rm, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  CANCEL_AWAIT_CAP_MS,
   RPC_ERROR_CODES,
   RpcMethodError,
   createSketchbookRpcHandlers,
   getOperation,
   resetOperations,
+  settledWithinCap,
   setupRpc,
+  toRpcError,
 } from "../server/rpc.js";
 import type { SketchbookRpcHandlers } from "../server/rpc.js";
-import { makeEngineProject, STUB_ENGINE_VERSION } from "./fixtures.js";
+import { makeEngineProject, allowPermission, STUB_ENGINE_VERSION } from "./fixtures.js";
 import { SketchbookRpc } from "../rpc.js";
+import { CliError } from "../shared/envelope.js";
+import { CompatibilityError } from "../shared/manifest.js";
+import { PermissionRequiredError } from "../server/operations.js";
 
 const capabilitiesEnvelope = `${JSON.stringify(
   JSON.stringify({
@@ -120,7 +126,9 @@ const envFor = (
   return {
     env: {
       root,
-      permission,
+      // Fail-closed operations need a permission context; permissive by
+      // default, denial-focused tests pass their own mock.
+      permission: permission ?? allowPermission(),
       emit: (name, data) => {
         (events[name] as Array<Record<string, unknown>>).push({ ...data });
       },
@@ -503,4 +511,88 @@ test("RpcMethodError carries the SKETCHBOOK_* code it reports", () => {
   const error = new RpcMethodError(RPC_ERROR_CODES.notFound, "nope");
   assert.equal(error.code, RPC_ERROR_CODES.notFound);
   assert.match(error.message, /nope/);
+});
+
+// ------------------------------------------------------ bounded cancel await
+
+test("settledWithinCap rejects with typed cancelled when the run never settles", async () => {
+  const never = new Promise<void>(() => {});
+  await assert.rejects(
+    settledWithinCap(never, 20, "op_hang"),
+    (error: RpcMethodError) => {
+      assert.equal(error.code, RPC_ERROR_CODES.cancelled);
+      assert.match(error.message, /op_hang/);
+      return true;
+    },
+  );
+  // A settled promise resolves through the cap unchanged.
+  assert.equal(await settledWithinCap(Promise.resolve("done"), 20, "op_ok"), "done");
+  // The production default is generous but bounded.
+  assert.ok(CANCEL_AWAIT_CAP_MS >= 1_000);
+});
+
+test("cancel rejects with typed cancelled after the cap when the engine ignores SIGTERM", async () => {
+  resetOperations();
+  const dir = await makeEngineProject("sketchbook-plugin-rpc-hang-", {
+    ignoreSigterm: true,
+    delayMs: 5_000,
+  });
+  try {
+    const { env } = envFor(dir);
+    const handlers = createSketchbookRpcHandlers({ ...env, cancelAwaitCapMs: 100 });
+    const running = handlers.run({ command: "capabilities" }, {});
+    running.catch(() => {});
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const status = await handlers.status({}, {});
+    const entry = (status.operations as Array<{ status: string; operationID: string }>)[0]!;
+    assert.equal(entry.status, "running");
+
+    const startedAt = Date.now();
+    await rejectsType(
+      handlers.cancel({ operationID: entry.operationID }, {}),
+      "sketchbook_cancelled",
+      RPC_ERROR_CODES.cancelled,
+    );
+    assert.ok(Date.now() - startedAt < 2_000, "cancel did not wait for the SIGKILL grace");
+    await new Promise((resolve) => setTimeout(resolve, 2_500));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+// ------------------------------------------------------ typed error mapping
+
+test("toRpcError maps CliError and CompatibilityError to distinct typed codes", () => {
+  const cli = toRpcError(new CliError("mutate", 1, "engine stderr", "engine failed"), {
+    command: "mutate",
+  });
+  assert.equal(cli.type, "sketchbook_cli_error");
+  assert.equal(cli.data.code, RPC_ERROR_CODES.cli);
+  assert.equal(cli.data.command, "mutate");
+
+  const compat = toRpcError(new CompatibilityError("manifest has duplicate command mutate"));
+  assert.equal(compat.type, "sketchbook_incompatible_manifest");
+  assert.equal(compat.data.code, RPC_ERROR_CODES.incompatibleManifest);
+  // Messages are passed through unchanged.
+  assert.match(compat.message, /duplicate command/);
+});
+
+test("toRpcError classifies permission failures structurally, not by message text", () => {
+  // A typed SKETCHBOOK_PERMISSION_DENIED code classifies even though the
+  // message contains no deny words.
+  const structural = toRpcError(
+    new PermissionRequiredError("no host permission context available"),
+  );
+  assert.equal(structural.type, "sketchbook_permission");
+  assert.equal(structural.data.code, RPC_ERROR_CODES.permission);
+
+  // Plain host denials with no code still fall back to the message regex.
+  const legacy = toRpcError(new Error("sketchbook.run denied by policy"));
+  assert.equal(legacy.type, "sketchbook_permission");
+  assert.equal(legacy.data.code, RPC_ERROR_CODES.permission);
+
+  // A generic failure with no code and no deny words stays an operation error.
+  const plain = toRpcError(new Error("something else went wrong"));
+  assert.equal(plain.type, "sketchbook_operation");
+  assert.equal(plain.data.code, "SKETCHBOOK_OPERATION_ERROR");
 });

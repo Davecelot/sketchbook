@@ -276,3 +276,80 @@ test("the shared view formatters render the RPC results both surfaces show", () 
   });
   assert.match(failed.join("\n"), /Status: failed/);
 });
+
+test("the TUI apply flow asserts the host permission set (engine, run, mutate, edit)", async () => {
+  const { rm, writeFile } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const { makeEngineProject } = await import("./fixtures.js");
+  const manifestEnvelope = JSON.stringify(JSON.stringify({
+    ok: true,
+    command: "capabilities",
+    changed: [],
+    warnings: [],
+    errors: [],
+    next: null,
+    data: {
+      protocolVersion: "1.0.0",
+      envelopeVersion: 1,
+      engine: { name: "@usesketchbook/cli", version: "0.0.0-test" },
+      groups: { project: "Project" },
+      commands: [
+        {
+          name: "mutate",
+          group: "project",
+          summary: "A mutating test command.",
+          usage: "sketchbook mutate",
+          args: [],
+          options: {},
+          examples: [],
+          mutates: true,
+          dryRun: true,
+          risk: "write",
+        },
+      ],
+    },
+  }));
+  const dir = await makeEngineProject("sketchbook-plugin-tui-perm-");
+  await writeFile(
+    join(dir, "node_modules/@usesketchbook/cli/harness/cli.mjs"),
+    `#!/usr/bin/env node
+const [, , command] = process.argv;
+if (command === "capabilities") {
+  process.stdout.write(${manifestEnvelope});
+} else {
+  process.stdout.write(JSON.stringify({ ok: true, command, changed: [], warnings: [], errors: [], next: null, data: null }));
+}
+`,
+  );
+  try {
+    const asserted: Array<{ action: string; resource: string }> = [];
+    const permission = {
+      assert: async (input: { action: string; resources: string[] }) => {
+        asserted.push({ action: input.action, resource: input.resources[0] ?? "" });
+      },
+    };
+    const { ctx, dialog, keymapLayers } = makeTuiContext();
+    ctx.location = { directory: dir };
+    (ctx as Record<string, unknown>).permission = permission;
+    dialog.selectAnswer = "mutate";
+    dialog.confirmAnswer = true;
+
+    await setupTui(ctx as never);
+    const layer = keymapLayers[0] as { commands: { id: string; run: () => void }[] };
+    layer.commands.find((command) => command.id === TUI_COMMAND_IDS.apply)!.run();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
+    // The preview and the apply both flow through the shared permission set.
+    const actions = asserted.map((call) => call.action);
+    assert.ok(actions.includes("sketchbook.engine"), "engine trust is asserted");
+    assert.ok(actions.includes("sketchbook.run"), "sketchbook.run is asserted");
+    assert.ok(actions.includes("sketchbook.mutate"), "sketchbook.mutate is asserted");
+    assert.ok(
+      asserted.some((call) => call.action === "edit" && call.resource === dir),
+      "the built-in edit boundary is asserted on the project root",
+    );
+    assert.match(dialog.alerts.at(-1)!.message, /Applied mutate/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

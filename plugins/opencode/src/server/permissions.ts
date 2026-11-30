@@ -50,6 +50,60 @@ export function directoryInputFrom(
   return undefined;
 }
 
+/**
+ * A pure flag (`--foo`, `-x`) carries no path. `--foo=bar` does: the value
+ * after `=` is audited like any other path-like argument, so flag syntax
+ * cannot smuggle an out-of-root target past permission targeting.
+ */
+const pureFlag = (value: string): boolean => /^--?[\w@][\w@-]*$/.test(value);
+
+const pathLike = (value: string): boolean =>
+  value.includes("/") || value.includes("\\") || isAbsolute(value) || value === "..";
+
+/**
+ * Path-like values among a mutating command's args and string option values
+ * that resolve outside the location root. Flag-shaped values are not treated
+ * as paths (pure flags are skipped; `--flag=value` audits only the value).
+ * Only called for mutating commands: reads stay permissionless.
+ */
+export function outsideArgTargets(
+  root: string,
+  input: Record<string, unknown>,
+): string[] {
+  const values: string[] = [];
+  if (Array.isArray(input.args)) {
+    for (const arg of input.args) {
+      if (typeof arg === "string") values.push(arg);
+    }
+  }
+  const options = input.options;
+  if (options && typeof options === "object") {
+    for (const value of Object.values(options as Record<string, unknown>)) {
+      if (typeof value === "string") values.push(value);
+    }
+  }
+  // The normalized directory option is audited the same way, whatever key
+  // carried it.
+  const directory = directoryInputFrom(input);
+  if (directory) values.push(directory);
+
+  const outside: string[] = [];
+  for (const raw of values) {
+    let value = raw;
+    if (raw.startsWith("-")) {
+      const eq = raw.indexOf("=");
+      if (eq === -1 || pureFlag(raw)) continue;
+      value = raw.slice(eq + 1);
+      if (!value.trim()) continue;
+    }
+    if (!pathLike(value)) continue;
+    const resolved = resolve(root, value);
+    if (isWithin(root, resolved)) continue;
+    if (!outside.includes(resolved)) outside.push(resolved);
+  }
+  return outside;
+}
+
 export function commandPermissions(
   root: string,
   command: ManifestCommand,
@@ -88,6 +142,19 @@ export function commandPermissions(
   if (risk !== "read") checks.push({ action: ACTIONS.edit, resource: resolvedTarget });
   if (!isWithin(root, resolvedTarget)) {
     checks.push({ action: ACTIONS.externalDirectory, resource: `${resolvedTarget}/*` });
+  }
+
+  // Mutating commands can smuggle a write target through positional args and
+  // option values, not just the directory option. Any path-like value that
+  // resolves outside the location asserts `external_directory` exactly like an
+  // out-of-root init target.
+  if (risk !== "read") {
+    for (const outside of outsideArgTargets(root, input)) {
+      if (checks.some((check) => check.action === ACTIONS.externalDirectory && check.resource.startsWith(outside))) {
+        continue;
+      }
+      checks.push({ action: ACTIONS.externalDirectory, resource: `${outside}/*` });
+    }
   }
 
   return {

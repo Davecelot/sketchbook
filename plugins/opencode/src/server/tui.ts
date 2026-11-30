@@ -1,5 +1,6 @@
 import { createSketchbookRpcHandlers } from "./rpc.js";
 import type { SketchbookRpcHandlers } from "./rpc.js";
+import type { Plugin } from "@opencode/plugin";
 import {
   formatApplyResult,
   formatOperationProgress,
@@ -40,6 +41,10 @@ export interface TuiSetupReport {
 /** Minimal structural view of the TUI plugin context we feature-detect. */
 export interface TuiHostContext {
   readonly location?: { readonly directory?: string };
+  /** The host permission surface, forwarded to every RPC operation. */
+  readonly permission?: Plugin.Context["permission"];
+  /** Session attribution for permission checks, when the host provides one. */
+  readonly sessionID?: string;
   readonly keymap?: {
     readonly layer: (factory: () => unknown) => void;
   };
@@ -68,6 +73,9 @@ export interface SetupTuiOptions {
   handlers?: SketchbookRpcHandlers;
   /** Project root used to build handlers when `handlers` is omitted. */
   root?: string;
+  /** Overrides for the permission surface / session used by built handlers. */
+  permission?: Plugin.Context["permission"];
+  sessionID?: string;
 }
 
 const TUI_TITLE = "Sketchbook";
@@ -96,7 +104,13 @@ export async function setupTui(
 
   const handlers =
     options.handlers
-    ?? createSketchbookRpcHandlers({ root: options.root ?? ctx.location?.directory ?? process.cwd() });
+    ?? createSketchbookRpcHandlers({
+      root: options.root ?? ctx.location?.directory ?? process.cwd(),
+      // The host permission surface flows through the TUI exactly as it does
+      // for tools and RPC, so TUI applies assert the same permission set.
+      permission: options.permission ?? ctx.permission,
+      sessionID: options.sessionID ?? ctx.sessionID,
+    });
   const ui = ctx.ui!;
   const dialog = ui.dialog;
 
@@ -104,8 +118,19 @@ export async function setupTui(
     await dialog.alert({ title, message: lines.join("\n") });
   };
 
-  const describeError = (error: unknown): string =>
-    error instanceof Error ? error.message : String(error);
+  const describeError = (error: unknown): string => {
+    if (error instanceof Error) return error.message;
+    if (error && typeof error === "object") {
+      // Typed RPC failures arrive as { type, message, data: { message, ... } }.
+      const data = (error as { data?: { message?: string } }).data;
+      if (typeof data?.message === "string") return data.message;
+      if (typeof (error as { message?: string }).message === "string") {
+        return (error as { message?: string }).message!;
+      }
+      return JSON.stringify(error);
+    }
+    return String(error);
+  };
 
   /** Status overview: engine, protocol surface, and recent operations. */
   const showStatus = async (): Promise<void> => {
@@ -180,9 +205,11 @@ export async function setupTui(
       const previewed = (await handlers.preview({ command: picked }, {})) as {
         operationID: string;
         envelope: Record<string, unknown>;
-        preview?: { fingerprint?: string; status?: string };
+        preview?: { fingerprint?: string; status?: string; id?: string };
       };
-      operationID = previewed.operationID;
+      // The preview record id is what apply consumes; the operation id only
+      // tracks the preview run itself.
+      operationID = previewed.preview?.id ?? previewed.operationID;
       planLines = formatPreviewPlan(previewed.envelope, previewed.preview);
     } catch (error) {
       await alert(TUI_TITLE, [`Preview failed: ${describeError(error)}`]);

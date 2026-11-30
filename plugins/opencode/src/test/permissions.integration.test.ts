@@ -21,7 +21,7 @@ import {
 import { BASELINE_MANIFEST } from "../generated/baseline-manifest.js";
 import type { CommandRisk, ManifestCommand } from "../shared/manifest.js";
 import { COMMAND_RISKS } from "../shared/manifest.js";
-import { makeEngineProject, STUB_ENGINE_VERSION } from "./fixtures.js";
+import { makeEngineProject, allowPermission, TEST_SESSION_ID, STUB_ENGINE_VERSION } from "./fixtures.js";
 
 type PermissionArg = NonNullable<
   Parameters<typeof createSketchbookRpcHandlers>[0]["permission"]
@@ -300,17 +300,19 @@ test("external_directory is asserted from outside the project root only", () => 
   assert.equal(isWithin(root, join(root, "nested", "deep")), true);
 });
 
-test("non-init commands target the location and do not assert external_directory", () => {
+test("non-init commands target the location but audit outside directory options", () => {
   const perm = commandPermissions(
     "/tmp/sketch/project",
     spec({ risk: "write" }),
     { directory: "/tmp/sketch/elsewhere" },
   );
-  assert.equal(
-    perm.checks.some((check) => check.action === "external_directory"),
-    false,
-  );
+  // The run/edit target is still the active location...
   assert.deepEqual(perm.resources, ["/tmp/sketch/project"]);
+  // ...but an out-of-root path value on a mutating command asserts
+  // external_directory, exactly like an out-of-root init target.
+  const external = perm.checks.filter((check) => check.action === "external_directory");
+  assert.equal(external.length, 1);
+  assert.equal(external[0]!.resource, "/tmp/sketch/elsewhere/*");
 });
 
 // ------------------------------------------- decision/permission × RPC layer
@@ -440,8 +442,20 @@ test("concurrent mutations on one location run back to back, reads stay concurre
   try {
     // Two mutating operations: the second must wait for the first to finish.
     const [first, second] = await Promise.all([
-      executeOperation({ root: dir, command: "mutate", dryRun: false }),
-      executeOperation({ root: dir, command: "mutate", dryRun: false }),
+      executeOperation({
+        root: dir,
+        command: "mutate",
+        dryRun: false,
+        permission: allowPermission(),
+        sessionID: TEST_SESSION_ID,
+      }),
+      executeOperation({
+        root: dir,
+        command: "mutate",
+        dryRun: false,
+        permission: allowPermission(),
+        sessionID: TEST_SESSION_ID,
+      }),
     ]);
     assert.equal(first.envelope.ok, true);
     assert.equal(second.envelope.ok, true);
@@ -472,8 +486,18 @@ test("concurrent mutations on one location run back to back, reads stay concurre
     );
     try {
       await Promise.all([
-        executeOperation({ root: readDir, command: "probe" }),
-        executeOperation({ root: readDir, command: "probe" }),
+        executeOperation({
+          root: readDir,
+          command: "probe",
+          permission: allowPermission(),
+          sessionID: TEST_SESSION_ID,
+        }),
+        executeOperation({
+          root: readDir,
+          command: "probe",
+          permission: allowPermission(),
+          sessionID: TEST_SESSION_ID,
+        }),
       ]);
       const readLines = await readLog(readDir, "runs.log");
       const phaseIndexOf = (phase: "start" | "end"): number[] =>
@@ -502,10 +526,26 @@ test("the same preview applied twice concurrently applies exactly once", async (
     spec({ dryRun: true, risk: "write" }),
   ]);
   try {
-    const preview = await previewOperation({ root: dir, command: "mutate", args: [] });
+    const preview = await previewOperation({
+      root: dir,
+      command: "mutate",
+      args: [],
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
+    });
     const [first, second] = await Promise.allSettled([
-      applyPreview({ operationID: preview.id, root: dir }),
-      applyPreview({ operationID: preview.id, root: dir }),
+      applyPreview({
+        operationID: preview.id,
+        root: dir,
+        permission: allowPermission(),
+        sessionID: TEST_SESSION_ID,
+      }),
+      applyPreview({
+        operationID: preview.id,
+        root: dir,
+        permission: allowPermission(),
+        sessionID: TEST_SESSION_ID,
+      }),
     ]);
     const fulfilled = [first, second].filter(
       (outcome) => outcome.status === "fulfilled",
@@ -556,12 +596,15 @@ test("a failed queued mutation does not block the next one or leak rejections", 
         permission: mock.permission,
         sessionID: "test-session",
       });
-    const [blocked, allowed] = await Promise.allSettled([
+    const [firstOutcome, secondOutcome] = await Promise.allSettled([
       runOperation(),
       runOperation(),
     ]);
-    assert.equal(blocked.status, "rejected", "the denied mutation fails");
-    assert.equal(allowed.status, "fulfilled", "the queued mutation still runs");
+    // Denial order between the two queued operations is not deterministic;
+    // exactly one is denied and the other still reaches the engine.
+    const outcomes = [firstOutcome, secondOutcome];
+    assert.equal(outcomes.filter((o) => o.status === "rejected").length, 1, "the denied mutation fails");
+    assert.equal(outcomes.filter((o) => o.status === "fulfilled").length, 1, "the queued mutation still runs");
     const log = await readLog(dir, "runs.log");
     assert.equal(
       log.some((line) => !line.includes("capabilities") && !line.includes("--dry-run")),
@@ -569,7 +612,13 @@ test("a failed queued mutation does not block the next one or leak rejections", 
       "the second mutation reached the engine",
     );
     // The queue drained: a later mutation runs immediately and succeeds.
-    const after = await executeOperation({ root: dir, command: "mutate", dryRun: false });
+    const after = await executeOperation({
+      root: dir,
+      command: "mutate",
+      dryRun: false,
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
+    });
     assert.equal(after.envelope.ok, true);
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -693,7 +742,7 @@ test("in-root and subdirectory init targets never assert external_directory", as
   }
 });
 
-test("non-init commands with a dir option keep the location as their permission target", async () => {
+test("non-init mutating commands audit outside dir options but keep the location target", async () => {
   resetOperations();
   const dir = await loggingProject("sketchbook-plugin-dir-other-", [
     spec({ dryRun: true, risk: "write" }),
@@ -708,11 +757,11 @@ test("non-init commands with a dir option keep the location as their permission 
       permission: mock.permission,
       sessionID: "test-session",
     });
-    assert.equal(
-      mock.calls.some((call) => call.action === "external_directory"),
-      false,
-      "only init treats a directory option as the target",
-    );
+    // The outside path value is audited on every mutating command.
+    const externalCall = mock.calls.find((call) => call.action === "external_directory");
+    assert.ok(externalCall, "an out-of-root dir option asserts external_directory");
+    assert.equal(externalCall.resource, "/elsewhere/project/*");
+    // The run target stays the location.
     const runCall = mock.calls.find((call) => call.action === "sketchbook.run");
     assert.equal(runCall?.resource, dir);
   } finally {

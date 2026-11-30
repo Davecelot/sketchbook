@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { resolveEngine, type ResolvedEngine } from "./engine.js";
+import { resolveNodeExecutable } from "./node.js";
 import { parseEnvelope, type Envelope } from "../shared/envelope.js";
 
 export interface RunOptions {
@@ -38,6 +39,9 @@ const runError = (code: RunError["code"], message: string): RunError => {
   return error;
 };
 
+/** Grace period between SIGTERM and SIGKILL when stopping the engine. */
+export const KILL_GRACE_MS = 2_000;
+
 export async function runSketchbook(options: RunOptions): Promise<RunResult> {
   if (options.signal?.aborted) {
     throw runError(RUN_ERROR_CODES.cancelled, `sketchbook ${options.command} aborted before it could start`);
@@ -60,6 +64,13 @@ export async function runSketchbook(options: RunOptions): Promise<RunResult> {
       fn();
     };
 
+    const clearEscalation = (): void => {
+      if (killEscalation !== undefined) {
+        clearTimeout(killEscalation);
+        killEscalation = undefined;
+      }
+    };
+
     const cleanupTimer = (): void => {
       if (timer !== undefined) {
         clearTimeout(timer);
@@ -67,7 +78,7 @@ export async function runSketchbook(options: RunOptions): Promise<RunResult> {
       }
     };
 
-    const child = spawn(process.execPath, [engine.path, ...argv], {
+    const child = spawn(resolveNodeExecutable(), [engine.path, ...argv], {
       cwd: options.root,
       shell: false,
       stdio: ["ignore", "pipe", "pipe"],
@@ -76,16 +87,34 @@ export async function runSketchbook(options: RunOptions): Promise<RunResult> {
       detached: process.platform !== "win32",
     });
 
-    const killTree = (): void => {
+    let killEscalation: ReturnType<typeof setTimeout> | undefined;
+
+    const escalateKill = (): void => {
       if (child.pid && process.platform !== "win32") {
         try {
-          process.kill(-child.pid, "SIGTERM");
+          process.kill(-child.pid, "SIGKILL");
           return;
         } catch {
           // Fall through to the direct-child kill.
         }
       }
-      child.kill("SIGTERM");
+      child.kill("SIGKILL");
+    };
+
+    const killTree = (): void => {
+      if (child.pid && process.platform !== "win32") {
+        try {
+          process.kill(-child.pid, "SIGTERM");
+        } catch {
+          // Fall through to the direct-child kill.
+          child.kill("SIGTERM");
+        }
+      } else {
+        child.kill("SIGTERM");
+      }
+      // Engines that ignore or handle SIGTERM get one short grace period
+      // before SIGKILL so cancellation can never hang the host.
+      killEscalation ??= setTimeout(escalateKill, KILL_GRACE_MS);
     };
 
     const abort = () => {
@@ -135,10 +164,12 @@ export async function runSketchbook(options: RunOptions): Promise<RunResult> {
     child.stderr?.on("data", (chunk: Buffer) => record(chunk.toString("utf8"), "stderr"));
 
     child.on("error", (err: Error) => {
+      clearEscalation();
       finish(() => reject(err));
     });
 
     child.on("close", (code: number | null) => {
+      clearEscalation();
       // The CLI uses 0 for success, 1 for failure, and 2 for success with flags
       // such as retained overrides. Treat 2 as a parseable success outcome.
       finish(() => {

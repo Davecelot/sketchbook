@@ -22,6 +22,8 @@ const errors = {
   sketchbook_timeout: errorData,
   sketchbook_output_limit: errorData,
   sketchbook_permission: errorData,
+  sketchbook_cli_error: errorData,
+  sketchbook_incompatible_manifest: errorData,
 } as const;
 
 const operationInput = {
