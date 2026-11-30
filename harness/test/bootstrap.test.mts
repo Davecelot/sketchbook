@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { copyFile, cp, mkdir, mkdtemp, readFile, realpath, rename, rm, symlink, writeFile, appendFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { ROOT, CHECKOUT, failing, checkoutOnly, must, packedFiles } from './helpers.mjs';
 import { runChecks } from '../checks/run.mjs';
@@ -572,7 +572,22 @@ void realTest('B16 a fresh library+kits project lints and typechecks with no err
       await mkdir(dirname(join(engine, path)), { recursive: true });
       await copyFile(join(ROOT, path), join(engine, path));
     }
-    for (const entry of ls(join(ROOT, 'node_modules')).filter((e) => e !== ENGINE_NAME && e !== '.cache')) await symlink(join(ROOT, 'node_modules', entry), join(dir, 'node_modules', entry));
+    // The engine as npm would install it lives under its scope, so the scope
+    // directory already exists in the fresh project: link the scope's other
+    // children individually instead of the scope directory itself (the scope
+    // symlink in this checkout would collide with the copied engine, EEXIST).
+    const engineName = String(ENGINE_NAME);
+    const engineScope = dirname(engineName);
+    for (const entry of ls(join(ROOT, 'node_modules')).filter((e) => e !== ENGINE_NAME && e !== '.cache')) {
+      if (entry !== engineScope) {
+        await symlink(join(ROOT, 'node_modules', entry), join(dir, 'node_modules', entry));
+        continue;
+      }
+      for (const child of ls(join(ROOT, 'node_modules', entry))) {
+        if (child === basename(engineName)) continue;
+        await symlink(join(ROOT, 'node_modules', entry, child), join(dir, 'node_modules', entry, child));
+      }
+    }
     // init already generated; pretypecheck would only run sketchbook generate again.
     for (const [script, extra] of [['lint', ['--max-warnings', '0']], ['typecheck', []]] as const) {
       const r = spawnSync('npm', ['run', script, '--ignore-scripts', '--', ...extra], { cwd: dir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
