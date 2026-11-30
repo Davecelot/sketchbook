@@ -28,6 +28,9 @@ export async function setupTools(ctx: Plugin.Context): Promise<void> {
         // The capabilities tool is registered explicitly so it can be called without the project.
         continue;
       }
+      // Interactive terminal workflows get native TUI/Desktop experiences instead
+      // of being embedded in a child process.
+      if (command.interactiveOnly) continue;
       registerCommandTool(editor, root, permission, command);
     }
 
