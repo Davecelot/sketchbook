@@ -4,7 +4,7 @@ description: "Choose an agent profile and check what your coding tool loads."
 order: 55
 ---
 
-Start with the Sketchbook CLI and checks. No AI model or coding tool is required. Add a profile when you want your tool to load project instructions or run a supported edit guard. Profiles do not select a model or change the core quality checks.
+Start with the Sketchbook CLI and checks. No AI model or coding tool is required. Add a profile when you want your tool to load project instructions or run a supported edit guard. Profiles do not select a model or change the core quality checks. For OpenCode, you can go further: the [OpenCode plugin](/plugins/opencode/) registers Sketchbook tools, skills, and commands in the client itself, with previews and permissions.
 
 ## Install a profile
 

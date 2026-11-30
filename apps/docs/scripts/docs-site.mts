@@ -51,6 +51,7 @@ const SECTIONS = [
   { dir: 'concepts', title: 'Concepts', tab: 'docs' },
   { dir: 'guides', title: 'Guides', tab: 'docs' },
   { dir: 'harness', title: 'Agent harness', tab: 'docs', listIndex: true },
+  { dir: 'plugins', title: 'Plugins', tab: 'docs', listIndex: true },
   { dir: 'cli', title: 'CLI', tab: 'docs' },
   { dir: 'reference', title: 'Reference', tab: 'docs' },
   { dir: 'playground', title: 'Playground', tab: 'demo' },
