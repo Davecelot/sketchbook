@@ -27,7 +27,8 @@
     },
     "./gui-experimental": {
       "types": "./dist/gui.d.ts",
-      "import": "./dist/gui.js"
+      "import": "./dist/gui.js",
+      "require": "./dist/gui-experimental.cjs"
     }
   },
   "files": [
@@ -36,7 +37,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && npm run -s build:gui",
+    "build:gui": "node scripts/build-gui.mjs",
     "test": "node --test dist/test/*.test.js",
     "generate:baseline": "node scripts/generate-baseline-manifest.mjs",
     "generate:catalog": "node scripts/generate-catalog-baseline.mjs",
@@ -49,6 +51,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "esbuild": "^0.28.2",
     "typescript": "^6.0.0"
   },
   "peerDependencies": {
