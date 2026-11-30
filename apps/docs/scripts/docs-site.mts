@@ -437,7 +437,7 @@ async function load() {
       description: meta.description ?? '',
       markdown: content,
       html,
-      toc: (env.toc ?? []).filter((entry) => dir !== 'changelog' || (entry.level === 2 && /^v\d+\.\d+\.\d+/.test(entry.text))),
+      toc: (env.toc ?? []).filter((entry) => dir !== 'changelog' || (entry.level === 2 && /^(?:v|opencode-plugin-v)\d+\.\d+\.\d+/.test(entry.text))),
       text: html.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim()
     };
   });
