@@ -13,7 +13,7 @@ test('mobile navigation is a scrollable modal and restores focus', async ({ page
   await expect(close).toBeFocused();
   const nav = sheet.locator('#sidebar');
   expect(await nav.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
-  await expect(sheet.getByRole('link', { name: 'Glossary' })).toBeInViewport();
+  await expect(sheet.getByRole('link', { name: 'Glossary', exact: true })).toBeInViewport();
   await nav.evaluate((el) => { el.scrollTop = 0; });
   await nav.hover();
   await page.mouse.wheel(0, 2000);
