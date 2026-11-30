@@ -7,6 +7,7 @@ Start with the public Docs when you want to use Sketchbook. Use the repository g
 - [Choosing token names](https://sketchbook-docs.vercel.app/guides/choosing-token-names/) for naming options and a vocabulary reference.
 - [CLI reference](./cli.md) for commands and [agent compatibility](./agent-compatibility.md) for project guidance, diagnostics, and hook coverage.
 - [Harness catalog](https://sketchbook-docs.vercel.app/harness/) to install the recommended skills or pick individual workflows.
+- [OpenCode plugin](https://sketchbook-docs.vercel.app/plugins/opencode/) for installing the plugin that brings Sketchbook into OpenCode, and its [release checklist](./opencode-plugin-release.md) for shipping it.
 - [API standard](./api-standard.md), [design-file documentation](./design-docs/README.md), and [Figma practices](./figma-practices.md) for component and design conventions.
 - [Decisions](../spec/decisions/DECISIONS.md) and [simplicity debt](./simplicity-debt.md) for tradeoffs behind the design system.
 - [Accessibility audits](./a11y-audits/), [parity audits](./parity-audits/), and [research](./research/) for the evidence behind Sketchbook.
