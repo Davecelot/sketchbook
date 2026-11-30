@@ -1,5 +1,6 @@
 import type { Plugin } from "@opencode/plugin";
 import type { ManifestCommand } from "../shared/manifest.js";
+import { isAbsolute, relative, resolve } from "node:path";
 
 export const ACTIONS = {
   run: "sketchbook.run",
@@ -10,12 +11,25 @@ export const ACTIONS = {
   upgrade: "sketchbook.upgrade",
   privileged: "sketchbook.privileged",
   init: "sketchbook.init",
+  edit: "edit",
+  externalDirectory: "external_directory",
 } as const;
+
+export interface PermissionCheck {
+  action: string;
+  resource: string;
+}
 
 export interface CommandPermissions {
   actions: string[];
   resources: string[];
+  checks: PermissionCheck[];
   metadata: Record<string, unknown>;
+}
+
+export function isWithin(root: string, target: string): boolean {
+  const rel = relative(resolve(root), resolve(target));
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 }
 
 export function commandPermissions(
@@ -37,13 +51,24 @@ export function commandPermissions(
 
   // Commands that explicitly say they do not need a project may still receive a directory;
   // init is the exception because it may create the directory itself.
-  const resources = command.name === "init" && typeof input.directory === "string"
-    ? [input.directory]
-    : [root];
+  const target = command.name === "init" && typeof input.directory === "string"
+    ? input.directory
+    : root;
+  const resolvedTarget = resolve(target);
+
+  // Sketchbook tools are not a way around OpenCode's own boundaries. File
+  // mutations still assert `edit`, and targets outside the active location also
+  // assert `external_directory`.
+  const checks: PermissionCheck[] = actions.map((action) => ({ action, resource: target }));
+  if (risk !== "read") checks.push({ action: ACTIONS.edit, resource: resolvedTarget });
+  if (!isWithin(root, resolvedTarget)) {
+    checks.push({ action: ACTIONS.externalDirectory, resource: `${resolvedTarget}/*` });
+  }
 
   return {
     actions,
-    resources,
+    resources: [target],
+    checks,
     metadata: {
       command: command.name,
       subcommand: input.subcommand,
@@ -59,11 +84,11 @@ export async function assertPermission(
   sessionID: string,
   perm: CommandPermissions,
 ): Promise<void> {
-  for (const action of perm.actions) {
+  for (const check of perm.checks) {
     await permission.assert({
       sessionID: sessionID as never,
-      action,
-      resources: perm.resources,
+      action: check.action,
+      resources: [check.resource],
       metadata: perm.metadata,
     });
   }
