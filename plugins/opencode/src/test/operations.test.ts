@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { writeFile } from "node:fs/promises";
-import { executeOperation, findCommand, splitInput, OperationError } from "../server/operations.js";
+import { executeOperation, findCommand, loadCapabilities, splitInput, OperationError } from "../server/operations.js";
 import type { CapabilitiesManifest, ManifestCommand } from "../shared/manifest.js";
 import { makeEngineProject } from "./fixtures.js";
 
@@ -48,6 +48,20 @@ process.stdout.write(
   );
   return dir;
 };
+
+test("loadCapabilities caches by location and refreshes on request", async () => {
+  const dir = await makeEngineProject("sketchbook-plugin-capabilities-");
+  try {
+    const first = loadCapabilities(dir);
+    const second = loadCapabilities(dir);
+    assert.equal(first, second);
+    const refreshed = loadCapabilities(dir, { refresh: true });
+    assert.notEqual(first, refreshed);
+    assert.equal(first.protocolVersion, refreshed.protocolVersion);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
 
 test("findCommand resolves a command and validates its subcommand", () => {
   const spec = command({ subcommands: [{ name: "apply", usage: "mutate apply", summary: "Apply", mutates: true, examples: [] }] });

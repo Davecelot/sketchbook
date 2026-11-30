@@ -21,8 +21,26 @@ export class OperationError extends Error {
   }
 }
 
-export function loadCapabilities(root: string): CapabilitiesManifest {
+// Validated manifests are cached per location and engine identity. Rebuilding the
+// registry is cheap, but spawning a project-local engine is not.
+const capabilityCache = new Map<string, CapabilitiesManifest>();
+const CAPABILITY_CACHE_LIMIT = 32;
+
+export interface LoadCapabilitiesOptions {
+  refresh?: boolean;
+}
+
+export function loadCapabilities(
+  root: string,
+  { refresh = false }: LoadCapabilitiesOptions = {},
+): CapabilitiesManifest {
   const engine = resolveEngine(root);
+  const key = `${resolve(root)}\u0000${engine.path}\u0000${engine.version}`;
+  if (!refresh) {
+    const cached = capabilityCache.get(key);
+    if (cached) return cached;
+  }
+
   const result = spawnSync(
     process.execPath,
     [engine.path, "capabilities", "--json"],
@@ -35,7 +53,14 @@ export function loadCapabilities(root: string): CapabilitiesManifest {
     );
   }
   const envelope = parseEnvelope(result.stdout, "capabilities");
-  return validateManifest(envelope.data);
+  const manifest = validateManifest(envelope.data);
+
+  if (capabilityCache.size >= CAPABILITY_CACHE_LIMIT) {
+    const oldest = capabilityCache.keys().next().value;
+    if (oldest) capabilityCache.delete(oldest);
+  }
+  capabilityCache.set(key, manifest);
+  return manifest;
 }
 
 export function findCommand(
