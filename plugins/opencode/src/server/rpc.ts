@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { Plugin } from "@opencode/plugin";
 import { SketchbookRpc } from "../rpc.js";
 import { resolveEngine } from "./engine.js";
+import { CliError } from "../shared/envelope.js";
+import { CompatibilityError } from "../shared/manifest.js";
 import {
   OperationError,
   StalePreviewError,
@@ -34,6 +36,8 @@ export const RPC_ERROR_CODES = {
   timeout: "SKETCHBOOK_TIMEOUT",
   outputLimit: "SKETCHBOOK_OUTPUT_LIMIT",
   permission: "SKETCHBOOK_PERMISSION_DENIED",
+  cli: "SKETCHBOOK_CLI_ERROR",
+  incompatibleManifest: "SKETCHBOOK_INCOMPATIBLE_MANIFEST",
 } as const;
 
 export type RpcErrorName =
@@ -43,7 +47,9 @@ export type RpcErrorName =
   | "sketchbook_cancelled"
   | "sketchbook_timeout"
   | "sketchbook_output_limit"
-  | "sketchbook_permission";
+  | "sketchbook_permission"
+  | "sketchbook_cli_error"
+  | "sketchbook_incompatible_manifest";
 
 export interface RpcErrorData {
   code: string;
@@ -66,9 +72,32 @@ const errorNameFor = (code: string): RpcErrorName => {
       return "sketchbook_output_limit";
     case RPC_ERROR_CODES.permission:
       return "sketchbook_permission";
+    case RPC_ERROR_CODES.cli:
+      return "sketchbook_cli_error";
+    case RPC_ERROR_CODES.incompatibleManifest:
+      return "sketchbook_incompatible_manifest";
     default:
       return "sketchbook_operation";
   }
+};
+
+/**
+ * Structural error classification: a known error type or SKETCHBOOK_* code
+ * wins over message matching. The message regex is only a last resort for
+ * host permission denials, which arrive as plain errors with no code.
+ */
+const structuralErrorCode = (error: unknown): string | undefined => {
+  if (error instanceof OperationError) return error.code;
+  if (error instanceof StalePreviewError) return RPC_ERROR_CODES.stalePreview;
+  if (error instanceof RpcMethodError) return error.code;
+  if (error instanceof CliError) return RPC_ERROR_CODES.cli;
+  if (error instanceof CompatibilityError) return RPC_ERROR_CODES.incompatibleManifest;
+  const code = (error as { code?: string } | null)?.code;
+  if (code === RUN_ERROR_CODES.cancelled) return RPC_ERROR_CODES.cancelled;
+  if (code === RUN_ERROR_CODES.timeout) return RPC_ERROR_CODES.timeout;
+  if (code === RUN_ERROR_CODES.outputLimit) return RPC_ERROR_CODES.outputLimit;
+  if (typeof code === "string" && code.startsWith("SKETCHBOOK_")) return code;
+  return undefined;
 };
 
 /**
@@ -79,27 +108,21 @@ export function toRpcError(
   error: unknown,
   context: { command?: string; operationID?: string } = {},
 ): { type: RpcErrorName; message: string; data: RpcErrorData } {
-  const code =
-    error instanceof OperationError
-      ? (error as { code: string }).code
-      : error instanceof StalePreviewError
-        ? RPC_ERROR_CODES.stalePreview
-        : error instanceof RpcMethodError
-          ? error.code
-          : (error as { code?: string } | null)?.code === RUN_ERROR_CODES.cancelled
-            ? RPC_ERROR_CODES.cancelled
-            : (error as { code?: string } | null)?.code === RUN_ERROR_CODES.timeout
-              ? RPC_ERROR_CODES.timeout
-              : (error as { code?: string } | null)?.code === RUN_ERROR_CODES.outputLimit
-                ? RPC_ERROR_CODES.outputLimit
-                : undefined;
+  const code = structuralErrorCode(error);
   const message = error instanceof Error ? error.message : String(error);
-  const isPermission = /permission|not allowed|denied/i.test(message);
-  const name = errorNameFor(code ?? (isPermission ? RPC_ERROR_CODES.permission : ""));
+  // Permission denials classify structurally when they carry a
+  // SKETCHBOOK_PERMISSION* code; the regex only covers host denials thrown as
+  // plain errors with no typed code.
+  const isPermission =
+    code !== undefined
+      ? code === RPC_ERROR_CODES.permission
+      : /permission|not allowed|denied/i.test(message);
+  const resolvedCode = code ?? (isPermission ? RPC_ERROR_CODES.permission : undefined);
+  const name = errorNameFor(resolvedCode ?? "");
   const command = context.command
     ?? (error instanceof OperationError ? error.command : undefined);
   const data: RpcErrorData = {
-    code: code ?? (isPermission ? RPC_ERROR_CODES.permission : "SKETCHBOOK_OPERATION_ERROR"),
+    code: resolvedCode ?? "SKETCHBOOK_OPERATION_ERROR",
     message,
     ...(command ? { command } : {}),
     ...(context.operationID ? { operationID: context.operationID } : {}),
@@ -155,9 +178,50 @@ export interface RpcEnvelope {
   sessionID?: string;
   /** Emits a SketchbookRpc event; the host registration forwards to the bus. */
   emit?: (event: "progress" | "operation", data: Record<string, unknown>) => void;
+  /**
+   * How long `cancel` waits for the engine run to observe the abort before
+   * rejecting with SKETCHBOOK_CANCELLED (tests use a small value).
+   */
+  cancelAwaitCapMs?: number;
 }
 
 export const RPC_SESSION_ID = "sketchbook-rpc";
+
+/** Cap on how long `cancel` waits for a terminal status after aborting. */
+export const CANCEL_AWAIT_CAP_MS = 5_000;
+
+/**
+ * Waits for `settled`, but never longer than `capMs`: an engine that survives
+ * cancellation cannot hang the host. On timeout it rejects with a typed
+ * SKETCHBOOK_CANCELLED error even though the process has not exited.
+ */
+export async function settledWithinCap<T>(
+  settled: Promise<T>,
+  capMs: number,
+  operationID: string,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      settled,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () =>
+            reject(
+              new RpcMethodError(
+                RPC_ERROR_CODES.cancelled,
+                `Sketchbook operation ${operationID} did not settle within ${capMs}ms of cancellation.`,
+                { operationID },
+              ),
+            ),
+          capMs,
+        );
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
 
 interface OperationRunInput {
   command: string;
@@ -384,8 +448,17 @@ export function createSketchbookRpcHandlers(env: RpcEnvelope): SketchbookRpcHand
       if (entry.status === "running") {
         entry.controller.abort();
         // Wait for the run handler to observe the abort and record the final
-        // state, so the response reflects a terminal status.
-        await entry.settled;
+        // state, so the response reflects a terminal status. The wait is
+        // bounded: an engine that ignores SIGTERM cannot hang the host.
+        try {
+          await settledWithinCap(
+            entry.settled,
+            env.cancelAwaitCapMs ?? CANCEL_AWAIT_CAP_MS,
+            entry.operationID,
+          );
+        } catch (error) {
+          throw toRpcError(error, { operationID: entry.operationID });
+        }
         return {
           ok: true,
           operationID: entry.operationID,

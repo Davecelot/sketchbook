@@ -82,3 +82,33 @@ test("runSketchbook enforces an output limit", () =>
     "sketchbook-plugin-runner-output-",
     { outputBytes: 1024 },
   ));
+
+test("runSketchbook escalates to SIGKILL when the engine ignores SIGTERM", () =>
+  withProject(
+    async (dir) => {
+      const controller = new AbortController();
+      const started = runSketchbook({
+        root: dir,
+        command: "capabilities",
+        signal: controller.signal,
+      });
+      // Give the child time to install its SIGTERM handler and start.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      controller.abort();
+      const startedAt = Date.now();
+      await assert.rejects(
+        started,
+        (error: { code?: string }) => {
+          assert.equal(error.code, "SKETCHBOOK_CANCELLED");
+          return true;
+        },
+      );
+      // SIGTERM alone would never stop this engine: the rejection proves the
+      // SIGKILL escalation fired within the grace window (plus scheduling).
+      const elapsed = Date.now() - startedAt;
+      assert.ok(elapsed >= 1900, `escalation waited for the grace period (${elapsed}ms)`);
+      assert.ok(elapsed < 10_000, `escalation did not hang (${elapsed}ms)`);
+    },
+    "sketchbook-plugin-runner-sigterm-",
+    { ignoreSigterm: true, delayMs: 5_000 },
+  ));

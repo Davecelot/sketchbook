@@ -43,7 +43,7 @@
     "generate:baseline": "node scripts/generate-baseline-manifest.mjs",
     "generate:catalog": "node scripts/generate-catalog-baseline.mjs",
     "sync": "npm run generate:baseline && npm run generate:catalog",
-    "prepack": "npm run build"
+    "prepack": "npm run build && node scripts/prune-pack.mjs"
   },
   "dependencies": {
     "@opencode/plugin": "2.4.3",
