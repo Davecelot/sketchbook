@@ -11,12 +11,10 @@ Choose a starter, change the sources your team owns, and use the Sketchbook CLI 
 
 [![official web](https://img.shields.io/badge/official%20web-sketchbook--docs.vercel.app-111111?style=flat-square&labelColor=555)](https://sketchbook-docs.vercel.app)
 [![npm version](https://img.shields.io/npm/v/@usesketchbook/cli?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
+[![opencode plugin](https://img.shields.io/npm/v/@usesketchbook/opencode-plugin?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=readme)
 ![license](https://img.shields.io/badge/license-MIT-6aa84f?style=flat-square&labelColor=555)
-![process](https://img.shields.io/badge/process-contract--first%20%C2%B7%20test--first-e69138?style=flat-square&labelColor=555)
 ![checks](https://img.shields.io/badge/checks-28%20deterministic-3d85c6?style=flat-square&labelColor=555)
-![claude layer](https://img.shields.io/badge/claude%20layer-13%20skills%20%C2%B7%208%20rules-c27ba0?style=flat-square&labelColor=555)
 ![accessibility](https://img.shields.io/badge/accessibility-WCAG%202.2%20AA-8e7cc3?style=flat-square&labelColor=555)
-![default output](https://img.shields.io/badge/default%20output-Web%20Components-d9683f?style=flat-square&labelColor=555)
 
 [Quick start](#quick-start) · [Contributing](./CONTRIBUTING.md) · [How it works](#how-it-works) · [Evidence](#evidence) · [Use cases](#what-you-can-do-with-it) · [Public docs](https://sketchbook-docs.vercel.app/)
 
@@ -34,8 +32,8 @@ Sketchbook gives your team a workflow for building and maintaining a design syst
 | **Generators** | Rebuild foundation tokens, CSS, component styles, Storybook and the Figma file from the sources. |
 | **Checks** | 28 deterministic checks (including one maintainer-only check): tokens, contrast, contracts, drift, white-label, decisions and more. |
 | **Gates** | A new component stops at a planning gate, is built test-first, and is reviewed before it leaves beta. |
-| **Agent guidance** | Portable project instructions and task workflows, plus the existing Claude Code rules, skills, commands and hooks. |
-| **Outputs** | Tokens, a Web Components library, 8 page templates, Storybook, a Figma file and docs. The default library follows [shadcn/ui](https://ui.shadcn.com) and is a starting point you can edit or replace. |
+| **Agent guidance** | Portable project instructions and task workflows for any client, plus the Claude Code layer (13 skills, 10 rules, commands and hooks) and an [OpenCode plugin](#use-sketchbook-in-opencode) that registers tools, skills, slash commands and subagents. |
+| **Outputs** | Tokens, a Web Components library (the default output), 8 page templates, Storybook, a Figma file and docs. The default library follows [shadcn/ui](https://ui.shadcn.com) and is a starting point you can edit or replace. |
 
 Bring your tokens or an existing app, or start with the library and change it as you go.
 
@@ -56,6 +54,18 @@ Run `npx sketchbook` in a terminal to explore the interactive menu. Choose a num
 `init` adds the CLI as a dev dependency of the design-system project. For an existing app, add `--adopt` to `init` and run it from the app directory. To bring your own tokens, use `--start import --from <tokens file>`. See the [Quickstart](https://sketchbook-docs.vercel.app/start/quickstart/) for all seven starters and the [upgrade guide](https://sketchbook-docs.vercel.app/guides/adopt-in-app/#upgrade) for updating the CLI and harness.
 
 Plain `init` creates a core-only project and writes its initial inventory to `docs/harness.md`. Add `--agent <profile>` to install the shared `contract-author` and `component-builder` skills and your client's setup. For example, `--agent claude` stages Claude Code, and `--agent codex,trae` selects both integrations. The same flag adds profiles to an existing project. Run `npx sketchbook doctor` to inspect your setup, then confirm what your client loaded. [Agent compatibility guide](./docs/agent-compatibility.md)
+
+## Use Sketchbook in OpenCode
+
+The `@usesketchbook/opencode-plugin` package brings Sketchbook into OpenCode directly: it registers your engine's commands as OpenCode tools (mutations preview before they write), the shared agent catalog as skills, slash commands and subagents, plus `sketchbook.*` permission actions you can allow or prompt on separately from file edits. It needs Sketchbook CLI 0.10.0 or later; on OpenCode 2.4.3 it was verified to load 11 skills, 12 commands and 8 subagents with fail-closed permissions ([plugin README](./plugins/opencode/README.md)).
+
+Add the plugin to your OpenCode configuration and restart OpenCode:
+
+```json
+{ "plugin": ["@usesketchbook/opencode-plugin"] }
+```
+
+Then call the `sketchbook capabilities` tool in a session to see which engine and version the plugin resolved. Full walkthrough: [the Plugins guide](https://sketchbook-docs.vercel.app/plugins/opencode/). For the lighter-weight path — `AGENTS.md` guidance and shared skills without the plugin — see the [agent profiles](#quick-start) in the quick start.
 
 ## Work on this repository
 
@@ -184,6 +194,7 @@ Browse [Evidence](https://sketchbook-docs.vercel.app/reference/evidence/) for me
 - [Getting started](./docs/getting-started.md) for your first changes in an initialized project.
 - [CLI reference](./docs/cli.md): every command and option.
 - [Agent compatibility](./docs/agent-compatibility.md): supported instruction entry points, hook coverage and model-family test targets.
+- [Plugins guide](https://sketchbook-docs.vercel.app/plugins/opencode/): using Sketchbook inside OpenCode with the plugin.
 - [Decisions](./spec/decisions/DECISIONS.md): why the system is the way it is.
 - [Research](./docs/research/): standards and starting-point research behind the presets.
 
