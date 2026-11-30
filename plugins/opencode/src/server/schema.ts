@@ -6,17 +6,19 @@ export type ToolInputSchema = JsonSchema.JsonSchema;
 export function commandInputSchema(command: ManifestCommand): ToolInputSchema {
   const properties: Record<string, ToolInputSchema> = {};
   const required: string[] = [];
+  const subcommandArg = command.args.find((arg) => arg.name === "subcommand");
 
   if (command.subcommands && command.subcommands.length > 0) {
     properties.subcommand = {
       type: "string",
       enum: command.subcommands.map((s) => s.name),
-      description: `Subcommand for ${command.name}.`,
+      description: subcommandArg?.description ?? `Subcommand for ${command.name}.`,
     };
-    required.push("subcommand");
+    if (subcommandArg?.required ?? true) required.push("subcommand");
   }
 
   for (const arg of command.args) {
+    if (arg.name === "subcommand" && command.subcommands?.length) continue;
     properties[arg.name] = argSchema(arg);
     if (arg.required) required.push(arg.name);
   }

@@ -2,7 +2,7 @@ import type { Plugin } from "@opencode/plugin";
 import type { Tool } from "@opencode/schema/tool";
 import type { ToolEditor, ToolContext } from "@opencode/plugin/promise/tool";
 import { commandInputSchema } from "./schema.js";
-import { executeOperation, loadCapabilities, splitInput } from "./operations.js";
+import { executeOperation, loadCapabilities, previewOperation, applyPreview, splitInput, StalePreviewError } from "./operations.js";
 import { resolveEngine } from "./engine.js";
 import { BASELINE_MANIFEST } from "../generated/baseline-manifest.js";
 import type { ManifestCommand } from "../shared/manifest.js";
@@ -34,6 +34,8 @@ export async function setupTools(ctx: Plugin.Context): Promise<void> {
       registerCommandTool(editor, root, permission, command);
     }
 
+    registerApplyPreviewTool(editor, root, permission);
+
     editor.add({
       name: "capabilities",
       description:
@@ -55,6 +57,65 @@ export async function setupTools(ctx: Plugin.Context): Promise<void> {
         };
       },
     });
+  });
+}
+
+function registerApplyPreviewTool(
+  editor: ToolEditor,
+  root: string,
+  permission: Plugin.Context["permission"],
+): void {
+  editor.add({
+    name: "apply_preview",
+    description:
+      "Apply a previously created Sketchbook preview after revalidating its current plan. Use the preview ID returned by a supported mutation tool.",
+    input: {
+      type: "object",
+      properties: {
+        operationID: {
+          type: "string",
+          description: "The preview operation ID returned by a Sketchbook mutation preview.",
+        },
+      },
+      required: ["operationID"],
+      additionalProperties: false,
+    } satisfies Tool.ValueSchema,
+    options: { namespace: NAMESPACE, codemode: true },
+    execute: async (input: unknown, context: ToolContext) => {
+      const params = input as Record<string, unknown>;
+      const operationID = typeof params.operationID === "string" ? params.operationID : "";
+      try {
+        const result = await applyPreview({
+          operationID,
+          root,
+          permission,
+          sessionID: context.sessionID,
+          signal: context.signal,
+        });
+        return {
+          content: JSON.stringify(result.envelope, null, 2),
+          metadata: {
+            ok: true,
+            changed: result.envelope.changed,
+            engine: result.engine,
+            appliedPreview: operationID,
+          },
+        };
+      } catch (error) {
+        if (error instanceof StalePreviewError) {
+          return {
+            content: JSON.stringify({
+              ok: false,
+              command: "apply_preview",
+              code: error.code,
+              message: error.message,
+            }, null, 2),
+            metadata: { ok: false, stale: true },
+          };
+        }
+        throw error;
+      }
+    },
   });
 }
 
@@ -80,18 +141,16 @@ function registerCommandTool(
       const dryRun = typeof params.dryRun === "boolean" ? params.dryRun : undefined;
       const engineInfo = resolveEngine(root);
       const { args, options } = splitInput(params, command);
-
-      const { envelope, engine } = await executeOperation({
+      const operation = {
         root,
         command: command.name,
         subcommand,
         args,
         options,
-        dryRun,
         signal: context.signal,
         permission,
         sessionID: context.sessionID,
-        onLine: (line, source) => {
+        onLine: (line: string, source: "stdout" | "stderr") => {
           context.progress({
             command: command.name,
             source,
@@ -101,8 +160,31 @@ function registerCommandTool(
             // Progress failures are best-effort.
           });
         },
-      });
+      };
 
+      // Supported mutations use the shared preview store. Direct apply remains
+      // available for explicitly requested, non-previewable operations.
+      const result = command.mutates && command.dryRun && dryRun !== false
+        ? await previewOperation(operation)
+        : await executeOperation({ ...operation, dryRun });
+
+      if ("id" in result && "fingerprint" in result) {
+        return {
+          content: JSON.stringify(result.plan, null, 2),
+          metadata: {
+            ok: true,
+            preview: {
+              id: result.id,
+              fingerprint: result.fingerprint,
+              status: result.status,
+            },
+            engine: engineInfo,
+          },
+        };
+      }
+
+      const envelope = result.envelope;
+      const engine = result.engine;
       const text = JSON.stringify(envelope, null, 2);
       if (!envelope.ok) {
         return {
