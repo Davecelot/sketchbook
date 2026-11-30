@@ -277,6 +277,23 @@ test("the shared view formatters render the RPC results both surfaces show", () 
   assert.match(failed.join("\n"), /Status: failed/);
 });
 
+/**
+ * Waits until `condition()` is true, polling so tests observe completion
+ * instead of racing fixed sleeps under load. Fails after `timeoutMs`.
+ */
+async function waitFor(
+  condition: () => boolean,
+  timeoutMs = 5_000,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (!condition()) {
+    if (Date.now() > deadline) {
+      throw new Error("timed out waiting for the flow to finish");
+    }
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+}
+
 test("the TUI apply flow asserts the host permission set (engine, run, mutate, edit)", async () => {
   const { rm, writeFile } = await import("node:fs/promises");
   const { join } = await import("node:path");
@@ -337,7 +354,10 @@ if (command === "capabilities") {
     await setupTui(ctx as never);
     const layer = keymapLayers[0] as { commands: { id: string; run: () => void }[] };
     layer.commands.find((command) => command.id === TUI_COMMAND_IDS.apply)!.run();
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    // Every completion path of the flow ends in an alert; wait for it instead
+    // of a fixed sleep so the test stays deterministic under CPU load (the
+    // flow spawns five engine processes for capabilities, preview, and apply).
+    await waitFor(() => dialog.alerts.length >= 1);
 
     // The preview and the apply both flow through the shared permission set.
     const actions = asserted.map((call) => call.action);
