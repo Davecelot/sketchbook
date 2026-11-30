@@ -368,9 +368,9 @@ Changes files; supports `--dry-run`.
 
 | Subcommand | What it does |
 | --- | --- |
-| `sketchbook kits list` | See `sketchbook help kits`. |
-| `sketchbook kits add` | See `sketchbook help kits`. |
-| `sketchbook kits remove` | See `sketchbook help kits`. |
+| `sketchbook kits list` | List available and installed template kits. Read-only. |
+| `sketchbook kits add <kit...>` | Install template kits and their components. |
+| `sketchbook kits remove <kit...>` | Remove installed template kits. |
 
 Examples:
 
@@ -541,10 +541,10 @@ Changes files; supports `--dry-run`.
 
 | Subcommand | What it does |
 | --- | --- |
-| `sketchbook brand add` | See `sketchbook help brand`. |
-| `sketchbook brand list` | See `sketchbook help brand`. |
-| `sketchbook brand use` | See `sketchbook help brand`. |
-| `sketchbook brand build` | See `sketchbook help brand`. |
+| `sketchbook brand add <name>` | Add a brand file from the current brand or another brand. |
+| `sketchbook brand list` | List available and active brands. Read-only. |
+| `sketchbook brand use <name>` | Switch the active brand. |
+| `sketchbook brand build` | Build brand CSS outputs. |
 
 Examples:
 
@@ -595,9 +595,9 @@ Changes files; supports `--dry-run`.
 
 | Subcommand | What it does |
 | --- | --- |
-| `sketchbook icons list` | See `sketchbook help icons`. |
-| `sketchbook icons add` | See `sketchbook help icons`. |
-| `sketchbook icons remove` | See `sketchbook help icons`. |
+| `sketchbook icons list` | List the icons selected in your project. Read-only. |
+| `sketchbook icons add <name...>` | Add icons from Lucide. |
+| `sketchbook icons remove <name...>` | Remove icons from the selected set. |
 
 Examples:
 
