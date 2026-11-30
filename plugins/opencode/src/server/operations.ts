@@ -217,12 +217,14 @@ export async function executeOperation(input: OperationInput): Promise<Operation
   const key = resolve(input.root);
   const previous = mutationQueues.get(key) ?? Promise.resolve();
   const current = previous.catch(() => {}).then(run);
-  mutationQueues.set(
-    key,
-    current.finally(() => {
-      if (mutationQueues.get(key) === current) mutationQueues.delete(key);
-    }),
-  );
+  // The tail is what stays in the map; it must swallow rejections so a queued
+  // operation rejected by a later eviction never leaks an unhandled rejection.
+  const tail = current
+    .finally(() => {
+      if (mutationQueues.get(key) === tail) mutationQueues.delete(key);
+    })
+    .catch(() => {});
+  mutationQueues.set(key, tail);
   return current;
 }
 

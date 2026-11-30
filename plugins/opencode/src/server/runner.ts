@@ -20,9 +20,27 @@ export interface RunResult {
   envelope: Envelope;
 }
 
+// Typed codes let RPC, tools, and TUI classify failures without matching on
+// error text. Messages are kept stable for tests and human readers.
+export const RUN_ERROR_CODES = {
+  cancelled: "SKETCHBOOK_CANCELLED",
+  timeout: "SKETCHBOOK_TIMEOUT",
+  outputLimit: "SKETCHBOOK_OUTPUT_LIMIT",
+} as const;
+
+export interface RunError extends Error {
+  readonly code?: (typeof RUN_ERROR_CODES)[keyof typeof RUN_ERROR_CODES];
+}
+
+const runError = (code: RunError["code"], message: string): RunError => {
+  const error: RunError = new Error(message);
+  if (code) (error as { code?: RunError["code"] }).code = code;
+  return error;
+};
+
 export async function runSketchbook(options: RunOptions): Promise<RunResult> {
   if (options.signal?.aborted) {
-    throw new Error(`sketchbook ${options.command} aborted before it could start`);
+    throw runError(RUN_ERROR_CODES.cancelled, `sketchbook ${options.command} aborted before it could start`);
   }
   const engine = resolveEngine(options.root);
   const argv = buildArgv(options.command, options.subcommand, options.args, options.options, options.dryRun);
@@ -81,7 +99,8 @@ export async function runSketchbook(options: RunOptions): Promise<RunResult> {
         abort();
         finish(() =>
           reject(
-            new Error(
+            runError(
+              RUN_ERROR_CODES.timeout,
               `sketchbook ${options.command} timed out after ${options.timeoutMs}ms`,
             ),
           ),
@@ -96,7 +115,8 @@ export async function runSketchbook(options: RunOptions): Promise<RunResult> {
           abort();
           finish(() =>
             reject(
-              new Error(
+              runError(
+                RUN_ERROR_CODES.outputLimit,
                 `sketchbook ${options.command} output exceeded ${options.maxOutputBytes} bytes`,
               ),
             ),
@@ -124,7 +144,8 @@ export async function runSketchbook(options: RunOptions): Promise<RunResult> {
       finish(() => {
         if (code !== 0 && code !== 2) {
           reject(
-            new Error(
+            runError(
+              options.signal?.aborted ? RUN_ERROR_CODES.cancelled : undefined,
               `sketchbook ${options.command} failed (${code ?? "killed"}): ${stderr || stdout}`,
             ),
           );
