@@ -42,7 +42,7 @@ export async function setupDecisionGuardHooks(ctx: Plugin.Context): Promise<() =
     const target = filePathFromToolInput(event.input);
     if (!target || !isDecisionPath(root, target)) return;
 
-    let current = "";
+    let current: string;
     try {
       current = await readFile(decisionPath, "utf8");
     } catch {

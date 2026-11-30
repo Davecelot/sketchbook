@@ -2,7 +2,7 @@
 // Returns a versioned JSON description of every command so adapters stay in sync without a hand-written mirror.
 import { fileURLToPath } from 'node:url';
 import { commands, GROUPS, subcommandsOf } from '../registry.mjs';
-import { usage, GLOBAL_OPTIONS } from '../run.mjs';
+import { usage } from '../run.mjs';
 import { readJson } from '../../lib/files.mjs';
 import { presentation } from '../presentation.mjs';
 import type { Command, CommandContext, CommandOption, CommandRisk } from '../types.mjs';

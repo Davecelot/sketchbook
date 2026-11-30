@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
@@ -16,7 +16,6 @@ import {
 import {
   RPC_ERROR_CODES,
   createSketchbookRpcHandlers,
-  getOperation,
   resetOperations,
 } from "../server/rpc.js";
 import { BASELINE_MANIFEST } from "../generated/baseline-manifest.js";
@@ -45,7 +44,7 @@ interface PermissionMock {
  * `assert` is recorded, and an optional predicate turns an action into a
  * denial (the host rejects by throwing).
  */
-const permissionMock = (root: string): PermissionMock => {
+const permissionMock = (_root: string): PermissionMock => {
   const calls: AssertCall[] = [];
   let denyFn: ((action: string) => boolean) | undefined;
   const permission = {

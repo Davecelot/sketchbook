@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rm, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import {
   RPC_ERROR_CODES,
   RpcMethodError,
@@ -12,29 +11,8 @@ import {
   setupRpc,
 } from "../server/rpc.js";
 import type { SketchbookRpcHandlers } from "../server/rpc.js";
-import type { CapabilitiesManifest, ManifestCommand } from "../shared/manifest.js";
 import { makeEngineProject, STUB_ENGINE_VERSION } from "./fixtures.js";
 import { SketchbookRpc } from "../rpc.js";
-
-const command = (overrides: Partial<ManifestCommand> = {}): ManifestCommand => ({
-  name: "mutate",
-  group: "project",
-  summary: "A mutating test command.",
-  usage: "sketchbook mutate",
-  args: [{ name: "target", required: true, description: "Target" }],
-  options: { yes: { type: "boolean", description: "Confirm" } },
-  examples: [],
-  mutates: true,
-  ...overrides,
-});
-
-const manifest = (commands: ManifestCommand[]): CapabilitiesManifest => ({
-  protocolVersion: "1.0.0",
-  envelopeVersion: 1,
-  engine: { name: "@usesketchbook/cli", version: STUB_ENGINE_VERSION },
-  groups: { project: "Project" },
-  commands,
-});
 
 const capabilitiesEnvelope = `${JSON.stringify(
   JSON.stringify({

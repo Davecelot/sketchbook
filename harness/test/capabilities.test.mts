@@ -158,7 +158,7 @@ test('every public non-interactive command gets a schema naming its args and opt
     const schema = toolInputSchema(c);
     assert.equal(schema.type, 'object');
     assert.equal(schema.additionalProperties, false);
-    const properties = schema.properties as Record<string, unknown>;
+    const properties = schema.properties;
     for (const a of c.args) {
       if (a.name === 'subcommand' && c.subcommands?.length) continue;
       assert.ok(a.name in properties, `${c.name} omits arg ${a.name}`);
@@ -209,7 +209,7 @@ test('mutations keep dry-run support and non-previewable mutations stay excluded
     const c = must(data.commands.find((x) => x.name === name), name);
     assert.equal(c.mutates, true);
     assert.equal(c.dryRun, undefined, `${name} must not claim dry-run support`);
-    assert.ok(!('dryRun' in (toolInputSchema(c).properties as Record<string, unknown>)), `${name} schema advertises dryRun`);
+    assert.ok(!('dryRun' in (toolInputSchema(c).properties)), `${name} schema advertises dryRun`);
   }
 });
 
@@ -221,7 +221,7 @@ test('validate rejects duplicate command and subcommand identities', () => {
   duplicateCommand.commands.push({ ...first, name: first.name });
   assert.throws(() => validate(duplicateCommand), new RegExp(`duplicate command ${first.name}`));
   const tokens = cloned().commands.find((c) => c.name === 'tokens')!;
-  tokens.subcommands?.push({ ...tokens.subcommands![0]!, name: tokens.subcommands![0]!.name });
+  tokens.subcommands?.push({ ...tokens.subcommands[0]!, name: tokens.subcommands[0]!.name });
   assert.throws(() => validate(clonedWith(tokens)), /duplicate subcommand tokens/);
   function clonedWith(modified: CapabilitiesData['commands'][number]): CapabilitiesData {
     const d = cloned();
@@ -239,6 +239,6 @@ test('validate rejects incomplete or misclassified metadata', () => {
   assert.throws(() => validate(edit((d) => { const c = d.commands.find((x) => x.name === 'tokens')!; c.subcommands![0]!.usage = 'tokens rebuild'; })), /usage must start with/);
   assert.throws(() => validate(edit((d) => { const c = d.commands.find((x) => x.name === 'remove')!; c.risk = 'read'; })), /mutates but is classified read/);
   assert.throws(() => validate(edit((d) => { const c = d.commands.find((x) => x.name === 'status')!; c.risk = 'explode' as never; })), /unknown risk/);
-  assert.throws(() => validate(edit((d) => { const c = d.commands.find((x) => x.name === 'harness')!; c.group = 'unknown-group' as never; })), /unknown group/);
+  assert.throws(() => validate(edit((d) => { const c = d.commands.find((x) => x.name === 'harness')!; c.group = 'unknown-group'; })), /unknown group/);
   assert.throws(() => validate(edit((d) => { const s = d.commands.find((x) => x.name === 'evidence')!.subcommands![0]!; s.mutates = false; })), /is read-only but classified write/);
 });

@@ -15,7 +15,6 @@ import type { CatalogBaseline } from "../shared/catalog.js";
 import { setupCatalogSurfaces } from "../server/catalog.js";
 
 const repoRoot = join(cwd(), "..", "..");
-const catalogRoot = join(repoRoot, CATALOG_BASELINE.source);
 
 const squish = (text: string): string => text.replaceAll(/\s+/g, " ").trim();
 
@@ -160,7 +159,7 @@ interface CapturedSurfaces {
   prompted: { sessionID: string; text: string }[];
 }
 
-function makeContext(baseline: CatalogBaseline): { ctx: Plugin.Context; captured: CapturedSurfaces } {
+function makeContext(_baseline: CatalogBaseline): { ctx: Plugin.Context; captured: CapturedSurfaces } {
   const captured: CapturedSurfaces = { skills: [], commands: [], agents: [], prompted: [] };
   const ctx = {
     skill: {

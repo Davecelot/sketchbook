@@ -1,5 +1,5 @@
 import { createSketchbookRpcHandlers } from "./rpc.js";
-import type { RpcEnvelope, SketchbookRpcHandlers } from "./rpc.js";
+import type { SketchbookRpcHandlers } from "./rpc.js";
 import {
   formatApplyResult,
   formatOperationProgress,
@@ -152,7 +152,7 @@ export async function setupTui(
    * only project writes happen through `apply` after that confirmation.
    */
   const showApplyFlow = async (): Promise<void> => {
-    let commands: { name: string; summary?: string }[] = [];
+    let commands: { name: string; summary?: string }[] | undefined;
     try {
       const caps = (await handlers.capabilities({}, {})) as CapabilitiesLike;
       commands = (caps.commands ?? []).map((command) => command as { name: string; summary?: string });
@@ -160,7 +160,7 @@ export async function setupTui(
       await alert(TUI_TITLE, [`Capabilities unavailable: ${describeError(error)}`]);
       return;
     }
-    if (commands.length === 0) {
+    if (commands === undefined || commands.length === 0) {
       await alert(TUI_TITLE, ["The engine exposes no commands."]);
       return;
     }
@@ -174,8 +174,8 @@ export async function setupTui(
     });
     if (picked === undefined) return;
 
-    let operationID = "";
-    let planLines: string[] = [];
+    let operationID: string;
+    let planLines: string[];
     try {
       const previewed = (await handlers.preview({ command: picked }, {})) as {
         operationID: string;

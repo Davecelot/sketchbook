@@ -1,5 +1,5 @@
 import type { JsonSchema } from "effect";
-import type { ManifestCommand, ManifestOption, ManifestArg, ManifestSubcommand } from "../shared/manifest.js";
+import type { ManifestCommand, ManifestOption, ManifestArg } from "../shared/manifest.js";
 
 export type ToolInputSchema = JsonSchema.JsonSchema;
 

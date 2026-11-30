@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import type { Plugin } from "@opencode/plugin";
-import type { Rpc } from "@opencode/plugin/rpc";
 import { SketchbookRpc } from "../rpc.js";
 import { resolveEngine } from "./engine.js";
 import {
