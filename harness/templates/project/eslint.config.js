@@ -18,7 +18,7 @@ const compiled = ['harness', 'scripts', 'apps/docs/scripts', '.claude'].flatMap(
 const projects = ['./tsconfig.stories.json', './tsconfig.tools.json', './tsconfig.harness.json', './apps/docs/tsconfig.browser.json'].filter((file) => existsSync(path.join(import.meta.dirname, file)));
 
 export default tseslint.config(
-  { ignores: ['dist/', 'storybook-static/', 'site-dist/', '.claude/worktrees/', 'generated/', 'playwright/playwright-report/', '**/*.styles.ts', 'src/index.ts', 'harness/test/fixtures/', 'move-to-.claude/', ...compiled] },
+  { ignores: ['dist/', 'plugins/opencode/dist/', 'storybook-static/', 'site-dist/', '.claude/worktrees/', 'generated/', 'playwright/playwright-report/', '**/*.styles.ts', 'src/index.ts', 'harness/test/fixtures/', 'move-to-.claude/', ...compiled] },
   { languageOptions: { parserOptions: { tsconfigRootDir: import.meta.dirname } } },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -31,7 +31,7 @@ export default tseslint.config(
   { files: ['src/**/*.ts'], ...litConfigs['flat/recommended'] },
   // lit-a11y ships no flat config, so its recommended rules are wired by hand.
   { files: ['src/**/*.ts'], plugins: { 'lit-a11y': litA11y }, rules: litA11y.configs.recommended.rules },
-  { files: ['scripts/**/*.{mjs,mts}', 'apps/docs/scripts/**/*.{mjs,mts}', 'harness/**/*.{mjs,mts}', '.claude/**/*.{js,mjs,mts}', '*.config.{js,ts}'], languageOptions: { globals: globals.node } },
+  { files: ['scripts/**/*.{mjs,mts}', 'apps/docs/scripts/**/*.{mjs,mts}', 'harness/**/*.{mjs,mts}', 'plugins/opencode/scripts/**/*.mjs', '.claude/**/*.{js,mjs,mts}', '*.config.{js,ts}'], languageOptions: { globals: globals.node } },
   { files: ['harness/templates/project/.storybook/**/*.ts'], languageOptions: { globals: globals.browser } },
   { files: ['apps/docs/content/_assets/docs.ts'], languageOptions: { globals: globals.browser } },
   // Node scripts that also hand functions to page.evaluate, which run in the browser.
