@@ -121,7 +121,6 @@
   },
   "dependencies": {
     "get-east-asian-width": "1.7.0",
-    "lucide-static": "1.76.0",
     "postcss": "8.5.33",
     "postcss-scss": "4.0.9",
     "sass": "1.108.2",
@@ -130,7 +129,13 @@
   },
   "peerDependencies": {
     "@lit/context": "^1.1.6",
-    "lit": "^3.3.3"
+    "lit": "^3.3.3",
+    "lucide-static": "^1.76.0"
+  },
+  "peerDependenciesMeta": {
+    "lucide-static": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -149,6 +154,7 @@
     "http-server": "14.1.1",
     "json-schema-to-typescript": "^15.0.4",
     "lit": "3.3.3",
+    "lucide-static": "1.76.0",
     "markdown-it": "15.0.3",
     "minisearch": "7.2.0",
     "prettier": "3.10.1",

@@ -45,6 +45,7 @@ export interface EnginePackage {
   dependencies: Record<string, string>;
   devDependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
+  peerDependenciesMeta?: Record<string, { optional?: boolean }>;
   overrides?: unknown;
 }
 export interface BootstrapOptions {
@@ -237,7 +238,7 @@ const PROJECT_SCRIPTS = (engine: EnginePackage): Record<string, string | undefin
   'test:harness': 'sketchbook selftest',
 });
 // Imported by the engine itself, so the project gets them through the engine dependency.
-const ENGINE_RUNTIME = ['postcss', 'postcss-scss', 'sass', 'style-dictionary', 'lucide-static', 'typescript'];
+const ENGINE_RUNTIME = ['postcss', 'postcss-scss', 'sass', 'style-dictionary', 'typescript'];
 
 // The engine package: the name is read from its package.json (renaming it is one edit there). A source checkout
 // links itself; an installed engine is pinned by version unless --engine says otherwise (a tarball, a git URL).
@@ -258,15 +259,19 @@ function projectPackage(name: string, spec: string) {
   const engine = enginePkg();
   const omit = (o: Record<string, string> | undefined, keys: string[]): Record<string, string> => Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => !keys.includes(k)));
   const files = (engine.files ?? []).filter((p) => !/^(harness|scripts|\.agents|\.claude|\.githooks|docs|spec)(\/|$)/.test(p));
-  // The engine's peers (lit) are what the project's components import: the project depends on them, at the engine's pins.
+  // The engine's required peers (lit) are what the project's components import: the project depends on them, at the
+  // engine's pins. Optional peers (the icon catalog) stay optional peers.
   const peers = Object.keys(engine.peerDependencies ?? {});
-  const pinnedPeers = Object.fromEntries(peers.map((k) => [k, engine.devDependencies?.[k] ?? engine.peerDependencies?.[k]]));
+  const optionalPeers = Object.keys(engine.peerDependenciesMeta ?? {}).filter((k) => engine.peerDependenciesMeta?.[k]?.optional);
+  const pinnedPeers = Object.fromEntries(peers.filter((k) => !optionalPeers.includes(k)).map((k) => [k, engine.devDependencies?.[k] ?? engine.peerDependencies?.[k]]));
   return {
     name, version: '0.1.0', private: true, type: 'module', engines: engine.engines,
     main: engine.main, module: engine.module, types: engine.types, exports: engine.exports, files, sideEffects: engine.sideEffects,
     imports: { '#harness/*': `${engine.name}/harness/*` },
     scripts: PROJECT_SCRIPTS(engine),
     dependencies: { ...omit(engine.dependencies, ENGINE_RUNTIME), ...pinnedPeers },
+    peerDependencies: { ...omit(engine.peerDependencies ?? {}, peers.filter((k) => !optionalPeers.includes(k))) },
+    ...(Object.keys(optionalPeers).length ? { peerDependenciesMeta: Object.fromEntries(optionalPeers.map((k) => [k, { optional: true }])) } : {}),
     devDependencies: { ...omit(engine.devDependencies, peers), typescript: engine.dependencies.typescript, [engine.name]: spec },
     // npm applies overrides only in the root project, so the engine's security pins (glob) would not reach it otherwise.
     ...(engine.overrides ? { overrides: engine.overrides } : {}),

@@ -9,7 +9,7 @@ import { sourceRepoOnly, checkoutOnly, packedFiles } from './helpers.mjs';
 import { fileURLToPath } from 'node:url';
 import { parseJson } from '../lib/files.mjs';
 
-interface PackageJson { sideEffects?: string[]; dependencies?: Record<string, string> }
+interface PackageJson { sideEffects?: string[]; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; peerDependenciesMeta?: Record<string, { optional?: boolean }> }
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -63,8 +63,10 @@ test('the package ships the engine, the project template and the Claude layer', 
 
 test('the engine\'s run-time imports are dependencies, not devDependencies', async () => {
   const pkg = parseJson<PackageJson>(await readFile(join(ROOT, 'package.json'), 'utf8'));
-  const runtime = ['postcss', 'postcss-scss', 'sass', 'typescript', 'style-dictionary', 'lucide-static'];
+  const runtime = ['postcss', 'postcss-scss', 'sass', 'typescript', 'style-dictionary'];
   assert.deepEqual(runtime.filter((d) => !pkg.dependencies?.[d]), []);
+  assert.equal(pkg.peerDependencies?.['lucide-static'], '^1.76.0');
+  assert.equal(pkg.peerDependenciesMeta?.['lucide-static']?.optional, true);
 });
 
 test('the CLI runs when started through a symlink (the npm .bin link)', async () => {
