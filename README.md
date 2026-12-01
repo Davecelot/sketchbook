@@ -9,12 +9,10 @@ Choose a starter, change the sources your team owns, and use the Sketchbook CLI 
 
 <br />
 
-[![official web](https://img.shields.io/badge/official%20web-sketchbook--docs.vercel.app-111111?style=flat-square&labelColor=555)](https://sketchbook-docs.vercel.app)
-[![npm version](https://img.shields.io/npm/v/@usesketchbook/cli?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
-[![opencode plugin](https://img.shields.io/npm/v/@usesketchbook/opencode-plugin?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=readme)
-![license](https://img.shields.io/badge/license-MIT-6aa84f?style=flat-square&labelColor=555)
-![checks](https://img.shields.io/badge/checks-28%20deterministic-3d85c6?style=flat-square&labelColor=555)
-![accessibility](https://img.shields.io/badge/accessibility-WCAG%202.2%20AA-8e7cc3?style=flat-square&labelColor=555)
+[![CLI](https://img.shields.io/npm/v/@usesketchbook/cli?style=flat-square&labelColor=555&label=CLI&color=e07a3f)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
+[![OpenCode Plugin](https://img.shields.io/npm/v/@usesketchbook/opencode-plugin?style=flat-square&labelColor=555&label=OpenCode%20Plugin&color=3d85c6)](https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=readme)
+[![License](https://img.shields.io/badge/License-MIT-6aa84f?style=flat-square&labelColor=555)](./LICENSE)
+[![Docs](https://img.shields.io/badge/Docs-https%3A%2F%2Fsketchbook--docs.vercel.app%2F-8e7cc3?style=flat-square&labelColor=555)](https://sketchbook-docs.vercel.app/)
 
 [Quick start](#quick-start) · [Contributing](./CONTRIBUTING.md) · [How it works](#how-it-works) · [Evidence](#evidence) · [Use cases](#what-you-can-do-with-it) · [Public docs](https://sketchbook-docs.vercel.app/)
 
