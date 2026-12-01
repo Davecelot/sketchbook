@@ -33,12 +33,30 @@ The npm tarball ships the engine and the reference library together. The [public
 | `npm run check`, `npm run test:harness` | Deterministic checks and harness tests |
 | `npm run test:plugin` | Build and test the OpenCode plugin |
 | `npm run check:plugin` | The plugin gate: regenerate its baselines from the CLI, fail if they drifted, then build and test |
+| `npm run test:docs` | Build and browser-test the docs site |
 | `npm run typecheck`, `npm run typecheck:harness`, `npm run lint` | Types and lint |
 | `npm run storybook` | The reference library preview |
 | `npm run test:install`, `npm run test:component` | Install Chromium once, then run behavior tests |
 | `npm run sketchbook -- propagate --maintainer`, `npm run check:maintainer` | Rebuild and verify maintainer outputs, including the docs site |
 | `npm run verify` | The full pre-merge gate on a clean candidate |
+| `npm run verify:release` | The complete release gate: harness types, reference sync, `verify`, the plugin gate, and docs-site browser tests |
 
 Review generated diffs alongside their sources. If a change affects a file pinned in the starter skeleton, use `npm run test:reference-sync` and review the template diff as well.
 
 If the browser stage of `npm run verify` reaches a local runner's timeout, keep the built Storybook and rerun that stage with `CI=true npm run test:component -- --workers=6` on a machine that can handle six browsers. The default stays at two workers in CI.
+
+## Maintenance rhythm
+
+Once a month, run the checks from the repository root and review the diffs they produce:
+
+```sh
+npm outdated
+npm audit
+npm run check
+npm run check:plugin
+npm run verify:release
+```
+
+Also review plugin/package version claims, CLI metadata versus generated docs, decision-record ordering and statuses, source/generated drift, and starter references. Add a dedicated secret scanner to the routine when one is available.
+
+Separate dependency updates by risk: a security fix is narrow and urgent; patch and minor updates are grouped after a changelog review; major toolchain upgrades get their own branch and full release gate. Local gates stay the norm under SB-0120; adding hosted CI requires a new decision that supersedes it.
