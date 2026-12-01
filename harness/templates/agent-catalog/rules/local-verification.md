@@ -1,3 +1,12 @@
+---
+paths:
+  - "package.json"
+  - "package-lock.json"
+  - ".github/**"
+  - ".githooks/**"
+  - "docs/releasing.md"
+---
+
 # Rule: local verification (maintainer-only)
 
 Sketchbook runs on a $0 budget: no GitHub Actions, no hosted runners, no scheduled or automated CI jobs of any kind. Actions is off for this repository and `.github/workflows/` stays empty (SB-0120).
