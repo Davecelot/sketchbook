@@ -23,7 +23,7 @@ export default {
   summary: 'Look up component property, event, and state names in the shared API vocabulary.',
   subcommands: SUBS.map(({ name, summary, examples }) => ({ name, usage: `sketchbook api ${name}`, summary, mutates: false, risk: 'read' as const, examples })),
   args: [
-    { name: 'action', required: false, description: 'list (default) | check | explain' },
+    { name: 'action', required: false, description: 'list (default), check, explain, figma, or practices' },
     { name: 'name', required: false, description: 'list: a component; explain: a prop, content or state name; practices: an aspect' },
   ],
   options: {},

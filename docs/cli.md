@@ -393,7 +393,7 @@ Read-only.
 
 | Argument | Meaning |
 | --- | --- |
-| `action` (optional) | list (default) | check | explain |
+| `action` (optional) | list (default), check, explain, figma, or practices |
 | `name` (optional) | list: a component; explain: a prop, content or state name; practices: an aspect |
 
 | Subcommand | What it does |
@@ -621,7 +621,7 @@ Changes files; supports `--dry-run`.
 
 | Argument | Meaning |
 | --- | --- |
-| `what` (optional) | tokens (default) | verify | stamp | progress | describe | verify-library | layout | theme-matrix | components | patterns | compare | realize |
+| `what` (optional) | a target: tokens, pages, brand, guide, foundations, icons, library, describe, verify-library, layout, theme-matrix, components, patterns; or a phase: verify, stamp, progress, realize, compare |
 | `names` (optional) | After "stamp": tokens|foundations|components, or library|doc|checked|note|clear, then component names (clear takes names only, and removes the note and its fix flag without changing the stage); after "library" or "describe": the components (describe defaults to every drawn one); after "components": one batch id of spec/design-docs.json; after "realize" or "verify-library --ingest": the components (default every drawn one) |
 
 | Option | Meaning |

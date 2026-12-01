@@ -57,6 +57,8 @@ async function verify({ root, options, dryRun, out, file }: VerifyContext) {
   };
 }
 
+const WHATS = `a target: ${TARGETS.join(', ')}; or a phase: verify, stamp, progress, realize, compare`;
+
 const TARGET_INFO: { name: string; summary: string; usage?: string }[] = [
   { name: 'tokens', summary: 'Prepare the use_figma script that pushes the semantic and foundation tokens to the Figma file.' },
   { name: 'pages', summary: 'Prepare the script that creates and orders the documentation pages in the Figma file.' },
@@ -78,7 +80,7 @@ export default {
   group: 'design',
   summary: 'Prepare scripts to update or verify your Figma file. Record sync progress after you run the scripts. Use verify to compare a read-back with the spec, stamp to record a push or stage, and realize to write design realizations.',
   args: [
-    { name: 'what', required: false, description: 'tokens (default) | verify | stamp | progress | describe | verify-library | layout | theme-matrix | components | patterns | compare | realize' },
+    { name: 'what', required: false, description: WHATS },
     { name: 'names', required: false, variadic: true, description: 'After "stamp": tokens|foundations|components, or library|doc|checked|note|clear, then component names (clear takes names only, and removes the note and its fix flag without changing the stage); after "library" or "describe": the components (describe defaults to every drawn one); after "components": one batch id of spec/design-docs.json; after "realize" or "verify-library --ingest": the components (default every drawn one)' },
   ],
   options,

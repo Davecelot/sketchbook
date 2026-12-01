@@ -124,7 +124,7 @@ For programmatic clients, the plugin exposes a typed RPC interface (`SketchbookR
 
 ## Status and evidence
 
-The plugin is stable at 0.1.1 and depends on CLI 0.10.0 or later.
+The plugin is stable at 0.1.2 and depends on CLI 0.10.0 or later.
 
 - **148 of 148 plugin unit tests pass** (November 30, 2026). The unit tests run a temporary CLI stub, so they do not depend on the published package or this checkout.
 - **7 of 7 sandbox scenarios pass** (November 30, 2026) against the packed npm artifacts: engine fallback and project-engine discovery, preview with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping. [Release checklist](../../docs/opencode-plugin-release.md)

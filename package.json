@@ -88,6 +88,8 @@
     "test:reference-sync": "node harness/test/sync-reference.mjs",
     "test:plugin": "npm run build --workspace @usesketchbook/opencode-plugin && npm test --workspace @usesketchbook/opencode-plugin",
     "check:plugin": "npm run -s build:harness && npm run sync --workspace @usesketchbook/opencode-plugin && git diff --exit-code -- plugins/opencode/src/generated && npm run -s test:plugin",
+    "test:docs": "npm run docs:build && playwright test -c apps/docs/playwright.config.ts",
+    "verify:release": "npm run typecheck:harness && npm run test:reference-sync && npm run verify && npm run check:plugin && npm run test:docs",
     "sandbox:scenarios": "node plugins/opencode/scripts/run-sandbox-scenarios.mjs",
     "build:styles": "node scripts/build-styles.mjs",
     "build:barrel": "node scripts/build-barrel.mjs",

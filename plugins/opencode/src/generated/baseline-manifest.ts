@@ -1006,7 +1006,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         {
           "name": "action",
           "required": false,
-          "description": "list (default) | check | explain"
+          "description": "list (default), check, explain, figma, or practices"
         },
         {
           "name": "name",
@@ -1226,7 +1226,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         {
           "name": "what",
           "required": false,
-          "description": "tokens (default) | verify | stamp | progress | describe | verify-library | layout | theme-matrix | components | patterns | compare | realize"
+          "description": "a target: tokens, pages, brand, guide, foundations, icons, library, describe, verify-library, layout, theme-matrix, components, patterns; or a phase: verify, stamp, progress, realize, compare"
         },
         {
           "name": "names",
