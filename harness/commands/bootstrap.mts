@@ -16,7 +16,6 @@ import type { FixError } from './catalog.mjs';
 import type { AdapterConfig } from './swap.mjs';
 import type { CheckReport } from './tokens.mjs';
 import { runGenerator } from '../generators/foundation.mjs';
-import { runChecks } from '../checks/run.mjs';
 import { installed, installedMarkdown } from '../lib/installed.mjs';
 import { hookScript, readClaudeSettings } from '../lib/claude-layer.mjs';
 import type { HookEntry, HookCommand } from '../lib/claude-layer.mjs';
@@ -319,10 +318,10 @@ async function build(stage: string, target: string, { start, components, from, b
   else await runGenerator(stage, { quiet: true });
   const starter = await applyStarter(stage, start, { components, from, sourceRoot: target });
   inheritDecisions(stage);
-  const data = installed(stage);
+  const data = await installed(stage);
   mkdirSync(join(stage, 'docs'), { recursive: true });
   writeFileSync(join(stage, 'docs/harness.md'), installedMarkdown(data));
-  const report: CheckReport = await runChecks(stage);
+  const report: CheckReport = await (await import('../checks/run.mjs')).runChecks(stage);
   return { starter, installed: data, harness, report };
 }
 

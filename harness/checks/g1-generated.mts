@@ -76,9 +76,9 @@ export async function run({ root, brand }: CheckContext): Promise<CheckResult> {
   // docs/cli.md and known-commands.json follow the CLI registry, which lives in harness/cli when the harness is here.
   const cli = existsSync(join(root, 'harness/cli'));
   const docs = read(join(root, 'docs/cli.md'));
-  if (docs === null) { if (cli) missing('docs/cli.md', 'npm run build:cli-docs'); } else if (docs !== cliDocs()) stale('docs/cli.md', cli ? 'npm run build:cli-docs' : 'npx sketchbook upgrade');
+  if (docs === null) { if (cli) missing('docs/cli.md', 'npm run build:cli-docs'); } else if (docs !== await cliDocs()) stale('docs/cli.md', cli ? 'npm run build:cli-docs' : 'npx sketchbook upgrade');
   const known = read(join(root, KNOWN_FILE));
-  if (known === null) { if (cli) missing(KNOWN_FILE, 'npm run build:cli-docs'); } else if (known !== knownCommands()) stale(KNOWN_FILE, 'npm run build:cli-docs');
+  if (known === null) { if (cli) missing(KNOWN_FILE, 'npm run build:cli-docs'); } else if (known !== await knownCommands()) stale(KNOWN_FILE, 'npm run build:cli-docs');
   const sources = scssSources(root);
   const vars = await mediaVars(root);
   for (const file of sources) {

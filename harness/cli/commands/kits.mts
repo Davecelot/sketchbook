@@ -2,7 +2,6 @@ import { kitIndex, kitInstalled, kitManifestOf, installKits, removeKits, readCon
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readProgress } from '../../lib/design/sync.mjs';
-import { runChecks } from '../../checks/run.mjs';
 import { COMPONENT_CHECKS } from './add.mjs';
 import { parseJson } from '../../lib/files.mjs';
 import type { Kit } from '../../commands/catalog.mjs';
@@ -53,7 +52,7 @@ export default {
       return { changed: r.changed, data: r };
     }
     out('installed' in r ? `Kits added: ${r.installed.join(', ') || 'none (already installed)'}${r.components.length ? `; components installed first: ${r.components.join(', ')}` : ''}.` : `Kits removed: ${r.removed.join(', ')}; interface and barrel rebuilt. Their components stay (sketchbook remove <name> to drop one).`);
-    const report = await runChecks(root, { only: KIT_CHECKS });
+    const report = await (await import('../../checks/run.mjs')).runChecks(root, { only: KIT_CHECKS });
     const restore = 'removed' in r && readConfig(root).catalog?.source === true ? r.removed.filter((id) => kitManifestOf(root, id)) : [];
     const g1 = report.results.find((x) => x.id === 'G1');
     if (restore.length && g1) {

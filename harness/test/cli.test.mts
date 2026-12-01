@@ -43,10 +43,11 @@ const envelope: (j: Envelope | null, command: string | undefined) => asserts j i
   for (const e of j.errors) for (const k of ['file', 'msg', 'fix']) assert.ok(k in e, `error lacks ${k}`);
 };
 
-test('L1 every registered command declares its contract', () => {
-  const names = commands().map((c) => c.name);
+test('L1 every registered command declares its contract', async () => {
+  const all = await commands();
+  const names = all.map((c) => c.name);
   for (const n of ['add', 'check', 'init', 'prefix', 'explain', 'swap', 'sync', 'status', 'presets', 'help']) assert.ok(names.includes(n), n);
-  for (const c of commands()) {
+  for (const c of all) {
     for (const k of ['name', 'group', 'summary', 'args', 'options', 'examples', 'mutates']) assert.ok(k in c, `${c.name} lacks ${k}`);
     assert.equal(typeof c.run, 'function');
   }
@@ -178,23 +179,24 @@ test('L5 presets lists families, then ids with sources', async () => {
 });
 
 test('L7 docs/cli.md is generated from the registry', async () => {
-  assert.equal(await readFile(join(ROOT, 'docs/cli.md'), 'utf8'), cliDocs());
+  assert.equal(await readFile(join(ROOT, 'docs/cli.md'), 'utf8'), await cliDocs());
 });
 
 test('L8 known-commands.json is generated from the registry plus planned-commands.json', async () => {
-  assert.equal(await readFile(join(ROOT, 'harness/cli/known-commands.json'), 'utf8'), knownCommands());
-  const known = parseJson<KnownCommands>(knownCommands());
-  for (const c of commands()) assert.ok(known.commands[c.name] && !known.commands[c.name]?.planned, c.name);
+  const generated = await knownCommands();
+  assert.equal(await readFile(join(ROOT, 'harness/cli/known-commands.json'), 'utf8'), generated);
+  const known = parseJson<KnownCommands>(generated);
+  for (const c of await commands()) assert.ok(known.commands[c.name] && !known.commands[c.name]?.planned, c.name);
   assert.deepEqual([...must(known.commands.sync?.subcommands, 'sync subcommands')].sort(), ['all', 'brand', 'compare', 'components', 'describe', 'foundations', 'guide', 'icons', 'layout', 'library', 'pages', 'patterns', 'progress', 'realize', 'stamp', 'theme-matrix', 'tokens', 'verify', 'verify-library']);
   // A registry command wins over its planned entry; subcommands are the union.
-  const merged = parseJson<KnownCommands>(knownCommands({ starters: ['blank'], commands: { sync: { summary: 'old', subcommands: ['later'] }, ghost: { summary: 'g' } } }));
-  assert.equal(merged.commands.sync?.summary, must(commands().find((c) => c.name === 'sync'), 'the sync command').summary);
+  const merged = parseJson<KnownCommands>(await knownCommands({ starters: ['blank'], commands: { sync: { summary: 'old', subcommands: ['later'] }, ghost: { summary: 'g' } } }));
+  assert.equal(merged.commands.sync?.summary, must((await commands()).find((c) => c.name === 'sync'), 'the sync command').summary);
   assert.ok(merged.commands.sync?.subcommands?.includes('later') && merged.commands.sync.subcommands.includes('verify'));
   assert.deepEqual(merged.commands.ghost, { summary: 'g', planned: true });
   assert.deepEqual(merged.starters, ['blank']);
   const dir = await fixture();
   await mkdir(join(dir, 'harness/cli'), { recursive: true });
-  await writeFile(join(dir, 'harness/cli/known-commands.json'), knownCommands().replace('"verify"', '"teleport"'));
+  await writeFile(join(dir, 'harness/cli/known-commands.json'), generated.replace('"verify"', '"teleport"'));
   const g1 = (await runChecks(dir, { only: ['G1'] })).results.find((r) => r.id === 'G1');
   assert.ok(g1?.errors.some((e) => e.file === 'harness/cli/known-commands.json'), 'G1 rejects a hand-edited allowlist');
   await rm(dir, { recursive: true });
@@ -210,12 +212,12 @@ async function menu(lines: string[], { real = false, failDryRun = false, root, s
   const code = await interactive({ root, start, input: Readable.from(lines.map((l) => `${l}\n`)), output, ...(run ? { run } : {}) });
   return { calls, text, code };
 }
-const groupIndex = (g: string): string => String(['harness', ...Object.keys(GROUPS).filter((k) => commands().some((c) => c.group === k))].indexOf(g) + 1);
-const commandIndex = (name: string): string => { const c = must(commands().find((x) => x.name === name), `command ${name}`); return String(commands().filter((x) => x.group === c.group && x.name !== 'harness' && x.name !== 'workspace').indexOf(c) + 1); };
+const groupIndex = (g: string): string => String(['harness', ...Object.keys(GROUPS)].indexOf(g) + 1);
+const commandIndex = async (name: string): Promise<string> => { const all = await commands(); const c = must(all.find((x) => x.name === name), `command ${name}`); return String(all.filter((x) => x.group === c.group && x.name !== 'harness' && x.name !== 'workspace').indexOf(c) + 1); };
 
 test('L9 interactive: groups -> command -> read-only commands run at once', async () => {
   const dir = await fixture();
-  const { text, code } = await menu([groupIndex('project'), commandIndex('status'), 'q'], { real: true, root: dir });
+  const { text, code } = await menu([groupIndex('project'), await commandIndex('status'), 'q'], { real: true, root: dir });
   assert.match(text, /Groups:/);
   assert.match(text, /Running: sketchbook status/);
   assert.match(text, /Prefix: sb/);
@@ -225,15 +227,15 @@ test('L9 interactive: groups -> command -> read-only commands run at once', asyn
 });
 
 test('L10 interactive: prompts with current values, dry run first, applies only on yes', async () => {
-  const opts = Object.keys(must(commands().find((c) => c.name === 'init'), 'the init command').options);
+  const opts = Object.keys(must((await commands()).find((c) => c.name === 'init'), 'the init command').options);
   const answers = opts.map((k) => (k === 'font' ? 'Inter' : ''));
-  const no = await menu([groupIndex('project'), commandIndex('init'), 'y', ...answers, 'n', 'q']);
+  const no = await menu([groupIndex('project'), await commandIndex('init'), 'y', ...answers, 'n', 'q']);
   assert.deepEqual(no.calls, [['init', '--font', 'Inter', '--dry-run']]);
   assert.match(no.text, /--primary: .*\[current: /);
   assert.match(no.text, /Not applied/);
-  const yes = await menu([groupIndex('design'), commandIndex('sync'), 'tokens', '', '', 'y', 'q']);
+  const yes = await menu([groupIndex('design'), await commandIndex('sync'), 'tokens', '', '', 'y', 'q']);
   assert.deepEqual(yes.calls, [['sync', 'tokens', '--dry-run'], ['sync', 'tokens']]);
-  const required = await menu([groupIndex('project'), commandIndex('prefix'), '', 'acme', 'n']);
+  const required = await menu([groupIndex('project'), await commandIndex('prefix'), '', 'acme', 'n']);
   assert.match(required.text, /Required\./);
   assert.deepEqual(required.calls, [['prefix', 'acme', '--dry-run']]);
   const choices = await menu([groupIndex('tokens'), 'b', 'q']);
@@ -242,23 +244,23 @@ test('L10 interactive: prompts with current values, dry run first, applies only 
   const bad = await menu(['9', 'x', 'b', 'q']);
   assert.match(bad.text, /Type 1-/);
   assert.deepEqual(bad.calls, []);
-  const defaultCancel = await menu([groupIndex('design'), commandIndex('sync'), 'tokens', '', '', 'maybe', '', 'q']);
+  const defaultCancel = await menu([groupIndex('design'), await commandIndex('sync'), 'tokens', '', '', 'maybe', '', 'q']);
   assert.deepEqual(defaultCancel.calls, [['sync', 'tokens', '--dry-run']]);
   assert.match(defaultCancel.text, /Please type y or n/);
   assert.match(defaultCancel.text, /Enter or n \+ Enter: cancel without applying/);
   assert.match(defaultCancel.text, /Not applied/);
-  const apply = await menu([groupIndex('design'), commandIndex('sync'), 'tokens', '', '', 'y', 'q']);
+  const apply = await menu([groupIndex('design'), await commandIndex('sync'), 'tokens', '', '', 'y', 'q']);
   assert.deepEqual(apply.calls, [['sync', 'tokens', '--dry-run'], ['sync', 'tokens']]);
   assert.match(apply.text, /Preview changes[\s\S]*sketchbook sync tokens --dry-run[\s\S]*Apply these changes\?\n {2}sketchbook sync tokens\n/);
-  const guided = await menu([groupIndex('tokens'), commandIndex('tokens'), 'set', '', 'typography.family Inter', '', 'n', 'q']);
+  const guided = await menu([groupIndex('tokens'), await commandIndex('tokens'), 'set', '', 'typography.family Inter', '', 'n', 'q']);
   assert.match(guided.text, /Arguments for set: <key> <value>/);
   assert.match(guided.text, /Example to type: typography\.family Inter/);
   assert.match(guided.text, /Required\./);
   assert.match(guided.text, /Documentation: https:\/\/sketchbook-docs\.vercel\.app\//);
   assert.deepEqual(guided.calls, [['tokens', 'set', 'typography.family', 'Inter', '--dry-run']]);
-  const quoted = await menu([groupIndex('tokens'), commandIndex('tokens'), 'set', 'color.primary #336699', '', '', 'q']);
+  const quoted = await menu([groupIndex('tokens'), await commandIndex('tokens'), 'set', 'color.primary #336699', '', '', 'q']);
   assert.match(quoted.text, /sketchbook tokens set color\.primary '#336699' --dry-run/);
-  const failed = await menu([groupIndex('design'), commandIndex('sync'), 'tokens', '', '', 'q'], { failDryRun: true });
+  const failed = await menu([groupIndex('design'), await commandIndex('sync'), 'tokens', '', '', 'q'], { failDryRun: true });
   assert.deepEqual(failed.calls, [['sync', 'tokens', '--dry-run']]);
   assert.match(failed.text, /dry run failed/);
   assert.doesNotMatch(failed.text, /Apply these changes/);
@@ -279,7 +281,7 @@ test('L11 bare sketchbook without a terminal (or with --json) prints help instea
   await rm(dir, { recursive: true });
 });
 
-function picker(root: string, start: InteractiveIO['start'] = 'harness', columns = 60, rows = 21) {
+async function picker(root: string, start: InteractiveIO['start'] = 'harness', columns = 60, rows = 21) {
   const input = Object.assign(new PassThrough(), { isRaw: false, setRawMode(value: boolean) { this.isRaw = value; } });
   const history: string[] = [];
   const frames: string[][] = [];
@@ -290,6 +292,7 @@ function picker(root: string, start: InteractiveIO['start'] = 'harness', columns
     if (text.startsWith('\x1b[H')) frames.push(clean.split('\r\n'));
   } };
   const done = interactive({ root, start, input, output });
+  await tick();
   const press = async (name: string, text = '', ctrl = false) => { input.emit('keypress', text, { name, ctrl }); await tick(); };
   const type = async (text: string) => { for (const char of text) await press(char, char); };
   return { input, done, press, type, frames, history, view: () => frames.at(-1)?.join('\n') ?? '' };
@@ -298,7 +301,8 @@ function picker(root: string, start: InteractiveIO['start'] = 'harness', columns
 test('Harness opens from the first level; keyboard selection survives filter and safe default preview', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'sketchbook-harness-menu-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const ui = picker(root, 'home');
+  const ui = await picker(root, 'home');
+  await tick();
   assert.match(ui.history.join(''), /Harness {6}Browse and install workflows/);
   ui.input.write(`${groupIndex('harness')}\n`);
   await tick();
@@ -345,7 +349,7 @@ test('Harness opens from the first level; keyboard selection survives filter and
 test('Harness custom picker keeps the details shortcut visible at the minimum terminal size', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'sketchbook-harness-compact-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const ui = picker(root, 'harness', 31, 14);
+  const ui = await picker(root, 'harness', 31, 14);
   await ui.press('down');
   await ui.press('return');
   const listing = ui.frames.at(-1) ?? [];
@@ -359,7 +363,7 @@ test('Harness custom picker keeps the details shortcut visible at the minimum te
 test('Harness recommended is a separate path and installs complete modules without a checklist', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'sketchbook-harness-preset-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const ui = picker(root, 'harness', 100, 24);
+  const ui = await picker(root, 'harness', 100, 24);
   await ui.press('return');
   assert.match(ui.view(), /Recommended install preview[\s\S]*Recommended modules[\s\S]*Contract Author[\s\S]*Hammock[\s\S]*Review Rangers/);
   assert.match(ui.view(), /› Back to install options/);
@@ -389,7 +393,7 @@ test('Harness preview blocks conflicts; Tab and Enter install only the repaired 
   const skill = join(root, '.agents/skills/hammock');
   await mkdir(skill, { recursive: true });
   await writeFile(join(skill, 'SKILL.md'), 'Team-owned skill.\n');
-  const ui = picker(root);
+  const ui = await picker(root);
   await ui.press('down');
   await ui.press('return');
   await ui.type('command:check');
@@ -431,7 +435,7 @@ test('Harness requires fresh confirmation if the install plan changes after prev
   const config = join(root, '.sketchbook/hammock.json');
   await mkdir(join(root, '.sketchbook'));
   await writeFile(config, '{"defaultMode":"ultra"}\n');
-  const ui = picker(root, 'harness', 100, 28);
+  const ui = await picker(root, 'harness', 100, 28);
   await ui.press('down');
   await ui.press('return');
   await ui.type('hammock');

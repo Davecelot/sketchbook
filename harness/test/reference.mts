@@ -30,7 +30,7 @@ export async function buildReference(dir: string): Promise<string> {
   await cp(join(HARNESS, 'kits'), join(dir, 'harness/kits'), CLONE);
   await cp(join(HARNESS, 'test/golden/brand.default.json'), join(dir, 'brand.config.json'));
   await mkdir(join(dir, 'docs'), { recursive: true });
-  await writeFile(join(dir, 'docs/cli.md'), cliDocs());
+  await writeFile(join(dir, 'docs/cli.md'), await cliDocs());
   await mkdir(join(dir, 'generated/design'), { recursive: true });
   // Foundation, semantic layer and brand links from the templates, snapshot.
   await runGenerator(dir, { quiet: true });

@@ -4,7 +4,6 @@
 // prints the CSS diff, impact, links and overrides, and proposes an SB decision record when a file changed (unless --no-record).
 import { createInterface } from 'node:readline/promises';
 import { resolve } from 'node:path';
-import { runChecks, formatHuman } from '../../checks/run.mjs';
 import { proposeDecision } from '../../lib/decisions.mjs';
 import { listOverrides, resetOverride, resetAll } from '../../generators/overrides.mjs';
 import { familiesFor, planSet, planPreset, planAdd, planRemove, planRename, planRenames, planScratch, runPlan, staleLinks, formatDiff, impactOfDiff, diffAgainst, impact, formatImpact, SCRATCH_QUESTIONS, questionDefault, fail } from '../../commands/tokens.mjs';
@@ -64,7 +63,7 @@ async function mutate<D extends object>(ctx: TokensContext, prepare: (dir: strin
       return plan;
     }, {
       dryRun,
-      check: (dir) => runChecks(dir, { only: TOKEN_CHECKS }),
+      check: async (dir) => (await import('../../checks/run.mjs')).runChecks(dir, { only: TOKEN_CHECKS }),
       finalize: async (dir, diff) => {
         prepared.impact = await impactOfDiff(dir, diff);
         if (!plan.decision || options['no-record']) return;
@@ -104,7 +103,7 @@ async function mutate<D extends object>(ctx: TokensContext, prepare: (dir: strin
   if (r.overrides.kept.length) out(`overrides kept: ${r.overrides.kept.join(', ')}`);
   const data = { ...plan.data, diff: r.diff, impact: imp, links: { changed: r.linked, missing: r.linkWarnings }, overrides: r.overrides };
   const warnings: (string | IssueLike)[] = [...plan.warnings, ...r.linkWarnings, ...r.warnings];
-  if (!json && r.report) { out(`Checks (${TOKEN_CHECKS.join(', ')}):`); out(formatHuman(r.report).join('\n')); }
+  if (!json && r.report) { out(`Checks (${TOKEN_CHECKS.join(', ')}):`); out((await import('../../checks/run.mjs')).formatHuman(r.report).join('\n')); }
   if (r.failed) {
     if (writeError) return {
       changed: r.notRestored ?? [], warnings, errors: r.errors, exitCode: 1,

@@ -5,7 +5,8 @@ import { commands, GROUPS, subcommandsOf } from './registry.mjs';
 import { usage, GLOBAL_OPTIONS } from './run.mjs';
 import { isMain } from '../lib/files.mjs';
 
-export function cliDocs(): string {
+export async function cliDocs(): Promise<string> {
+  const all = await commands();
   const lines = [
     '# sketchbook CLI',
     '',
@@ -29,7 +30,7 @@ export function cliDocs(): string {
     '',
   ];
   for (const [g, label] of Object.entries(GROUPS)) {
-    const list = commands().filter((c) => c.group === g);
+    const list = all.filter((c) => c.group === g);
     if (!list.length) continue;
     lines.push(`## ${label}`, '');
     for (const c of list) {
@@ -49,6 +50,6 @@ export function cliDocs(): string {
 }
 
 if (isMain(import.meta.url)) {
-  writeFileSync(fileURLToPath(new URL('../../docs/cli.md', import.meta.url)), cliDocs());
+  writeFileSync(fileURLToPath(new URL('../../docs/cli.md', import.meta.url)), await cliDocs());
   console.log('docs/cli.md written from the command registry');
 }

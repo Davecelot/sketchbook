@@ -5,7 +5,7 @@ import { commands, GROUPS, subcommandsOf } from '../registry.mjs';
 import { usage } from '../run.mjs';
 import { readJson } from '../../lib/files.mjs';
 import { presentation } from '../presentation.mjs';
-import type { Command, CommandContext, CommandOption, CommandRisk } from '../types.mjs';
+import type { Command, CommandContext, CommandOption, CommandResult, CommandRisk } from '../types.mjs';
 
 export const AUTOMATION_PROTOCOL_VERSION = '1.0.0';
 export const ENVELOPE_VERSION = 1;
@@ -190,14 +190,14 @@ export default {
   mutates: false,
   project: false,
   dryRun: false,
-  run({ out, human }: Pick<CommandContext, 'root' | 'args' | 'options' | 'json' | 'out' | 'human' | 'details'>) {
+  async run({ out, human }: Pick<CommandContext, 'root' | 'args' | 'options' | 'json' | 'out' | 'human' | 'details'>): Promise<CommandResult> {
     const pkg = readJson<{ name: string; version: string }>(fileURLToPath(new URL('../../../package.json', import.meta.url)));
     const data: CapabilitiesData = {
       protocolVersion: AUTOMATION_PROTOCOL_VERSION,
       envelopeVersion: ENVELOPE_VERSION,
       engine: { name: pkg.name, version: pkg.version },
       groups: GROUPS,
-      commands: commands().map(describeCommand),
+      commands: (await commands()).map(describeCommand),
     };
     validate(data);
     if (human) {

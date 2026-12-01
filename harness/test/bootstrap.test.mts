@@ -51,8 +51,8 @@ const created = async (start = 'library', ...extra: string[]) => {
   return { dir, r };
 };
 
-test('I1 the installed summary lists every skill, command, rule, hook, check and CLI command, by area', checkoutOnly, () => {
-  const data = installed(ROOT);
+test('I1 the installed summary lists every skill, command, rule, hook, check and CLI command, by area', checkoutOnly, async () => {
+  const data = await installed(ROOT);
   const area = (id: string): string[] => data.areas.find((a) => a.id === id)?.items.map((i) => i.name) ?? [];
   const dirs = (p: string) => readdirSync(join(ROOT, p), { withFileTypes: true });
   assert.deepEqual(area('skills').filter((n) => !n.includes('/')).sort(), dirs('.claude/skills').filter((e) => e.isDirectory()).map((e) => e.name).sort());
@@ -284,7 +284,7 @@ pkgTest('B15 a team .claude/ next to the staged layer does not count as installe
   await writeFile(join(dir, '.claude/commands/deploy.md'), '---\ndescription: Deploy\n---\nDeploy.\n');
   assert.equal(run<DoctorData>(dir, 'doctor', '--json').json?.data.claude, 'staged');
   assert.match(JSON.stringify(must((await runChecks(dir, { only: ['H1'] })).results[0], 'the H1 result').warnings), /staged, not installed/);
-  assert.ok(must(installed(dir).areas.find((a) => a.id === 'skills'), 'the skills area').items.some((i) => i.name === 'contract-author'), 'the summary lists the staged layer');
+  assert.ok(must((await installed(dir)).areas.find((a) => a.id === 'skills'), 'the skills area').items.some((i) => i.name === 'contract-author'), 'the summary lists the staged layer');
   const pkg = parseJson<PackageJson>(await readFile(join(ROOT, 'package.json'), 'utf8'));
   assert.equal(pkg.scripts.prepare, undefined, 'a consumer install must not run git config in the app repository');
   await rm(dir, { recursive: true, force: true });

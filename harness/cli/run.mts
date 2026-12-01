@@ -7,9 +7,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { commands, find } from './registry.mjs';
-import help from './commands/help.mjs';
 import { presentation } from './presentation.mjs';
-import { runChecks } from '../checks/run.mjs';
 import { errorMessage, show } from '../lib/files.mjs';
 import type { CheckIssue } from '../checks/types.mjs';
 import type { ChecksSummary, Command, CommandResult, Envelope, EnvelopeIssue, IssueLike, OptionValues } from './types.mjs';
@@ -28,7 +26,7 @@ const asError = (e: IssueLike): EnvelopeIssue => ({ file: e.file ?? null, msg: e
 // Runs the deterministic checks after a mutating command: in-process for --json, with live output otherwise.
 async function checks(root: string, json: boolean): Promise<ChecksSummary> {
   if (!json) return { exitCode: spawnSync('node', [join(HARNESS, 'checks/run.mjs')], { stdio: 'inherit', cwd: root }).status ?? 1, errors: [], warnings: [] };
-  const report = await runChecks(root);
+  const report = await (await import('../checks/run.mjs')).runChecks(root);
   const flat = (k: 'errors' | 'warnings') => report.results.flatMap((r) => r[k].map((e: CheckIssue) => asError({ ...e, id: r.id })));
   return { exitCode: report.exitCode, errors: flat('errors'), warnings: flat('warnings'), overrides: report.overrides };
 }
@@ -75,8 +73,8 @@ export async function dispatch(argv: string[], { root = process.cwd(), stdout = 
   };
   const fail = (cmdName: string, msg: string, fix: string, file: string | null = null) => finish(cmdName, { errors: [{ file, msg, fix }], exitCode: 1 });
 
-  const cmd = find(name);
-  if (!cmd) return fail(name, ui.enabled ? `Unknown command "${name}".` : `Unknown command "${name}". Commands: ${commands().map((c) => c.name).join(', ')}.`, 'Run sketchbook help to list commands.');
+  const cmd = await find(name);
+  if (!cmd) return fail(name, ui.enabled ? `Unknown command "${name}".` : `Unknown command "${name}". Commands: ${(await commands()).map((c) => c.name).join(', ')}.`, 'Run sketchbook help to list commands.');
   // Commands that take CSS variables as arguments (--sb-color-primary) keep them as positionals, not options.
   const known = new Set([...Object.keys(GLOBAL_OPTIONS), ...Object.keys(cmd.options)]);
   const MARK = '\u0000';
@@ -90,7 +88,7 @@ export async function dispatch(argv: string[], { root = process.cwd(), stdout = 
   }
   const values: OptionValues = parsed.values;
   const positionals = parsed.positionals.map((p) => (p.startsWith(MARK) ? p.slice(1) : p));
-  if (values.help) return finish(name, help.run({ root, args: [name, ...positionals.slice(0, 1)], options: {}, json, out, human: ui.enabled, details: Boolean(values.details) }));
+  if (values.help) return finish(name, await (await find('help'))!.run({ root, args: [name, ...positionals.slice(0, 1)], options: {}, json, out, human: ui.enabled, details: Boolean(values.details), dryRun: false, checks: () => Promise.resolve({ exitCode: 0, errors: [], warnings: [] }) }));
   for (const [option, { repeatFix }] of Object.entries(cmd.options)) {
     if (repeatFix && parsed.tokens.filter((token) => token.kind === 'option' && token.name === option).length > 1) {
       return fail(name, `Pass --${option} once.`, repeatFix);

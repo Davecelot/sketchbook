@@ -8,7 +8,6 @@ import { parseJson } from '../../lib/files.mjs';
 import { readRecord, writeRecord } from '../../lib/plan-approval.mjs';
 import { digestFile, evidenceFile, isGreen, isRed, outcomeOf, readEvidence, runInputs, sameRunInputs, specOf, STUB_HOOK_FIX } from '../../lib/evidence.mjs';
 import type { Outcome } from '../../lib/evidence.mjs';
-import { runChecks } from '../../checks/run.mjs';
 import type { Command, OptionSpecs } from '../types.mjs';
 import type { HarnessConfigJson } from '../../../generated/types/harness-config.js';
 
@@ -85,7 +84,7 @@ export default {
       const { green } = readEvidence(root, name);
       if (!isGreen(green) || !spec || !existsSync(join(root, spec)) || !sameRunInputs(green, runInputs(root, name, contract, spec))) return { exitCode: 1, errors: [{ file: evidenceFile(name), msg: 'no green run for the current code, spec and test setup', fix: `Set stage: implement and run sketchbook evidence green ${name} again.` }] };
       const label = (contract as { component?: string }).component ?? name;
-      const report = await runChecks(root, { only: READY_CHECKS });
+      const report = await (await import('../../checks/run.mjs')).runChecks(root, { only: READY_CHECKS });
       const mine = report.results.flatMap((r) => r.errors.map((e) => ({ ...e, check: r.id }))).filter((e) => e.token === name || e.token === label || (e.file ?? '').includes(`/${name}/`) || (e.file ?? '').includes(`/${name}.`));
       if (mine.length) return { exitCode: 1, errors: mine, data: { component: name, ready: false } };
       if (dryRun) { out(`${name} meets the done gate (${READY_CHECKS.join(', ')}, green run current); would set stage ready.`); return { changed: [planFile], data: { component: name, ready: true } }; }

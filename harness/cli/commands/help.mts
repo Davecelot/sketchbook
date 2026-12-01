@@ -1,7 +1,7 @@
 import { commands, find, GROUPS, subcommandsOf } from '../registry.mjs';
 import { usage, GLOBAL_OPTIONS } from '../run.mjs';
 import { DOCS_URL, presentation } from '../presentation.mjs';
-import type { Command, CommandContext, CommandOption } from '../types.mjs';
+import type { Command, CommandContext, CommandOption, CommandResult } from '../types.mjs';
 
 // The list shows each summary's first sentence; agents call it often, `help <command>` has the rest (SB-0114).
 const brief = (s: string): string => { const [first = ''] = s.split(/(?<=\.)\s/); return first.length <= 90 ? first : `${first.slice(0, first.lastIndexOf(' ', 88))} …`; };
@@ -19,10 +19,10 @@ export default {
   project: false,
   dryRun: false,
   // Narrower than CommandContext: dispatch runs it for --help with no dry-run or checks.
-  run({ args, out, human, details }: Pick<CommandContext, 'root' | 'args' | 'options' | 'json' | 'out' | 'human' | 'details'>) {
+  async run({ args, out, human, details }: Pick<CommandContext, 'root' | 'args' | 'options' | 'json' | 'out' | 'human' | 'details'>): Promise<CommandResult> {
     const ui = presentation(Boolean(human));
     if (args[0]) {
-      const c = find(args[0]);
+      const c = await find(args[0]);
       if (!c) throw Object.assign(new Error(`Unknown command "${args[0]}".`), { fix: 'Run sketchbook help to list commands.' });
       const subs = subcommandsOf(c);
       const sub = subs.find(({ name }) => name === args[1]);
@@ -55,22 +55,24 @@ export default {
       return { data: { command: describe(c) } };
     }
     if (human && !details) {
+      const all = await commands();
       out('Choose a command for the work you want to do.\n\nUsage  sketchbook <command> [arguments]\nTry    sketchbook status\n');
       for (const [g, label] of Object.entries(GROUPS)) {
-        const list = commands().filter((c) => c.group === g);
+        const list = all.filter((c) => c.group === g);
         if (list.length) out(`${ui.section(label)}\n  ${list.map((c) => c.name).join('  ·  ')}\n`);
       }
       out(`More help  sketchbook help <command>  ·  sketchbook help --details\nDocumentation  ${DOCS_URL}`);
-      return { data: { commands: commands().map(describe) } };
+      return { data: { commands: all.map(describe) } };
     }
+    const all = await commands();
     out('sketchbook <command> [arguments] [--json] [--dry-run]\n');
     for (const [g, label] of Object.entries(GROUPS)) {
-      const list = commands().filter((c) => c.group === g);
+      const list = all.filter((c) => c.group === g);
       if (!list.length) continue;
       out(`${label}:`);
       for (const c of list) out(`  ${c.name.padEnd(9)} ${brief(c.summary)}`);
     }
     out(`\nsketchbook help <command> for details. Use --json for structured output where supported.\nDocumentation: ${DOCS_URL}`);
-    return { data: { commands: commands().map(describe) } };
+    return { data: { commands: all.map(describe) } };
   },
 } satisfies Command;

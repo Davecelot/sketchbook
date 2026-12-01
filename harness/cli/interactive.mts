@@ -48,6 +48,8 @@ interface Choice<T> { label: string; description?: string; value: T }
 export async function interactive({ root = process.cwd(), input = process.stdin, output = process.stdout, run = dispatch, start = 'home' }: InteractiveIO = {}): Promise<number> {
   const write = (s: string) => output.write(s);
   const ui = presentation(Boolean((output as { isTTY?: boolean }).isTTY));
+  // Load the menu's command metadata before writing the first frame: the picker expects it immediately.
+  const allCommands = await commands();
   let lines: ReturnType<typeof lineReader> | undefined;
   const ask = async (q: string) => { lines ??= lineReader(input); write(q); const a = await lines.next(); if (a === null) throw new Quit(); return a.trim(); };
   const heading = (title: string) => ui.enabled ? ui.section(title) : title;
@@ -97,7 +99,7 @@ export async function interactive({ root = process.cwd(), input = process.stdin,
     write(`${line('  Choose what you want to do in your design system.')}\n  Choose a number and press Enter. Type q and press Enter to quit.\n`);
     for (;;) {
       const groups = Object.entries(GROUPS).map(([g, label]) => ({
-        g, label, list: commands().filter((c) => c.group === g && c.name !== 'harness' && c.name !== 'workspace'),
+        g, label, list: allCommands.filter((c) => c.group === g && c.name !== 'harness' && c.name !== 'workspace'),
       })).filter((x) => x.list.length);
       const group = await choose<(typeof groups)[number] | 'harness'>('Groups:', [
         { label: 'Harness      Browse and install workflows', value: 'harness' },

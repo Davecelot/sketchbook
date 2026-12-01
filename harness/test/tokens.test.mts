@@ -88,8 +88,8 @@ async function snapshot(dir: string, folders = ['spec', 'src', 'playwright', '.s
   return out;
 }
 
-test('K1 tokens is one registry command with documented subcommands', () => {
-  const c = find('tokens');
+test('K1 tokens is one registry command with documented subcommands', async () => {
+  const c = await find('tokens');
   assert.ok(c && c.mutates && c.dryRun && c.cssVarArgs);
   const subcommands = must(c.subcommands, 'tokens subcommands').map((s) => { assert.ok(typeof s === 'object', 'every tokens subcommand is described'); return s; });
   const names = subcommands.map((s) => s.name);

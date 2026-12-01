@@ -7,7 +7,6 @@ import { ENGINE, parseJson } from './files.mjs';
 import { recommendedCatalogFiles } from './agent-catalog.mjs';
 import { selectedAgentProfiles } from './agent-config.mjs';
 import type { HarnessConfigJson } from '../../generated/types/harness-config.js';
-import { CHECKS } from '../checks/run.mjs';
 import { commands } from '../cli/registry.mjs';
 
 export interface InstalledItem { name: string; what: string }
@@ -60,7 +59,7 @@ function hooks(root: string): InstalledItem[] {
   return items;
 }
 
-export function installed(root: string): Installed {
+export async function installed(root: string): Promise<Installed> {
   const config = parseJson<Partial<HarnessConfigJson>>(read(join(root, 'harness.config.json')) ?? '{}');
   const files: [string, string][] = [
     ['.agents/skills/sketchbook/SKILL.md', 'Portable Agent Skill routes Sketchbook tasks to the project workflows.'],
@@ -106,8 +105,8 @@ export function installed(root: string): Installed {
     { id: 'commands', title: 'Slash commands', items: list(join(root, claudeBase(root), 'commands'), (e) => e.name.endsWith('.md')).map((f) => ({ name: `/${f.replace(/\.md$/, '')}`, what: firstSentence(textOf((frontmatter(read(join(root, claudeBase(root), 'commands', f)) ?? '') ?? {}).description)) || 'command' })) },
     { id: 'rules', title: 'Rules', items: list(join(root, claudeBase(root), 'rules'), (e) => e.name.endsWith('.md')).map((f) => { const body = (read(join(root, claudeBase(root), 'rules', f)) ?? '').replace(/^---\n[\s\S]*?\n---\n/, '').split('\n').filter((l) => l.trim() && !l.startsWith('#')); return { name: f.replace(/\.md$/, ''), what: firstSentence(body.join(' ').replace(/^- /, '')) || 'rule' }; }) },
     { id: 'hooks', title: 'Hooks', items: hooks(root) },
-    { id: 'checks', title: 'Checks', items: CHECKS.map((c) => ({ name: c.id, what: c.title })) },
-    { id: 'cli', title: 'CLI commands', items: commands().map((c: { name: string; summary: string }) => ({ name: c.name, what: c.summary })) },
+    { id: 'checks', title: 'Checks', items: (await import('../checks/run.mjs')).CHECKS.map((c) => ({ name: c.id, what: c.title })) },
+    { id: 'cli', title: 'CLI commands', items: (await commands()).map((c: { name: string; summary: string }) => ({ name: c.name, what: c.summary })) },
     { id: 'setup', title: 'Project setup', items: setup },
     { id: 'needs', title: 'Outside the project', items: needs },
   ];

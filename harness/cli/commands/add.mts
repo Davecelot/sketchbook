@@ -1,6 +1,5 @@
 import { add as scaffold } from '../../commands/add.mjs';
 import { kebab, catalogIndex, installComponents, resolveOrder, installedComponents } from '../../commands/catalog.mjs';
-import { runChecks } from '../../checks/run.mjs';
 import type { CheckIssue } from '../../checks/types.mjs';
 import type { Command, OptionSpecs } from '../types.mjs';
 
@@ -8,7 +7,7 @@ import type { Command, OptionSpecs } from '../types.mjs';
 export const COMPONENT_CHECKS = ['C1', 'C2', 'C3', 'P1', 'R1', 'T2', 'T4'];
 
 export async function componentChecks(root: string) {
-  const report = await runChecks(root, { only: COMPONENT_CHECKS });
+  const report = await (await import('../../checks/run.mjs')).runChecks(root, { only: COMPONENT_CHECKS });
   const flat = (k: 'errors' | 'warnings') => report.results.flatMap((r) => r[k].map((e: CheckIssue) => ({ ...e, id: r.id })));
   return { exitCode: report.ok ? 0 : 1, errors: flat('errors'), warnings: flat('warnings'), summary: report.results.map((r) => `${r.errors.length ? 'FAIL' : 'pass'} ${r.id}`).join(', ') };
 }

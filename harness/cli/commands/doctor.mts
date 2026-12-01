@@ -5,7 +5,6 @@ import { spawnSync } from 'node:child_process';
 import { catalogIndex, installedComponents, customized, kitIndex, kitInstalled } from '../../commands/catalog.mjs';
 import { listBrands } from '../../commands/brand.mjs';
 import { listOverrides } from '../../generators/overrides.mjs';
-import { runChecks } from '../../checks/run.mjs';
 import { readJsonSync, harnessPath, parseJson } from '../../lib/files.mjs';
 import type { HarnessConfigJson } from '../../../generated/types/harness-config.js';
 import { alwaysOnContext } from '../../lib/claude-layer.mjs';
@@ -29,7 +28,7 @@ export default {
     const config = parseJson<HarnessConfigJson>(await readFile(join(root, 'harness.config.json'), 'utf8'));
     const index = catalogIndex(root);
     const installed = installedComponents(root);
-    const report = await runChecks(root);
+    const report = await (await import('../../checks/run.mjs')).runChecks(root);
     const kits = kitIndex(root);
     const brands = listBrands(root);
     const profiles = selectedAgentProfiles(root);
