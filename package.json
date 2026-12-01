@@ -173,6 +173,7 @@
     "html-encoding-sniffer": "^7.0.0",
     "glob": "^15.0.0",
     "minimatch": "^11.0.10",
-    "cross-spawn": "^8.0.0"
+    "cross-spawn": "^8.0.0",
+    "ws": "^8.23.1"
   }
 }

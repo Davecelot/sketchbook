@@ -6,12 +6,19 @@ Design-system decisions for this installation, newest first (harness format). Ac
 - Foundations: SB-0111, SB-0110, SB-0109, SB-0107, SB-0106, SB-0064, SB-0063, SB-0058, SB-0050, SB-0044, SB-0043, SB-0042, SB-0041, SB-0040, SB-0029, SB-0027, SB-0026, SB-0025, SB-0024
 - Incidents (error log): SB-0072, SB-0067, SB-0059, SB-0049, SB-0019, SB-0018, SB-0016, SB-0015, SB-0014, SB-0013
 - Docs: SB-0112, SB-0096, SB-0095, SB-0094, SB-0093, SB-0092, SB-0091, SB-0090, SB-0089, SB-0074, SB-0034, SB-0033
-- Process: SB-0124, SB-0123, SB-0122, SB-0120, SB-0119, SB-0117, SB-0116, SB-0114, SB-0113, SB-0099, SB-0098, SB-0097, SB-0088, SB-0086, SB-0085, SB-0084, SB-0083, SB-0082, SB-0081, SB-0080, SB-0079, SB-0078, SB-0077, SB-0076, SB-0075, SB-0073, SB-0071, SB-0070, SB-0068, SB-0066, SB-0065, SB-0062, SB-0061, SB-0057, SB-0053, SB-0052, SB-0051, SB-0048, SB-0046, SB-0039, SB-0038, SB-0037, SB-0028, SB-0023, SB-0022, SB-0020, SB-0017, SB-0011, SB-0010, SB-0008, SB-0003, SB-0002
+- Process: SB-0125, SB-0124, SB-0123, SB-0122, SB-0120, SB-0119, SB-0117, SB-0116, SB-0114, SB-0113, SB-0099, SB-0098, SB-0097, SB-0088, SB-0086, SB-0085, SB-0084, SB-0083, SB-0082, SB-0081, SB-0080, SB-0079, SB-0078, SB-0077, SB-0076, SB-0075, SB-0073, SB-0071, SB-0070, SB-0068, SB-0066, SB-0065, SB-0062, SB-0061, SB-0057, SB-0053, SB-0052, SB-0051, SB-0048, SB-0046, SB-0039, SB-0038, SB-0037, SB-0028, SB-0023, SB-0022, SB-0020, SB-0017, SB-0011, SB-0010, SB-0008, SB-0003, SB-0002
 - Theme: SB-0110, SB-0109, SB-0107, SB-0106, SB-0105, SB-0104, SB-0100, SB-0055, SB-0054, SB-0047, SB-0036, SB-0021, SB-0004
 - Components: SB-0121, SB-0118, SB-0115, SB-0108, SB-0103, SB-0102, SB-0101, SB-0087, SB-0060, SB-0045, SB-0012, SB-0009, SB-0007, SB-0006, SB-0005
 - Patterns: SB-0069, SB-0032, SB-0031, SB-0030
 
 ---
+
+### SB-0125 · 2026-12-01 · The `tar` GHSA-25mm-r35j-6hgm advisory is accepted until upstream publishes a reachable fix
+**Status:** accepted
+**Context:** `npm audit --omit=dev` reports one high-severity advisory on `tar` (GHSA-25mm-r35j-6hgm, fixed in 8.0.0). The vulnerable `tar` is reached only through the workspace link: `plugins/opencode` → `@opencode/plugin` → `@opencode/util` → `pacote`/`arborist` → `node-gyp` → `tar`. No patched 7.x exists (7.5.24 is newest and affected), the fix is the `tar 8` major, npm silently drops root overrides for dependencies reached through workspace links (npm/cli#9659), and the newest upstream consumers (`node-gyp@13.1.0`, `pacote@21.5.3`/`22.0.1`) still require `tar ^7`. Nothing in the CLI or plugin source imports `pacote` or `tar` directly, so the exposure is inside the `@opencode/plugin` SDK's internal tooling chain.
+**Decision:** Accept the single remaining high advisory and keep the `verify` audit gate red on it rather than weakening the gate or pinning npm flags. Remediate what is fixable now (`ws` via a root override, which does apply) and revisit when any of these land: a patched `tar 7.x`, upstream parents consuming `tar 8`, or npm fixing workspace-link override resolution. Do not publish a new release while the audit gate fails.
+**Why:** No remediation mechanism available in this repository can change the `tar` resolution today; forcing a major bump would break the `^7` ranges upstream requires and leave a fragile, hand-maintained lockfile state.
+**Watch out:** `npm audit fix` reports a fix as available but applies none for this case — do not trust that message here. The advisory affects plugin consumers through their own dependency tree, not through shipped Sketchbook code. Re-check after upstream releases before assuming the override still applies.
 
 ### SB-0124 · 2026-11-30 · OpenCode plugin as a native surface, versioned through a CLI capabilities manifest
 **Status:** accepted
