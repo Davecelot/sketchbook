@@ -28,14 +28,19 @@ Without a bundler, load the self-contained bundle (Lit included):
 
 With a bundler, `import '@usesketchbook/cli'` and `import '@usesketchbook/cli/tokens.css'`. `lit` and `@lit/context` are peer dependencies, so the app and the elements share one copy.
 
-The package exports four entries for apps (the `./harness/*` export is for the CLI and adapters):
+The package exports five kinds of entry for apps (the `./harness/*` export is for the CLI and adapters):
 
 | Import | What it is |
 | --- | --- |
-| `@usesketchbook/cli` | The elements, as ES modules |
+| `@usesketchbook/cli` | Every element, as ES modules |
+| `@usesketchbook/cli/components/button` | One component family; use the folder name from `src/components/` |
 | `@usesketchbook/cli/tokens.css` | Every token as a CSS custom property |
 | `@usesketchbook/cli/fonts.css` | The font faces the foundations use |
 | `@usesketchbook/cli/bundle` | One file with every element, for pages without a bundler |
+
+Per-component imports still register that component and the elements it needs. A page that uses a handful of components can import those subpaths instead of the aggregate entry.
+
+`lit` and `@lit/context` are peer dependencies, so the app and the elements share one copy. `lucide-static` is an optional peer used only by `sketchbook icons add`.
 
 ## Theme
 

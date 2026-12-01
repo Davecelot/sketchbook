@@ -9,7 +9,7 @@ import { sourceRepoOnly, checkoutOnly, packedFiles } from './helpers.mjs';
 import { fileURLToPath } from 'node:url';
 import { parseJson } from '../lib/files.mjs';
 
-interface PackageJson { sideEffects?: string[]; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; peerDependenciesMeta?: Record<string, { optional?: boolean }> }
+interface PackageJson { sideEffects?: string[]; dependencies?: Record<string, string>; exports?: Record<string, unknown>; peerDependencies?: Record<string, string>; peerDependenciesMeta?: Record<string, { optional?: boolean }> }
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -67,6 +67,23 @@ test('the engine\'s run-time imports are dependencies, not devDependencies', asy
   assert.deepEqual(runtime.filter((d) => !pkg.dependencies?.[d]), []);
   assert.equal(pkg.peerDependencies?.['lucide-static'], '^1.76.0');
   assert.equal(pkg.peerDependenciesMeta?.['lucide-static']?.optional, true);
+});
+
+test('per-component exports resolve and ship their module and types', sourceRepoOnly, async () => {
+  const pkg = parseJson<PackageJson>(await readFile(join(ROOT, 'package.json'), 'utf8'));
+  const subpath = pkg.exports?.['./components/*'] as { types?: string; import?: string } | undefined;
+  assert.equal(subpath?.types, './dist/components/*/index.d.ts');
+  assert.equal(subpath?.import, './dist/components/*/index.js');
+  // Esbuild honors this broad dist wildcard; narrower `./dist/components/*/index.js` patterns make it
+  // drop the bare import and skip element registration.
+  assert.ok((pkg.sideEffects ?? []).includes('./dist/**/*'), 'keep a broad dist side-effect pattern for bare component imports');
+  const files = new Set(packedFiles().map((f) => f.path));
+  const missing: string[] = [];
+  for (const entry of await readdir(join(ROOT, 'src/components'), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    for (const suffix of ['index.js', 'index.d.ts']) if (!files.has(`dist/components/${entry.name}/${suffix}`)) missing.push(`dist/components/${entry.name}/${suffix}`);
+  }
+  assert.deepEqual(missing, [], 'build every component entry into dist/ (npm run build)');
 });
 
 test('the CLI runs when started through a symlink (the npm .bin link)', async () => {

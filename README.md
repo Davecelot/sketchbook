@@ -133,7 +133,7 @@ Without a bundler, load the self-contained bundle (Lit included):
 <sb-button type="submit">Save</sb-button>
 ```
 
-With a bundler, `import '@usesketchbook/cli'` and `import '@usesketchbook/cli/tokens.css'`; `lit` and `@lit/context` are peer dependencies, so the app shares one copy.
+With a bundler, import every element with `@usesketchbook/cli`, or only the families a page uses with `@usesketchbook/cli/components/button` (and its siblings). Always import `@usesketchbook/cli/tokens.css`. `lit` and `@lit/context` are peer dependencies, so the app shares one copy. `lucide-static` is an optional peer used only by `sketchbook icons add`.
 
 Dark mode follows `prefers-color-scheme`, or set `data-theme="dark"` on `<html>`. Rename the `sb` prefix with `npx sketchbook prefix <name>`.
 

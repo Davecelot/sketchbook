@@ -32,6 +32,10 @@
     "./tokens.css": "./generated/css/tokens.css",
     "./fonts.css": "./generated/css/fonts.css",
     "./bundle": "./dist/sketchbook.js",
+    "./components/*": {
+      "types": "./dist/components/*/index.d.ts",
+      "import": "./dist/components/*/index.js"
+    },
     "./harness/*": "./harness/*",
     "./package.json": "./package.json"
   },
@@ -59,7 +63,9 @@
     "spec/schemas"
   ],
   "sideEffects": [
-    "./dist/**/*.js",
+    "./dist/index.js",
+    "./dist/sketchbook.js",
+    "./dist/**/*",
     "./src/index.ts",
     "./src/components/**/*.ts",
     "./generated/css/*.css"
