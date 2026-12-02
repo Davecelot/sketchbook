@@ -6,12 +6,20 @@ Design-system decisions for this installation, newest first (harness format). Ac
 - Foundations: SB-0111, SB-0110, SB-0109, SB-0107, SB-0106, SB-0064, SB-0063, SB-0058, SB-0050, SB-0044, SB-0043, SB-0042, SB-0041, SB-0040, SB-0029, SB-0027, SB-0026, SB-0025, SB-0024
 - Incidents (error log): SB-0072, SB-0067, SB-0059, SB-0049, SB-0019, SB-0018, SB-0016, SB-0015, SB-0014, SB-0013
 - Docs: SB-0112, SB-0096, SB-0095, SB-0094, SB-0093, SB-0092, SB-0091, SB-0090, SB-0089, SB-0074, SB-0034, SB-0033
-- Process: SB-0125, SB-0124, SB-0123, SB-0122, SB-0120, SB-0119, SB-0117, SB-0116, SB-0114, SB-0113, SB-0099, SB-0098, SB-0097, SB-0088, SB-0086, SB-0085, SB-0084, SB-0083, SB-0082, SB-0081, SB-0080, SB-0079, SB-0078, SB-0077, SB-0076, SB-0075, SB-0073, SB-0071, SB-0070, SB-0068, SB-0066, SB-0065, SB-0062, SB-0061, SB-0057, SB-0053, SB-0052, SB-0051, SB-0048, SB-0046, SB-0039, SB-0038, SB-0037, SB-0028, SB-0023, SB-0022, SB-0020, SB-0017, SB-0011, SB-0010, SB-0008, SB-0003, SB-0002
+- Process: SB-0126, SB-0125, SB-0124, SB-0123, SB-0122, SB-0120, SB-0119, SB-0117, SB-0116, SB-0114, SB-0113, SB-0099, SB-0098, SB-0097, SB-0088, SB-0086, SB-0085, SB-0084, SB-0083, SB-0082, SB-0081, SB-0080, SB-0079, SB-0078, SB-0077, SB-0076, SB-0075, SB-0073, SB-0071, SB-0070, SB-0068, SB-0066, SB-0065, SB-0062, SB-0061, SB-0057, SB-0053, SB-0052, SB-0051, SB-0048, SB-0046, SB-0039, SB-0038, SB-0037, SB-0028, SB-0023, SB-0022, SB-0020, SB-0017, SB-0011, SB-0010, SB-0008, SB-0003, SB-0002
 - Theme: SB-0110, SB-0109, SB-0107, SB-0106, SB-0105, SB-0104, SB-0100, SB-0055, SB-0054, SB-0047, SB-0036, SB-0021, SB-0004
 - Components: SB-0121, SB-0118, SB-0115, SB-0108, SB-0103, SB-0102, SB-0101, SB-0087, SB-0060, SB-0045, SB-0012, SB-0009, SB-0007, SB-0006, SB-0005
 - Patterns: SB-0069, SB-0032, SB-0031, SB-0030
 
 ---
+
+### SB-0126 · 2026-12-01 · The OpenCode plugin SDK is a dev-only dependency and an optional peer
+**Status:** accepted
+**Supersedes:** SB-0125
+**Context:** This supersedes SB-0125: its `tar` exception and audit-gate note; the upstream watch list stands only for anyone still depending on the plugin SDK directly. SB-0125 accepted the high `tar` advisory because the only path to it was the plugin workspace link: `plugins/opencode` → `@opencode/plugin` → `@opencode/util` → `pacote`/`arborist` → `node-gyp` → `tar`. The SDK is not a runtime payload of the Sketchbook plugin itself; OpenCode supplies it to the plugin it loads.
+**Decision:** Move `@opencode/plugin` from the plugin's runtime `dependencies` to `devDependencies`, declare it as an optional peer dependency (`>=2.4.3 <3`), and keep the existing peer ranges for `@opentui/core`, `@opentui/solid` and `solid-js`. The plugin continues to import the SDK from the host it runs in. Bump the plugin to `0.1.3`. `npm audit --omit=dev` no longer traverses the SDK's development tooling chain, so the `verify` audit gate runs green without weakening the gate or adding an exception.
+**Why:** The dependency belonged to the host contract, not to what the plugin ships. Modeling it as an optional peer keeps the SDK version the host chooses and removes the vulnerable tooling chain from the production dependency tree.
+**Watch out:** A consumer that installs the plugin outside an OpenCode host does not get the SDK automatically and the plugin's value imports of `Plugin`, `Rpc` and `Tool` will fail. The plugin is still meant to be loaded by OpenCode, not used as a standalone library. If the SDK ever becomes a real runtime requirement without a host, reverse this and revisit SB-0125.
 
 ### SB-0125 · 2026-12-01 · The `tar` GHSA-25mm-r35j-6hgm advisory is accepted until upstream publishes a reachable fix
 **Status:** accepted
