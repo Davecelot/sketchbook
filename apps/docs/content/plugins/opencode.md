@@ -27,6 +27,8 @@ npm install --save-dev @usesketchbook/opencode-plugin
 
 The plugin requires no configuration and never writes your project or global OpenCode config; permissions are managed through OpenCode's own permission settings.
 
+The OpenCode SDK (`@opencode/plugin`) is an optional peer, not a bundled dependency: the host supplies it to the plugin it loads. Load the plugin from OpenCode; installing the npm package somewhere else does not give it the SDK imports it needs.
+
 **Verify the install.** Start a session in your project and call the `sketchbook capabilities` tool. It returns the manifest of the engine the plugin resolved for your location — engine name, version, and the full command list. If OpenCode shows compatibility errors instead, the engine's manifest is missing, malformed, or from an incompatible version, and the plugin registers nothing rather than a partial tool set (`SKETCHBOOK_INCOMPATIBLE_MANIFEST`).
 
 ## Choose the engine
