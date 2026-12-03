@@ -10,7 +10,7 @@ A Sketchbook plugin teaches your coding tool about the design system: it discove
 
 | Plugin | Client | Status | Guide |
 | --- | --- | --- | --- |
-| `@usesketchbook/opencode-plugin` | OpenCode V2 | Stable (`0.1.1`) | [OpenCode plugin](/plugins/opencode/) |
+| `@usesketchbook/opencode-plugin` | OpenCode V2 | Stable (`0.1.4`) | [OpenCode plugin](/plugins/opencode/) |
 
 ## Before you start
 
