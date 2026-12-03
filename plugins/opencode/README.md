@@ -9,7 +9,7 @@
 <br />
 
 [![npm version](https://img.shields.io/npm/v/@usesketchbook/opencode-plugin?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=readme)
-[![Sketchbook CLI](https://img.shields.io/badge/CLI-%E2%89%A5%200.10.0-3d85c6?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
+[![Sketchbook CLI](https://img.shields.io/badge/CLI-%E2%89%A5%200.11.0-3d85c6?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
 [![verified on OpenCode 2.4.3](https://img.shields.io/badge/verified%20on%20OpenCode-2.4.3-6aa84f?style=flat-square&labelColor=555)](#status-and-evidence)
 ![license](https://img.shields.io/badge/license-MIT-111111?style=flat-square&labelColor=555)
 
@@ -21,7 +21,7 @@
 
 ## Quick start
 
-The plugin needs an OpenCode V2 host and Sketchbook CLI 0.10.0 or later (`sketchbook capabilities` ships in 0.10.0). The CLI it bundles covers `sketchbook init` in a folder without a project.
+The plugin needs an OpenCode V2 host and Sketchbook CLI 0.11.0 or later (`sketchbook capabilities` shipped in 0.10.0). The CLI it bundles covers `sketchbook init` in a folder without a project.
 
 1. **Install the plugin.** Add `@usesketchbook/opencode-plugin` to the plugins in your OpenCode configuration and restart OpenCode.
 2. **Add the CLI to your project** so your pinned version is what runs:
@@ -126,7 +126,7 @@ For programmatic clients, the plugin exposes a typed RPC interface (`SketchbookR
 
 ## Status and evidence
 
-The plugin is stable at 0.1.3 and depends on CLI 0.10.0 or later.
+The plugin is stable at 0.1.4 and depends on CLI 0.11.0 or later.
 
 - **167 of 167 plugin unit tests pass** (December 3, 2026). The unit tests run a temporary CLI stub, so they do not depend on the published package or this checkout.
 - **7 of 7 sandbox scenarios pass** (November 30, 2026) against the packed npm artifacts: engine fallback and project-engine discovery, preview with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping. [Release checklist](../../docs/opencode-plugin-release.md)
