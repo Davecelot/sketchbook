@@ -4,6 +4,7 @@ import { resolveEngine } from "./engine.js";
 import { runSketchbook } from "./runner.js";
 import { parseEnvelope } from "../shared/envelope.js";
 import {
+  operationMutates,
   validateManifest,
   type CapabilitiesManifest,
   type ManifestCommand,
@@ -128,6 +129,8 @@ export function splitInput(
   const args: string[] = [];
 
   for (const arg of command.args) {
+    // The subcommand travels separately; as a positional arg the CLI would get it twice.
+    if (arg.name === "subcommand" && command.subcommands?.length) continue;
     const value = input[arg.name];
     if (value === undefined) continue;
     if (Array.isArray(value)) {
@@ -209,11 +212,12 @@ export async function executeOperation(input: OperationInput): Promise<Operation
       `sketchbook ${command.name} does not support --dry-run.`,
     );
   }
+  const mutates = operationMutates(command, input.subcommand);
   // Mutating operations preview by default so a missing apply flag cannot write.
-  const dryRun = command.dryRun ? (input.dryRun ?? true) : false;
+  const dryRun = command.dryRun && mutates ? (input.dryRun ?? true) : false;
   // Fail closed: an actual write (mutating command, no dry run) requires a
   // host permission context. Previews stay read-only against the engine.
-  if (command.mutates && !dryRun && !hasPermissionContext) {
+  if (mutates && !dryRun && !hasPermissionContext) {
     throw new PermissionRequiredError(
       `sketchbook ${command.name} mutates the project and requires a permission context.`,
     );
@@ -254,7 +258,7 @@ export async function executeOperation(input: OperationInput): Promise<Operation
     return { engine, envelope, command, dryRun };
   };
 
-  if (!command.mutates) return run();
+  if (!mutates) return run();
 
   const key = resolve(input.root);
   const previous = mutationQueues.get(key) ?? Promise.resolve();

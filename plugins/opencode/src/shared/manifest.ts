@@ -218,3 +218,9 @@ export function validateManifest(value: unknown): CapabilitiesManifest {
     commands,
   };
 }
+
+/** A read subcommand (tokens diff) of a mutating command neither writes nor accepts --dry-run. */
+export function operationMutates(command: ManifestCommand, subcommand?: string): boolean {
+  const selected = subcommand ? command.subcommands?.find((s) => s.name === subcommand) : undefined;
+  return selected?.mutates ?? command.mutates;
+}

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { executeOperation, findCommand, loadCapabilities, splitInput, previewOperation, applyPreview, getPreview, OperationError, PermissionRequiredError, StalePreviewError, setPreviewStoreLimit, resetPreviewStore } from "../server/operations.js";
 import type { CapabilitiesManifest, ManifestCommand } from "../shared/manifest.js";
+import { BASELINE_MANIFEST } from "../generated/baseline-manifest.js";
 import { allowPermission, makeEngineProject, TEST_SESSION_ID } from "./fixtures.js";
 
 const command = (overrides: Partial<ManifestCommand> = {}): ManifestCommand => ({
@@ -113,6 +114,61 @@ test("splitInput separates manifest args from options", () => {
   const { args, options } = splitInput({ target: ["one", "two"], yes: true, unknown: "ignored" }, spec);
   assert.deepEqual(args, ["one", "two"]);
   assert.deepEqual(options, { yes: true });
+});
+
+const baselineTokens = (): ManifestCommand => {
+  const tokens = BASELINE_MANIFEST.commands.find((c) => c.name === "tokens");
+  assert.ok(tokens, "the baseline manifest has tokens");
+  return tokens;
+};
+
+test("splitInput leaves the subcommand out of the positional args", () => {
+  const { args } = splitInput({ subcommand: "set", args: ["radius.style", "round"] }, baselineTokens());
+  assert.deepEqual(args, ["radius.style", "round"]);
+});
+
+test("a tokens subcommand reaches the engine once", async () => {
+  const dir = await echoProject();
+  try {
+    const tokens = baselineTokens();
+    const result = await executeOperation({
+      root: dir,
+      manifest: manifest([tokens]),
+      command: "tokens",
+      subcommand: "set",
+      ...splitInput({ subcommand: "set", args: ["radius.style", "round"] }, tokens),
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
+    });
+    assert.deepEqual(result.envelope.data, ["set", "radius.style", "round", "--dry-run", "--json"]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("a read subcommand of a mutating command runs without --dry-run or a mutate ask", async () => {
+  const dir = await echoProject();
+  try {
+    const tokens = baselineTokens();
+    assert.equal(tokens.subcommands?.find((s) => s.name === "diff")?.mutates, false);
+    const asked: string[] = [];
+    const permission = {
+      assert: async (input: { action: string }) => { asked.push(input.action); },
+    } as unknown as Parameters<typeof executeOperation>[0]["permission"];
+    const result = await executeOperation({
+      root: dir,
+      manifest: manifest([tokens]),
+      command: "tokens",
+      subcommand: "diff",
+      permission,
+      sessionID: TEST_SESSION_ID,
+    });
+    assert.equal(result.dryRun, false);
+    assert.deepEqual(result.envelope.data, ["diff", "--json"]);
+    assert.ok(!asked.includes("sketchbook.mutate"));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test("executeOperation requires engine trust for project-local engines", async () => {

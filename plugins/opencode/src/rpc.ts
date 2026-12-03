@@ -26,6 +26,9 @@ const errors = {
   sketchbook_incompatible_manifest: errorData,
 } as const;
 
+const SESSION_DESCRIPTION =
+  "OpenCode session that shows this call's permission prompts. Pass the current session; the TUI does.";
+
 const operationInput = {
   type: "object",
   properties: {
@@ -44,6 +47,7 @@ const operationInput = {
     },
     timeoutMs: { type: "number", description: "Operation resource budget: wall-clock limit in milliseconds." },
     maxOutputBytes: { type: "number", description: "Operation resource budget: maximum engine output bytes." },
+    sessionID: { type: "string", description: SESSION_DESCRIPTION },
   },
   required: ["command"],
 } as const;
@@ -113,7 +117,9 @@ export const SketchbookRpc = Rpc.define({
     capabilities: {
       input: {
         type: "object",
-        properties: {},
+        properties: {
+          sessionID: { type: "string", description: SESSION_DESCRIPTION },
+        },
         additionalProperties: false,
       },
       output: {
@@ -150,6 +156,7 @@ export const SketchbookRpc = Rpc.define({
         type: "object",
         properties: {
           operationID: { type: "string", description: "Preview operation ID to apply." },
+          sessionID: { type: "string", description: SESSION_DESCRIPTION },
         },
         required: ["operationID"],
       },

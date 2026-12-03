@@ -232,6 +232,7 @@ interface OperationRunInput {
   operationID?: string;
   timeoutMs?: number;
   maxOutputBytes?: number;
+  sessionID?: string;
 }
 
 type MethodInput<I> = I & { operationID?: string };
@@ -243,13 +244,13 @@ export interface RpcCallContext {
 
 export type SketchbookRpcHandlers = {
   capabilities: (
-    input: Record<string, never>,
+    input: { sessionID?: string },
     context: RpcCallContext,
   ) => Promise<Record<string, unknown>>;
   run: (input: RunMethodInput, context: RpcCallContext) => Promise<Record<string, unknown>>;
   preview: (input: RunMethodInput, context: RpcCallContext) => Promise<Record<string, unknown>>;
   apply: (
-    input: { operationID: string },
+    input: { operationID: string; sessionID?: string },
     context: RpcCallContext,
   ) => Promise<Record<string, unknown>>;
   cancel: (
@@ -338,7 +339,7 @@ export function createSketchbookRpcHandlers(env: RpcEnvelope): SketchbookRpcHand
       signal: entry.controller.signal,
       onLine: onProgress(entry),
       permission: env.permission,
-      sessionID: env.sessionID ?? RPC_SESSION_ID,
+      sessionID: env.sessionID ?? input.sessionID ?? RPC_SESSION_ID,
       timeoutMs: input.timeoutMs,
       maxOutputBytes: input.maxOutputBytes,
     };
@@ -379,11 +380,11 @@ export function createSketchbookRpcHandlers(env: RpcEnvelope): SketchbookRpcHand
   };
 
   return {
-    capabilities: async () => {
+    capabilities: async (input) => {
       try {
         const manifest = await loadCapabilities(env.root, {
           permission: env.permission,
-          sessionID: env.sessionID ?? RPC_SESSION_ID,
+          sessionID: env.sessionID ?? input?.sessionID ?? RPC_SESSION_ID,
         });
         return {
           protocolVersion: manifest.protocolVersion,
@@ -418,7 +419,7 @@ export function createSketchbookRpcHandlers(env: RpcEnvelope): SketchbookRpcHand
           operationID: input.operationID,
           root: env.root,
           permission: env.permission,
-          sessionID: env.sessionID ?? RPC_SESSION_ID,
+          sessionID: env.sessionID ?? input.sessionID ?? RPC_SESSION_ID,
           signal: context.signal,
         });
         return {

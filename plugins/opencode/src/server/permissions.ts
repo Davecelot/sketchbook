@@ -1,5 +1,6 @@
 import type { Plugin } from "@opencode/plugin";
 import type { ManifestCommand } from "../shared/manifest.js";
+import { operationMutates } from "../shared/manifest.js";
 import { isAbsolute, relative, resolve } from "node:path";
 
 export const ACTIONS = {
@@ -109,23 +110,29 @@ export function commandPermissions(
   command: ManifestCommand,
   input: Record<string, unknown>,
 ): CommandPermissions {
-  const actions: string[] = [ACTIONS.run];
   // Nested operations may be safer or riskier than their parent command. Use the
   // selected subcommand first, then the command risk, then the conservative
   // mutation-based default for older manifests.
   const subcommand = typeof input.subcommand === "string"
     ? command.subcommands?.find((s) => s.name === input.subcommand)
     : undefined;
-  const risk = subcommand?.risk
-    ?? command.risk
-    ?? (command.mutates ? "write" : "read");
-  if (risk !== "read") actions.push(ACTIONS.mutate);
-  if (risk === "delete") actions.push(ACTIONS.delete);
-  if (risk === "external-write") actions.push(ACTIONS.external);
-  if (risk === "install") actions.push(ACTIONS.install);
-  if (risk === "upgrade") actions.push(ACTIONS.upgrade);
-  if (risk === "privileged") actions.push(ACTIONS.privileged);
-  if (command.name === "init") actions.push(ACTIONS.init);
+  const risk = subcommand
+    ? subcommand.risk ?? (subcommand.mutates ? command.risk ?? "write" : "read")
+    : command.risk ?? (command.mutates ? "write" : "read");
+  const isDryRun = input.dryRun === true;
+  // A dry run does not write, so its mutation checks are not asserted. The real
+  // write is checked when it happens; engine/run trust and path boundaries stay
+  // on every execution.
+  const actions: string[] = [ACTIONS.run];
+  if (!isDryRun) {
+    if (risk !== "read") actions.push(ACTIONS.mutate);
+    if (risk === "delete") actions.push(ACTIONS.delete);
+    if (risk === "external-write") actions.push(ACTIONS.external);
+    if (risk === "install") actions.push(ACTIONS.install);
+    if (risk === "upgrade") actions.push(ACTIONS.upgrade);
+    if (risk === "privileged") actions.push(ACTIONS.privileged);
+    if (command.name === "init") actions.push(ACTIONS.init);
+  }
 
   // Commands that explicitly say they do not need a project may still receive a directory;
   // init is the exception because it may create the directory itself.
@@ -135,11 +142,12 @@ export function commandPermissions(
     : root;
   const resolvedTarget = resolve(target);
 
-  // Sketchbook tools are not a way around OpenCode's own boundaries. File
-  // mutations still assert `edit`, and targets outside the active location also
-  // assert `external_directory`.
+  // Sketchbook tools are not a way around OpenCode's own boundaries. The real
+  // write asserts `edit`; targets outside the active location also assert
+  // `external_directory` on every execution.
+  const mutates = operationMutates(command, typeof input.subcommand === "string" ? input.subcommand : undefined);
   const checks: PermissionCheck[] = actions.map((action) => ({ action, resource: target }));
-  if (risk !== "read") checks.push({ action: ACTIONS.edit, resource: resolvedTarget });
+  if (!isDryRun && risk !== "read" && mutates) checks.push({ action: ACTIONS.edit, resource: resolvedTarget });
   if (!isWithin(root, resolvedTarget)) {
     checks.push({ action: ACTIONS.externalDirectory, resource: `${resolvedTarget}/*` });
   }
@@ -148,7 +156,9 @@ export function commandPermissions(
   // option values, not just the directory option. Any path-like value that
   // resolves outside the location asserts `external_directory` exactly like an
   // out-of-root init target.
-  if (risk !== "read") {
+  // Either a mutating operation or a non-read risk can make an outside path
+  // dangerous, so audit either signal rather than trusting one field alone.
+  if (mutates || risk !== "read") {
     for (const outside of outsideArgTargets(root, input)) {
       if (checks.some((check) => check.action === ACTIONS.externalDirectory && check.resource.startsWith(outside))) {
         continue;
@@ -164,7 +174,7 @@ export function commandPermissions(
     metadata: {
       command: command.name,
       subcommand: input.subcommand,
-      mutates: command.mutates,
+      mutates,
       risk,
       dryRun: input.dryRun === true,
     },

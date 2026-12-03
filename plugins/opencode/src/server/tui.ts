@@ -1,5 +1,6 @@
-import { createSketchbookRpcHandlers } from "./rpc.js";
+import { createSketchbookRpcHandlers, type RpcCallContext } from "./rpc.js";
 import type { SketchbookRpcHandlers } from "./rpc.js";
+import { SketchbookRpc } from "../rpc.js";
 import type { Plugin } from "@opencode/plugin";
 import {
   formatApplyResult,
@@ -45,10 +46,15 @@ export interface TuiHostContext {
   readonly permission?: Plugin.Context["permission"];
   /** Session attribution for permission checks, when the host provides one. */
   readonly sessionID?: string;
+  /** The host client; its RPC reaches the handlers the server plugin registered. */
+  readonly client?: {
+    readonly rpc?: (definition: typeof SketchbookRpc) => unknown;
+  };
   readonly keymap?: {
     readonly layer: (factory: () => unknown) => void;
   };
   readonly ui?: {
+    readonly router?: { readonly current: () => { readonly type: string; readonly sessionID?: string } };
     readonly dialog: {
       readonly alert: (options: { title: string; message: string }) => Promise<void>;
       readonly confirm: (options: {
@@ -80,11 +86,43 @@ export interface SetupTuiOptions {
 
 const TUI_TITLE = "Sketchbook";
 
+interface PaletteCommand {
+  name: string;
+  summary?: string;
+  dryRun?: boolean;
+  mutates?: boolean;
+  interactiveOnly?: boolean;
+  args?: readonly { readonly name: string; readonly required?: boolean }[];
+}
+
 interface CapabilitiesLike {
   engine?: { name?: string; version?: string };
   protocolVersion?: string;
   envelopeVersion?: number;
   commands?: readonly unknown[];
+}
+
+/** A palette option must run from the command name alone; the palette has no argument prompts. */
+const paletteInvocable = (command: PaletteCommand): boolean =>
+  !!command.dryRun
+  && !!command.mutates
+  && !command.interactiveOnly
+  && !(command.args ?? []).some((arg) => arg.required);
+
+
+function serverHandlers(ctx: TuiHostContext): SketchbookRpcHandlers | undefined {
+  if (typeof ctx.client?.rpc !== "function") return undefined;
+  const server = ctx.client.rpc(SketchbookRpc) as Record<
+    string,
+    (input: unknown, options?: { signal?: AbortSignal }) => Promise<unknown>
+  >;
+  return Object.fromEntries(
+    Object.keys(SketchbookRpc.methods).map((name) => [
+      name,
+      (input: unknown, context: RpcCallContext) =>
+        server[name]!(input, { signal: context.signal }),
+    ]),
+  ) as unknown as SketchbookRpcHandlers;
 }
 
 /**
@@ -102,8 +140,12 @@ export async function setupTui(
     return { supported: false, commands: [], missing };
   }
 
+  // A TUI context has no permission surface, so local handlers fail closed on a
+  // project engine; the server plugin's RPC carries the host's permissions.
+  const remote = options.handlers ? undefined : serverHandlers(ctx);
   const handlers =
     options.handlers
+    ?? remote
     ?? createSketchbookRpcHandlers({
       root: options.root ?? ctx.location?.directory ?? process.cwd(),
       // The host permission surface flows through the TUI exactly as it does
@@ -132,10 +174,21 @@ export async function setupTui(
     return String(error);
   };
 
+  // The host asserts permissions only inside a session, and the local fallback
+  // would fail closed without one. Ask before doing any work in either case.
+  const sessionInput = async (title: string): Promise<{ sessionID?: string } | undefined> => {
+    const route = ui.router?.current();
+    if (route?.type === "session" && route.sessionID) return { sessionID: route.sessionID };
+    await alert(title, ["Open a session first: OpenCode asks for Sketchbook permissions inside a session."]);
+    return undefined;
+  };
+
   /** Status overview: engine, protocol surface, and recent operations. */
   const showStatus = async (): Promise<void> => {
+    const session = await sessionInput(`${TUI_TITLE} — status`);
+    if (!session) return;
     const [capabilities, status] = await Promise.allSettled([
-      handlers.capabilities({}, {}),
+      handlers.capabilities(session, {}),
       handlers.status({}, {}),
     ]);
     const caps = capabilities.status === "fulfilled" ? (capabilities.value as CapabilitiesLike) : undefined;
@@ -177,16 +230,20 @@ export async function setupTui(
    * only project writes happen through `apply` after that confirmation.
    */
   const showApplyFlow = async (): Promise<void> => {
-    let commands: { name: string; summary?: string }[] | undefined;
+    const session = await sessionInput(TUI_TITLE);
+    if (!session) return;
+    let commands: PaletteCommand[] | undefined;
     try {
-      const caps = (await handlers.capabilities({}, {})) as CapabilitiesLike;
-      commands = (caps.commands ?? []).map((command) => command as { name: string; summary?: string });
+      const caps = (await handlers.capabilities(session, {})) as CapabilitiesLike;
+      commands = (caps.commands ?? [])
+        .map((command) => command as PaletteCommand)
+        .filter(paletteInvocable);
     } catch (error) {
       await alert(TUI_TITLE, [`Capabilities unavailable: ${describeError(error)}`]);
       return;
     }
     if (commands === undefined || commands.length === 0) {
-      await alert(TUI_TITLE, ["The engine exposes no commands."]);
+      await alert(TUI_TITLE, ["The engine exposes no commands the palette can preview without extra input."]);
       return;
     }
     const picked = await dialog.select({
@@ -199,10 +256,14 @@ export async function setupTui(
     });
     if (picked === undefined) return;
 
+    // The flow owns an abort signal so a discarded preview cannot leave a
+    // still-running engine behind.
+    const flow = new AbortController();
+    const flowContext = { signal: flow.signal };
     let operationID: string;
     let planLines: string[];
     try {
-      const previewed = (await handlers.preview({ command: picked }, {})) as {
+      const previewed = (await handlers.preview({ command: picked, ...session }, flowContext)) as {
         operationID: string;
         envelope: Record<string, unknown>;
         preview?: { fingerprint?: string; status?: string; id?: string };
@@ -212,6 +273,7 @@ export async function setupTui(
       operationID = previewed.preview?.id ?? previewed.operationID;
       planLines = formatPreviewPlan(previewed.envelope, previewed.preview);
     } catch (error) {
+      flow.abort();
       await alert(TUI_TITLE, [`Preview failed: ${describeError(error)}`]);
       return;
     }
@@ -222,15 +284,17 @@ export async function setupTui(
       label: { confirm: "Apply", cancel: "Discard" },
     });
     if (confirmed !== true) {
+      flow.abort();
       await alert(TUI_TITLE, [`Preview discarded for ${picked}; nothing was written.`]);
       return;
     }
     try {
-      const applied = (await handlers.apply({ operationID }, {})) as Record<string, unknown>;
+      const applied = (await handlers.apply({ operationID, ...session }, flowContext)) as Record<string, unknown>;
       await alert(TUI_TITLE, formatApplyResult(applied));
     } catch (error) {
       // Includes SKETCHBOOK_STALE_PREVIEW: the project moved on since the
       // preview, so the apply was rejected and nothing was written.
+      flow.abort();
       await alert(TUI_TITLE, [`Apply rejected: ${describeError(error)}`]);
     }
   };

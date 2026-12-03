@@ -388,9 +388,9 @@ test("denying the built-in edit boundary also blocks a mutation", async () => {
   }
 });
 
-test("a mutating RPC run asserts the full check set with dry-run metadata", async () => {
+test("a mutating RPC preview asserts engine and run, but no write checks", async () => {
   resetOperations();
-  const dir = await loggingProject("sketchbook-plugin-rpc-checks-", [
+  const dir = await loggingProject("sketchbook-plugin-rpc-preview-checks-", [
     spec({ dryRun: true, risk: "write" }),
   ]);
   try {
@@ -403,23 +403,87 @@ test("a mutating RPC run asserts the full check set with dry-run metadata", asyn
     const result = await handlers.run({ command: "mutate", args: [] }, {});
     // Preview-by-default propagation: the dry run is reported in the envelope.
     assert.equal(result.dryRun, true);
-    const mutateCall = mock.calls.find((call) => call.action === "sketchbook.mutate");
-    assert.ok(mutateCall);
-    assert.equal(mutateCall.metadata?.dryRun, true);
-    assert.equal(mutateCall.metadata?.risk, "write");
-    assert.equal(mutateCall.metadata?.command, "mutate");
-    // The edit check targets the resolved project root.
-    const editCall = mock.calls.find((call) => call.action === "edit");
-    assert.ok(editCall);
-    assert.equal(editCall.resource, dir);
-    // And the engine actually ran, as a dry run: one capabilities load plus
-    // one dry-run mutation, each with a start and an end line.
+    assert.equal(
+      mock.calls.some((call) => call.action === "sketchbook.mutate"),
+      false,
+      "a dry run does not ask to mutate",
+    );
+    assert.equal(
+      mock.calls.some((call) => call.action === "edit"),
+      false,
+      "a dry run does not ask to edit",
+    );
+    assert.ok(
+      mock.calls.some((call) => call.action === "sketchbook.engine"),
+      "engine trust is still asserted",
+    );
+    assert.ok(
+      mock.calls.some((call) => call.action === "sketchbook.run"),
+      "sketchbook.run is still asserted",
+    );
+    // The engine actually ran, as a dry run: one capabilities load plus one
+    // dry-run mutation, each with a start and an end line.
     const log = await readLog(dir, "runs.log");
     assert.equal(log.filter((line) => line.includes("mutate")).length, 2);
     assert.equal(
       log.filter((line) => line.startsWith("start") && line.includes("--dry-run")).length,
       1,
       "the mutation ran once, as a dry run",
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("one preview and apply asks the write checks exactly once", async () => {
+  resetOperations();
+  const dir = await loggingProject("sketchbook-plugin-apply-one-ask-", [
+    spec({ dryRun: true, risk: "write" }),
+  ]);
+  try {
+    const mock = permissionMock(dir);
+    const preview = await previewOperation({
+      root: dir,
+      command: "mutate",
+      args: [],
+      permission: mock.permission,
+      sessionID: TEST_SESSION_ID,
+    });
+    assert.equal(
+      mock.calls.filter((call) => call.action === "sketchbook.mutate").length,
+      0,
+      "the preview asks no mutate check",
+    );
+    assert.equal(
+      mock.calls.filter((call) => call.action === "edit").length,
+      0,
+      "the preview asks no edit check",
+    );
+    mock.calls.length = 0;
+    await applyPreview({
+      operationID: preview.id,
+      root: dir,
+      permission: mock.permission,
+      sessionID: TEST_SESSION_ID,
+    });
+
+    assert.equal(
+      mock.calls.filter((call) => call.action === "sketchbook.mutate").length,
+      1,
+      "the real write asks mutate exactly once",
+    );
+    assert.equal(
+      mock.calls.filter((call) => call.action === "edit").length,
+      1,
+      "the real write asks edit exactly once",
+    );
+    // Re-validation stays a dry run; only the final mutation is the write.
+    const log = await readLog(dir, "runs.log");
+    const starts = log.filter((line) => line.startsWith("start"));
+    assert.equal(starts.filter((line) => line.includes("--dry-run")).length, 2);
+    assert.equal(
+      starts.filter((line) => !line.includes("--dry-run") && !line.includes("capabilities")).length,
+      1,
     );
   } finally {
     await rm(dir, { recursive: true, force: true });

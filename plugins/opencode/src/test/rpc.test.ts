@@ -562,6 +562,31 @@ test("cancel rejects with typed cancelled after the cap when the engine ignores 
 
 // ------------------------------------------------------ typed error mapping
 
+test("an envelope session ID is authoritative over a caller's session input", async () => {
+  resetOperations();
+  const dir = await echoProject();
+  try {
+    const sessions = new Set<string>();
+    const permission = {
+      assert: async (request: { sessionID: string }) => { sessions.add(request.sessionID); },
+    } as unknown as Parameters<typeof createSketchbookRpcHandlers>[0]["permission"];
+    const handlers = createSketchbookRpcHandlers({
+      ...envFor(dir).env,
+      permission,
+      sessionID: "ses_host",
+    });
+    await handlers.capabilities({ sessionID: "ses_caller" }, {});
+    const preview = await handlers.preview(
+      { command: "mutate", args: ["target"], sessionID: "ses_caller" },
+      {},
+    );
+    await handlers.apply({ operationID: (preview.preview as { id: string }).id }, {});
+    assert.deepEqual([...sessions], ["ses_host"]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test("toRpcError maps CliError and CompatibilityError to distinct typed codes", () => {
   const cli = toRpcError(new CliError("mutate", 1, "engine stderr", "engine failed"), {
     command: "mutate",
@@ -595,4 +620,22 @@ test("toRpcError classifies permission failures structurally, not by message tex
   const plain = toRpcError(new Error("something else went wrong"));
   assert.equal(plain.type, "sketchbook_operation");
   assert.equal(plain.data.code, "SKETCHBOOK_OPERATION_ERROR");
+});
+
+test("a caller's session ID reaches every permission ask of capabilities, preview and apply", async () => {
+  resetOperations();
+  const dir = await echoProject();
+  try {
+    const sessions = new Set<string>();
+    const permission = {
+      assert: async (request: { sessionID: string }) => { sessions.add(request.sessionID); },
+    } as unknown as Parameters<typeof createSketchbookRpcHandlers>[0]["permission"];
+    const handlers = createSketchbookRpcHandlers(envFor(dir, permission).env);
+    await handlers.capabilities({ sessionID: "ses_tui" }, {});
+    const preview = await handlers.preview({ command: "mutate", args: ["target"], sessionID: "ses_tui" }, {});
+    await handlers.apply({ operationID: (preview.preview as { id: string }).id, sessionID: "ses_tui" }, {});
+    assert.deepEqual([...sessions], ["ses_tui"]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

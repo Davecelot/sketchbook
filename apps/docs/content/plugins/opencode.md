@@ -10,7 +10,7 @@ The OpenCode plugin is a thin, permission-aware adapter over the Sketchbook CLI.
 
 Prerequisites:
 
-- **OpenCode V2** (plugins are npm-based in V2). On macOS, the plugin has been verified against OpenCode Desktop 2.4.3 and a 2.3.2 CLI binary; other versions and platforms are not yet verified — see [Evidence and limits](#evidence-and-limits).
+- **OpenCode V2** (plugins are npm-based in V2). The plugin is verified against OpenCode Desktop 2.4.3; older hosts are not yet verified, and the 2.3.2 CLI did not load these tools. See [Evidence and limits](#evidence-and-limits).
 - **A Sketchbook CLI with `capabilities`.** The plugin ships `@usesketchbook/cli` as a dependency and resolves it to 0.10.0 or later. If you want your project to pin its own engine, add the CLI to the project (see [Choose the engine](#choose-the-engine)).
 
 Install the plugin the way you install any OpenCode V2 npm plugin — add `@usesketchbook/opencode-plugin` to your OpenCode plugins and restart OpenCode:
@@ -55,7 +55,9 @@ The plugin registers a `sketchbook` tool namespace with one tool per capabilitie
 - `sketchbook capabilities` — return the active engine's full manifest.
 - `sketchbook apply_preview` — apply a stored preview after revalidating it.
 
-Mutation tools preview by default and return a preview ID and fingerprint in their metadata instead of writing files. Interactive-only commands don't get tools; they use the native TUI and Desktop surfaces instead.
+OpenCode lists most plugin tools only through its tool search. So that a request like "make our corners rounder" reaches Sketchbook without naming it, the namespace tells the agent to use these tools for design-system changes, and `sketchbook tokens` and `sketchbook apply_preview` are always listed.
+
+Mutation tools preview by default and return the preview ID and fingerprint to pass to `sketchbook apply_preview`, instead of writing files. Interactive-only commands don't get tools; they use the native TUI and Desktop surfaces instead.
 
 ## Preview before applying
 
@@ -73,7 +75,7 @@ The plugin composes OpenCode's built-in permission checks with custom `sketchboo
 | Action | When it is asserted |
 | --- | --- |
 | `sketchbook.run` | Every Sketchbook tool call |
-| `sketchbook.mutate` | Operations whose risk is above `read` |
+| `sketchbook.mutate` | Real writes whose risk is above `read`; dry runs do not ask |
 | `sketchbook.delete` | `delete`-risk operations |
 | `sketchbook.external` | Operations that write outside the project |
 | `sketchbook.install` | Operations that install packages |
@@ -81,10 +83,10 @@ The plugin composes OpenCode's built-in permission checks with custom `sketchboo
 | `sketchbook.privileged` | Privileged operations |
 | `sketchbook.init` | `init`, which may create a directory |
 | `sketchbook.engine` | Running a project-local engine |
-| `edit` | File mutations, composed on top of the Sketchbook action |
+| `edit` | Real file writes, composed on top of the Sketchbook action |
 | `external_directory` | Targets outside the active location, composed on top |
 
-Risk comes from the selected subcommand first, then the command, then a conservative mutation-based default for older manifests. Rejection is fail-closed: when a permission ask is rejected, the tool errors before the engine runs at all.
+Risk comes from the selected subcommand first, then the command, then a conservative mutation-based default for older manifests. A dry run still asserts `sketchbook.run`, engine trust and path-boundary checks, but not the write actions; the real write asks once. Rejection is fail-closed: when a permission ask is rejected, the tool errors before the engine runs at all.
 
 ## Skills, commands, and subagents
 
@@ -96,9 +98,11 @@ In the OpenCode palette, the plugin registers:
 
 - `sketchbook.status` — what the plugin resolved and what it's doing now.
 - `sketchbook.operations` — running and recent operations.
-- `sketchbook.apply` — apply a stored preview.
+- `sketchbook.apply` — pick a command the palette can dry-run without extra input, review its plan, and confirm to apply it.
 
-The live TUI depends on OpenCode's host APIs; the palette commands exist, but the full TUI experience has not been verified end to end. See [Evidence and limits](#evidence-and-limits).
+Open a session first: OpenCode shows the plugin's permission prompts inside a session, so from the home screen the palette asks you to open one and runs nothing.
+
+The full palette apply flow has been verified on OpenCode 2.4.3; deeper TUI behavior remains host-API dependent. See [Evidence and limits](#evidence-and-limits).
 
 ## RPC and Desktop
 
@@ -110,17 +114,17 @@ An experimental Desktop UI lives in `@usesketchbook/opencode-plugin/gui-experime
 
 Verified November 30, 2026, with packed 0.1.x artifacts against `@usesketchbook/cli` 0.10.0. The runs are recorded with their dates and report paths in [the plugin release checklist](https://github.com/Davecelot/sketchbook/blob/main/docs/opencode-plugin-release.md); the reports themselves live in the maintainer's `sketchbook-test` sandbox (`reports/registry-e2e-report.md` and `reports/fixed-0.1.1-verification.md`).
 
-- 148 of 148 plugin unit tests passed, and 7 of 7 sandbox scenarios passed on multiple runs — engine discovery, dry-run previews with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping.
-- A real OpenCode Desktop 2.4.3 host loaded the plugin from the npm registry with no compatibility errors and no engine execution at setup, registered 8 subagents, 12 slash commands, and 11 skills, and ran the `sketchbook capabilities` and `sketchbook.status` tools against the resolved engine.
+- **167 of 167 plugin unit tests passed** (December 3, 2026), and 7 of 7 sandbox scenarios passed on November 30, 2026 — engine discovery, dry-run previews with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping.
+- A real OpenCode Desktop 2.4.3 host loaded the plugin with no compatibility errors and no engine execution at setup, registered 8 subagents, 12 slash commands, and 11 skills, and ran the `sketchbook capabilities` tool against the resolved engine.
+- On December 2, 2026, the same host found the tools without naming Sketchbook, completed the tool preview/apply flow and a no-input palette apply in an open session, asked to open a session from the home screen, and used the plugin end to end for a plain design request.
 - Permission behavior was confirmed fail-closed on the real host: rejecting a mutating call aborted it with zero engine runs, and path arguments outside the project asserted `external_directory`.
-- The registry run first caught a blocker — tools failed inside the host because `process.execPath` there is the OpenCode binary — which was fixed and re-verified in the follow-up 0.1.1 report.
 
 Not verified, and stated as such:
 
 - **Windows and Linux.** Every verified run was on macOS.
 - **The Desktop GUI.** Experimental and unverified.
 - **The live TUI.** Palette commands exist, but the TUI is host-API dependent.
-- **A minimum OpenCode version.** The plugin was tested on a 2.3.2 CLI binary and a 2.4.3 Desktop binary only.
+- **The minimum OpenCode version.** Verified on a 2.4.3 Desktop binary; older 2.3.2 binaries did not load the current tools, and other versions are not verified.
 
 ## Troubleshooting and upgrading
 

@@ -27,6 +27,35 @@ test("write operations also assert the built-in edit boundary", () => {
   assert.ok(perm.checks.some((check) => check.action === "edit" && check.resource === "/project"));
 });
 
+test("a dry run asserts run and path boundaries, but no write checks", () => {
+  const perm = commandPermissions("/project", command({ name: "init", risk: "delete" }), {
+    dryRun: true,
+  });
+  assert.ok(perm.actions.includes("sketchbook.run"));
+  assert.equal(perm.actions.includes("sketchbook.mutate"), false);
+  assert.equal(perm.actions.includes("sketchbook.delete"), false);
+  assert.equal(perm.actions.includes("sketchbook.init"), false);
+  assert.equal(perm.checks.some((check) => check.action === "edit"), false);
+});
+
+test("a truthy non-boolean dryRun is still a write for permission purposes", () => {
+  // Typed RPC and tools send booleans; this pins the fail-closed behavior if a
+  // loosely typed caller slips a truthy value through.
+  const perm = commandPermissions("/project", command(), { dryRun: "true" as unknown as boolean });
+  assert.ok(perm.actions.includes("sketchbook.mutate"));
+  assert.ok(perm.checks.some((check) => check.action === "edit"));
+});
+
+test("a dry run still audits an outside target, so a path cannot hide behind --dry-run", () => {
+  const perm = commandPermissions("/project", command(), {
+    dryRun: true,
+    args: ["/elsewhere/target"],
+  });
+  assert.ok(perm.actions.includes("sketchbook.run"));
+  assert.equal(perm.actions.includes("sketchbook.mutate"), false);
+  assert.ok(perm.checks.some((check) => check.action === "external_directory"));
+});
+
 test("init outside the location asserts external_directory", () => {
   const perm = commandPermissions(
     "/project",
@@ -46,6 +75,39 @@ test("selected subcommand risk overrides the parent command risk", () => {
   const perm = commandPermissions("/project", spec, { subcommand: "remove" });
   assert.ok(perm.actions.includes("sketchbook.delete"));
   assert.equal(perm.metadata.risk, "delete");
+});
+
+test("a mutating subcommand without risk inherits the parent risk", () => {
+  const spec = command({
+    risk: "delete",
+    subcommands: [
+      { name: "remove", usage: "mutate remove", summary: "Remove", mutates: true, examples: [] },
+    ],
+  });
+  const perm = commandPermissions("/project", spec, { subcommand: "remove" });
+  assert.ok(perm.actions.includes("sketchbook.delete"));
+  assert.ok(perm.actions.includes("sketchbook.mutate"));
+  assert.equal(perm.metadata.risk, "delete");
+});
+
+test("a non-mutating subcommand without risk stays read under a delete parent", () => {
+  const spec = command({
+    risk: "delete",
+    subcommands: [
+      { name: "diff", usage: "mutate diff", summary: "Diff", mutates: false, examples: [] },
+    ],
+  });
+  const perm = commandPermissions("/project", spec, { subcommand: "diff" });
+  assert.deepEqual(perm.actions, ["sketchbook.run"]);
+  assert.equal(perm.metadata.risk, "read");
+});
+
+test("a contradictory read manifest still audits outside path args when its risk is elevated", () => {
+  const perm = commandPermissions("/project", command({ mutates: false, risk: "delete" }), {
+    args: ["/elsewhere/target"],
+  });
+  assert.ok(perm.actions.includes("sketchbook.delete"));
+  assert.ok(perm.checks.some((check) => check.action === "external_directory"));
 });
 
 test("init inside the location does not assert external_directory", () => {

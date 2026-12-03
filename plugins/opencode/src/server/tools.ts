@@ -5,9 +5,24 @@ import { commandInputSchema } from "./schema.js";
 import { executeOperation, loadCapabilities, previewOperation, applyPreview, splitInput, StalePreviewError } from "./operations.js";
 import { resolveEngine } from "./engine.js";
 import { BASELINE_MANIFEST } from "../generated/baseline-manifest.js";
-import type { ManifestCommand } from "../shared/manifest.js";
+import { operationMutates, type ManifestCommand } from "../shared/manifest.js";
 
 const NAMESPACE = "sketchbook";
+
+// The host lists only pinned tools in full; every other tool is reached through `search`,
+// so the namespace line is all an agent sees when it decides where a design change goes.
+const NAMESPACE_DESCRIPTION =
+  "This project's design system. Use these tools instead of editing brand.config.json, spec/ or generated files by hand: "
+  + "foundations (color, typography, radius and corners, spacing, density, motion), tokens, components and their outputs. "
+  + "A change returns a preview; apply it with sketchbook.apply_preview.";
+const PINNED_TOOLS = new Set(["tokens", "apply_preview"]);
+
+/** The exact host Code Mode call the model can copy from the preview result. */
+const applyPreviewHint = (operationID: string): string =>
+  `await tools.${NAMESPACE}.apply_preview({ operationID: "${operationID}" })`;
+
+const toolOptions = (name: string) =>
+  ({ namespace: NAMESPACE, codemode: PINNED_TOOLS.has(name) ? { pinned: true } : true }) as const;
 
 export async function setupTools(ctx: Plugin.Context): Promise<void> {
   const root = ctx.location.directory;
@@ -20,7 +35,7 @@ export async function setupTools(ctx: Plugin.Context): Promise<void> {
   await ctx.tool.transform((editor) => {
     editor.namespace({
       name: NAMESPACE,
-      description: `Sketchbook design-system operations (baseline protocol ${manifest.protocolVersion}).`,
+      description: NAMESPACE_DESCRIPTION,
     });
 
     for (const command of manifest.commands) {
@@ -45,7 +60,7 @@ export async function setupTools(ctx: Plugin.Context): Promise<void> {
         properties: {},
         additionalProperties: false,
       } satisfies Tool.ValueSchema,
-      options: { namespace: NAMESPACE, codemode: true },
+      options: toolOptions("capabilities"),
       execute: async (input: unknown, context: ToolContext) => {
         const manifest = await loadCapabilities(root, {
           permission,
@@ -80,7 +95,7 @@ function registerApplyPreviewTool(
       required: ["operationID"],
       additionalProperties: false,
     } satisfies Tool.ValueSchema,
-    options: { namespace: NAMESPACE, codemode: true },
+    options: toolOptions("apply_preview"),
     execute: async (input: unknown, context: ToolContext) => {
       const params = input as Record<string, unknown>;
       const operationID = typeof params.operationID === "string" ? params.operationID : "";
@@ -132,7 +147,7 @@ function registerCommandTool(
     name: toolName,
     description: `${command.summary} Examples: ${command.examples.join("; ") || command.usage}`,
     input: inputSchema as Tool.ValueSchema,
-    options: { namespace: NAMESPACE, codemode: true },
+    options: toolOptions(toolName),
     execute: async (input: unknown, context: ToolContext) => {
       const params = input as Record<string, unknown>;
       const subcommand = typeof params.subcommand === "string" ? params.subcommand : undefined;
@@ -164,22 +179,21 @@ function registerCommandTool(
 
       // Supported mutations use the shared preview store. Direct apply remains
       // available for explicitly requested, non-previewable operations.
-      const result = command.mutates && command.dryRun && dryRun !== false
+      const result = operationMutates(command, subcommand) && command.dryRun && dryRun !== false
         ? await previewOperation(operation)
         : await executeOperation({ ...operation, dryRun });
 
       if ("id" in result && "fingerprint" in result) {
+        const preview = { id: result.id, fingerprint: result.fingerprint, status: result.status };
+        // The model only reads content, and the CLI plan's own `next` still
+        // suggests a direct non-dry-run; override it with the shared apply flow.
+        const applyCall = applyPreviewHint(result.id);
         return {
-          content: JSON.stringify(result.plan, null, 2),
-          metadata: {
-            ok: true,
-            preview: {
-              id: result.id,
-              fingerprint: result.fingerprint,
-              status: result.status,
-            },
-            engine: engineInfo,
-          },
+          content: JSON.stringify({
+            preview: { ...preview, apply: applyCall },
+            plan: { ...result.plan, next: applyCall },
+          }, null, 2),
+          metadata: { ok: true, preview, engine: engineInfo },
         };
       }
 
