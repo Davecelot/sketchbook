@@ -101,10 +101,20 @@ test('desktop keeps the sidebar and links', async ({ page }) => {
 test('Release resources open in a new tab with a visible and accessible cue', async ({ context, page }) => {
   await page.goto('/changelog/');
   const changelog = page.url();
+  const timelines = page.getByRole('group', { name: 'Release timelines' });
+  await expect(timelines.getByRole('link', { name: 'Sketchbook CLI', exact: true })).toHaveAttribute(
+    'href',
+    '/changelog/#sketchbook-cli'
+  );
+  await expect(timelines.getByRole('link', { name: 'OpenCode plugin', exact: true })).toHaveAttribute(
+    'href',
+    '/changelog/#opencode-plugin'
+  );
   const resources = page.getByRole('group', { name: 'Release resources' });
   for (const [name, destination] of [
     ['All GitHub releases', 'https://github.com/Davecelot/sketchbook/releases'],
-    ['All npm versions', 'https://www.npmjs.com/package/@usesketchbook/cli?activeTab=versions'],
+    ['CLI npm versions', 'https://www.npmjs.com/package/@usesketchbook/cli?activeTab=versions'],
+    ['OpenCode plugin npm versions', 'https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=versions'],
   ] as const) {
     await context.route((url) => url.href === destination, (route) => route.fulfill({ body: 'Release resource' }));
     const link = resources.getByRole('link', { name, exact: true });

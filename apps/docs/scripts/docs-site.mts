@@ -437,7 +437,12 @@ async function load() {
       description: meta.description ?? '',
       markdown: content,
       html,
-      toc: (env.toc ?? []).filter((entry) => dir !== 'changelog' || (entry.level === 2 && /^(?:v|opencode-plugin-v)\d+\.\d+\.\d+/.test(entry.text))),
+      toc: (env.toc ?? []).filter(
+        (entry) =>
+          dir !== 'changelog' ||
+          (entry.level === 2 && (entry.text === 'Sketchbook CLI' || entry.text === 'OpenCode plugin')) ||
+          (entry.level === 3 && /^(?:v|opencode-plugin-v)\d+\.\d+\.\d+/.test(entry.text))
+      ),
       text: html.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim()
     };
   });
@@ -487,11 +492,19 @@ for (const renderer of [md, releaseMd]) {
 
 function nav(pages: Page[], page: Page) {
   if (page.tab === 'changelog') {
-    return `<div class="nav-group" role="group" aria-labelledby="nav-release-resources">
+    return `<div class="nav-group" role="group" aria-labelledby="nav-release-timelines">
+      <p class="nav-heading" id="nav-release-timelines">Release timelines</p>
+      <ul>
+        <li><a href="/changelog/#sketchbook-cli">Sketchbook CLI</a></li>
+        <li><a href="/changelog/#opencode-plugin">OpenCode plugin</a></li>
+      </ul>
+    </div>
+    <div class="nav-group" role="group" aria-labelledby="nav-release-resources">
       <p class="nav-heading" id="nav-release-resources">Release resources</p>
       <ul>
         <li>${externalLink('https://github.com/Davecelot/sketchbook/releases', 'All GitHub releases')}</li>
-        <li>${externalLink('https://www.npmjs.com/package/@usesketchbook/cli?activeTab=versions', 'All npm versions')}</li>
+        <li>${externalLink('https://www.npmjs.com/package/@usesketchbook/cli?activeTab=versions', 'CLI npm versions')}</li>
+        <li>${externalLink('https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=versions', 'OpenCode plugin npm versions')}</li>
       </ul>
     </div>`;
   }

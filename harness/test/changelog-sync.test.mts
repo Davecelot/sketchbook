@@ -14,6 +14,8 @@ const generator = `${ROOT}apps/docs/scripts/sync-changelog.mjs`;
 interface ChangelogSync {
   parseReleaseTag: (tag: string) => { plugin: boolean; version: string } | null;
   pluginPackage: string;
+  groupReleases: (tags: string[]) => { cli: string[]; plugin: string[] };
+  demoteHeadings: (body: string) => string;
 }
 
 const load = async (): Promise<ChangelogSync> => {
@@ -42,4 +44,20 @@ test('unknown tag shapes are rejected', sourceRepoOnly, async () => {
 test('the plugin package name matches the published package', sourceRepoOnly, async () => {
   const { pluginPackage } = await load();
   assert.equal(pluginPackage, '@usesketchbook/opencode-plugin');
+});
+
+test('tags are grouped into the CLI timeline first and the plugin timeline second', sourceRepoOnly, async () => {
+  const { groupReleases } = await load();
+  assert.deepEqual(
+    groupReleases(['opencode-plugin-v0.1.0', 'unknown-tag', 'v0.10.0', 'opencode-plugin-v0.1.1', 'v0.11.0']),
+    { cli: ['v0.10.0', 'v0.11.0'], plugin: ['opencode-plugin-v0.1.0', 'opencode-plugin-v0.1.1'] }
+  );
+});
+
+test('release note headings are demoted two levels and fenced code is untouched', sourceRepoOnly, async () => {
+  const { demoteHeadings } = await load();
+  assert.equal(
+    demoteHeadings(['## Changes', '### Fixed', '```md', '# Not a heading', '```', '#### Kept nesting'].join('\n')),
+    ['#### Changes', '##### Fixed', '```md', '# Not a heading', '```', '###### Kept nesting'].join('\n')
+  );
 });

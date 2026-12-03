@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 
 interface Release {
   tag_name: string;
@@ -33,32 +34,56 @@ export function parseReleaseTag(
   return null;
 }
 
+/** Splits release tags into the CLI timeline first, then the plugin timeline, in the given order. */
+export function groupReleases(tags: string[]): { cli: string[]; plugin: string[] } {
+  const timelines = { cli: [] as string[], plugin: [] as string[] };
+  for (const tag of tags) {
+    const release = parseReleaseTag(tag);
+    if (!release) continue;
+    timelines[release.plugin ? 'plugin' : 'cli'].push(tag);
+  }
+  return timelines;
+}
+
+/** Demotes every ATX heading in release notes by two levels, leaving fenced code blocks untouched. */
+export function demoteHeadings(body: string): string {
+  let inFence = false;
+  return body
+    .split('\n')
+    .map((line) => {
+      if (/^\s*(?:```|~~~)/.test(line)) inFence = !inFence;
+      if (inFence) return line;
+      const heading = /^(#{1,4})\s/.exec(line);
+      const hashes = heading?.[1];
+      return hashes ? `##${hashes}${line.slice(hashes.length)}` : line;
+    })
+    .join('\n');
+}
+
 async function getJson<T>(url: string, accept: string): Promise<T> {
   const response = await fetch(url, { headers: { accept }, signal: AbortSignal.timeout(15_000) });
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}. The changelog was not updated.`);
   return (await response.json()) as T;
 }
 
-const { versions } = await getJson<{ versions: Record<string, unknown> }>(
-  `https://registry.npmjs.org/${encodeURIComponent(name)}`,
-  'application/vnd.npm.install-v1+json'
-);
-const { versions: pluginVersions } = await getJson<{ versions: Record<string, unknown> }>(
-  `https://registry.npmjs.org/${encodeURIComponent(pluginPackage)}`,
-  'application/vnd.npm.install-v1+json'
-);
-const releases: Release[] = [];
-for (let page = 1; ; page++) {
-  const batch = await getJson<Release[]>(`${releaseApi}?per_page=${pageSize}&page=${page}`, 'application/vnd.github+json');
-  releases.push(...batch);
-  if (batch.length < pageSize) break;
-}
+async function main(): Promise<void> {
+  const { versions } = await getJson<{ versions: Record<string, unknown> }>(
+    `https://registry.npmjs.org/${encodeURIComponent(name)}`,
+    'application/vnd.npm.install-v1+json'
+  );
+  const { versions: pluginVersions } = await getJson<{ versions: Record<string, unknown> }>(
+    `https://registry.npmjs.org/${encodeURIComponent(pluginPackage)}`,
+    'application/vnd.npm.install-v1+json'
+  );
+  const releases: Release[] = [];
+  for (let page = 1; ; page++) {
+    const batch = await getJson<Release[]>(`${releaseApi}?per_page=${pageSize}&page=${page}`, 'application/vnd.github+json');
+    releases.push(...batch);
+    if (batch.length < pageSize) break;
+  }
 
-const date = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
-const entries = releases
-  .filter((release): release is Release & { published_at: string } => !release.draft && !!release.published_at)
-  .sort((a, b) => b.published_at.localeCompare(a.published_at) || b.tag_name.localeCompare(a.tag_name))
-  .flatMap(({ tag_name: tag, body, published_at: published, prerelease }) => {
+  const date = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
+  const releaseEntry = ({ tag_name: tag, body, published_at: published, prerelease }: Release & { published_at: string }): string[] => {
     const release = parseReleaseTag(tag);
     if (!release || !Object.hasOwn(release.plugin ? pluginVersions : versions, release.version)) {
       console.warn(`Skipping ${tag}: no matching public npm version.`);
@@ -72,18 +97,37 @@ const entries = releases
       `[npm package ${version}](https://www.npmjs.com/package/${isPlugin ? pluginPackage : name}/v/${encodeURIComponent(version)})`
     ];
     const notes = body?.replace(/\r\n?/g, '\n').trim();
-    return [`## ${tag}\n\n${date.format(new Date(published))}${prerelease ? ' · Prerelease' : ''}\n\n${links.join(' · ')}${notes ? `\n\n${notes}` : ''}`];
-  });
+    return [
+      `### ${tag}\n\n${date.format(new Date(published))}${prerelease ? ' · Prerelease' : ''}\n\n${links.join(' · ')}${
+        notes ? `\n\n${demoteHeadings(notes)}` : ''
+      }`
+    ];
+  };
+  const published = releases
+    .filter((release): release is Release & { published_at: string } => !release.draft && !!release.published_at)
+    .sort((a, b) => b.published_at.localeCompare(a.published_at) || b.tag_name.localeCompare(a.tag_name));
+  const timelines = groupReleases(published.map(({ tag_name }) => tag_name));
+  const render = (tags: string[]) => tags.flatMap((tag) => releaseEntry(published.find((r) => r.tag_name === tag)!));
+  const cliEntries = render(timelines.cli);
+  const pluginEntries = render(timelines.plugin);
+  const entries = [`## Sketchbook CLI`, ...cliEntries, `## OpenCode plugin`, ...pluginEntries];
 
-if (!entries.length) throw new Error('No published GitHub releases with matching npm versions. The changelog was not updated.');
+  if (!cliEntries.length && !pluginEntries.length) {
+    throw new Error('No published GitHub releases with matching npm versions. The changelog was not updated.');
+  }
 
-await writeFile(destination, `---
+  await writeFile(destination, `---
 title: Changelog
-description: See what changed in public Sketchbook releases and find the matching code and package.
+description: See what changed in Sketchbook CLI and OpenCode plugin releases and find the matching code and package.
 source: Generated by apps/docs/scripts/sync-changelog.mts
 ---
 
-Links to this docs site point to the current documentation. Use the tagged source to browse files from a specific release.
+Sketchbook publishes two release timelines, one for the CLI and one for the OpenCode plugin, each newest first. Links to this docs site point to the current documentation. Use the tagged source to browse files from a specific release.
 
 ${entries.join('\n\n')}\n`);
-console.log(`Synced ${entries.length} releases to ${destination}`);
+  console.log(
+    `Synced ${cliEntries.length + pluginEntries.length} releases to ${destination} (CLI ${cliEntries.length}, plugin ${pluginEntries.length})`
+  );
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
