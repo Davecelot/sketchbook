@@ -112,11 +112,11 @@ An experimental Desktop UI lives in `@usesketchbook/opencode-plugin/gui-experime
 
 ## Evidence and limits
 
-Verified November 30, 2026, with packed 0.1.x artifacts against `@usesketchbook/cli` 0.10.0. The runs are recorded with their dates and report paths in [the plugin release checklist](https://github.com/Davecelot/sketchbook/blob/main/docs/opencode-plugin-release.md); the reports themselves live in the maintainer's `sketchbook-test` sandbox (`reports/registry-e2e-report.md` and `reports/fixed-0.1.1-verification.md`).
+Verified December 5, 2026, with packed plugin 0.2.0 against `@usesketchbook/cli` 0.12.0. The runs are recorded with their dates and report paths in [the plugin release checklist](https://github.com/Davecelot/sketchbook/blob/main/docs/opencode-plugin-release.md); the reports themselves live in the maintainer's `sketchbook-test` sandbox (`reports/registry-e2e-report.md` and `reports/fixed-0.1.1-verification.md`).
 
-- **167 of 167 plugin unit tests passed** (December 3, 2026), and 7 of 7 sandbox scenarios passed on November 30, 2026 — engine discovery, dry-run previews with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping.
-- A real OpenCode Desktop 2.4.3 host loaded the plugin with no compatibility errors and no engine execution at setup, registered 8 subagents, 12 slash commands, and 11 skills, and ran the `sketchbook capabilities` tool against the resolved engine.
-- On December 2, 2026, the same host found the tools without naming Sketchbook, completed the tool preview/apply flow and a no-input palette apply in an open session, asked to open a session from the home screen, and used the plugin end to end for a plain design request.
+- **167 of 167 plugin unit tests passed** (December 5, 2026), and 7 of 7 sandbox scenarios passed against the packed CLI 0.12.0 and plugin 0.2.0 artifacts — engine discovery, dry-run previews with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping.
+- A real OpenCode 2.4.4 host loaded the plugin with no compatibility errors and no engine execution at setup; Code Mode's `tools.sketchbook.capabilities({})` returned a valid manifest resolving CLI 0.12.0.
+- A real OpenCode Desktop 2.4.3 host (December 2, 2026) found the tools without naming Sketchbook, completed the tool preview/apply flow and a no-input palette apply in an open session, asked to open a session from the home screen, and used the plugin end to end for a plain design request.
 - Permission behavior was confirmed fail-closed on the real host: rejecting a mutating call aborted it with zero engine runs, and path arguments outside the project asserted `external_directory`.
 
 Not verified, and stated as such:
