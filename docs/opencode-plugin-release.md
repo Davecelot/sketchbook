@@ -41,9 +41,10 @@ Now that the CLI 0.10.0 is public, bump the plugin's dependency to `^0.10.0`.
 
 Before promoting to stable, verify the published packages against a real OpenCode install, not the test doubles the unit tests use. The sandbox scenarios in the separate `sketchbook-test` checkout do this: they install the packed artifacts into a temp project and run the plugin end to end.
 
-- **Opt-in locally.** The sandbox lives outside this repository, so default checks never depend on it. With `sketchbook-test` checked out beside this repo:
+- **Opt-in locally.** The sandbox lives outside this repository, so default checks never depend on it. First build the sandbox's installed copy from the packed artifacts, then run the scenarios. With `sketchbook-test` checked out beside this repo:
 
   ```sh
+  (cd ../sketchbook-test && bash run-artifact-check.sh)
   npm run sandbox:scenarios
   ```
 
