@@ -46,7 +46,7 @@
     "prepack": "npm run build && node scripts/prune-pack.mjs"
   },
   "dependencies": {
-    "@usesketchbook/cli": "^0.11.0"
+    "@usesketchbook/cli": "^0.12.0"
   },
   "devDependencies": {
     "@opencode/plugin": "2.4.3",

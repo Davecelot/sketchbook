@@ -126,7 +126,7 @@ For programmatic clients, the plugin exposes a typed RPC interface (`SketchbookR
 
 ## Status and evidence
 
-The plugin's last stable release is 0.1.4. The `0.2.0-rc.1` candidate is packaged against CLI 0.12.0; publish that CLI and update the plugin's dependency before promoting the candidate.
+The plugin's last stable release is 0.1.4. The `0.2.0-rc.1` candidate depends on CLI 0.12.0 and carries the new design-refiner catalog.
 
 - **167 of 167 plugin unit tests pass** (December 3, 2026). The unit tests run a temporary CLI stub, so they do not depend on the published package or this checkout.
 - **7 of 7 sandbox scenarios pass** (December 5, 2026) against the packed CLI 0.12.0 and plugin 0.2.0-rc.1 artifacts: engine fallback and project-engine discovery, preview with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping. [Release checklist](../../docs/opencode-plugin-release.md)
