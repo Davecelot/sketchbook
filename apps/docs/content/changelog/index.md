@@ -8,6 +8,41 @@ Sketchbook publishes two release timelines, one for the CLI and one for the Open
 
 ## Sketchbook CLI
 
+### v0.12.0
+
+December 5, 2026
+
+[GitHub release v0.12.0](https://github.com/Davecelot/sketchbook/releases/tag/v0.12.0) · [Tagged source v0.12.0](https://github.com/Davecelot/sketchbook/tree/v0.12.0) · [npm package 0.12.0](https://www.npmjs.com/package/@usesketchbook/cli/v/0.12.0)
+
+#### What changes
+
+- **`design-refiner` skill.** Refines new or existing UI against unconsidered defaults: content and structure, real evidence, hierarchy, typography, color, components, motion and metadata. It preserves the existing design system and accessibility constraints. Install it with `npx sketchbook harness add design-refiner --dry-run`.
+- **Skill catalog standard.** `npm run check:skills` and check H3 validate every canonical skill's frontmatter, body skeleton, folders, briefs, resource links and CLI commands. `contract-author` and `component-builder` now follow the same structure without changing their workflows.
+- **Catalog completeness.** The OpenCode plugin baseline now carries the new skill and its `design-critic` brief.
+
+#### Install and upgrade
+
+```sh
+npm install --save-dev @usesketchbook/cli@0.12.0
+```
+
+Then preview the project updates and the new skill:
+
+```sh
+npx sketchbook upgrade --dry-run
+npx sketchbook harness add design-refiner --dry-run
+```
+
+#### Verification
+
+- 14 of 14 canonical skills pass the new skill audit (`npm run check:skills`).
+- 401 of 409 harness tests pass (8 environment-dependent skips).
+- The full release gate, including plugin baselines and docs-site tests, passes.
+
+#### Limits
+
+`design-refiner` runs when invoked or discovered for a design task; it does not install hooks, run continuously, or provide a numeric design score. Verified on macOS. Windows and Linux remain unverified for this release.
+
 ### v0.11.0
 
 December 1, 2026
@@ -372,6 +407,36 @@ Sketchbook v0.1.2 starts the tagged release history. The npm package, the GitHub
 - [Visit the public docs site](https://sketchbook-docs.vercel.app/)
 
 ## OpenCode plugin
+
+### opencode-plugin-v0.2.0
+
+December 5, 2026
+
+[GitHub release opencode-plugin-v0.2.0](https://github.com/Davecelot/sketchbook/releases/tag/opencode-plugin-v0.2.0) · [Tagged source opencode-plugin-v0.2.0](https://github.com/Davecelot/sketchbook/tree/opencode-plugin-v0.2.0) · [npm package 0.2.0](https://www.npmjs.com/package/@usesketchbook/opencode-plugin/v/0.2.0)
+
+#### What changes
+
+- **New OpenCode surfaces.** The bundled catalog now includes the `design-refiner` skill and its `design-critic` subagent, generated from the same source as other clients: **14 skills, 12 slash commands, and 9 subagents**.
+- **CLI alignment.** The plugin now requires `@usesketchbook/cli` 0.12.0 or later.
+- **Same preview/apply and permission model.** Mutation previews stay read-only; real writes still assert `sketchbook.*` and fail closed.
+
+#### Install and upgrade
+
+```sh
+npm install --save-dev @usesketchbook/opencode-plugin@0.2.0
+```
+
+Add `@usesketchbook/opencode-plugin` to your OpenCode plugins and restart OpenCode. The plugin resolves `@usesketchbook/cli` from your project first and falls back to the CLI it ships.
+
+#### Verification
+
+- 167 of 167 plugin unit tests pass.
+- 7 of 7 sandbox scenarios pass against the packed CLI 0.12.0 and plugin 0.2.0 artifacts.
+- A real isolated OpenCode 2.4.4 host loads the plugin with no compatibility error and no engine execution at setup; Code Mode's `tools.sketchbook.capabilities({})` resolves CLI 0.12.0.
+
+#### Limits
+
+macOS verified. Windows, Linux, the Desktop GUI, deeper TUI behavior, and the minimum supported OpenCode version remain unverified.
 
 ### opencode-plugin-v0.1.4
 
