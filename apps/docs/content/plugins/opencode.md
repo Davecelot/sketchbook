@@ -11,7 +11,7 @@ The OpenCode plugin is a thin, permission-aware adapter over the Sketchbook CLI.
 Prerequisites:
 
 - **OpenCode V2** (plugins are npm-based in V2). The plugin is verified against OpenCode Desktop 2.4.3; older hosts are not yet verified, and the 2.3.2 CLI did not load these tools. See [Evidence and limits](#evidence-and-limits).
-- **A Sketchbook CLI with `capabilities`.** The plugin ships `@usesketchbook/cli` as a dependency and resolves it to 0.11.0 or later. If you want your project to pin its own engine, add the CLI to the project (see [Choose the engine](#choose-the-engine)).
+- **A Sketchbook CLI with `capabilities`.** The plugin ships `@usesketchbook/cli` as a dependency and resolves it to 0.12.0 or later. If you want your project to pin its own engine, add the CLI to the project (see [Choose the engine](#choose-the-engine)).
 
 Install the plugin the way you install any OpenCode V2 npm plugin — add `@usesketchbook/opencode-plugin` to your OpenCode plugins and restart OpenCode:
 
@@ -90,7 +90,7 @@ Risk comes from the selected subcommand first, then the command, then a conserva
 
 ## Skills, commands, and subagents
 
-The plugin embeds the shared Sketchbook [agent catalog](/harness/) as OpenCode surfaces: 11 skills, 12 `/sketchbook-*` slash commands, and 8 native subagents (one per skill agent brief). All of it is generated from the same catalog source the harness renders other client projections from — nothing is copied by hand. Project-owned skills and commands take precedence: the plugin skips any surface name your location already provides.
+The plugin embeds the shared Sketchbook [agent catalog](/harness/) as OpenCode surfaces: 14 skills, 12 `/sketchbook-*` slash commands, and 9 native subagents (one per skill agent brief). All of it is generated from the same catalog source the harness renders other client projections from — nothing is copied by hand. Project-owned skills and commands take precedence: the plugin skips any surface name your location already provides.
 
 ## TUI commands
 
@@ -130,7 +130,7 @@ Not verified, and stated as such:
 
 | Symptom | What to do |
 | --- | --- |
-| `SKETCHBOOK_INCOMPATIBLE_MANIFEST` on load or first use | Upgrade `@usesketchbook/cli` in your project to 0.11.0 or later. CLI versions before 0.10.0 have no `capabilities` command and cannot drive the plugin. |
+| `SKETCHBOOK_INCOMPATIBLE_MANIFEST` on load or first use | Upgrade `@usesketchbook/cli` in your project to 0.12.0 or later. CLI versions before 0.10.0 have no `capabilities` command and cannot drive the plugin. |
 | Apply reports `SKETCHBOOK_STALE_PREVIEW` | The project, engine, or location changed since the preview was made. Run the operation again to make a fresh preview, then apply that. |
 | A tool errors before anything ran | Check your OpenCode permission settings. A rejected `sketchbook.*` ask fails the tool without running the engine — allow the action or approve the ask and retry. |
 | The engine resolved isn't the one you expected | Call `sketchbook capabilities` and read `source` in the result: `project` means your project's dependency, `bundled` means the plugin's. |

@@ -21,5 +21,6 @@
   "skills/contract-author/agents/extractor.md": "tools: Read, Grep, Glob, WebFetch",
   "skills/contract-author/agents/validator.md": "tools: Read, Edit, Bash, Grep, Glob",
   "skills/foundations/agents/foundations-critic.md": "tools: Read, Grep, Glob, Bash, Write",
-  "skills/foundations/agents/token-mapper.md": "tools: Read, Grep, Glob, Write"
+  "skills/foundations/agents/token-mapper.md": "tools: Read, Grep, Glob, Write",
+  "skills/design-refiner/agents/design-critic.md": "tools: Read, Grep, Glob, Bash, WebFetch"
 }

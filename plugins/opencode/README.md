@@ -9,7 +9,7 @@
 <br />
 
 [![npm version](https://img.shields.io/npm/v/@usesketchbook/opencode-plugin?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=readme)
-[![Sketchbook CLI](https://img.shields.io/badge/CLI-%E2%89%A5%200.11.0-3d85c6?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
+[![Sketchbook CLI](https://img.shields.io/badge/CLI-%E2%89%A5%200.12.0-3d85c6?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
 [![verified on OpenCode 2.4.3](https://img.shields.io/badge/verified%20on%20OpenCode-2.4.3-6aa84f?style=flat-square&labelColor=555)](#status-and-evidence)
 ![license](https://img.shields.io/badge/license-MIT-111111?style=flat-square&labelColor=555)
 
@@ -21,7 +21,7 @@
 
 ## Quick start
 
-The plugin needs an OpenCode V2 host and Sketchbook CLI 0.11.0 or later (`sketchbook capabilities` shipped in 0.10.0). The CLI it bundles covers `sketchbook init` in a folder without a project.
+The plugin needs an OpenCode V2 host and Sketchbook CLI 0.12.0 or later (`sketchbook capabilities` shipped in 0.10.0). The CLI it bundles covers `sketchbook init` in a folder without a project.
 
 1. **Install the plugin.** Add `@usesketchbook/opencode-plugin` to the plugins in your OpenCode configuration and restart OpenCode.
 2. **Add the CLI to your project** so your pinned version is what runs:
@@ -40,9 +40,9 @@ The plugin needs no configuration and never writes your project or global OpenCo
 | --- | --- |
 | **Tools** | A `sketchbook` tool namespace, one tool per command in the engine's capabilities manifest, plus `sketchbook capabilities` and `sketchbook apply_preview`. You don't have to name Sketchbook in a prompt: the namespace tells the agent to use these tools for design-system changes, and `tokens` and `apply_preview` are always listed. Interactive-only commands get native TUI/Desktop experiences instead. |
 | **Previews** | Mutations preview by default and return a preview ID and fingerprint; apply revalidates before it writes ([Preview and apply](#preview-and-apply)). |
-| **Skills** | The shared Sketchbook agent catalog as OpenCode skills — 11 registered on the verified host ([Skills, commands, and subagents](#skills-commands-and-subagents)). |
+| **Skills** | The shared Sketchbook agent catalog as OpenCode skills — 14 in the bundled baseline ([Skills, commands, and subagents](#skills-commands-and-subagents)). |
 | **Slash commands** | 12 `/sketchbook-*` commands generated from the same catalog. |
-| **Subagents** | 8 native subagents, one per agent brief in the catalog. |
+| **Subagents** | 9 native subagents, one per agent brief in the catalog. |
 | **TUI** | Palette commands for status, running operations and the preview/apply flow ([The TUI](#the-tui)). |
 | **Typed RPC** | A programmatic interface with typed, coded errors ([RPC and experimental Desktop](#rpc-and-experimental-desktop)). |
 | **Permissions** | Risk-mapped `sketchbook.*` actions composed with OpenCode's built-in checks ([Permissions](#permissions)). |

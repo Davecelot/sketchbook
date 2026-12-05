@@ -142,7 +142,8 @@ Naming:
 
 ```bash
 npm run test:harness   # in the Sketchbook source checkout
-npm run check
+npm run check          # includes H1 for rendered skills and H3 for canonical catalog skills
+npm run check:skills   # standalone per-skill audit (same rules as H3)
 ```
 
 ---
@@ -152,3 +153,4 @@ npm run check
 - [`assets/SKILL-TEMPLATE.md`](assets/SKILL-TEMPLATE.md): the starting file.
 - `agent:contract-author/drafter`: a multi-phase pipeline brief.
 - `agent:foundations/foundations-critic`: a fresh-context review brief.
+- `scripts/check-skills.mjs`: the per-skill audit behind `npm run check:skills` and check H3.

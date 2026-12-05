@@ -24,6 +24,7 @@ Choose the `claude` agent profile when you want Claude Code to discover Sketchbo
 - `playwright-worker`: test in a real browser
 - `review-rangers`: multi-perspective review
 - `web-components-best-practices`: write native Web Components
+- `design-refiner`: refine new or existing UI against unconsidered defaults
 - `hammock`: think before coding, review for extra complexity
 - `security-guardian`: advisory checks for secrets, `npm audit`, lockfile integrity and sensitive files; reports GO or REVIEW NEEDED and never blocks
 - `forge-me-a-skill`: write a skill that follows the repo standard. Optional: `sketchbook init --with forge`
@@ -59,4 +60,4 @@ Claude copies the files, merges the hook settings, runs `check --only H1` and `d
 - [Adopt in an app](/guides/adopt-in-app/)
 - [Checks](/concepts/checks/)
 
-Source of truth: `harness/templates/agent-catalog/`, `harness/templates/claude-catalog-metadata.json`, `.claude/settings.json`, `harness/checks/h1-claude-layer.mts`
+Source of truth: `harness/templates/agent-catalog/`, `harness/templates/claude-catalog-metadata.json`, `.claude/settings.json`, `harness/checks/h1-claude-layer.mts`, `harness/checks/h3-skill-catalog.mts`

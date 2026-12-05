@@ -1,4 +1,4 @@
-// npm run check  (--maintainer also checks the Storybook and docs site builds)  -> deterministic checks (T1–T7, F1, C1–C5, A1, P1, R1, G1, D1/D2/D3/D4, O1, M1 (maintainer), S1, W1, X1, K1, H1, H2), no AI. Exit 0 = pass, 1 = fail, 2 = pass with flagged overrides.
+// npm run check  (--maintainer also checks the Storybook and docs site builds)  -> deterministic checks (T1–T7, F1, C1–C5, A1, P1, R1, G1, D1/D2/D3/D4, O1, M1 (maintainer), S1, W1, X1, K1, H1–H3), no AI. Exit 0 = pass, 1 = fail, 2 = pass with flagged overrides.
 // --json for agents and CI. --verbose lists every check, not only the ones with findings. --only=T1,T6 to run a subset. --fix rebuilds generated outputs first.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -37,11 +37,12 @@ import * as d4 from './d4-design-realization.mjs';
 import * as a1 from './a1-api.mjs';
 import * as h1 from './h1-claude-layer.mjs';
 import * as h2 from './h2-typescript-sources.mjs';
+import * as h3 from './h3-skill-catalog.mjs';
 import * as o1 from './o1-propagation.mjs';
 import * as m1 from './m1-docs-coverage.mjs';
 import * as s1 from './s1-screen-reader.mjs';
 
-export const CHECKS: Check[] = [t1, t2, t3, t4, t5, t6, t7, f1, c1, c2, c3, c4, c5, a1, p1, r1, g1, d1, d3, d4, o1, m1, s1, w1, x1, k1, h1, h2];
+export const CHECKS: Check[] = [t1, t2, t3, t4, t5, t6, t7, f1, c1, c2, c3, c4, c5, a1, p1, r1, g1, d1, d3, d4, o1, m1, s1, w1, x1, k1, h1, h2, h3];
 
 export interface RunOptions { only?: string[]; maintainer?: boolean }
 

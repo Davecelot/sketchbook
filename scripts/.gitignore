@@ -4,4 +4,5 @@
 /build-catalog.mjs
 /build-schema-types.mjs
 /build-styles.mjs
+/check-skills.mjs
 /discover-components.mjs

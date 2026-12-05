@@ -1,6 +1,6 @@
 {
   "name": "@usesketchbook/cli",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Provider-neutral harness for building an accessible, white-label Web Components design system from a spec.",
   "type": "module",
   "publishConfig": {
@@ -86,6 +86,8 @@
     "propagate": "node harness/cli.mjs propagate",
     "propagate:maintainer": "node harness/cli.mjs propagate --maintainer",
     "check:json": "node harness/checks/run.mjs --json",
+    "precheck:skills": "npm run -s build:harness",
+    "check:skills": "node scripts/check-skills.mjs",
     "pretest:harness": "npm run -s build:harness",
     "test:harness": "node --test harness/test/*.test.mjs",
     "pretest:wall": "npm run -s build:harness",

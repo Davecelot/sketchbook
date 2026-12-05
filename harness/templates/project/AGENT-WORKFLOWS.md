@@ -22,7 +22,7 @@ For a new composite component or a substantial edit, you can ask to pilot a shar
 
 ## Task routing
 
-Use `contract-author` for contracts, `component-builder` for implementation, `hammock` for complexity, and `review-rangers` for structured review. If your client doesn’t discover skills automatically, read the installed `SKILL.md` files under `.agents/skills/`. To find another skill, run `npx sketchbook harness list`. Run `npx sketchbook harness show <item>` to inspect its files and dependencies, then `npx sketchbook harness add <item> --dry-run` to preview new files, updates, and conflicts. Follow the workflow within your client’s capabilities and permissions.
+Use `contract-author` for contracts, `component-builder` for implementation, `hammock` for complexity, `review-rangers` for structured review, and `design-refiner` for the visual taste pass. If your client doesn’t discover skills automatically, read the installed `SKILL.md` files under `.agents/skills/`. To find another skill, run `npx sketchbook harness list`. Run `npx sketchbook harness show <item>` to inspect its files and dependencies, then `npx sketchbook harness add <item> --dry-run` to preview new files, updates, and conflicts. Follow the workflow within your client’s capabilities and permissions.
 
 | Task | Existing skill |
 | --- | --- |
@@ -33,6 +33,7 @@ Use `contract-author` for contracts, `component-builder` for implementation, `ha
 | Audit keyboard behavior, screen-reader support or accessibility | `a11y-checker` |
 | Design, review or refactor Web Components | `web-components-best-practices` |
 | Create, import, change or critique foundations and tokens | `foundations` |
+| Refine new or existing UI against generic, unconsidered defaults | `design-refiner` |
 | Add or adapt page templates | `kits` |
 | Sync or verify a Figma design file | `design-figma` |
 | Apply the decision ladder before non-trivial changes, or review complexity and debt | `hammock` |

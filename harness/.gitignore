@@ -51,6 +51,8 @@
 /checks/h1-claude-layer.d.mts
 /checks/h2-typescript-sources.mjs
 /checks/h2-typescript-sources.d.mts
+/checks/h3-skill-catalog.mjs
+/checks/h3-skill-catalog.d.mts
 /checks/k1-patterns.mjs
 /checks/k1-patterns.d.mts
 /checks/m1-docs-coverage.mjs
@@ -281,6 +283,8 @@
 /lib/renames.d.mts
 /lib/schema.mjs
 /lib/schema.d.mts
+/lib/skill-catalog.mjs
+/lib/skill-catalog.d.mts
 /lib/stage.mjs
 /lib/stage.d.mts
 /lib/tokens.mjs
@@ -361,6 +365,8 @@
 /test/reference.d.mts
 /test/safety.test.mjs
 /test/safety.test.d.mts
+/test/skill-catalog.test.mjs
+/test/skill-catalog.test.d.mts
 /test/starters.test.mjs
 /test/starters.test.d.mts
 /test/sync-reference.mjs

@@ -95,7 +95,7 @@ const HARNESS_SKILL_GROUPS = {
   'get-started': ['onboarding', 'sketchbook', 'forge-me-a-skill'],
   'build-components': ['contract-author', 'component-builder', 'web-components-best-practices', 'kits'],
   'tokens-and-figma': ['foundations', 'design-figma'],
-  'review-changes': ['hammock', 'review-rangers', 'a11y-checker', 'playwright-worker', 'security-guardian'],
+  'review-changes': ['hammock', 'review-rangers', 'a11y-checker', 'playwright-worker', 'security-guardian', 'design-refiner'],
 };
 
 const esc = (s: unknown) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

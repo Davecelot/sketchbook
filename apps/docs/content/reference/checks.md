@@ -51,8 +51,9 @@ Run `sketchbook check` for the project checks or pass `--only` once with a comma
 | --- | --- |
 | W1 | White-label: no brand names where they are not allowed |
 | X1 | Decision records are complete and referenced decisions exist |
-| H1 | The Claude layer loads: skills, briefs and commands are valid, descriptions are at most 400 characters, briefs declare a model, and what is in context every session stays within `contextBudget.alwaysOnBytes` (team-owned in `harness.config.json`; warns at 90%, fails above it; `sketchbook doctor` shows the usage) |
+| H1 | The Claude layer loads: skills, briefs and commands are valid, descriptions are at most 400 characters, briefs declare their tool contract, and what is in context every session stays within `contextBudget.alwaysOnBytes` (team-owned in `harness.config.json`; warns at 90%, fails above it; `sketchbook doctor` shows the usage) |
 | H2 | Only in the Sketchbook source repo (where `scripts/build-harness.mjs` lives; a project skips it): every `.mjs` under `harness/`, `scripts/` and the Claude hooks is compiled from the `.mts` beside it, or is on the allowlist in `harness/checks/h2-typescript-sources.mts` with its reason |
+| H3 | Only in the Sketchbook source repo: every canonical catalog skill follows `forge-me-a-skill` — frontmatter, body skeleton, approved folders, briefs, resource links and real CLI commands. `npm run check:skills` runs the same audit standalone |
 
 ## Next steps
 
