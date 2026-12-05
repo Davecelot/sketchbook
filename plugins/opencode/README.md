@@ -126,9 +126,11 @@ For programmatic clients, the plugin exposes a typed RPC interface (`SketchbookR
 
 ## Status and evidence
 
-The plugin is stable at 0.1.4 and depends on CLI 0.11.0 or later.
+The plugin's last stable release is 0.1.4. The `0.2.0-rc.1` candidate is packaged against CLI 0.12.0; publish that CLI and update the plugin's dependency before promoting the candidate.
 
 - **167 of 167 plugin unit tests pass** (December 3, 2026). The unit tests run a temporary CLI stub, so they do not depend on the published package or this checkout.
+- **7 of 7 sandbox scenarios pass** (December 5, 2026) against the packed CLI 0.12.0 and plugin 0.2.0-rc.1 artifacts: engine fallback and project-engine discovery, preview with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping. [Release checklist](../../docs/opencode-plugin-release.md)
+- **Loaded on a real OpenCode 2.4.4 host** (December 5, 2026) in an isolated session: no compatibility error, no engine execution at setup, and Code Mode's `tools.sketchbook.capabilities({})` returned a valid manifest. Recheck the resolved engine version and full surface registration after the plugin dependency moves to `^0.12.0`.
 - **7 of 7 sandbox scenarios pass** (November 30, 2026) against the packed npm artifacts: engine fallback and project-engine discovery, preview with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping. [Release checklist](../../docs/opencode-plugin-release.md)
 - **Verified on a real OpenCode Desktop 2.4.3 host** (December 2, 2026): the plugin loaded without compatibility errors; tools were found without naming Sketchbook; a mutation previewed and applied through `sketchbook.apply_preview` with one `sketchbook.mutate` ask on the write; the palette completed a no-input preview/apply in an open session and asked to open one from the home screen; and a plain design request used the plugin from start to finish.
 - **Not yet verified:** Windows and Linux, the Desktop GUI beyond the registration checks, deeper TUI behavior beyond the palette flows and tool invocation, and the minimum OpenCode version the plugin supports. [Agent compatibility map](../../docs/agent-compatibility.md)
