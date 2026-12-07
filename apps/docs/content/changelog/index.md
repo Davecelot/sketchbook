@@ -8,6 +8,40 @@ Sketchbook publishes two release timelines, one for the CLI and one for the Open
 
 ## Sketchbook CLI
 
+### v0.12.1
+
+December 7, 2026
+
+[GitHub release v0.12.1](https://github.com/Davecelot/sketchbook/releases/tag/v0.12.1) · [Tagged source v0.12.1](https://github.com/Davecelot/sketchbook/tree/v0.12.1) · [npm package 0.12.1](https://www.npmjs.com/package/@usesketchbook/cli/v/0.12.1)
+
+#### What changes
+
+- **OpenCode guard parity.** The settled-decision guard now reads OpenCode's native `oldString` / `newString` edit fields as well as the snake-case spelling. Rewording an accepted decision is blocked before the file changes; appending a new proposed entry still works.
+- **Design-refiner refresh.** The shipped skill and `design-critic` brief now cover review-only critique, revision deltas, falsification before reporting, and clearer rules about what static evidence can and cannot establish.
+
+#### Install and upgrade
+
+```sh
+npm install --save-dev @usesketchbook/cli@0.12.1
+```
+
+Then preview the project updates:
+
+```sh
+npx sketchbook upgrade --dry-run
+```
+
+#### Verification
+
+- 14 of 14 canonical skills pass `npm run check:skills`.
+- 168 of 168 OpenCode plugin tests pass.
+- The full release gate passes on Node 26 and Node 22.
+- Real-host checks confirm accepted-decision edits and generated-file edits are blocked, while a legitimate Sketchbook mutation still previews and applies.
+
+#### Limits
+
+macOS and OpenCode 2.4.5 verified. Windows and Linux remain unverified for this release.
+
 ### v0.12.0
 
 December 5, 2026
@@ -407,6 +441,37 @@ Sketchbook v0.1.2 starts the tagged release history. The npm package, the GitHub
 - [Visit the public docs site](https://sketchbook-docs.vercel.app/)
 
 ## OpenCode plugin
+
+### opencode-plugin-v0.2.1
+
+December 7, 2026
+
+[GitHub release opencode-plugin-v0.2.1](https://github.com/Davecelot/sketchbook/releases/tag/opencode-plugin-v0.2.1) · [Tagged source opencode-plugin-v0.2.1](https://github.com/Davecelot/sketchbook/tree/opencode-plugin-v0.2.1) · [npm package 0.2.1](https://www.npmjs.com/package/@usesketchbook/opencode-plugin/v/0.2.1)
+
+#### What changes
+
+- **Native edit guard fix.** The settled-decision guard now reads OpenCode's native `oldString` / `newString` edit fields as well as snake-case spellings, so rewording an accepted decision is blocked before the file changes.
+- **Current catalog.** The bundled catalog baseline now matches the refreshed `design-refiner` skill and `design-critic` brief: **14 skills, 12 slash commands, and 9 subagents**.
+- **CLI alignment.** The plugin still depends on `@usesketchbook/cli` 0.12.0 or later; this release was verified against 0.12.1.
+
+#### Install and upgrade
+
+```sh
+npm install --save-dev @usesketchbook/opencode-plugin@0.2.1
+```
+
+Add `@usesketchbook/opencode-plugin` to your OpenCode plugins and restart OpenCode. The plugin resolves `@usesketchbook/cli` from your project first and falls back to the CLI it ships.
+
+#### Verification
+
+- 168 of 168 plugin tests pass.
+- 7 of 7 sandbox scenarios pass against the packed CLI 0.12.1 and plugin 0.2.1 artifacts.
+- A real OpenCode 2.4.5 host loads the plugin with no compatibility error; `tools.sketchbook.capabilities({})` resolves CLI 0.12.1.
+- Real-host checks confirm accepted-decision edits and generated-file edits are blocked, while a legitimate Sketchbook mutation still previews and applies.
+
+#### Limits
+
+macOS verified. Windows, Linux, the Desktop GUI, deeper TUI behavior, and the minimum supported OpenCode version remain unverified.
 
 ### opencode-plugin-v0.2.0
 
