@@ -58,9 +58,11 @@ Look at the rendered interface, not only the code. Prefer live rendering plus so
 
 A visual claim must name where it comes from: an element, a token, a screenshot or a measurement. A judgment based on source alone is marked as unverified. A judgment that cannot be made from a screenshot (timing, motion, responsive behavior) is marked as needing a rendered check.
 
+From static screenshots, never report a measured contrast ratio, animation timing or responsive behavior as fact — write "looks lighter than 4.5:1 (estimate)" and route exact checks to the right tool. State the viewport or device you are assuming, and convert pixel dimensions only when the capture scale is stated or clearly inferable (say how).
+
 ### 3. Preserve what works
 
-Start with what is already good. Refinement keeps the established visual identity, content meaning, working behavior and accessibility. A redesign replaces the direction; only do that when the person asked for one. If a deliberate-looking choice differs from a generic rule, treat it as a decision to understand, not an error to erase. `spec/decisions/DECISIONS.md` and project guidance are evidence for intent.
+Start with what is already good. Refinement keeps the established visual identity, content meaning, working behavior and accessibility. A redesign replaces the direction; only do that when the person asked for one. If a deliberate-looking choice differs from a generic rule, treat it as a decision to understand, not an error to erase. `spec/decisions/DECISIONS.md` and project guidance are evidence for intent — but intent leaves fingerprints (specificity to the product, a constraint honored, at least one non-template choice). When the evidence shows a claimed direction is not operating, the finding is the challenge itself; see the critic brief's "When the evidence contradicts the brief".
 
 ### 4. Refine in impact order
 
@@ -124,7 +126,7 @@ Render the target when possible: Storybook, a local page, a dev server, or scree
 
 ### 3. Diagnose
 
-Use the lenses in [references/taste-lenses.md](references/taste-lenses.md). Report strengths before problems. For each issue, write it in this shape:
+Use the lenses in [references/taste-lenses.md](references/taste-lenses.md). Report strengths before problems. Before reporting an issue, try to defeat it: is the pattern a deliberate, documented choice; does it read differently in context; would the smallest sensible fix be worse? Keep only findings that survive with a specific location, evidence and a consequence for someone using the design. "No supported findings" is a valid result. For each issue, write it in this shape:
 
 > **Where** the pricing card. **Evidence** the plan price and description differ by 1 px. **Effect** it reads as a typo rather than a choice. **Move** use one size, or make the difference a full step on the scale.
 
@@ -150,6 +152,26 @@ A refinement summary states:
 ### 5. Finish
 
 Run the bounded finish pass above. If the person asked for review only, stop at findings and do not edit. Otherwise present the result, the verification, and one or two clear follow-ups at most.
+
+---
+
+## Review-only critique
+
+When the person asks for feedback, review or critique — "what feels off?", "review this screenshot", "is this good?" — diagnose without editing, unless they also asked for the fix.
+
+1. Establish the brief (audience, task, surface type, focal points) and state the assumptions in one or two lines.
+2. Inspect with the taste lenses and run the falsification pass from **Diagnose**.
+3. Report in this shape, in this order:
+
+   - **Keep**: what works and should not be touched — at least one specific strength.
+   - **What's off**: at most three findings in total, ranked by impact. Location, evidence, effect on the people using it, the smallest move that would fix it, and the lens it belongs to (Typography, Composition, Color, Components, Precision, Motion, Content, Finishing). Label taste-only calls as taste; state whether the evidence is rendered, source-only or static.
+   - **Questions worth answering**: at most two, only ones whose answers would change the design.
+   - **One thing to try**: the single highest-value change, small enough to attempt in ten minutes.
+   - **Unverified**: what the supplied evidence cannot establish (responsive behavior, motion, focus, interaction states, exact contrast).
+
+   A short report a person will act on beats an exhaustive audit they will skim. If nothing survives falsification, say so plainly.
+
+4. On a revision — a new screenshot, a changed build, a list of edits — review the **delta**, not the surface from scratch: what improved and which concern it resolves, what regressed or persists, and new concerns introduced by the change itself. Carry forward only the open items that still matter. A fresh-context critic ([agents/design-critic.md](agents/design-critic.md)) is optional here; use it when the surface is substantial or the person wants an independent opinion.
 
 ---
 
@@ -180,6 +202,6 @@ Use the browser, screenshot or dev-server tools the current client actually offe
 
 ## Resources
 
-- `agents/design-critic.md`: fresh-context, read-only critique of a substantial refinement.
+- `agents/design-critic.md`: fresh-context, read-only critique of a substantial refinement or revision; includes the falsification pass and delta-review rules.
 - `references/taste-lenses.md`: the review lenses, common default-pattern signals, and anti-overcorrection rules.
 - `references/sources.md`: where this guidance comes from; links, not copies.
