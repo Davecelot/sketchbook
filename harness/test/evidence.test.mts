@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { runChecks } from '../checks/run.mjs';
 import { readRecord, writeRecord } from '../lib/plan-approval.mjs';
-import { addStubHook, outcomeOf } from '../lib/evidence.mjs';
+import { addStubHook, implDigests, outcomeOf } from '../lib/evidence.mjs';
 import { fixture, edit, ROOT, must } from './helpers.mjs';
 import type { CheckOutcome } from '../checks/types.mjs';
 import type { ComponentRegistry } from '../../generated/types/registry.js';
@@ -84,6 +84,41 @@ test('red then green: the spec must fail before the implementation and pass afte
   assert.deepEqual([r.errors, r.warnings], [[], []]);
   await writeFile(join(dir, IMPL), 'export class Probe { changed = true }\n');
   assert.match(msgs((await c5(dir)).warnings), /changed after the green run/);
+  await rm(dir, { recursive: true });
+});
+
+test('a shared style under src/styles counts as the implementation: C5 detects editing it after green, and between red and green', async () => {
+  const dir = await probe();
+  const STYLE = join(dir, 'src/styles/_a11y.scss');
+  const style = await readFile(STYLE, 'utf8');
+  await writeFile(join(dir, 'src/styles/_notes.md'), 'not implementation\n');
+  const digests = implDigests(dir, 'probe', CONTRACT);
+  assert.ok(!('src/styles/_notes.md' in digests), 'non-SCSS shared files are not implementation');
+  // Case A: a shared-style edit after a valid red then green.
+  assert.equal(sb(dir, '', 'approve', 'probe', '--by', 'Ana').status, 0);
+  assert.equal(sb(dir, report(4, 0), 'evidence', 'red', 'probe').status, 0);
+  await mkdir(join(dir, 'src/components/probe'), { recursive: true });
+  await writeFile(join(dir, IMPL), 'export class Probe {}\n');
+  assert.equal(sb(dir, report(0, 4), 'evidence', 'green', 'probe').status, 0);
+  await writeFile(STYLE, `${style}\n// changed after the green run\n`);
+  assert.match(msgs((await c5(dir)).warnings), /changed after the green run/, 'the shared style counts as the implementation');
+  assert.equal(await stage(dir), 'review', 'the warning alone does not demote the stage');
+  const ready = sb(dir, '', 'evidence', 'ready', 'probe');
+  assert.equal(ready.status, 1);
+  assert.match(ready.stdout + ready.stderr, /no green run for the current code/, 'a shared-style edit refuses promotion');
+  await writeFile(STYLE, style);
+  // Case B: a shared-style-only change between red and green is recognized as an implementation difference.
+  await rm(join(dir, 'spec/components/probe/evidence.json'));
+  await writeFile(join(dir, PLAN), '# Plan: Probe\n\n## Scope\nA probe.\n');
+  assert.equal(sb(dir, '', 'approve', 'probe', '--by', 'Ana').status, 0);
+  assert.equal(sb(dir, report(4, 0), 'evidence', 'red', 'probe').status, 0);
+  const redStyleDigest = (JSON.parse(await readFile(join(dir, 'spec/components/probe/evidence.json'), 'utf8')) as { red?: { impl?: Record<string, string> } }).red?.impl?.['src/styles/_a11y.scss'];
+  assert.ok(redStyleDigest, 'the shared style is digested at red');
+  await writeFile(STYLE, `${style}\n// changed between red and green\n`);
+  assert.equal(sb(dir, report(0, 4), 'evidence', 'green', 'probe').status, 0, 'a shared-style-only change is a real implementation difference');
+  const r2 = await c5(dir);
+  assert.deepEqual(r2.errors, [], 'a shared-style change between red and green is not "unchanged since the red run"');
+  assert.equal(await stage(dir), 'review');
   await rm(dir, { recursive: true });
 });
 

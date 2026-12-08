@@ -271,6 +271,7 @@ Every mutating subcommand runs: plan → (dry run: stop and report) → write �
 | EV6 | `addStubHook` (run by `upgrade`) on the pre-SB-0123 fixtures file: dry run, real, again; then on a rewritten fixture | Would add, nothing written; only the stub block inserted; `present`; `manual`, file untouched |
 | EV7 | A passing-looking report with a nonzero exit, or a report with a flaky test | Blocker, not green evidence; JSON reports `ok: false` |
 | EV8 | Change the story or shared fixture after green; change the spec, setup or test count between red and green | A stale green cannot go ready; green refuses a different test suite from red |
+| EV9 | Edit shared `src/styles/*.scss` after green or between red and green; put a non-SCSS file there | C5 warning and ready refusal; an implementation difference is accepted; non-SCSS is not implementation |
 
 ## Portable component skills (`agent-guidance.test.mts`)
 

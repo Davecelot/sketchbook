@@ -141,7 +141,7 @@ test('BH11 in a source checkout with nothing compiled, the git hooks build and c
     // A stand-in build: it writes the checks entry point the hooks run (exit 0), as the real build compiles it.
     writeFileSync(join(dir, 'scripts', 'build-harness.mjs'), "import { mkdirSync, writeFileSync } from 'node:fs';\nmkdirSync('harness/checks', { recursive: true });\nwriteFileSync('harness/checks/run.mjs', 'process.exit(0);\\n');\n");
     // Stand-ins for the gates pre-push runs after the checks (SB-0120).
-    writeFileSync(join(dir, 'package.json'), JSON.stringify({ scripts: Object.fromEntries(['test:harness', 'test:plugin', 'typecheck', 'lint'].map((s) => [s, 'node -e 0'])) }));
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ scripts: Object.fromEntries(['test:harness', 'test:plugin', 'typecheck', 'lint', 'audit'].map((s) => [s, 'node -e 0'])) }));
     for (const f of ['pre-commit', 'pre-push']) {
       rmSync(join(dir, 'harness', 'checks'), { recursive: true, force: true });
       const r = spawnSync('sh', [join('.githooks', f)], { cwd: dir, encoding: 'utf8' });
@@ -179,7 +179,7 @@ test('Git gates accept only documented check statuses and reject every failed bu
       copyFileSync(join(ROOT, '.githooks', hook), join(dir, '.githooks', hook));
       chmodSync(join(dir, '.githooks', hook), 0o755);
     }
-    writeFileSync(join(dir, 'package.json'), JSON.stringify({ scripts: Object.fromEntries(['test:harness', 'test:plugin', 'typecheck', 'lint'].map((s) => [s, 'node -e 0'])) }));
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ scripts: Object.fromEntries(['test:harness', 'test:plugin', 'typecheck', 'lint', 'audit'].map((s) => [s, 'node -e 0'])) }));
     const run = (hook: string) => spawnSync('sh', [join('.githooks', hook)], { cwd: dir, encoding: 'utf8' });
     const build = join(dir, 'scripts/build-harness.mjs');
     const checks = join(dir, 'harness/checks/run.mjs');

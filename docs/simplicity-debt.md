@@ -10,6 +10,7 @@ Open verification, deliberate tradeoffs, and work already closed. A tradeoff is 
 
 | Date | File | Simplification | Why | Revisit when |
 | --- | --- | --- | --- | --- |
+| 2026-12-08 | `harness/lib/evidence.mts` | Every `src/styles/*.scss` file counts as every component's implementation digest | Components depend on shared styles, so a shared edit must stale their evidence; a real SCSS `@use` graph would add parsing and edge cases | A shared style is not imported by every component and unrelated green evidence is staled |
 | 2026-11-08 | harness/lib/schema.mts | Small JSON Schema subset instead of Ajv | Checks stay plain Node + PostCSS (D-013); the validator now covers the shipped uniqueness and minimum constraints, and the API uses `anyOf` for disjoint alternatives | A schema needs constraints that can’t be expressed clearly in the supported subset |
 
 | 2026-11-09 | harness/commands/upgrade.mts | The upstream harness/manifest.json is never written; its glob differences are only listed for a hand merge (SB-0070) | Ownership rules must not come from the side being installed | Upstream manifests change often enough that hand merges are a burden |

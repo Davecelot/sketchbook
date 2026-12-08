@@ -3,6 +3,7 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import MarkdownIt from 'markdown-it';
+import { parseFragment, serialize, type DefaultTreeAdapterTypes } from 'parse5';
 import { parseJson } from '../../../harness/lib/files.mjs';
 import { harnessCatalog } from '../../../harness/lib/agent-catalog.mjs';
 import { catalogRows } from '../../../harness/cli/harness-view.mjs';
@@ -114,6 +115,32 @@ function parse(raw: string): { meta: Meta; body: string } {
 }
 
 const md = new MarkdownIt({ html: true });
+// Raw HTML is allowed for component demos, but it is not trusted end to end: the site strips executable/embedding
+// elements and event-handler/javascript URLs before publishing. Release notes stay on markdown-it's safe HTML mode.
+const BLOCKED_TAGS = new Set(['script', 'style', 'iframe', 'object', 'embed', 'form', 'base', 'meta', 'link']);
+const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href']);
+const unsafeUrl = (value: string): boolean => /^\s*(?:javascript|vbscript):/i.test(value);
+
+function sanitizeDocsHtml(html: string): string {
+  const fragment = parseFragment(html);
+  const clean = (node: DefaultTreeAdapterTypes.Node): void => {
+    if ('childNodes' in node) {
+      const parent = node;
+      parent.childNodes = parent.childNodes.filter((child) => {
+        if (BLOCKED_TAGS.has(child.nodeName)) return false;
+        clean(child);
+        return true;
+      });
+    }
+    if ('attrs' in node) {
+      const element = node;
+      element.attrs = element.attrs.filter(({ name, value }) =>
+        !/^on/i.test(name) && !(URL_ATTRS.has(name) && unsafeUrl(value)));
+    }
+  };
+  clean(fragment);
+  return serialize(fragment);
+}
 // Release notes come from GitHub, not from trusted, hand-authored site content.
 const releaseMd = new MarkdownIt({ html: false });
 const collectHeadings: Parameters<typeof md.core.ruler.push>[1] = (state) => {
@@ -423,7 +450,7 @@ async function load() {
     const h1 = body.match(/^\s*# (.+)\n/);
     const content = body.replace(/^\s*# .+\n/, '').replace(/^Source of truth:.*\n?/gm, '').trim();
     const env: { toc?: TocEntry[] } = {};
-    const html = (dir === 'changelog' ? releaseMd : md).render(content, env);
+    const html = dir === 'changelog' ? releaseMd.render(content, env) : sanitizeDocsHtml(md.render(content, env));
     const title = meta.title ?? h1?.[1] ?? url;
     const section = SECTIONS.find((s) => s.dir === dir);
     if (!section) throw new Error(`apps/docs/content/${dir}: no SECTIONS entry for this folder`);

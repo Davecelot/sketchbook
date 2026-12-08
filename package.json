@@ -82,7 +82,7 @@
     "precheck": "npm run -s build:harness",
     "check": "node harness/checks/run.mjs",
     "check:maintainer": "node harness/checks/run.mjs --maintainer",
-    "verify": "npm run check && npm run test:harness && npm run typecheck && git diff --exit-code && npm run lint && npm audit --omit=dev --audit-level=high && npm run build-storybook && CI=true npm run test:component",
+    "verify": "npm run check && npm run test:harness && npm run typecheck && git diff --exit-code && npm run lint && npm run audit && npm run build-storybook && CI=true npm run test:component",
     "propagate": "node harness/cli.mjs propagate",
     "propagate:maintainer": "node harness/cli.mjs propagate --maintainer",
     "check:json": "node harness/checks/run.mjs --json",
@@ -96,6 +96,7 @@
     "test:reference-sync": "node harness/test/sync-reference.mjs",
     "test:plugin": "npm run build --workspace @usesketchbook/opencode-plugin && npm test --workspace @usesketchbook/opencode-plugin",
     "check:plugin": "npm run -s build:harness && npm run sync --workspace @usesketchbook/opencode-plugin && git diff --exit-code -- plugins/opencode/src/generated && npm run -s test:plugin",
+    "audit": "npm audit --omit=dev --audit-level=high && npm audit --audit-level=high",
     "test:docs": "npm run docs:build && playwright test -c apps/docs/playwright.config.ts",
     "verify:release": "npm run typecheck:harness && npm run test:reference-sync && npm run verify && npm run check:plugin && npm run test:docs",
     "sandbox:scenarios": "node plugins/opencode/scripts/run-sandbox-scenarios.mjs",
@@ -146,6 +147,7 @@
     }
   },
   "devDependencies": {
+    "@opencode/plugin": "2.4.6",
     "@eslint/js": "10.0.1",
     "@ianvs/prettier-plugin-sort-imports": "4.7.1",
     "@lit/context": "1.1.6",
@@ -165,6 +167,7 @@
     "lucide-static": "1.76.0",
     "markdown-it": "15.0.3",
     "minisearch": "7.2.0",
+    "parse5": "8.1.1",
     "prettier": "3.10.1",
     "storybook": "10.6.7",
     "tsup": "9.0.0",
@@ -176,6 +179,18 @@
     "glob": "^15.0.0",
     "minimatch": "^11.0.10",
     "cross-spawn": "^8.0.0",
-    "ws": "^8.23.1"
+    "tar": "^8.0.2",
+    "ws": "^8.23.1",
+    "@opencode/plugin": {
+      "glob": "^15.0.0",
+      "minimatch": "^11.0.10",
+      "cross-spawn": "^8.0.0",
+      "tar": "^8.0.2"
+    }
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "@parcel/watcher@2.6.0": true
   }
 }

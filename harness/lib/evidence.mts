@@ -17,12 +17,14 @@ const web = (contract: object): WebRealization => (contract as { realizations?: 
 export const specOf = (contract: object): string | undefined => web(contract).spec;
 
 // Hand-written implementation files: the contract's web files plus the component folder. Stories and generated styles
-// are not the implementation.
+// are not the implementation. Shared SCSS under src/styles is part of the implementation too: components depend on it,
+// so editing it after a green run (or between red and green) must be detected.
 const isImpl = (f: string): boolean => (f.endsWith('.ts') || f.endsWith('.scss')) && !f.endsWith('.stories.ts') && !f.endsWith('.styles.ts');
 export function implFiles(root: string, name: string, contract: object): string[] {
   let folder: string[] = [];
   try { folder = readdirSync(join(root, 'src/components', name)).map((f) => `src/components/${name}/${f}`); } catch { /* not built yet */ }
-  return [...new Set([...(web(contract).files ?? []), ...folder])].filter(isImpl).sort();
+  const shared = walk(root, 'src/styles').filter((f) => f.endsWith('.scss'));
+  return [...new Set([...(web(contract).files ?? []), ...folder, ...shared])].filter(isImpl).sort();
 }
 
 export const digestFile = (root: string, file: string): string => (existsSync(join(root, file)) ? sha(readFileSync(join(root, file), 'utf8')) : 'absent');
