@@ -1,6 +1,6 @@
 {
   "name": "@usesketchbook/opencode-plugin",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "OpenCode V2 plugin for Sketchbook: design-system tools, skills, and UI surfaces.",
   "type": "module",
   "license": "MIT",
