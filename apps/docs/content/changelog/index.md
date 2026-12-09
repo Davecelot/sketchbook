@@ -461,6 +461,22 @@ Sketchbook v0.1.2 starts the tagged release history. The npm package, the GitHub
 
 ## OpenCode plugin
 
+### opencode-plugin-v0.2.2
+
+December 9, 2026
+
+[GitHub release opencode-plugin-v0.2.2](https://github.com/Davecelot/sketchbook/releases/tag/opencode-plugin-v0.2.2) · [Tagged source opencode-plugin-v0.2.2](https://github.com/Davecelot/sketchbook/tree/opencode-plugin-v0.2.2) · [npm package 0.2.2](https://www.npmjs.com/package/@usesketchbook/opencode-plugin/v/0.2.2)
+
+#### What changed
+
+- Bundled the plugin's tool registry against Sketchbook CLI 0.12.2.
+- No public plugin API changed. Installers using the plugin's existing CLI range will resolve the new CLI version.
+
+#### Verification
+
+- `npm run check:plugin`: 168 tests passed
+- Package inspection: 52 files, no tests shipped, no unexpected sensitive files
+
 ### opencode-plugin-v0.2.1
 
 December 7, 2026
