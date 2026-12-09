@@ -8,6 +8,25 @@ Sketchbook publishes two release timelines, one for the CLI and one for the Open
 
 ## Sketchbook CLI
 
+### v0.12.2
+
+December 9, 2026
+
+[GitHub release v0.12.2](https://github.com/Davecelot/sketchbook/releases/tag/v0.12.2) · [Tagged source v0.12.2](https://github.com/Davecelot/sketchbook/tree/v0.12.2) · [npm package 0.12.2](https://www.npmjs.com/package/@usesketchbook/cli/v/0.12.2)
+
+#### What changed
+
+- Fixed the development dependency chain so npm's complete audit reports zero vulnerabilities. Production dependencies were already clean.
+- Shared `src/styles/*.scss` files now count as implementation evidence, so editing one after a green run asks for a new evidence run instead of letting stale evidence pass.
+- Docs pages that use raw HTML component examples now strip scripts, embedded objects, and unsafe event or URL attributes before publishing.
+- `verify` and the local pre-push gate now run both production and complete dependency audits.
+
+#### Verification
+
+- `npm audit`: 0 vulnerabilities for production and the complete tree
+- Registry signatures: verified
+- `npm run verify:release`: passed
+
 ### v0.12.1
 
 December 7, 2026
