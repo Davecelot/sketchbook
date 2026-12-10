@@ -76,6 +76,10 @@
       "hash": "f844b44e34e2bbd10ce8"
     },
     {
+      "path": "spec/components/dialog/evidence.json",
+      "hash": "8d84e26660030323f2ee"
+    },
+    {
       "path": "src/components/dialog/Dialog.scss",
       "hash": "beb1ca0148c74df4adae"
     },

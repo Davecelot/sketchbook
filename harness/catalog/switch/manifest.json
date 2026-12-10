@@ -82,6 +82,10 @@
       "hash": "ffbc151c4b9429c878ce"
     },
     {
+      "path": "spec/components/switch/evidence.json",
+      "hash": "86e61ea243bf53c07f22"
+    },
+    {
       "path": "src/components/switch/Switch.scss",
       "hash": "e65b2ec11fa9a263d727"
     },

@@ -52,6 +52,10 @@
       "hash": "3092f60ff5954227f5c0"
     },
     {
+      "path": "spec/components/card/evidence.json",
+      "hash": "4910b9c45e7581e5763c"
+    },
+    {
       "path": "src/components/card/Card.scss",
       "hash": "6d671f1ec19ae75aa88c"
     },

@@ -8,7 +8,7 @@
 //   harness/catalog/ + harness/kits/        every component and kit, installed as `sketchbook add` / `kits add` would
 //                                           (harness/kits is copied in: tests edit the kit index)
 // Built once per test process; fixture() copies it.
-import { cp, mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { constants, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
@@ -27,6 +27,12 @@ export async function buildReference(dir: string): Promise<string> {
   const { regenerate } = await import('../commands/prefix.mjs');
   const { cliDocs } = await import('../cli/docs.mjs');
   await cp(SKELETON, dir, CLONE);
+  // An init clears the source repo's lifecycle gate for a new project (bootstrap does the same): the reference project
+  // is that install, not the catalog source's own configuration.
+  const configPath = join(dir, 'harness.config.json');
+  const config = JSON.parse(await readFile(configPath, 'utf8')) as { lifecycle?: unknown };
+  delete config.lifecycle;
+  await writeFile(configPath, JSON.stringify(config, null, 2) + '\n');
   await cp(join(HARNESS, 'kits'), join(dir, 'harness/kits'), CLONE);
   await cp(join(HARNESS, 'test/golden/brand.default.json'), join(dir, 'brand.config.json'));
   await mkdir(join(dir, 'docs'), { recursive: true });

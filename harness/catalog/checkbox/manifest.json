@@ -78,6 +78,10 @@
       "hash": "afe9a7e5727d771c7487"
     },
     {
+      "path": "spec/components/checkbox/evidence.json",
+      "hash": "c3a79410e644f8459597"
+    },
+    {
       "path": "src/components/checkbox/Checkbox.scss",
       "hash": "032a72d3b72243fb1727"
     },

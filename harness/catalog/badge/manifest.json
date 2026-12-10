@@ -50,6 +50,10 @@
       "hash": "4e561b54ebad975adc5a"
     },
     {
+      "path": "spec/components/badge/evidence.json",
+      "hash": "a22bd9275ae56d010832"
+    },
+    {
       "path": "src/components/badge/Badge.scss",
       "hash": "28005cb14bde099080db"
     },

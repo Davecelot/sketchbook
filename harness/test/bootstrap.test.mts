@@ -77,6 +77,7 @@ pkgTest('B1 init in an empty folder: the engine is a dependency, the Claude laye
   for (const f of ['harness', 'scripts', '.claude', 'gitignore']) assert.ok(!existsSync(join(dir, f)), `${f} is not in the project`);
   const config = parseJson<HarnessConfigJson>(await readFile(join(dir, 'harness.config.json'), 'utf8'));
   assert.equal(config.catalog?.source, false);
+  assert.equal('lifecycle' in config, false, 'the catalog source repo does not turn its lifecycle gate on for new projects');
   assert.equal(config.adapters.design.tool, null, 'never this repo\'s design file');
   assert.equal(config.starter, 'library');
   assert.match(must(config.harnessVersion, 'harnessVersion'), /^\d+\.\d+\.\d+$/);

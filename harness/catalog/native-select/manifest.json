@@ -78,6 +78,10 @@
       "hash": "70a653445bacf814bded"
     },
     {
+      "path": "spec/components/native-select/evidence.json",
+      "hash": "b45cd292e8ba6859b2af"
+    },
+    {
       "path": "src/components/native-select/NativeSelect.scss",
       "hash": "0d1a9ad329393ddab564"
     },

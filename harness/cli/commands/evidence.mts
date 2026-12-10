@@ -98,7 +98,10 @@ export default {
     const before = runInputs(root, name, contract, spec);
     const evidence = readEvidence(root, name);
     const { features } = parseJson<HarnessConfigJson>(await readFile(join(root, 'harness.config.json'), 'utf8'));
-    const needsRed = stepName === 'green' && features?.testFirst === true;
+    // The same pre-record exemption C5 applies: an installation whose tests existed before evidence was
+    // recorded has no honest red run to demand, and demanding one would make real green unrecordable.
+    const preRecord = record['test-first'] === 'unverified (pre-record)' && !isRed(evidence.red);
+    const needsRed = stepName === 'green' && features?.testFirst === true && !preRecord;
     const redFix = `Set stage: test and record red for the current test suite against the pre-change implementation (sketchbook evidence red ${name}).`;
     if (needsRed && !isRed(evidence.red)) return { exitCode: 1, errors: [{ file: evidenceFile(name), msg: 'no valid red run', fix: redFix }] };
     if (needsRed && evidence.red?.spec !== before.spec) return { exitCode: 1, errors: [{ file: spec, msg: 'the behavior spec changed after the red run', fix: redFix }] };

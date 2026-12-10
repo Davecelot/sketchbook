@@ -54,6 +54,10 @@
       "hash": "ff82347e5954229ca671"
     },
     {
+      "path": "spec/components/collapsible/evidence.json",
+      "hash": "641f44d5c4e0af2bceec"
+    },
+    {
       "path": "src/components/collapsible/Collapsible.scss",
       "hash": "10acfcd2eebb1f54921e"
     },

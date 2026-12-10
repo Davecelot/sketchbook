@@ -42,7 +42,7 @@ test('S1 the catalog holds every component as a content-addressed unit with its 
   assert.equal(CATALOG.prefix, 'sb');
   const button = parseJson<ComponentManifest>(await readFile(join(ROOT, 'harness/catalog/button/manifest.json'), 'utf8'));
   const paths = button.files.map((f) => f.path);
-  for (const p of ['spec/components/button/contract.json', 'src/components/button/Button.ts', 'src/components/button/Button.scss', 'src/components/button/Button.stories.ts', 'playwright/tests/button/button.behavior.spec.ts']) assert.ok(paths.includes(p), p);
+  for (const p of ['spec/components/button/contract.json', 'spec/components/button/evidence.json', 'src/components/button/Button.ts', 'src/components/button/Button.scss', 'src/components/button/Button.stories.ts', 'playwright/tests/button/button.behavior.spec.ts']) assert.ok(paths.includes(p), p);
   assert.ok(!paths.some((p) => p.endsWith('/plan.md')), 'plans stay in the source repo');
   assert.deepEqual(paths.filter((p) => p.startsWith('docs/')).map((p) => p.split('/')[1]).sort(), ['a11y-audits', 'parity-audits'], 'a stable unit ships its latest audits only');
   assert.ok(!paths.some((p) => p.endsWith('.styles.ts')), 'generated styles are not catalogued');

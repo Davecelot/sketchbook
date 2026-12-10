@@ -48,6 +48,10 @@
       "hash": "8dac897abb669ab56c4b"
     },
     {
+      "path": "spec/components/table/evidence.json",
+      "hash": "2bc57cfb0c4a8cf76fe4"
+    },
+    {
       "path": "src/components/table/Table.scss",
       "hash": "a2c392393c5570977487"
     },

@@ -54,6 +54,10 @@
       "hash": "abf375e8ceed853055e8"
     },
     {
+      "path": "spec/components/progress/evidence.json",
+      "hash": "f2f0d22154090c62770f"
+    },
+    {
       "path": "src/components/progress/Progress.scss",
       "hash": "b1cf02fc7ecba00d0a5d"
     },

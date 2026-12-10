@@ -38,6 +38,10 @@
       "hash": "f39e4256ffce95c0f936"
     },
     {
+      "path": "spec/components/skeleton/evidence.json",
+      "hash": "86be9bf40c1e3ae6d1e8"
+    },
+    {
       "path": "src/components/skeleton/Skeleton.scss",
       "hash": "0e6d882ff78e3beba2d6"
     },

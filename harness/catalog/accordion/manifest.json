@@ -58,6 +58,10 @@
       "hash": "6b6023fa35a7d92ae57a"
     },
     {
+      "path": "spec/components/accordion/evidence.json",
+      "hash": "a52e27ecf04243c5028b"
+    },
+    {
       "path": "src/components/accordion/Accordion.scss",
       "hash": "a632d819d1fa6422ca28"
     },

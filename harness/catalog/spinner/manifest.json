@@ -46,6 +46,10 @@
       "hash": "c5f04641532f8ffa8c8a"
     },
     {
+      "path": "spec/components/spinner/evidence.json",
+      "hash": "b94005f9185d92f2194a"
+    },
+    {
       "path": "src/components/spinner/Spinner.scss",
       "hash": "38ff39afe202b65ee51b"
     },

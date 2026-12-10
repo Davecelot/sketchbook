@@ -60,6 +60,10 @@
       "hash": "e339210412a224683bc7"
     },
     {
+      "path": "spec/components/alert/evidence.json",
+      "hash": "3f54f06624218cfcd9f1"
+    },
+    {
       "path": "src/components/alert/Alert.scss",
       "hash": "be66155fe522eb0f75e4"
     },

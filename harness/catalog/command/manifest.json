@@ -70,6 +70,10 @@
       "hash": "7e6923a2a26e59263a69"
     },
     {
+      "path": "spec/components/command/evidence.json",
+      "hash": "01f986b50355679158f5"
+    },
+    {
       "path": "src/components/command/Command.scss",
       "hash": "7f21e62085004b5eb6c9"
     },

@@ -63,7 +63,7 @@ export interface BootstrapOptions {
   out?: (line: string) => void;
 }
 interface PackageLock { name?: string; version?: string; packages: Record<string, unknown>; [k: string]: unknown }
-type ProjectConfig = AdapterConfig & { catalog?: { source?: boolean; note?: string }; harnessVersion?: string; starter?: string; claudeExtras?: string[]; agentProfiles?: AgentProfile[] };
+type ProjectConfig = AdapterConfig & { catalog?: { source?: boolean; note?: string }; lifecycle?: { requireDecisions?: boolean }; harnessVersion?: string; starter?: string; claudeExtras?: string[]; agentProfiles?: AgentProfile[] };
 
 const TEMPLATE = join(HARNESS, 'templates/project');
 const IGNORED = new Set(['.git', '.DS_Store']);
@@ -302,6 +302,9 @@ async function build(stage: string, target: string, { start, components, from, b
   const config = readJson<ProjectConfig>(configPath);
   config.adapters.design = { tool: null, file: null, available: false };
   config.catalog = { source: false, note: DETACHED_NOTE };
+  // The source repo's lifecycle gate is an installation choice, not the default project's: an init starts with an
+  // empty decision log, so the team turns the gate on itself after it migrates and accepts its decisions.
+  delete config.lifecycle;
   config.harnessVersion = harness.manifest.version;
   delete config.starter;
   config.agentProfiles = profiles;

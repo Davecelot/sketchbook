@@ -50,6 +50,10 @@
       "hash": "12c7427aa6ea2c46d4ad"
     },
     {
+      "path": "spec/components/kbd/evidence.json",
+      "hash": "9b86866479f36b63bb47"
+    },
+    {
       "path": "src/components/kbd/Kbd.scss",
       "hash": "1a00b9bc0991be4b3318"
     },

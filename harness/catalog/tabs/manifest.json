@@ -66,6 +66,10 @@
       "hash": "3792c8c4854ef4abafa7"
     },
     {
+      "path": "spec/components/tabs/evidence.json",
+      "hash": "21e478b05005cf7b37dd"
+    },
+    {
       "path": "src/components/tabs/Tabs.scss",
       "hash": "3af8b9df88190e5769e3"
     },

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { frontmatter } from './claude-layer.mjs';
-import { atRisk } from '../commands/catalog.mjs';
+import { atRisk, shippedEvidenceDiffers } from '../commands/catalog.mjs';
 import type { CheckContext, CheckIssue } from '../checks/types.mjs';
 
 export const STAGES = ['plan', 'test', 'implement', 'review', 'ready'] as const;
@@ -116,12 +116,18 @@ export function stamp(record: PlanRecord, contract: object, planText: string): P
 }
 
 // An unchanged installed unit needs no local plan. A component already carrying process evidence must keep its plan,
-// even if its current sources happen to match the catalog.
+// even if its current sources happen to match the catalog — unless that evidence is exactly what the catalog shipped
+// with the unit, which carries no local implementation history.
 export function missingPlanIssues({ root, all, config }: CheckContext): CheckIssue[] {
   if (!config.approval?.requireRecord) return [];
   const missing = all.contracts.filter(({ name, contract }) => contract && !existsSync(join(root, planFile(name))));
   if (!missing.length) return [];
   const local = new Set(atRisk(root, missing.map(({ name }) => name)).map(({ name }) => name));
-  return missing.filter(({ name }) => local.has(name) || [snapshotFile(name), `spec/components/${name}/evidence.json`].some((f) => existsSync(join(root, f))))
+  return missing.filter(({ name }) => {
+    const localUnit = local.has(name);
+    const evidence = `spec/components/${name}/evidence.json`;
+    const localEvidence = existsSync(join(root, evidence)) && shippedEvidenceDiffers(root, name);
+    return localUnit || localEvidence || existsSync(join(root, snapshotFile(name)));
+  })
     .map(({ name }) => ({ file: planFile(name), token: name, msg: 'missing plan (approval.requireRecord)', fix: 'Restore the recorded plan, or write a plan with stage: plan and have a person approve it before implementation.' }));
 }

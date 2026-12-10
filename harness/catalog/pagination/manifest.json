@@ -38,6 +38,10 @@
       "hash": "d7a3e67adb01cf573ea7"
     },
     {
+      "path": "spec/components/pagination/evidence.json",
+      "hash": "4df106894ef7371bb02e"
+    },
+    {
       "path": "src/components/pagination/Pagination.scss",
       "hash": "2772d7dca5a9b736fa27"
     },

@@ -74,6 +74,10 @@
       "hash": "863c1f48dadc296fd4e5"
     },
     {
+      "path": "spec/components/radio-group/evidence.json",
+      "hash": "189a1bf3370712e8878f"
+    },
+    {
       "path": "src/components/radio-group/RadioGroup.scss",
       "hash": "1f92eedd59d862a251bc"
     },

@@ -46,6 +46,10 @@
       "hash": "0beedc45006c3f9baf0f"
     },
     {
+      "path": "spec/components/aspect-ratio/evidence.json",
+      "hash": "7b39394392ed8767963a"
+    },
+    {
       "path": "src/components/aspect-ratio/AspectRatio.scss",
       "hash": "fdf6f2d2beefd1d1dbe3"
     },

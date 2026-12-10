@@ -54,6 +54,10 @@
       "hash": "62d6fc98c7264ac69dc0"
     },
     {
+      "path": "spec/components/typography/evidence.json",
+      "hash": "74e62606c0f4532b7b9d"
+    },
+    {
       "path": "src/components/typography/Typography.scss",
       "hash": "c47ff3172fe052fda28f"
     },

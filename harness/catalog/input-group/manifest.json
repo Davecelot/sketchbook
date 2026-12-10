@@ -78,6 +78,10 @@
       "hash": "9d4fd9715da28765959e"
     },
     {
+      "path": "spec/components/input-group/evidence.json",
+      "hash": "65a8f4f1f0c0d9a8b932"
+    },
+    {
       "path": "src/components/input-group/InputGroup.scss",
       "hash": "dbcb5f1aaac679c86a53"
     },

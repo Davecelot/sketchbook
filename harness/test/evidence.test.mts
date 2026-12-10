@@ -139,6 +139,11 @@ test('C5 rejects a stage past test without red, and a red run against code that 
   const legacy = await c5(dir);
   assert.deepEqual(legacy.errors, []);
   assert.match(JSON.stringify(legacy.info), /unverified/);
+  // evidence green follows the same exemption: a pre-record plan without a red run can record real green.
+  await writeFile(join(dir, PLAN), writeRecord(await readFile(join(dir, PLAN), 'utf8'), { ...readRecord(await readFile(join(dir, PLAN), 'utf8')), stage: 'implement' }));
+  const green = sb(dir, report(0, 4), 'evidence', 'green', 'probe');
+  assert.equal(green.status, 0, 'green honors the C5 pre-record exemption: ' + (green.stdout + green.stderr).replace(/\n/g, ' | '));
+  assert.equal(await stage(dir), 'review');
   await rm(dir, { recursive: true });
 });
 

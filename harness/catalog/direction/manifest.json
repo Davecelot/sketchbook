@@ -45,6 +45,10 @@
       "hash": "2d63024c14d3a8c8ea12"
     },
     {
+      "path": "spec/components/direction/evidence.json",
+      "hash": "6f8176758533b3e985f8"
+    },
+    {
       "path": "src/components/direction/Direction.scss",
       "hash": "8b99e167ec2c974cc2a9"
     },

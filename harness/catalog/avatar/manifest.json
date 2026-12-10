@@ -54,6 +54,10 @@
       "hash": "afe28e92bc888ec9eeb2"
     },
     {
+      "path": "spec/components/avatar/evidence.json",
+      "hash": "e4637f4ec81a8f7227b4"
+    },
+    {
       "path": "src/components/avatar/Avatar.scss",
       "hash": "014a11e7ae821825d703"
     },

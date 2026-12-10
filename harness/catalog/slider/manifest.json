@@ -82,6 +82,10 @@
       "hash": "901678403c48540fccda"
     },
     {
+      "path": "spec/components/slider/evidence.json",
+      "hash": "e37d0408a61ea7e99194"
+    },
+    {
       "path": "src/components/slider/Slider.scss",
       "hash": "055538028b3345e43a11"
     },

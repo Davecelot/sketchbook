@@ -96,8 +96,10 @@ export const kitInstalled = (root: string, kit: Kit): boolean => existsSync(join
 export const installedKits = (root: string): string[] => kitIndex(root).filter((k) => kitInstalled(root, k)).map((k) => k.id);
 
 export function componentFiles(root: string, name: string): string[] {
+  // The evidence record travels with the unit: R1 reads its green run to authorize an accepted lifecycle decision
+  // (SB-0127). Plans stay project-local (S1).
   const files = [
-    ...walk(root, `spec/components/${name}`).filter((f) => !/\/(plan\.md|approved\.json|evidence\.json)$/.test(f)),
+    ...walk(root, `spec/components/${name}`).filter((f) => !/\/(plan\.md|approved\.json)$/.test(f)),
     ...walk(root, `src/components/${name}`).filter((f) => !f.endsWith('.styles.ts')),
     ...walk(root, `playwright/tests/${name}`),
   ];
@@ -355,6 +357,17 @@ export async function installComponents(root: string, names: string[], { dryRun 
   return { installed: p.todo, already: p.already, changed: p.writes.map((w) => w.path) };
 }
 
+
+// The catalog ships the evidence record with a unit (SB-0127). Whether the installed copy still is the shipped one
+// decides whether that evidence is project-local work (then its plan stays required) or merely an untouched install.
+export function shippedEvidenceDiffers(root: string, name: string): boolean {
+  const manifest = manifestOf(root, name);
+  const file = `spec/components/${name}/evidence.json`;
+  if (!manifest) return true;
+  const entry = manifest.files.find((f) => f.path === file);
+  if (!entry) return true;
+  try { return !readFileSync(join(catalogDir(root), name, 'files', entry.hash)).equals(readFileSync(join(root, file))); } catch { return true; }
+}
 
 // Whether the installed files of a unit differ from what installing it from the catalog would write now.
 function unitDiffers(root: string, unitDir: string, manifest: ComponentManifest | KitManifest, roots: string[], now: string[], ctx: InstallContext): boolean {
