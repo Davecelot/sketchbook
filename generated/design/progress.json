@@ -1,232 +1,232 @@
 {
   "components": {
     "spinner": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "button": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "input": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "checkbox": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "radio-group": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "switch": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "toggle": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "toggle-group": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "textarea": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "native-select": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "field": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "input-group": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "label": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "slider": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "separator": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "skeleton": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "kbd": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "progress": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "aspect-ratio": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "direction": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "badge": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "avatar": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "card": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "alert": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "empty": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "item": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "tabs": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T06:31:11.816Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "accordion": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "collapsible": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "breadcrumb": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T06:31:11.816Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "pagination": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "button-group": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "table": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T06:31:11.816Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "scroll-area": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-11T02:09:51.502Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "typography": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-15T17:35:37.589Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "command": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-13T02:14:35.678Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "dialog": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-13T02:36:49.709Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     },
     "sidebar": {
-      "stage": "checked",
+      "stage": "library",
       "needsFix": false,
       "note": "",
-      "updatedAt": "2026-11-13T03:15:07.608Z"
+      "updatedAt": "2026-12-10T20:47:45.163Z"
     }
   },
   "patterns": {
