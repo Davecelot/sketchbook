@@ -8,6 +8,37 @@ Sketchbook publishes two release timelines, one for the CLI and one for the Open
 
 ## Sketchbook CLI
 
+### v0.13.0
+
+December 10, 2026
+
+[GitHub release v0.13.0](https://github.com/Davecelot/sketchbook/releases/tag/v0.13.0) · [Tagged source v0.13.0](https://github.com/Davecelot/sketchbook/tree/v0.13.0) · [npm package 0.13.0](https://www.npmjs.com/package/@usesketchbook/cli/v/0.13.0)
+
+#### What changed
+
+- **Lifecycle is now contract-driven and evidence-backed.** A component's `beta`, `stable` or `deprecated` status is authorized by an accepted, human-approved lifecycle decision (`Component`, `Target-status`, `Approved-by:`, over the current contract digest, cited in the contract) plus recorded green verification evidence — actual test runs, not file existence. Stable also requires declared coverage entries matched by passing test titles (check R1).
+- **No output is a lifecycle requirement anymore.** Stories, design realizations, parity/accessibility audit reports and a design adapter no longer gate promotion. Design output absence never blocks a status; `realizations.design.status: "out-of-scope"` is deprecated and authorizes nothing (omit the realization instead). Declared outputs are still checked for consistency.
+- New `sketchbook promote <names…> --to <beta|stable|deprecated> --by "<name>"`: preflights the R1 gates, registers the accepted decision, and moves contract and registry statuses atomically (batch, `--propose`, `--dry-run` supported; deprecation/demotion are decision-only).
+- New `sketchbook migrate lifecycle-decisions`: proposes lifecycle decisions for existing beta/stable/code-only/deprecated components, reports stale or missing verification, and can enable `lifecycle.requireDecisions` once every component has a decision. Until then R1 warns instead of failing for pre-model projects, so upgrades are non-breaking.
+- Evidence runs now record passing test titles and a freshness fingerprint over contract, decisions, implementation and test setup; any relevant change stales the evidence.
+- New `lifecycle.requireDecisions` harness-config switch turns the pre-migration R1 warning into an error.
+
+#### Upgrade
+
+```sh
+sketchbook upgrade
+sketchbook migrate lifecycle-decisions   # proposes decisions; a person reviews and accepts
+sketchbook check
+```
+
+Promotion from now on: `sketchbook promote <name> --to stable --by "<name>"`.
+
+#### Verification
+
+- `npm run verify:release`: passed
+- Full harness suite: 419 pass / 0 fail (8 environment skips)
+- Published against a clean tree; SB-0127 records the architecture decision
+
 ### v0.12.2
 
 December 9, 2026
