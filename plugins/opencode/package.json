@@ -1,6 +1,6 @@
 {
   "name": "@usesketchbook/opencode-plugin",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "OpenCode V2 plugin for Sketchbook: design-system tools, skills, and UI surfaces.",
   "type": "module",
   "license": "MIT",
@@ -46,7 +46,7 @@
     "prepack": "npm run build && node scripts/prune-pack.mjs"
   },
   "dependencies": {
-    "@usesketchbook/cli": "^0.12.0"
+    "@usesketchbook/cli": "^0.13.0"
   },
   "devDependencies": {
     "@opencode/plugin": "2.4.6",

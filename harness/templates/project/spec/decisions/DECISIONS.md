@@ -6,12 +6,21 @@ Design-system decisions for this installation, newest first (harness format). Ac
 - Foundations: SB-0111, SB-0110, SB-0109, SB-0107, SB-0106, SB-0064, SB-0063, SB-0058, SB-0050, SB-0044, SB-0043, SB-0042, SB-0041, SB-0040, SB-0029, SB-0027, SB-0026, SB-0025, SB-0024
 - Incidents (error log): SB-0072, SB-0067, SB-0059, SB-0049, SB-0019, SB-0018, SB-0016, SB-0015, SB-0014, SB-0013
 - Docs: SB-0112, SB-0096, SB-0095, SB-0094, SB-0093, SB-0092, SB-0091, SB-0090, SB-0089, SB-0074, SB-0034, SB-0033
-- Process: SB-0127, SB-0126, SB-0125, SB-0124, SB-0123, SB-0122, SB-0120, SB-0119, SB-0117, SB-0116, SB-0114, SB-0113, SB-0099, SB-0098, SB-0097, SB-0088, SB-0086, SB-0085, SB-0084, SB-0083, SB-0082, SB-0081, SB-0080, SB-0079, SB-0078, SB-0077, SB-0076, SB-0075, SB-0073, SB-0071, SB-0070, SB-0068, SB-0066, SB-0065, SB-0062, SB-0061, SB-0057, SB-0053, SB-0052, SB-0051, SB-0048, SB-0046, SB-0039, SB-0038, SB-0037, SB-0028, SB-0023, SB-0022, SB-0020, SB-0017, SB-0011, SB-0010, SB-0008, SB-0003, SB-0002
+- Process: SB-0128, SB-0127, SB-0126, SB-0125, SB-0124, SB-0123, SB-0122, SB-0120, SB-0119, SB-0117, SB-0116, SB-0114, SB-0113, SB-0099, SB-0098, SB-0097, SB-0088, SB-0086, SB-0085, SB-0084, SB-0083, SB-0082, SB-0081, SB-0080, SB-0079, SB-0078, SB-0077, SB-0076, SB-0075, SB-0073, SB-0071, SB-0070, SB-0068, SB-0066, SB-0065, SB-0062, SB-0061, SB-0057, SB-0053, SB-0052, SB-0051, SB-0048, SB-0046, SB-0039, SB-0038, SB-0037, SB-0028, SB-0023, SB-0022, SB-0020, SB-0017, SB-0011, SB-0010, SB-0008, SB-0003, SB-0002
 - Theme: SB-0110, SB-0109, SB-0107, SB-0106, SB-0105, SB-0104, SB-0100, SB-0055, SB-0054, SB-0047, SB-0036, SB-0021, SB-0004
 - Components: SB-0121, SB-0118, SB-0115, SB-0108, SB-0103, SB-0102, SB-0101, SB-0087, SB-0060, SB-0045, SB-0012, SB-0009, SB-0007, SB-0006, SB-0005
 - Patterns: SB-0069, SB-0032, SB-0031, SB-0030
 
 ---
+
+### SB-0128 · 2026-12-10 · The OpenCode plugin publishes stable directly, verified on packed artifacts first
+**Status:** proposed
+**Component:** Sketchbook
+**Context:** The runbook previously published a plugin prerelease to npm, then verified, then published stable. npm's automated review gates every publish, and the prerelease added a second review wait and a second auth round without catching anything the packed-artifact verification missed.
+**Decision:** Ship `@usesketchbook/opencode-plugin` stable directly. Before publishing, verify the packed artifacts against a real OpenCode install (sandbox scenarios when available, otherwise a manual pass). A prerelease on `--tag next` remains available for genuinely uncertain changes, such as an untested plugin SDK surface, but is the exception. The CLI is still published first; the changelog runbook is unchanged.
+**Why:** One review wait and one auth round per release; npm's own validation screens each version.
+**Watch out:** npm validation delays installability, not correctness — a version may show "Validating" for a while after publish; never publish a dependent package whose version range cannot resolve yet.
+**Evidence:** docs/opencode-plugin-release.md
 
 ### SB-0127 · 2026-12-09 · Statuses are authorized by accepted decisions and recorded verification, not by outputs
 **Status:** proposed
