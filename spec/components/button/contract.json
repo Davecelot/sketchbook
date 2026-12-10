@@ -448,17 +448,17 @@
       ],
       "spec": "playwright/tests/button/button.behavior.spec.ts",
       "coverage": [
-        "native button + name",
-        "variant colors from component tokens",
-        "contract heights, square icon sizes",
-        "Enter/Space, keyboard-only focus ring",
-        "disabled: no click, out of tab order, dimmed",
-        "loading: no click, focusable, aria-busy/aria-disabled, spinner + label",
-        "submit with name/value, reset, default type",
-        "href renders a link; disabled removes href",
-        "icon size named by forwarded aria-label",
-        "one-time missing-name warning",
-        "axe clean (matrix, loading)"
+        "native button named by its label",
+        "colors come from component tokens",
+        "contract heights; icon sizes are square",
+        "Enter and Space activate it; the focus ring shows for keyboard focus only",
+        "disabled: no clicks, out of the tab order, dimmed",
+        "loading: ignores clicks, stays focusable, announces busy, shows spinner and label",
+        "type=submit submits name and value; type=reset resets; default does not submit",
+        "href renders a link; disabled keeps it a link without href",
+        "icon size is named by the forwarded aria-label",
+        "warns once in the console when it has no accessible name",
+        "has no axe violations across variants and sizes"
       ],
       "drift": [
         {
@@ -568,6 +568,7 @@
     "D-025",
     "D-027",
     "SB-0006",
-    "SB-0115"
+    "SB-0115",
+    "SB-0135"
   ]
 }
