@@ -4,7 +4,7 @@ description: "See how to check a component’s accessibility from contract throu
 order: 45
 ---
 
-Start with the component contract. It records the keyboard behavior, names, and states the component needs to meet Sketchbook’s WCAG 2.2 AA target. Automated checks cover part of that work, and reaching `stable` requires a signed accessibility audit. See [Status](/reference/status/) for current audit and lifecycle counts.
+Start with the component contract. It records the keyboard behavior, names, and states the component needs to meet Sketchbook’s WCAG 2.2 AA target. Automated checks cover part of that work. See [Status](/reference/status/) for current audit and lifecycle counts.
 
 ## The bar
 
@@ -28,7 +28,7 @@ The screen-reader views are read from Chrome's computed accessibility tree, so n
 
 ## Review and sign-off
 
-The `a11y-checker` skill audits a component in POUR order (perceivable, operable, understandable, robust), ranks findings by user impact and runs a live keyboard pass for composite widgets. `stable` needs an accessibility audit whose verdict is ready, plus an `Approved-by:` line in the latest `docs/a11y-audits/<name>-*.md` (check R1; the [contract format](/reference/contract-format/) has the full lifecycle).
+The `a11y-checker` skill audits a component in POUR order (perceivable, operable, understandable, robust), ranks findings by user impact and runs a live keyboard pass for composite widgets. Audits are optional supporting evidence: a decision may cite one, but no lifecycle status requires one. The deterministic accessibility evidence — the behavior specs, the stored screen-reader views and check T6 — is what R1 and S1 verify. The [contract format](/reference/contract-format/) has the full lifecycle.
 
 ## Next steps
 

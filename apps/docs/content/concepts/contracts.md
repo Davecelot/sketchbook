@@ -22,9 +22,7 @@ When the code and written behavior disagree, start by checking the contract.
 
 `spec/registry.json` gives every component a status: `planned`, `draft`, `wip`, `beta`, `stable`, `deprecated` or `code-only`.
 
-The evidence each status needs is in [Lifecycle statuses](/reference/contract-format/#lifecycle-statuses). `stable` needs an accessibility audit with an `Approved-by:` line.
-
-> **Note** Editing the registry alone cannot raise a status. Check R1 fails when the evidence is missing.
+The evidence each status needs is in [Lifecycle statuses](/reference/contract-format/#lifecycle-statuses). A person promotes a component with `sketchbook promote <name> --to <status> --by "<name>"`, which records the accepted lifecycle decision and moves the contract and registry statuses together; R1 fails when the evidence behind a status is missing.
 
 ## Workflow
 
@@ -47,6 +45,8 @@ Use the shared `contract-author` and `component-builder` skills when working wit
 5. If test-first is on, write the story and behavior spec. Use the [step-by-step component guide](/guides/add-component/#design-a-new-component) to record failing and passing test runs, then verify and review before you promote the component.
 
 The gates are described in [Checks](/concepts/checks/). Claude Code's `/add <Name>` is a native entry point for scaffolding and contract planning, not a prerequisite.
+
+Design output is optional (SB-0127): a component with no design realization simply has no design output materialized, and absence never blocks a status. `realizations.design.status: "out-of-scope"` is deprecated but still parses; it authorizes nothing (see [Contract format](/reference/contract-format/)).
 
 ## Next steps
 

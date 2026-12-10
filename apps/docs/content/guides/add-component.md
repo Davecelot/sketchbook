@@ -44,6 +44,7 @@ You can do this with or without an agent profile. Run `sketchbook help approve` 
 3. If `features.planningGate` is on, complete `spec/components/<name>/plan.md`. Before writing tests or implementation, have the approving person run `sketchbook approve <name> --by <name>`. C4 verifies that the approval still covers the current scope.
 4. If `features.testFirst` is on, write the story and behavior spec and run `sketchbook evidence red <name>`. Check that the tests fail for the behavior you haven’t implemented yet. A missing browser or server records nothing.
 5. Implement the component. With test-first on, run `sketchbook evidence green <name>` with the same spec and test setup. If you need to change the suite, record red again against the pre-change code. After review, run `sketchbook evidence ready <name>` to confirm that your passing run is still current and the component checks pass.
+6. Move the status with a person's decision: `sketchbook promote <name> --to beta --by "<name>"` records the accepted lifecycle decision, cites it, and sets both statuses; use `--to stable` when `realizations.web.coverage` names every contract behavior the passing tests cover. Use `--propose` first if your team reviews decisions before accepting them. See [Lifecycle statuses](/reference/contract-format/#lifecycle-statuses).
 
 ## Remove a component
 

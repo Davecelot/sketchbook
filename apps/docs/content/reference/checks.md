@@ -29,10 +29,10 @@ Run `sketchbook check` for the project checks or pass `--only` once with a comma
 | C4 | Required plans have a record, and approvals still cover the current contract and plan (`sketchbook approve`) |
 | C5 | Red and green evidence use the same behavior spec and test setup; `ready` requires current green evidence for work tracked test-first (`sketchbook evidence`) |
 | A1 | Contracts use the API vocabulary in `spec/api.json` |
-| R1 | Registry statuses are backed by evidence (see [Contract format](/reference/contract-format/)) |
+| R1 | Registry statuses are backed by accepted lifecycle decisions and recorded green verification (see [Contract format](/reference/contract-format/)) |
 | P1 | Component sources use the configured prefix |
 | K1 | Patterns use only the system's elements and semantic tokens |
-| S1 | Every shipped component has stored screen-reader views, none with an unnamed control, and a keyboard view where its keys change what is announced |
+| S1 | Stored screen-reader views have no unnamed control, and a keyboard view exists where the declared spec's keys change what is announced (views are optional; S1 checks the ones present) |
 
 ## Outputs and design file
 

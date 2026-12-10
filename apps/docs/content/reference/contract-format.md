@@ -76,10 +76,21 @@ The `status` field and the entry in `spec/registry.json` move together. Check R1
 | `planned` | Registered, no contract content yet. | None. |
 | `draft` | Contract written, open questions remain. | The contract exists. |
 | `wip` | Implementation in progress. | The contract exists. |
-| `beta` | Implemented, not fully audited. | Web files, stories, a behavior spec, and no C3 errors. |
-| `stable` | Verified end to end. | Also a parity audit, an a11y audit with a ready verdict, an `Approved-by:` line, and a complete design realization. |
-| `deprecated` | Superseded. | The contract exists. |
-| `code-only` | Implementation with no design counterpart. | Same as `beta`. |
+| `beta` | Accepted by a decision, implemented and verified. | An accepted lifecycle decision (cited, `Approved-by:`, over the current contract digest), a coded web realization and behavior spec, C3 parity, and current recorded green evidence (`sketchbook evidence green`). |
+| `stable` | Verified and covered end to end. | All beta requirements, plus every entry in `realizations.web.coverage` matched by a recorded passing test. |
+| `deprecated` | Superseded. | An accepted deprecation decision only; no outputs required. |
+| `code-only` | Legacy beta-equivalent. | Same as `beta`. A demotion or deprecation needs only an accepted superseding decision. |
+
+Stories, design realizations, documentation and audit reports are optional materializations; R1 never requires them. Statuses are authorized by accepted decisions in `spec/decisions/DECISIONS.md` (fields `Component`, `Target-status`, `Approved-by`, `Contract-digest`) plus recorded verification — see SB-0127. Until a component's decisions are migrated, R1 warns about the missing decision (`lifecycle.requireDecisions` makes it an error). The design realization status `out-of-scope` is deprecated: omit the design realization instead; it no longer authorizes any status.
+
+Move a status with `sketchbook promote <names...> --to <status> --by "<name>"`:
+
+- `promote` checks the same gates R1 enforces before writing anything, records the accepted decision (citing it in the contract), and updates the contract and registry statuses together. A batch stops at the first failed preflight with no writes.
+- `--propose` records a proposed decision and cites it without accepting anything or moving a status.
+- Deprecation and demotion (to a lower status) record a decision only; no output may prevent them.
+- `planned`, `draft` and `wip` transitions need no decision, so `promote` does not handle them: set both statuses and run `sketchbook check`.
+
+To adopt the decision-backed lifecycle in an existing project, run `sketchbook migrate lifecycle-decisions`: it proposes a decision for each beta/stable/code-only (and deprecated) component without one, cites it, and reports missing or stale verification and legacy `code-only` / design `out-of-scope` usage. A person then accepts each proposal (`sketchbook check` fails until then). Re-running is a no-op for migrated components. When every component has a decision, `sketchbook migrate lifecycle-decisions --enable` sets `lifecycle.requireDecisions: true` in `harness.config.json`, so a missing decision becomes an error instead of a warning.
 
 ## Names
 

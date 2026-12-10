@@ -152,7 +152,7 @@ export default {
       await writeFile(join(root, `spec/components/${c.name}/contract.json`), JSON.stringify(next, null, 2) + '\n');
       if (!options.propose) {
         const entry = statusOf.get(c.name)!;
-        entry.status = c.to as ComponentRegistry['components'][number]['status'];
+        entry.status = c.to;
       }
     }
     if (!options.propose) await writeFile(join(root, registryFile), JSON.stringify(registry, null, 2) + '\n');

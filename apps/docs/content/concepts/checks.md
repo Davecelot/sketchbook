@@ -45,6 +45,8 @@ Test-first (`features.testFirst`) uses `sketchbook evidence red` and `green` to 
 
 `spec/decisions/DECISIONS.md` records design-system decisions as `SB-NNNN` entries, and check X1 verifies they are complete. An accepted decision is read-only: add a new entry that supersedes it.
 
+A beta, stable or deprecated status needs an accepted lifecycle decision naming the component (`Component`, `Target-status`, and for beta and stable an `Approved-by:` person), over the current contract digest, cited in the contract. R1 checks that plus the recorded verification behind the status. In a project whose decisions predate this model, R1 warns instead of failing until the decisions are migrated (`sketchbook migrate lifecycle-decisions`, or `sketchbook promote <name> --to <status> --by "<name>"` to move one status); `lifecycle.requireDecisions: true` in `harness.config.json` turns the warning into an error. See [Lifecycle statuses](/reference/contract-format/#lifecycle-statuses).
+
 ## Next steps
 
 - [Check list](/reference/checks/)

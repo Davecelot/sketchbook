@@ -8,7 +8,7 @@ import { mkdir, readFile, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fixture, readJson, writeJson } from './helpers.mjs';
-import { CODE_FILE, PROBE, PROBE_ID, SPEC_FILE, writeGreen, writeProbe } from './lifecycle-helpers.mjs';
+import { CODE_FILE, PROBE, SPEC_FILE, writeGreen, writeProbe } from './lifecycle-helpers.mjs';
 import type { ComponentContract } from '../../generated/types/contract.js';
 import type { ComponentRegistry } from '../../generated/types/registry.js';
 import type { HarnessConfigJson } from '../../generated/types/harness-config.js';
@@ -62,17 +62,17 @@ test('promote: one accepted decision, a citation, and both statuses move togethe
   const log = await readFile(join(dir, DECISIONS), 'utf8');
   const id = newId(log, 'Promote Probe to beta');
   const entry = entryOf(log, id);
-  assert.equal(accepted(log, id!), 'accepted');
+  assert.equal(accepted(log, id), 'accepted');
   assert.match(entry, /\*\*Component:\*\* Probe/);
   assert.match(entry, /\*\*Target-status:\*\* beta/);
   assert.match(entry, /\*\*Approved-by:\*\* Ana Diaz/);
   assert.match(entry, /\*\*Contract-digest:\*\* sha256:/);
   const after = await readJson<ComponentContract>(dir, 'spec/components/probe/contract.json');
   assert.equal(after.status, 'beta');
-  assert.deepEqual(after.decisions, [id!]);
+  assert.deepEqual(after.decisions, [id]);
   assert.equal((await probeEntry(dir))!.status, 'beta');
   assert.notEqual(log, before, 'the decision log changed');
-  assert.equal(accepted(before, id!), null);
+  assert.equal(accepted(before, id), null);
   await rm(dir, { recursive: true });
   void contract;
 });
@@ -145,7 +145,7 @@ test('promote: the preflight names each missing piece', async () => {
     const dir = await fixture();
     const contract = await writeProbe(dir, { status: 'beta', decision: false });
     await writeGreen(dir, contract);
-    let r = await runCommand(dir, 'promote', ['probe'], { to: 'stable', by: 'Ana' });
+    const r = await runCommand(dir, 'promote', ['probe'], { to: 'stable', by: 'Ana' });
     assert.match(errText(r), /no coverage declared for stable/);
     await rm(dir, { recursive: true });
   }
@@ -177,12 +177,12 @@ test('promote --propose: a proposed decision and a citation, no status moves', a
   const log = await readFile(join(dir, DECISIONS), 'utf8');
   const id = newId(log, 'Promote Probe to beta');
   const entry = entryOf(log, id);
-  assert.equal(accepted(log, id!), 'proposed');
+  assert.equal(accepted(log, id), 'proposed');
   assert.match(entry, /\*\*Target-status:\*\* beta/);
   assert.doesNotMatch(entry, /Approved-by/, 'no approver is fabricated');
   const after = await readJson<ComponentContract>(dir, 'spec/components/probe/contract.json');
   assert.equal(after.status, 'wip');
-  assert.deepEqual(after.decisions, [id!]);
+  assert.deepEqual(after.decisions, [id]);
   assert.deepEqual((await readJson<ComponentRegistry>(dir, REGISTRY)).components, registryBefore.components, 'the registry did not move');
   void contract;
   await rm(dir, { recursive: true });
@@ -225,7 +225,7 @@ test('promote: deprecation and demotion record a decision only', async () => {
   const id = newId(log, 'Deprecate Probe');
   const entry = entryOf(log, id);
   assert.ok(id);
-  assert.equal(accepted(log, id!), 'accepted');
+  assert.equal(accepted(log, id), 'accepted');
   assert.doesNotMatch(entry, /Approved-by/, 'deprecation names no approver');
   assert.equal((await probeEntry(dir))!.status, 'deprecated');
   // A demotion moves down with a superseding decision and no output requirements.
@@ -246,11 +246,11 @@ test('migrate lifecycle-decisions: proposals, not approvals, and idempotent', as
   const log = await readFile(join(dir, DECISIONS), 'utf8');
   const id = newId(log, 'Migrate Probe: a lifecycle decision for beta');
   const entry = entryOf(log, id);
-  assert.equal(accepted(log, id!), 'proposed');
+  assert.equal(accepted(log, id), 'proposed');
   assert.doesNotMatch(entry, /\*\*Approved-by:\*\*/);
   const after = await readJson<ComponentContract>(dir, 'spec/components/probe/contract.json');
   assert.equal(after.status, 'beta', 'no status moved');
-  assert.deepEqual(after.decisions, [id!]);
+  assert.deepEqual(after.decisions, [id]);
   // Re-running is a no-op for the migrated component.
   const countBefore = (log.match(/### SB-\d{4}/g) ?? []).length;
   const r2 = await runCommand(dir, 'migrate', ['lifecycle-decisions']);
