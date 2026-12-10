@@ -1,6 +1,6 @@
 {
   "inputsHash": "07739284750e2b460f0331605c5710e36efb453c95d9d6f9151c476ff82f1728",
-  "at": "2026-12-10T13:21:01.044Z",
+  "at": "2026-12-10T14:47:57.907Z",
   "maintainer": {
     "storybook": {
       "file": "storybook-static/index.html",
@@ -9,7 +9,7 @@
     "docs": {
       "file": "site-dist/index.html",
       "hash": "fd0e93a7774fde563ae7169826fb7455a1276959b08894feb38ab22c41a8885d",
-      "inputs": "8a832f1ef1c4d4456e5c923ce6319c6b67eff4e0f8b7a1011ef7ec843bb80877"
+      "inputs": "8b1e3d7a078da75a89bc011a881499656c4fe416b7256e14d71446ff3786ebd4"
     }
   }
 }
