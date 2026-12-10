@@ -366,7 +366,13 @@ export function shippedEvidenceDiffers(root: string, name: string): boolean {
   if (!manifest) return true;
   const entry = manifest.files.find((f) => f.path === file);
   if (!entry) return true;
-  try { return !readFileSync(join(catalogDir(root), name, 'files', entry.hash)).equals(readFileSync(join(root, file))); } catch { return true; }
+  try {
+    const unit = readFileSync(join(catalogDir(root), name, 'files', entry.hash), 'utf8');
+    const local = readFileSync(join(root, file), 'utf8');
+    // Installing rewrites the unit's text for the project's prefix (and token renames); the record itself did not change.
+    const shipped = rewrite(unit, manifest.prefix, readConfig(root).prefix ?? manifest.prefix).text;
+    return shipped !== local;
+  } catch { return true; }
 }
 
 // Whether the installed files of a unit differ from what installing it from the catalog would write now.

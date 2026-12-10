@@ -76,3 +76,17 @@ export function applyRenames(text: string, renames: { from: string; to: string }
   for (const map of renameSteps(renames, paths)) out = json ? renameJsonText(out, map) : renameCodeText(out, map, prefix);
   return out;
 }
+
+// The inverse: turns the current text back into what the same files said before the renames. Used for evidence that
+// predates a mechanical rename; a customized file still matches what its unit shipped.
+export function unapplyRenames(text: string, renames: { from: string; to: string }[], prefix: string, { file = '', paths = [] }: { file?: string; paths?: string[] } = {}): string {
+  const ext = extname(file);
+  const json = ext === '.json';
+  if (!renames.length || (!json && !CODE.has(ext))) return text;
+  let out = text;
+  for (const map of [...renameSteps(renames, paths)].reverse()) {
+    const back = new Map([...map].map(([a, b]): [string, string] => [b, a]));
+    out = json ? renameJsonText(out, back) : renameCodeText(out, back, prefix);
+  }
+  return out;
+}

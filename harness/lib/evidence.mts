@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { HARNESS, walk } from './files.mjs';
 import { sha } from './plan-approval.mjs';
 
+export { sha } from './plan-approval.mjs';
+
 export interface RunInputs { spec: string; context: string; impl: Record<string, string> }
 export interface Run extends RunInputs { on: string; failed: number; total: number; scope?: string; passing?: string[] }
 // A stub run: the spec against a page where the element is never defined. Tests that still pass do not need it.
@@ -34,12 +36,16 @@ export const implDigests = (root: string, name: string, contract: object): Recor
 // Fingerprint the suite's supporting files, not just the entry-point spec: stories, fixtures, helpers and snapshots.
 // Storybook's manager files are browser-chrome, not the rendering path Playwright drives, and they are not part of the
 // shipped unit, so they stay out of the evidence scope (SB-0127).
-export function runInputs(root: string, name: string, contract: object, spec: string): RunInputs {
+export function contextFiles(root: string, name: string, contract: object, spec: string): string[] {
   const stories = [...(web(contract).files ?? []), ...walk(root, `src/components/${name}`)].filter((f) => f.endsWith('.stories.ts'));
-  const files = [...new Set([
+  return [...new Set([
     ...stories, ...walk(root, `playwright/tests/${name}`).filter((f) => f !== spec),
     ...walk(root, 'playwright/helpers'), FIXTURES, 'playwright/playwright.config.ts', '.storybook/main.ts', '.storybook/preview.ts',
   ])].sort();
+}
+
+export function runInputs(root: string, name: string, contract: object, spec: string): RunInputs {
+  const files = contextFiles(root, name, contract, spec);
   return { spec: digestFile(root, spec), impl: implDigests(root, name, contract), context: sha(JSON.stringify(files.map((f) => [f, digestFile(root, f)]))) };
 }
 

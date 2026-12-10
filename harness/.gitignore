@@ -267,6 +267,8 @@
 /lib/design/tokens.d.mts
 /lib/design/verify.mjs
 /lib/design/verify.d.mts
+/lib/evidence-catalog.mjs
+/lib/evidence-catalog.d.mts
 /lib/evidence.mjs
 /lib/evidence.d.mts
 /lib/files.mjs

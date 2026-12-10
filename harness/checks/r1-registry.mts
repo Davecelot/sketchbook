@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { decisionLog, lifecycleDigest, lifecycleOf, verifyLifecycle } from '../lib/lifecycle-decisions.mjs';
+import { catalogEvidence } from '../lib/evidence-catalog.mjs';
 import { isGreen, readEvidence, runInputs, sameRunInputs } from '../lib/evidence.mjs';
 import type { ComponentRegistry } from '../../generated/types/registry.js';
 import type { Realization } from '../../generated/types/contract.js';
@@ -34,7 +35,8 @@ export function run({ root, all, registry, previous, config }: CheckContext): Ch
     const open = (contract?.openQuestions ?? []).filter((q) => q.status === 'open');
     if (open.length) fail(`${open.length} open question(s)`, 'Answer them before this status.');
     if (!contract) continue;
-    const verdict = verifyLifecycle(entries, { component: c.name, status: c.status, contract, needApproval: c.status !== 'deprecated' });
+    const unit = catalogEvidence(root, name);
+    const verdict = verifyLifecycle(entries, { component: c.name, status: c.status, contract, needApproval: c.status !== 'deprecated', canonical: unit?.contract });
     if (!verdict.ok) {
       if (!lifecycleOf(entries, c.name).length && config.lifecycle?.requireDecisions !== true) {
         warnings.push({ file: 'spec/decisions/DECISIONS.md', token: c.name, msg: `${c.status}: no lifecycle decision yet (pre-migration)`, fix: 'Run migrate lifecycle-decisions, review the proposed records, and have a person accept one.' });
@@ -56,18 +58,28 @@ export function run({ root, all, registry, previous, config }: CheckContext): Ch
     else if (!existsSync(join(root, spec))) fail(`missing ${spec}`, 'Write the behavior spec from the contract.');
     if (c3?.errors.some((e) => (web.files ?? []).includes(e.file ?? ''))) fail('contract/code parity errors (C3)', 'Fix C3 first.');
     const green = readEvidence(root, name).green;
+    // A mechanical rename (prefix or token) rewrites the shipped unit but not the behavior the green run verified:
+    // the record also has to match the catalog's pre-rename files. Any real edit no longer does.
+    const canonical = catalogEvidence(root, name);
     const fresh = isGreen(green) && spec !== null && spec !== undefined && existsSync(join(root, spec))
-      && sameRunInputs(green, runInputs(root, name, contract, spec))
-      && green.scope === lifecycleDigest(contract, entries, decision.id);
+      && (sameRunInputs(green, runInputs(root, name, contract, spec)) || (unit !== null && sameRunInputs(green, unit.runInputs)))
+      && (green.scope === lifecycleDigest(contract, entries, decision.id)
+        || (unit !== null && green.scope === lifecycleDigest(unit.contract, entries, decision.id)));
     if (!fresh) {
       fail(isGreen(green) ? 'the recorded green evidence is stale (the contract, its cited decisions, the code, the spec or the test setup changed)' : 'no recorded green verification',
         `Run sketchbook evidence green ${name} and record the passing run.`);
     } else if (rank >= 4) {
-      const coverage = web.coverage ?? [];
       const passing = (green?.passing ?? []).join('\n').toLowerCase();
-      const missing = coverage.filter((t) => !passing.includes(t.toLowerCase()));
-      if (!coverage.length) fail('no coverage declared for stable', 'List the contract behaviors the tests cover in realizations.web.coverage.');
-      else if (missing.length) fail(`coverage with no passing test: ${missing.join(', ')}`, 'Cover them in the behavior spec and record green again, or lower the status.');
+      const covered = (coverage: string[]): boolean => coverage.length > 0 && coverage.every((t) => passing.includes(t.toLowerCase()));
+      // Prefix/token rewrites change the names inside coverage titles and recorded test titles independently, so the
+      // stable coverage gate accepts either spelling when the unit itself is unchanged.
+      const coverage = web.coverage ?? [];
+      const unitCoverage = (unit?.contract.realizations?.web?.coverage ?? []) as string[];
+      if (!covered(coverage) && !covered(unitCoverage)) {
+        const missing = coverage.filter((t) => !passing.includes(t.toLowerCase()));
+        if (!coverage.length) fail('no coverage declared for stable', 'List the contract behaviors the tests cover in realizations.web.coverage.');
+        else if (missing.length) fail(`coverage with no passing test: ${missing.join(', ')}`, 'Cover them in the behavior spec and record green again, or lower the status.');
+      }
     }
   }
   return { errors, warnings };
