@@ -5,5 +5,43 @@
     "failed": 16,
     "total": 16,
     "passing": []
+  },
+  "green": {
+    "on": "2026-12-10",
+    "spec": "sha256:ae82c56d4144711f9ab5c4d72ceee21027d08ab027ebe13fc97a987ecc2820e6",
+    "impl": {
+      "src/components/breadcrumb/Breadcrumb.scss": "sha256:551a25d7280214170b8c9c8fb2ee0f445fe998ff8d5197360fa8b02b2e044e76",
+      "src/components/breadcrumb/Breadcrumb.ts": "sha256:78f75efba91a8ad5f90f5759cb164d91d4a262035c7242888eb62d598f38f5e7",
+      "src/components/breadcrumb/BreadcrumbEllipsis.ts": "sha256:9bdd89a2adc4b6878b6f417a92df1378db6983268886726bad08d40a070feced",
+      "src/components/breadcrumb/BreadcrumbItem.ts": "sha256:8083e6bfcb1cebb4f9af647dffeb0e7f0f50d6bc7fe5dc82937e6eb490054200",
+      "src/components/breadcrumb/BreadcrumbLink.ts": "sha256:10c965db958092f69cca46f8dcc88e328c8646ed48e4a85695fe88dfb84f6657",
+      "src/components/breadcrumb/BreadcrumbList.ts": "sha256:d713aa4dccbb037a0e126fea3e3772f1ba8658e23e7e36d2014ea350b83d1ddc",
+      "src/components/breadcrumb/BreadcrumbPage.ts": "sha256:c2e3f8f6e4cb9fc735a8b5e044c8d9385fa185fd49c916736237a360fc936f3b",
+      "src/components/breadcrumb/BreadcrumbSeparator.ts": "sha256:b8b4c12d89f8ab647b5ee6d6dd44c26d9a9814163f9673262520189d437d716e",
+      "src/components/breadcrumb/index.ts": "sha256:17521ad2cbc3514221af790b7d8f37c63e468405f7330a1ecc6fbda2eda31843",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:d7338aff5a0c53c6d2efd7bd5ec856b61f4ec5413411f34f4fb34b09b136ce61",
+    "failed": 0,
+    "total": 16,
+    "passing": [
+      "href: javascript:, vbscript: and data: URLs are not rendered, other URLs are (SB-0115)",
+      "registers every element of the family",
+      "is a navigation landmark named by label",
+      "the accessibility tree has one list whose children are exactly the steps",
+      "the default chevron separator mirrors in right-to-left",
+      "separators are hidden from assistive technology",
+      "item and list roles are set before first render",
+      "the current page is an unfocusable, disabled link node marked aria-current=page",
+      "links are links with their href, in tab order",
+      "shows a solid focus ring for keyboard focus only",
+      "link, page and hover colors in light mode",
+      "link, page and hover colors in dark mode",
+      "the ellipsis is read by its label, with the dots hidden",
+      "separator shows a chevron at the separator size by default and accepts replacement content",
+      "the list wraps with the gap token, and the wide gap from 640px wide",
+      "has no axe violations"
+    ],
+    "scope": "sha256:e69ec77824a72df5f16ee8fed2670b321f8d8e37d80e81e9c00dcfe197acc1a2"
   }
 }

@@ -77,7 +77,7 @@
     },
     {
       "path": "spec/components/toggle-group/contract.json",
-      "hash": "d38c2adcf6ce7c971c8a"
+      "hash": "08db676ab76f3571d157"
     },
     {
       "path": "spec/components/toggle-group/contract.md",
@@ -85,7 +85,7 @@
     },
     {
       "path": "spec/components/toggle-group/evidence.json",
-      "hash": "744d1929501e2558759b"
+      "hash": "9069e5d62141e8ddb676"
     },
     {
       "path": "src/components/toggle-group/ToggleGroup.scss",

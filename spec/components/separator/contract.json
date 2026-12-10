@@ -77,11 +77,20 @@
       "slots": [],
       "spec": "playwright/tests/separator/separator.behavior.spec.ts",
       "coverage": [
-        "decorative by default: role none, absent from the accessibility tree",
-        "decorative=\"false\": role separator; aria-orientation only when vertical",
-        "role correct from first render and follows the property",
-        "horizontal 1px high full width; vertical 1px wide stretching a flex row",
-        "color and thickness from tokens; not focusable; axe clean"
+        "is decorative by default: role none, not in the accessibility tree",
+        "decorative=\"false\" exposes a horizontal separator without aria-orientation",
+        "a semantic vertical separator sets aria-orientation",
+        "a decorative vertical separator has no role or orientation semantics",
+        "the role is right from the first render and follows the property",
+        "horizontal is one thickness high and fills its container",
+        "vertical is one thickness wide and as high as its flex row",
+        "color and thickness come from tokens",
+        "stays visible in forced colors",
+        "is not focusable",
+        "has no axe violations (default)",
+        "has no axe violations (vertical)",
+        "has no axe violations (semantic)",
+        "has no axe violations (semantic-vertical)"
       ],
       "drift": [
         {

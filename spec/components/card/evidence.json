@@ -5,5 +5,40 @@
     "failed": 13,
     "total": 13,
     "passing": []
+  },
+  "green": {
+    "on": "2026-12-10",
+    "spec": "sha256:4aa88fa70afaceb9a9c7d72e7a9004bd63086752e12762b7e28e3f76dd75064d",
+    "impl": {
+      "src/components/card/Card.scss": "sha256:6d671f1ec19ae75aa88ccefa173d8576c49fd379526b02ca4d5b4ddfa3079660",
+      "src/components/card/Card.ts": "sha256:3a96ab06d75a85124b5ccd058ee9ec4f57855568b1db43097aa0919db5a4da44",
+      "src/components/card/CardAction.ts": "sha256:a2d5bf1b906370fca97586711c315dd729d455d1f214ccb39c435006ce525f0e",
+      "src/components/card/CardContent.ts": "sha256:54df6b8d56bd1617895c3aed244d8262234a9572a479227a7c8ef2886d6cf491",
+      "src/components/card/CardDescription.ts": "sha256:3e54fb5eea171a3ceaade3c02a4a2b3e9bbf8f9d4bdeb795537281f091656f93",
+      "src/components/card/CardFooter.ts": "sha256:96d54fab0818dfa635905b8cf6662d886b03f1b441a4125740d1188004e6f12d",
+      "src/components/card/CardHeader.ts": "sha256:3017f6933cd6283eb2872846be9ca713e7914d20c3d4417175fa01af7e86acf4",
+      "src/components/card/CardTitle.ts": "sha256:34e2673bc64b4a8ff39b466bc32482ec13998246ed7b0316eabac6eb46bc441b",
+      "src/components/card/index.ts": "sha256:58d44e64ec398d29b56ff7af4720dc167a82e39a60b6137a893fa9505daaa5c1",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:23740d094a9ee64e08c206ab8f9997b868785f3f79c04bdd7e1082a7f42207b3",
+    "failed": 0,
+    "total": 13,
+    "passing": [
+      "registers every element of the family",
+      "is a bordered surface with token radius, padding and gap",
+      "size reflects and small tightens padding, gap and the inset of every part",
+      "parts inset by the default padding outside a card",
+      "uses the card colors in light mode",
+      "uses the card colors in dark mode",
+      "title and description take their token type",
+      "header without an action has no data-has-action and keeps one column",
+      "header with an action puts it at the end, spanning both rows",
+      "data-has-action follows an action added and removed later",
+      "adds no roles or ARIA to any part",
+      "renders content in reading order",
+      "has no axe violations"
+    ],
+    "scope": "sha256:16d85c365a2e3b6ab8f678d7dc0eeacec0ddbb9fe662802a92472c557a501e9d"
   }
 }

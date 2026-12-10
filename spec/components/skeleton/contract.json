@@ -65,11 +65,16 @@
       "slots": [],
       "spec": "playwright/tests/skeleton/skeleton.behavior.spec.ts",
       "coverage": [
-        "aria-hidden from connection, out of the accessibility tree",
-        "sized by the author's CSS",
-        "fill and radius from tokens; radius overridable",
-        "pulse at twice the loop duration; off with reduced motion",
-        "not focusable; axe clean"
+        "is hidden from assistive technology",
+        "aria-hidden is present from the first render",
+        "takes the size the author gives it",
+        "fill and radius come from tokens, and the radius can be overridden",
+        "pulses at twice the loop duration",
+        "does not animate with reduced motion",
+        "stays visible in forced colors",
+        "is not focusable",
+        "has no axe violations (default)",
+        "has no axe violations (card-placeholder)"
       ],
       "drift": [
         {

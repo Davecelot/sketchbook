@@ -32,11 +32,13 @@ export const digestFile = (root: string, file: string): string => (existsSync(jo
 export const implDigests = (root: string, name: string, contract: object): Record<string, string> => Object.fromEntries(implFiles(root, name, contract).map((f) => [f, digestFile(root, f)]));
 
 // Fingerprint the suite's supporting files, not just the entry-point spec: stories, fixtures, helpers and snapshots.
+// Storybook's manager files are browser-chrome, not the rendering path Playwright drives, and they are not part of the
+// shipped unit, so they stay out of the evidence scope (SB-0127).
 export function runInputs(root: string, name: string, contract: object, spec: string): RunInputs {
   const stories = [...(web(contract).files ?? []), ...walk(root, `src/components/${name}`)].filter((f) => f.endsWith('.stories.ts'));
   const files = [...new Set([
     ...stories, ...walk(root, `playwright/tests/${name}`).filter((f) => f !== spec),
-    ...walk(root, 'playwright/helpers'), FIXTURES, 'playwright/playwright.config.ts', ...walk(root, '.storybook'),
+    ...walk(root, 'playwright/helpers'), FIXTURES, 'playwright/playwright.config.ts', '.storybook/main.ts', '.storybook/preview.ts',
   ])].sort();
   return { spec: digestFile(root, spec), impl: implDigests(root, name, contract), context: sha(JSON.stringify(files.map((f) => [f, digestFile(root, f)]))) };
 }

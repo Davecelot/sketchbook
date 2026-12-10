@@ -39,7 +39,7 @@
     },
     {
       "path": "spec/components/spinner/contract.json",
-      "hash": "0cdf9357d0f7d13fa006"
+      "hash": "bf17be5cc321dc1e8b08"
     },
     {
       "path": "spec/components/spinner/contract.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "spec/components/spinner/evidence.json",
-      "hash": "b94005f9185d92f2194a"
+      "hash": "e8a2fae222462e2eb860"
     },
     {
       "path": "src/components/spinner/Spinner.scss",

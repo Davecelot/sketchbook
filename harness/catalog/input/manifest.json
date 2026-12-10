@@ -59,7 +59,7 @@
     },
     {
       "path": "spec/components/input/contract.json",
-      "hash": "1c1e8370e547fba719b4"
+      "hash": "68f575f72d9ee5f9d63a"
     },
     {
       "path": "spec/components/input/contract.md",
@@ -67,7 +67,7 @@
     },
     {
       "path": "spec/components/input/evidence.json",
-      "hash": "3391ea9968533baffa65"
+      "hash": "d2b212d59abee6270f7c"
     },
     {
       "path": "src/components/input/Input.scss",

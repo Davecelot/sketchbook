@@ -115,13 +115,14 @@
       "slots": [],
       "spec": "playwright/tests/spinner/spinner.behavior.spec.ts",
       "coverage": [
-        "role status + default name",
-        "label changes the name",
-        "decorative hides it",
-        "16px + --sb-spinner-size override",
-        "animation + reduced motion",
-        "inherits color",
-        "axe clean"
+        "announces \"Loading\" as a status by default",
+        "label changes the accessible name",
+        "decorative hides it from assistive technology",
+        "takes the spinner size token by default and follows --sb-spinner-size",
+        "spins, and spins slower with reduced motion",
+        "takes its color from the surrounding text",
+        "the status carries its label as text, and decorative never exposes a status",
+        "has no axe violations"
       ],
       "drift": [
         {

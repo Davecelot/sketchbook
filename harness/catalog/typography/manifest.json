@@ -47,7 +47,7 @@
     },
     {
       "path": "spec/components/typography/contract.json",
-      "hash": "cb460f126838757b4088"
+      "hash": "d397426fe9de73e22899"
     },
     {
       "path": "spec/components/typography/contract.md",
@@ -55,7 +55,7 @@
     },
     {
       "path": "spec/components/typography/evidence.json",
-      "hash": "74e62606c0f4532b7b9d"
+      "hash": "d432de75b64f72166b4c"
     },
     {
       "path": "src/components/typography/Typography.scss",

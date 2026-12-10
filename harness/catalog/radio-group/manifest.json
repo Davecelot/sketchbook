@@ -67,7 +67,7 @@
     },
     {
       "path": "spec/components/radio-group/contract.json",
-      "hash": "819d49eb2d8bd37bb8d2"
+      "hash": "70ac9919a8a2648dadb0"
     },
     {
       "path": "spec/components/radio-group/contract.md",
@@ -75,7 +75,7 @@
     },
     {
       "path": "spec/components/radio-group/evidence.json",
-      "hash": "189a1bf3370712e8878f"
+      "hash": "45e0d47ef6142801a9ab"
     },
     {
       "path": "src/components/radio-group/RadioGroup.scss",

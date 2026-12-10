@@ -132,19 +132,21 @@
       ],
       "spec": "playwright/tests/alert/alert.behavior.spec.ts",
       "coverage": [
-        "all four elements registered",
-        "neutral is role=status, danger role=alert",
-        "empty alert already has its role; adding content keeps it",
-        "role set before first render, no flicker",
-        "role follows feedback; authored role kept",
-        "border, radius, padding, grid",
-        "icon column geometry with and without icon",
-        "action without an icon: no empty icon column, title at the padding edge",
-        "action at the end spanning both rows",
+        "registers every element of the family",
+        "neutral feedback is a polite status, danger an assertive alert",
+        "the live region exists before its content: an empty alert already has its role",
+        "role is set before the first render and never flickers",
+        "the role follows feedback changes, and an authored role is kept",
+        "is a bordered callout with token radius and padding",
+        "with an icon the text starts after the icon and the column gap, aligned with the title",
+        "without an icon the text starts at the padding edge",
+        "an action sits at the end of the alert, spanning title and description",
+        "an action without an icon leaves no empty icon column: the title still starts at the padding edge",
         "data-has-icon and data-has-action follow slotted content",
-        "feedback colors in light and dark",
-        "title weight, no truncation",
-        "axe clean (all stories)"
+        "uses feedback colors in light mode",
+        "uses feedback colors in dark mode",
+        "the title is medium weight and is never truncated",
+        "has no axe violations"
       ],
       "drift": [
         {

@@ -75,7 +75,7 @@
     },
     {
       "path": "spec/components/switch/contract.json",
-      "hash": "e2d02d50e0ad4f2c0503"
+      "hash": "cc8c5bbdf30f3196eafe"
     },
     {
       "path": "spec/components/switch/contract.md",
@@ -83,7 +83,7 @@
     },
     {
       "path": "spec/components/switch/evidence.json",
-      "hash": "86e61ea243bf53c07f22"
+      "hash": "551b12db2f69920ba656"
     },
     {
       "path": "src/components/switch/Switch.scss",

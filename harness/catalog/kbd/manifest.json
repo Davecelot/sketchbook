@@ -43,7 +43,7 @@
     },
     {
       "path": "spec/components/kbd/contract.json",
-      "hash": "7364839c14731845e32e"
+      "hash": "8353b1242d98c559ab24"
     },
     {
       "path": "spec/components/kbd/contract.md",
@@ -51,7 +51,7 @@
     },
     {
       "path": "spec/components/kbd/evidence.json",
-      "hash": "9b86866479f36b63bb47"
+      "hash": "ef47bb79d14c14f7a808"
     },
     {
       "path": "src/components/kbd/Kbd.scss",

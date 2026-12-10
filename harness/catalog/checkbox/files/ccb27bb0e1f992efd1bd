@@ -1,0 +1,45 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:081ef8a0412aab604eddff8f72e53a36401cd939cc59315ecd3cafd2644d70ef",
+    "failed": 20,
+    "total": 20,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-10",
+    "spec": "sha256:081ef8a0412aab604eddff8f72e53a36401cd939cc59315ecd3cafd2644d70ef",
+    "impl": {
+      "src/components/checkbox/Checkbox.scss": "sha256:032a72d3b72243fb172753c726d813ff58eda6e82e6befe0fc0340dfd0f259fe",
+      "src/components/checkbox/Checkbox.ts": "sha256:1c5b1af093b60c82b66f10054604c718dc6377aecc23a8c6bf2d113ae3869459",
+      "src/components/checkbox/index.ts": "sha256:3c6f39c5e3fb569afef1f3f6e42edb6a933be8c54c53275e9e49abe2fd5cc47d",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:c8555a3e303be2ae382698049ade48daf47c49afc89ea603ce0b14579b3e6b67",
+    "failed": 0,
+    "total": 20,
+    "passing": [
+      "the label names the checkbox, and clicking it toggles",
+      "the box is the token size with the label beside it",
+      "Space toggles it from the keyboard",
+      "shows a focus ring on keyboard focus",
+      "indeterminate is mixed and the first toggle clears it",
+      "checked and indeterminate boxes paint differently from unchecked",
+      "description and error are the accessible description; error marks it invalid",
+      "required: native required, asterisk hidden; unchecked shows the native message after blur",
+      "hide-label keeps the accessible name",
+      "input and change reach the host once per toggle",
+      "disabled cannot be toggled",
+      "takes part in forms: value only while checked, custom value, reset, validity",
+      "a disabled fieldset disables it and re-enabling restores it",
+      "the errorMessage prop makes the field invalid for the form",
+      "a label for= activates the host",
+      "Enter on the control submits its form (implicit submission)",
+      "Enter on a disabled control does not submit its form",
+      "screen-reader view: Space checks and unchecks it",
+      "has no axe violations",
+      "keyboard focus on an invalid control shows a solid ring in the invalid color"
+    ],
+    "scope": "sha256:8c2421ddf56c2c282ad868082d78adf9de976a950baab2b02567eb5c307aef83"
+  }
+}

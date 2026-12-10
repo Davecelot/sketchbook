@@ -196,12 +196,25 @@
       ],
       "spec": "playwright/tests/badge/badge.behavior.spec.ts",
       "coverage": [
-        "span by default, native link with href, swaps with href; name from text",
-        "primary, secondary, destructive fill from tokens; tertiary border; ghost and link unfilled",
-        "pill shape, size, padding, gap, 12px icon; all variants the same size",
-        "link badge: hover, keyboard focus ring, 24px minimum height, Enter navigates, host focus delegates",
-        "plain badge: no hover change, not focusable",
-        "axe clean (default, variants, links, icon, count)"
+        "href: javascript:, vbscript: and data: URLs are not rendered, other URLs are (SB-0115)",
+        "is a span by default with the text as content",
+        "href renders a native link named by its text, and swaps back without it",
+        "primary is filled from its tokens",
+        "secondary is filled from its tokens",
+        "destructive is filled from its tokens",
+        "tertiary has a border color and no fill",
+        "ghost and link have no fill; link text is primary",
+        "is a pill with the token size, padding, gap and icon size",
+        "every variant is the same size",
+        "a link badge reacts to hover; a plain badge does not",
+        "a link badge is at least the minimum target height, a plain one is not enlarged",
+        "keyboard: Tab focuses a link badge with a ring, Enter follows it",
+        "host focus() reaches the link, and a plain badge is not focusable",
+        "has no axe violations (default)",
+        "has no axe violations (variants)",
+        "has no axe violations (as-link)",
+        "has no axe violations (with-icon)",
+        "has no axe violations (count)"
       ],
       "drift": [
         {

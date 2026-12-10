@@ -71,7 +71,8 @@
     "content": {},
     "decisions": [
       "D-027",
-      "SB-0006"
+      "SB-0006",
+      "SB-0156"
     ],
     "dependsOn": [],
     "events": {},

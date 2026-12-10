@@ -47,7 +47,7 @@
     },
     {
       "path": "spec/components/avatar/contract.json",
-      "hash": "ab50c2e0ea85c502228c"
+      "hash": "f45d50c74e91d3ac468a"
     },
     {
       "path": "spec/components/avatar/contract.md",
@@ -55,7 +55,7 @@
     },
     {
       "path": "spec/components/avatar/evidence.json",
-      "hash": "e4637f4ec81a8f7227b4"
+      "hash": "e9c6ab65be1b0b837107"
     },
     {
       "path": "src/components/avatar/Avatar.scss",

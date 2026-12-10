@@ -51,7 +51,7 @@
     },
     {
       "path": "spec/components/accordion/contract.json",
-      "hash": "3aa620c625c9a5bb0b3a"
+      "hash": "17dad132e535ce84fb6b"
     },
     {
       "path": "spec/components/accordion/contract.md",
@@ -59,7 +59,7 @@
     },
     {
       "path": "spec/components/accordion/evidence.json",
-      "hash": "a52e27ecf04243c5028b"
+      "hash": "005434df68ad0b263589"
     },
     {
       "path": "src/components/accordion/Accordion.scss",

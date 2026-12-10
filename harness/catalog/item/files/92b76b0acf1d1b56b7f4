@@ -1,0 +1,57 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:04bdde2b5e1615d1295577bed529f741f1b90a6deabfcc689e3b2f1d73e01e55",
+    "failed": 23,
+    "total": 23,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-10",
+    "spec": "sha256:04bdde2b5e1615d1295577bed529f741f1b90a6deabfcc689e3b2f1d73e01e55",
+    "impl": {
+      "src/components/item/Item.scss": "sha256:21166b7276e7422f4972dcd371158106776b9291935971447f08df390c32efe8",
+      "src/components/item/Item.ts": "sha256:cb016b0cef50fdd305b112a30e91be2f370a53e3585bb31a927c42fcdb6f0b30",
+      "src/components/item/ItemActions.ts": "sha256:a47cfe69078455a32fbeea7442af130886619caa1c7e5a2fc65e1b3b46eadad4",
+      "src/components/item/ItemContent.ts": "sha256:6c7bf2dfbdd32fe8f83a307c3ef9e62205978aa46ccc00e71c9c57375e4adc41",
+      "src/components/item/ItemDescription.ts": "sha256:bcafcd71b96bae09e7e57c5c8a624ec66cb6f838c5940bb94e32d571417bd700",
+      "src/components/item/ItemFooter.ts": "sha256:56ba8284f9cb60bb1053fcaff0241c438741c247d336ab44bf3884de64da9288",
+      "src/components/item/ItemGroup.ts": "sha256:79290f32b79c661a51d90fe82df32d9e8607b81cad3e6adb02c96998babc8a70",
+      "src/components/item/ItemHeader.ts": "sha256:708ec3155d305b04654b121a44034836223cbf28124eb9e3bcc0324dacfa7c40",
+      "src/components/item/ItemMedia.ts": "sha256:35c23f28a6a9400e68c68f91ab3ab2c70ad8ddf705f87bf614a338aac697c80d",
+      "src/components/item/ItemSeparator.ts": "sha256:0dcc0cfc1e2a47e9954410bcb61808a9575ae6eeeba1373b11d25df8b035a3c8",
+      "src/components/item/ItemTitle.ts": "sha256:a710a25ff17451cbdd000cd713c80164f6af1bf0597eadacc6393a8b7ea928ac",
+      "src/components/item/index.ts": "sha256:4f2a05a2ac90709e7ff7a0893de46896aacbc51f09f3154b0c655b232d6358b1",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:a1b9980eee323a91bd8edf0b2e4d57226f0aa3b731012857832f9fa2d477dc5a",
+    "failed": 0,
+    "total": 23,
+    "passing": [
+      "href: javascript:, vbscript: and data: URLs are not rendered, other URLs are (SB-0115)",
+      "registers every element of the family",
+      "default is a wrapping flex row with token padding and gap and radius, a transparent border",
+      "variant and size reflect, and small tightens padding and gap",
+      "tertiary border and muted surface in light mode",
+      "tertiary border and muted surface in dark mode",
+      "without href the row is a plain container, not a link",
+      "an empty href is no link: no anchor without href",
+      "href renders a native link named by the row text, followed with Enter",
+      "a linked row shows a solid focus ring for keyboard focus only",
+      "a linked row tints on hover; a plain row does not",
+      "a group is a list whose only semantic children are items",
+      "a standalone item has no role, and roles are set before first render",
+      "moving an item into or out of a group updates its listitem role, an author role stays",
+      "the separator is a thin rule across the group",
+      "the separator stays visible in forced colors",
+      "media frames: icon tile, image crop, primary unframed",
+      "media moves to the top when a description exists, and back when it is removed",
+      "content grows; a second content block does not",
+      "title takes the label weight; description is muted, body size and not clamped",
+      "actions are a row with the actions gap; header and footer span the full row",
+      "links in the description are underlined",
+      "has no axe violations"
+    ],
+    "scope": "sha256:8814e83ec14136d9700b610040882b330a826046123a6abea11de67682c9d06a"
+  }
+}

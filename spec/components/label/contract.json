@@ -105,13 +105,26 @@
       ],
       "spec": "playwright/tests/label/label.behavior.spec.ts",
       "coverage": [
-        "look from tokens; icon beside text",
-        "for + native checkbox toggles and focuses; for + text input focuses; wrapped control activated",
-        "for + sb-input (shadow input) focuses the inner input",
-        "native input named through aria-labelledby; existing value kept; cleanup on retarget and removal; late control",
-        "role-bearing custom host named and activated",
-        "disabled dims and forwards nothing; disabled control and inner links left alone",
-        "not focusable; axe clean"
+        "renders its text in a flex row from component tokens",
+        "clicking a label for a checkbox toggles it and focuses it",
+        "clicking a label for a text input focuses it",
+        "a wrapped control is activated",
+        "a form-associated sb-* control with a shadow input receives focus",
+        "names a native input and keeps the existing aria-labelledby",
+        "a control that appears after the label is still named and clickable",
+        "retargeting or removing the label cleans up aria-labelledby",
+        "a role-bearing custom host is named and activated through the label",
+        "disabled dims the label and forwards nothing",
+        "a disabled control is not activated",
+        "a link inside the label keeps its own behavior",
+        "is not focusable",
+        "has no axe violations (default)",
+        "has no axe violations (for-input)",
+        "has no axe violations (for-checkbox)",
+        "has no axe violations (wrapping)",
+        "has no axe violations (with-icon)",
+        "has no axe violations (disabled)",
+        "has no axe violations (link-inside)"
       ],
       "drift": [
         {

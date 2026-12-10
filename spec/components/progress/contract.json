@@ -151,17 +151,18 @@
       "slots": [],
       "spec": "playwright/tests/progress/progress.behavior.spec.ts",
       "coverage": [
-        "progressbar role, name from label, valuemin/max/now",
-        "max scales the fill",
-        "value updates fill and aria-valuenow",
-        "clamping",
-        "indeterminate: no valuenow, animated, static under reduced motion",
-        "aria-label and aria-labelledby name the bar",
-        "one-time missing-name warning",
-        "size, radius, colors from tokens",
-        "clearing label removes its aria-label; empty value is indeterminate, not 0",
-        "forced colors: fill is Highlight, track outlined",
-        "axe clean (five stories)"
+        "is a progressbar named by label, with value, min and max",
+        "max sets the scale and the fill follows value over max",
+        "changing value updates the fill and aria-valuenow",
+        "values outside the range are clamped",
+        "indeterminate: no aria-valuenow, animated, and still under reduced motion",
+        "a page aria-label or aria-labelledby names the bar",
+        "clearing label removes the aria-label it set but keeps an author aria-label",
+        "an empty value attribute is indeterminate, not zero",
+        "warns once when the bar has no accessible name",
+        "size, radius and colors come from tokens",
+        "has no axe violations",
+        "forced colors: the fill is a system highlight and the track is outlined, so the bar stays visible"
       ],
       "drift": [
         {

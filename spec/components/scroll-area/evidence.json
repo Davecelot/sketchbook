@@ -5,5 +5,33 @@
     "failed": 11,
     "total": 11,
     "passing": []
+  },
+  "green": {
+    "on": "2026-12-10",
+    "spec": "sha256:60bc5ea08ee21de46d1369527e080d05ca48d95db22c6b8d2f6e4278e82bcfcf",
+    "impl": {
+      "src/components/scroll-area/ScrollArea.scss": "sha256:41b80c94f170ea511175629dfa4d6c31749542a9cc1d8bfb94263919db4bc09b",
+      "src/components/scroll-area/ScrollArea.ts": "sha256:b2e8b1702898b8ca38334b034d8341e7b766d9e0e44c0b2a5f050bcc9e70e492",
+      "src/components/scroll-area/ScrollBar.ts": "sha256:1908a334d6f3a4dbf6c04e58f221a00d3017c6bf21c3c1663c41fa67f1ccd8f4",
+      "src/components/scroll-area/index.ts": "sha256:a3cd2f01d235d82495fba8fc51bbd56f93d01059fe56a5b06616f431e5482e5f",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:9143d08aab5c7061738f1aed2a2e9adc4a4fcc49b0410d16c2d8f31cc6470565",
+    "failed": 0,
+    "total": 11,
+    "passing": [
+      "the viewport scrolls natively on the vertical axis by default",
+      "sb-scroll-bar chooses the axes",
+      "while scrollable the viewport is a focus stop and a region named by label",
+      "with nothing to scroll it is neither focusable nor a region",
+      "overflow is re-checked when content grows or shrinks",
+      "overflow is still detected after the element is moved in the DOM",
+      "Tab focuses the viewport and the arrow keys scroll it; the ring is keyboard-only",
+      "scrollbars are thin and take the thumb color from the token",
+      "warns once when a scrollable area has no label",
+      "screen-reader view: the scrollable viewport is a named, focused region",
+      "has no axe violations"
+    ],
+    "scope": "sha256:03f98f5114fbf001bc3916de8b6ec2ba58024dedf53c0ff4deb32da8d2bd5ed6"
   }
 }

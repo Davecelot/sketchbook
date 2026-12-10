@@ -5,5 +5,38 @@
     "failed": 14,
     "total": 14,
     "passing": []
+  },
+  "green": {
+    "on": "2026-12-10",
+    "spec": "sha256:30c5ce1473315a1690d82855e2df40261e06f78b11b52ad309688756bfc039be",
+    "impl": {
+      "src/components/collapsible/Collapsible.scss": "sha256:10acfcd2eebb1f54921e8708cc709642b6e6e08ea3d91fa69f8c05038c1d8b9e",
+      "src/components/collapsible/Collapsible.ts": "sha256:b1d517e0bb72963d6efeb674317853c445d1a5899c5c4dfdd29656f326a3ed2c",
+      "src/components/collapsible/CollapsibleContent.ts": "sha256:91d5114689dc3d3813fcf6c9d619475094d6d93bad0f82f5129c37cf97c7d76f",
+      "src/components/collapsible/CollapsibleTrigger.ts": "sha256:902584654862eec8d0f0eff22830a99e1ac7881832e3618f8955f2a0a0e2692e",
+      "src/components/collapsible/context.ts": "sha256:ea39495978fcf333dbc32e601925770c85448a30fd296f38b31f1dc0f118f8e1",
+      "src/components/collapsible/index.ts": "sha256:a38a70b8f5bd307fb7ec30fa44eb5f2bcfbb6861fe0e25f81708b36a0e5c9e99",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:500d0a7b44a05bf4f4c41aba3f9e65bd04cc12cde0972106dc020d561c40d9bf",
+    "failed": 0,
+    "total": 14,
+    "passing": [
+      "the trigger is a native button named by aria-label; aria-expanded follows expanded",
+      "the content is hidden until opened, then shown",
+      "expanded reflects and starts the content visible",
+      "Enter and Space toggle from the keyboard",
+      "sb-toggle bubbles and is composed, and fires for programmatic changes",
+      "disabled: no toggle, native disabled, dimmed",
+      "aria-controls resolves to the content host across the shadow root (element reflection)",
+      "closed content is out of the tab order",
+      "the focus ring shows for keyboard focus only, in the token color",
+      "height animates with the motion token, and not with reduced motion",
+      "an icon-only trigger is named by the forwarded aria-label",
+      "screen-reader view: space expands the content",
+      "has no axe violations, closed or open",
+      "content added after the trigger is wired: aria-controls follows"
+    ],
+    "scope": "sha256:17bf8d2cbf9419c76f414c477d0fab990af653f6425dd773826caa644b8e28bc"
   }
 }

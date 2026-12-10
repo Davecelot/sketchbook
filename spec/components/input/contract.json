@@ -386,15 +386,21 @@
       "slots": [],
       "spec": "playwright/tests/input/input.behavior.spec.ts",
       "coverage": [
-        "label is the name; label click focuses; 36px",
-        "hide-label keeps the name",
-        "description and error in the accessible description; aria-invalid",
-        "native validity after blur, not on first typing",
-        "required: native required, aria-hidden asterisk",
-        "input on edit, change on commit, both composed",
-        "keyboard focus ring",
-        "form value, validity, reset, disabled excluded",
-        "axe clean on all stories"
+        "the label names the field and clicking it focuses the input",
+        "hide-label keeps the accessible name but hides the text",
+        "description and error are the accessible description; error marks it invalid",
+        "native validity shows after blur, not while typing the first time",
+        "a submit attempt reveals the native error; programmatic values and reset update it",
+        "required: native required on the input, asterisk hidden from assistive tech",
+        "input fires on every edit and change on commit, both reaching the host",
+        "shows a focus ring on keyboard focus",
+        "takes part in forms: value, validity, reset and disabled",
+        "Enter in the field submits its form (implicit submission)",
+        "aria-invalid on the host marks the inner input invalid",
+        "the errorMessage prop makes the field invalid for the form",
+        "screen-reader view: typing a value, then the error is described and invalid",
+        "has no axe violations",
+        "keyboard focus on an invalid control shows a solid ring in the invalid color"
       ],
       "drift": [
         {

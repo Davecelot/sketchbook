@@ -71,7 +71,7 @@
     },
     {
       "path": "spec/components/checkbox/contract.json",
-      "hash": "9edf5588120bbc637990"
+      "hash": "2a18e637ef2c63a0a114"
     },
     {
       "path": "spec/components/checkbox/contract.md",
@@ -79,7 +79,7 @@
     },
     {
       "path": "spec/components/checkbox/evidence.json",
-      "hash": "c3a79410e644f8459597"
+      "hash": "ccb27bb0e1f992efd1bd"
     },
     {
       "path": "src/components/checkbox/Checkbox.scss",

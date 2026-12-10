@@ -89,12 +89,18 @@
       ],
       "spec": "playwright/tests/kbd/kbd.behavior.spec.ts",
       "coverage": [
-        "native kbd with slotted text; 20px high, 20px minimum width, grows with text",
-        "color, background, font, radius, padding from tokens; slotted svg 12px",
-        "group: inline-flex, gap token, keys in order and on one line",
-        "inline in a sentence; not focusable, no role added",
-        "group inherits the surrounding font (no native monospace)",
-        "axe clean (default, group, icon, in text)"
+        "renders a native kbd with the slotted text",
+        "is the key height with the key minimum width, and grows with its text",
+        "takes color, background, font and radius from its tokens",
+        "a slotted svg takes the icon size",
+        "a group lays keys out in a row with the gap token",
+        "the group does not fall back to the native kbd monospace font",
+        "keys sit inline in a sentence",
+        "is not focusable and adds no role",
+        "has no axe violations (default)",
+        "has no axe violations (group)",
+        "has no axe violations (with-icon)",
+        "has no axe violations (in-text)"
       ],
       "drift": [
         {

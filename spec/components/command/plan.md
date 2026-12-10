@@ -1,10 +1,11 @@
 ---
 stage: ready
+next: Done. A person moves the registry status on (beta, then stable with the audits R1 asks for).
 basis: plan Status line (2026-11-12)
 test-first: unverified (pre-record)
 approved-by: Davecelot
-approved-on: 2026-11-12
-approved-contract: sha256:d1e02a9b7a9a5a8ec3a766571806ce1b8fc54a02dac8c6343bba2084783b0211
+approved-on: 2026-12-10
+approved-contract: sha256:11d76a810de5fefee0e2ee8127a330d40f6ee73e9abe546213fa35f7ec4f4554
 approved-plan: sha256:03c264dbac998601a40e3b0ec1d8046418afd57d54a0cc65ee8128f9ccb45980
 ---
 

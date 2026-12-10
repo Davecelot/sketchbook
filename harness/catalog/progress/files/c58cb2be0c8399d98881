@@ -1,0 +1,37 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:98f3165379840778060d69ff3806e0ff20a2dec6fed9836dee44752b9871843c",
+    "failed": 12,
+    "total": 12,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-10",
+    "spec": "sha256:98f3165379840778060d69ff3806e0ff20a2dec6fed9836dee44752b9871843c",
+    "impl": {
+      "src/components/progress/Progress.scss": "sha256:b1cf02fc7ecba00d0a5d5926aa16178794bd2aed4bdb97fb285870d3ccd386a5",
+      "src/components/progress/Progress.ts": "sha256:cce615b40b94edc2bd0a62060e76a6e90c1689b4b5f8105ccde82eaa9984f02f",
+      "src/components/progress/index.ts": "sha256:46b8ec7859c9c59094a81d842479700723feb6bc025ba170dd9c38fbcb79d6c6",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:0a2ae305a319771b1774747359bcb980e4e1cfc537b93d02d8d7f0f297d498c7",
+    "failed": 0,
+    "total": 12,
+    "passing": [
+      "is a progressbar named by label, with value, min and max",
+      "max sets the scale and the fill follows value over max",
+      "changing value updates the fill and aria-valuenow",
+      "values outside the range are clamped",
+      "indeterminate: no aria-valuenow, animated, and still under reduced motion",
+      "a page aria-label or aria-labelledby names the bar",
+      "clearing label removes the aria-label it set but keeps an author aria-label",
+      "an empty value attribute is indeterminate, not zero",
+      "warns once when the bar has no accessible name",
+      "size, radius and colors come from tokens",
+      "has no axe violations",
+      "forced colors: the fill is a system highlight and the track is outlined, so the bar stays visible"
+    ],
+    "scope": "sha256:406a25f25cccf43c3b55d6e34c4c93ff0296ebf8e2680776291b944b6b3112f1"
+  }
+}

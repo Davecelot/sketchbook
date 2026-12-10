@@ -47,7 +47,7 @@
     },
     {
       "path": "spec/components/progress/contract.json",
-      "hash": "eeac9923c2f426a158bb"
+      "hash": "6e9f27db0c3f751169a5"
     },
     {
       "path": "spec/components/progress/contract.md",
@@ -55,7 +55,7 @@
     },
     {
       "path": "spec/components/progress/evidence.json",
-      "hash": "f2f0d22154090c62770f"
+      "hash": "c58cb2be0c8399d98881"
     },
     {
       "path": "src/components/progress/Progress.scss",

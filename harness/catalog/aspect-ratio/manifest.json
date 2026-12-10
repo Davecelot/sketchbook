@@ -39,7 +39,7 @@
     },
     {
       "path": "spec/components/aspect-ratio/contract.json",
-      "hash": "be8dd47e5e1144af2387"
+      "hash": "e88460f2dc1e81365b20"
     },
     {
       "path": "spec/components/aspect-ratio/contract.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "spec/components/aspect-ratio/evidence.json",
-      "hash": "7b39394392ed8767963a"
+      "hash": "f68dec02f9b850d20a33"
     },
     {
       "path": "src/components/aspect-ratio/AspectRatio.scss",

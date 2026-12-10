@@ -39,7 +39,7 @@
     },
     {
       "path": "spec/components/breadcrumb/contract.json",
-      "hash": "16c830c027b4c2de8a4a"
+      "hash": "85723c08b71cd80edd94"
     },
     {
       "path": "spec/components/breadcrumb/contract.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "spec/components/breadcrumb/evidence.json",
-      "hash": "f8c9337541ea2d0db261"
+      "hash": "9b2ff172c3dc5bb2e945"
     },
     {
       "path": "src/components/breadcrumb/Breadcrumb.scss",

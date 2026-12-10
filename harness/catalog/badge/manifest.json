@@ -43,7 +43,7 @@
     },
     {
       "path": "spec/components/badge/contract.json",
-      "hash": "0d63dcbde4591f0213c1"
+      "hash": "6f84ac7255d55bb3c9e3"
     },
     {
       "path": "spec/components/badge/contract.md",
@@ -51,7 +51,7 @@
     },
     {
       "path": "spec/components/badge/evidence.json",
-      "hash": "a22bd9275ae56d010832"
+      "hash": "5370eca5c92a3ae26bad"
     },
     {
       "path": "src/components/badge/Badge.scss",

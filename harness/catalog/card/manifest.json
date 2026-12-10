@@ -45,7 +45,7 @@
     },
     {
       "path": "spec/components/card/contract.json",
-      "hash": "b76ce1455744227f23fa"
+      "hash": "cd9bfd59fdd33e942523"
     },
     {
       "path": "spec/components/card/contract.md",
@@ -53,7 +53,7 @@
     },
     {
       "path": "spec/components/card/evidence.json",
-      "hash": "4910b9c45e7581e5763c"
+      "hash": "c24ff354758092e7e3dc"
     },
     {
       "path": "src/components/card/Card.scss",

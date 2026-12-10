@@ -43,7 +43,7 @@
     },
     {
       "path": "spec/components/scroll-area/contract.json",
-      "hash": "2e2f4d803103c119d502"
+      "hash": "9919a7b0e3b9c6f0d1a4"
     },
     {
       "path": "spec/components/scroll-area/contract.md",
@@ -51,7 +51,7 @@
     },
     {
       "path": "spec/components/scroll-area/evidence.json",
-      "hash": "992bf58d819191e0b6b6"
+      "hash": "1ead8659958422b34fb6"
     },
     {
       "path": "src/components/scroll-area/ScrollArea.scss",

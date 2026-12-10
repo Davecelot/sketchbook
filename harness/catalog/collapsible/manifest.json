@@ -47,7 +47,7 @@
     },
     {
       "path": "spec/components/collapsible/contract.json",
-      "hash": "0c9e76692caaacd644d1"
+      "hash": "37794cfaf2475663f7c2"
     },
     {
       "path": "spec/components/collapsible/contract.md",
@@ -55,7 +55,7 @@
     },
     {
       "path": "spec/components/collapsible/evidence.json",
-      "hash": "641f44d5c4e0af2bceec"
+      "hash": "9770546eb6261091c690"
     },
     {
       "path": "src/components/collapsible/Collapsible.scss",

@@ -14,9 +14,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 ---
 
 ### SB-0166 · 2026-12-10 · Migrate Command: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Command
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:4ee6e9442b89d13d7424b422f6124aa1470aa96a367157c57c462a36948ed044
 **Context:** Command is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Command stays stable, authorized by this accepted decision (after a person accepts it).
@@ -24,9 +25,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0165 · 2026-12-10 · Migrate Dialog: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Dialog
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:e076fdbcea544f36e8371dc4e52738713fdcd411939490db2f9e05d19691b9d2
 **Context:** Dialog is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Dialog stays stable, authorized by this accepted decision (after a person accepts it).
@@ -34,9 +36,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0164 · 2026-12-10 · Migrate Sidebar: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Sidebar
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:41b8447c7a7b7fc42e48d9befd6e2764d5533166d77b015cd098a6b2a6e5a0a2
 **Context:** Sidebar is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Sidebar stays stable, authorized by this accepted decision (after a person accepts it).
@@ -44,9 +47,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0163 · 2026-12-10 · Migrate Typography: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Typography
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:be62a3241ea19338bad3770346cbcf1dba9bc12bb77eacd38639378a08b8ecf8
 **Context:** Typography is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Typography stays stable, authorized by this accepted decision (after a person accepts it).
@@ -54,9 +58,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0162 · 2026-12-10 · Migrate Toggle Group: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Toggle Group
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:4a7605b8df2e0609dfaf7f80b3e75e7f179727ab1c483ab1482dbeee2841faae
 **Context:** Toggle Group is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Toggle Group stays stable, authorized by this accepted decision (after a person accepts it).
@@ -64,9 +69,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0161 · 2026-12-10 · Migrate Toggle: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Toggle
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:eed03d32ff01343e49bf33bdec1701d500eeb1ac6b9fd6b194bad67b36830a22
 **Context:** Toggle is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Toggle stays stable, authorized by this accepted decision (after a person accepts it).
@@ -74,9 +80,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0160 · 2026-12-10 · Migrate Textarea: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Textarea
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:dc9c94d319ff56192c4393bbb003d3d4e5bb7da8dc6e54bc36c93cfca9160b63
 **Context:** Textarea is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Textarea stays stable, authorized by this accepted decision (after a person accepts it).
@@ -84,9 +91,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0159 · 2026-12-10 · Migrate Tabs: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Tabs
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:e9702e3512a40930d1e4bb76bf98cd894223d842b1de92469dae734450df4b25
 **Context:** Tabs is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Tabs stays stable, authorized by this accepted decision (after a person accepts it).
@@ -94,9 +102,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0158 · 2026-12-10 · Migrate Table: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Table
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:9db1160620ab49698a47abbb570d72baa037d3e291af3ef8b452a2b9a627e846
 **Context:** Table is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Table stays stable, authorized by this accepted decision (after a person accepts it).
@@ -104,9 +113,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0157 · 2026-12-10 · Migrate Switch: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Switch
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:20493d1cc0737c331342b51d34513a264d006132fd9f9325a226ebcd98a56c6d
 **Context:** Switch is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Switch stays stable, authorized by this accepted decision (after a person accepts it).
@@ -114,9 +124,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0156 · 2026-12-10 · Migrate Spinner: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Spinner
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:10b7c9f1256145df030d8797930508328ad47d6bbf5dca51a8a1a82a15b14141
 **Context:** Spinner is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Spinner stays stable, authorized by this accepted decision (after a person accepts it).
@@ -124,9 +135,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0155 · 2026-12-10 · Migrate Slider: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Slider
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:15fb2d8d8dcaaefd214c20996c2341232140b3a5d2b4c74e36ae22d995da14c0
 **Context:** Slider is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Slider stays stable, authorized by this accepted decision (after a person accepts it).
@@ -134,9 +146,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0154 · 2026-12-10 · Migrate Skeleton: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Skeleton
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:7b7fa2a3ad31957c508df40a50a6c558ff36da68dd4a4116a5af91928dc7fb19
 **Context:** Skeleton is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Skeleton stays stable, authorized by this accepted decision (after a person accepts it).
@@ -144,9 +157,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0153 · 2026-12-10 · Migrate Separator: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Separator
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:0f6c993c3e3e5dfa2dd2b7420495779ab393d614709aa66acac0f55b8bc331b8
 **Context:** Separator is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Separator stays stable, authorized by this accepted decision (after a person accepts it).
@@ -154,9 +168,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0152 · 2026-12-10 · Migrate Scroll Area: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Scroll Area
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:03f98f5114fbf001bc3916de8b6ec2ba58024dedf53c0ff4deb32da8d2bd5ed6
 **Context:** Scroll Area is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Scroll Area stays stable, authorized by this accepted decision (after a person accepts it).
@@ -164,9 +179,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0151 · 2026-12-10 · Migrate Radio Group: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Radio Group
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:9d3df519a40a310522fb42dc368d3b90eda7030be2a6b438020aa2c7060965e2
 **Context:** Radio Group is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Radio Group stays stable, authorized by this accepted decision (after a person accepts it).
@@ -174,9 +190,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0150 · 2026-12-10 · Migrate Progress: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Progress
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:406a25f25cccf43c3b55d6e34c4c93ff0296ebf8e2680776291b944b6b3112f1
 **Context:** Progress is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Progress stays stable, authorized by this accepted decision (after a person accepts it).
@@ -184,9 +201,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0149 · 2026-12-10 · Migrate Pagination: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Pagination
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:373e4f49a47f6418b0d2ca537016559f116c98640b81a0390571c251140ab2dc
 **Context:** Pagination is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Pagination stays stable, authorized by this accepted decision (after a person accepts it).
@@ -194,9 +212,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0148 · 2026-12-10 · Migrate Native Select: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Native Select
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:70048360968a293caf87d2916594f3b3640ecf351ef3ad91975557655fac194d
 **Context:** Native Select is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Native Select stays stable, authorized by this accepted decision (after a person accepts it).
@@ -204,9 +223,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0147 · 2026-12-10 · Migrate Label: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Label
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:e15335369a105dc02fe00d4bc8880c417704ee76c744d3400a62d17226835cbb
 **Context:** Label is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Label stays stable, authorized by this accepted decision (after a person accepts it).
@@ -214,9 +234,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0146 · 2026-12-10 · Migrate Kbd: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Kbd
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:5a32210ee901af58681704d2d6f8602ac160d18a49cfeefb9ed8c3c7dd6cfa4a
 **Context:** Kbd is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Kbd stays stable, authorized by this accepted decision (after a person accepts it).
@@ -224,9 +245,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0145 · 2026-12-10 · Migrate Item: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Item
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:8814e83ec14136d9700b610040882b330a826046123a6abea11de67682c9d06a
 **Context:** Item is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Item stays stable, authorized by this accepted decision (after a person accepts it).
@@ -234,9 +256,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0144 · 2026-12-10 · Migrate Input Group: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Input Group
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:e350ef6e6145b443a8848e95bb54f3a038ccde3a03cd24e380652194fa8e1af6
 **Context:** Input Group is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Input Group stays stable, authorized by this accepted decision (after a person accepts it).
@@ -244,9 +267,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0143 · 2026-12-10 · Migrate Input: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Input
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:52918af23abeb901348fc4cfab542028b25351b8b4e5e660335278333641306a
 **Context:** Input is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Input stays stable, authorized by this accepted decision (after a person accepts it).
@@ -254,9 +278,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0142 · 2026-12-10 · Migrate Field: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Field
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:156962dc3829eea125cc6bdff357086192911a367c061b461bd052fa6c558091
 **Context:** Field is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Field stays stable, authorized by this accepted decision (after a person accepts it).
@@ -264,9 +289,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0141 · 2026-12-10 · Migrate Empty: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Empty
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:0bb0e71d1b77f6cfcff70299dba2dd1d4f8747666a83b1a5ebd69c9e15f3ff45
 **Context:** Empty is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Empty stays stable, authorized by this accepted decision (after a person accepts it).
@@ -274,9 +300,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0140 · 2026-12-10 · Migrate Direction: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Direction
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:04cbd5966b1a7d2eb2bfef6908a5994a1416e9153d817e9506ef483e1059d871
 **Context:** Direction is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Direction stays stable, authorized by this accepted decision (after a person accepts it).
@@ -284,9 +311,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0139 · 2026-12-10 · Migrate Collapsible: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Collapsible
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:17bf8d2cbf9419c76f414c477d0fab990af653f6425dd773826caa644b8e28bc
 **Context:** Collapsible is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Collapsible stays stable, authorized by this accepted decision (after a person accepts it).
@@ -294,9 +322,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0138 · 2026-12-10 · Migrate Checkbox: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Checkbox
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:8c2421ddf56c2c282ad868082d78adf9de976a950baab2b02567eb5c307aef83
 **Context:** Checkbox is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Checkbox stays stable, authorized by this accepted decision (after a person accepts it).
@@ -304,9 +333,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0137 · 2026-12-10 · Migrate Card: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Card
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:16d85c365a2e3b6ab8f678d7dc0eeacec0ddbb9fe662802a92472c557a501e9d
 **Context:** Card is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Card stays stable, authorized by this accepted decision (after a person accepts it).
@@ -314,9 +344,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0136 · 2026-12-10 · Migrate Button Group: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Button Group
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:33ff2360b4009517632155f4ec405c6fd99699e0fb567b147e6dfb29085da3dd
 **Context:** Button Group is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Button Group stays stable, authorized by this accepted decision (after a person accepts it).
@@ -335,9 +366,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0134 · 2026-12-10 · Migrate Breadcrumb: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Breadcrumb
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:e69ec77824a72df5f16ee8fed2670b321f8d8e37d80e81e9c00dcfe197acc1a2
 **Context:** Breadcrumb is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Breadcrumb stays stable, authorized by this accepted decision (after a person accepts it).
@@ -345,9 +377,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0133 · 2026-12-10 · Migrate Badge: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Badge
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:d768ef75fb28322951733ca6869894e0cbbf6b5df02f313d89b1dd2e7fd8c634
 **Context:** Badge is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Badge stays stable, authorized by this accepted decision (after a person accepts it).
@@ -355,9 +388,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0132 · 2026-12-10 · Migrate Avatar: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Avatar
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:00ec4a71ed172df328d0b4a791b568e22247d3045968a31487267263c1dc1477
 **Context:** Avatar is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Avatar stays stable, authorized by this accepted decision (after a person accepts it).
@@ -365,9 +399,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0131 · 2026-12-10 · Migrate Aspect Ratio: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Aspect Ratio
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:3ff6974e249b49ccc9171e40220c37b2ed906a72fa718c25ae90a504482afc8e
 **Context:** Aspect Ratio is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Aspect Ratio stays stable, authorized by this accepted decision (after a person accepts it).
@@ -375,9 +410,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0130 · 2026-12-10 · Migrate Alert: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Alert
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:39547c7212d368eca849cd885c6775374a65b2eff3bc10b5ea3f2b71c0ea477b
 **Context:** Alert is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Alert stays stable, authorized by this accepted decision (after a person accepts it).
@@ -385,9 +421,10 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Watch out:** Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.
 
 ### SB-0129 · 2026-12-10 · Migrate Accordion: a lifecycle decision for stable
-**Status:** proposed
+**Status:** accepted
 **Component:** Accordion
 **Target-status:** stable
+**Approved-by:** Davecelot
 **Contract-digest:** sha256:cee9a74d4661008ef492fca8d1b2c2bd864505f955f3539a39896759d979eb9e
 **Context:** Accordion is stable from before decisions governed statuses; this record proposes that status so a person can accept it.
 **Decision:** Accordion stays stable, authorized by this accepted decision (after a person accepts it).

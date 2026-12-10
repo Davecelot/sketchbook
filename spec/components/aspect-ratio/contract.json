@@ -71,10 +71,18 @@
       ],
       "spec": "playwright/tests/aspect-ratio/aspect-ratio.behavior.spec.ts",
       "coverage": [
-        "square by default; numeric, fraction and changing ratio",
+        "is square by default",
+        "a numeric ratio sets the height from the width",
+        "a fraction ratio works",
+        "changing ratio updates the box",
         "invalid ratios fall back to 1",
-        "slotted child fills the box; tall content does not stretch it",
-        "no role or focus stop; child keeps its name; axe clean"
+        "the slotted child fills the box exactly",
+        "tall content does not stretch the box",
+        "adds no role and no focus stop; the child keeps its name",
+        "has no axe violations (default)",
+        "has no axe violations (square)",
+        "has no axe violations (fraction)",
+        "has no axe violations (tall-content)"
       ],
       "drift": [
         {

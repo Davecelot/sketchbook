@@ -181,15 +181,23 @@
       ],
       "spec": "playwright/tests/button-group/button-group.behavior.spec.ts",
       "coverage": [
-        "role=group named by aria-label",
-        "data-position, data-orientation kept current",
-        "corner radii horizontal, vertical, RTL, single",
-        "shared border overlap",
-        "separator decorative, size, color, no overlap after it, vertical",
-        "text cell content and tokens",
-        "Tab order and raised focused child",
-        "missing-name warning on the group, once",
-        "axe clean (default, vertical, separator, text)"
+        "role=group named by aria-label, with its buttons reachable",
+        "writes data-position and data-orientation, and keeps them current",
+        "horizontal: only the outer corners are rounded",
+        "vertical: top corners on the first, bottom corners on the last",
+        "RTL puts the rounded corners on the other physical sides",
+        "a lone child keeps all its corners",
+        "tertiary buttons share one border line",
+        "separator is decorative, one border wide, token colored; no overlap after it",
+        "separator stays visible in forced colors",
+        "separator turns horizontal in a vertical group",
+        "text cell shows its content with token colors and is not a control",
+        "Tab visits each button and the focused one is raised",
+        "axe clean: default",
+        "axe clean: vertical",
+        "axe clean: with-separator",
+        "axe clean: with-text",
+        "warns once when the group has no accessible name, and not when aria-label is set"
       ],
       "drift": [
         {

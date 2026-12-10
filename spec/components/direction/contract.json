@@ -101,14 +101,15 @@
       ],
       "spec": "playwright/tests/direction/direction.behavior.spec.ts",
       "coverage": [
-        "dir reflects and sets subtree direction",
-        "live change",
-        "nested override",
-        "display: contents",
-        "sb-tabs roving focus reverses under rtl and flips back (also story starting in rtl)",
-        "tabs lay out from the right",
+        "dir reflects to the native attribute and sets the subtree direction",
+        "changing dir updates the subtree at once",
+        "an inner sb-direction overrides the outer one",
+        "adds no box of its own",
+        "roving focus in sb-tabs follows the direction: arrows reverse in rtl and flip back",
+        "story starting in rtl: ArrowLeft moves forward, ArrowRight backward",
+        "tabs lay out from the right in rtl",
         "pagination chevrons mirror only in rtl",
-        "axe clean (three stories)"
+        "has no axe violations"
       ],
       "drift": [
         {

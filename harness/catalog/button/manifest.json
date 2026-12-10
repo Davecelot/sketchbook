@@ -67,7 +67,7 @@
     },
     {
       "path": "spec/components/button/contract.json",
-      "hash": "4e30f82bb9bfb802f69c"
+      "hash": "141ec7a02b3236ba5599"
     },
     {
       "path": "spec/components/button/contract.md",
@@ -75,7 +75,7 @@
     },
     {
       "path": "spec/components/button/evidence.json",
-      "hash": "a9d3ba6cee0c28b5eba0"
+      "hash": "06a9b48667dff9fe66c6"
     },
     {
       "path": "src/components/button/Button.scss",

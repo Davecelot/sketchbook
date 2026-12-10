@@ -271,16 +271,20 @@
       ],
       "spec": "playwright/tests/table/table.behavior.spec.ts",
       "coverage": [
-        "table, rowgroup, row, columnheader, cell roles",
-        "caption and aria-label name the table",
-        "CSS table display on every host, columns aligned",
-        "head height and cell padding from tokens",
-        "row borders, last body row, footer border and fill",
-        "row hover fill",
-        "selected row fill and aria-selected",
-        "caption below the table in the muted color",
-        "author role kept on sb-table; head role override (rowheader)",
-        "axe clean (three stories)"
+        "exposes table, rowgroup, row, columnheader and cell roles",
+        "an author role on sb-table is kept; a head or cell role can be overridden",
+        "the caption names the table; an aria-label does too",
+        "without element references, the copied caption name follows caption changes",
+        "a wide table in a labelled scroll area is a keyboard-reachable, named region",
+        "hosts use CSS table display and columns line up",
+        "head height and cell padding come from tokens",
+        "rows have a bottom border except the last body row; the footer has a top border and fill",
+        "hover fills a body row",
+        "selected rows are filled and aria-selected",
+        "the selected row has a 3:1 outline, not only a fill",
+        "in forced colors the selected row is outlined in the system highlight",
+        "the caption draws below the table in the muted color",
+        "has no axe violations"
       ],
       "drift": [
         {

@@ -71,7 +71,7 @@
     },
     {
       "path": "spec/components/native-select/contract.json",
-      "hash": "c487e08e5ed13c3bd6c1"
+      "hash": "193e6a2ccda6b8c02d5d"
     },
     {
       "path": "spec/components/native-select/contract.md",
@@ -79,7 +79,7 @@
     },
     {
       "path": "spec/components/native-select/evidence.json",
-      "hash": "b45cd292e8ba6859b2af"
+      "hash": "3801601d6e9f2f148e02"
     },
     {
       "path": "src/components/native-select/NativeSelect.scss",

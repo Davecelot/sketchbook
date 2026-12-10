@@ -1,0 +1,34 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:255fe8b7f16e99e2b8dd961a74e8ff0efce1015d3a4e8cd63ed0d0402dc0c037",
+    "failed": 9,
+    "total": 9,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-10",
+    "spec": "sha256:255fe8b7f16e99e2b8dd961a74e8ff0efce1015d3a4e8cd63ed0d0402dc0c037",
+    "impl": {
+      "src/components/direction/Direction.scss": "sha256:8b99e167ec2c974cc2a99fdbe53597e1eadaaf306362f0acfce6cb6c7586420c",
+      "src/components/direction/Direction.ts": "sha256:103e6063fccaaf929d1b2c386fb36a779f4482f0ae375f8fe20df60274f81744",
+      "src/components/direction/index.ts": "sha256:75f8f89d2292a82841671d32cea46d45a926835908803934cc4c5ca5b6abf50d",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:02999c0f5b8853c9950ffd26b2482c45f3c085a565c46705ff03bc8b914b415d",
+    "failed": 0,
+    "total": 9,
+    "passing": [
+      "dir reflects to the native attribute and sets the subtree direction",
+      "changing dir updates the subtree at once",
+      "an inner sb-direction overrides the outer one",
+      "adds no box of its own",
+      "roving focus in sb-tabs follows the direction: arrows reverse in rtl and flip back",
+      "story starting in rtl: ArrowLeft moves forward, ArrowRight backward",
+      "tabs lay out from the right in rtl",
+      "pagination chevrons mirror only in rtl",
+      "has no axe violations"
+    ],
+    "scope": "sha256:04cbd5966b1a7d2eb2bfef6908a5994a1416e9153d817e9506ef483e1059d871"
+  }
+}

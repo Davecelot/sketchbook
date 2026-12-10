@@ -109,15 +109,19 @@
       ],
       "spec": "playwright/tests/card/card.behavior.spec.ts",
       "coverage": [
-        "all seven elements registered",
-        "border, radius, padding, gap from tokens",
-        "size small tightens padding, gap and part inset; parts outside a card use the default inset",
-        "card colors in light and dark",
-        "title and description typography",
-        "data-has-action set and cleared with slotchange; action at the end spanning both rows",
-        "no roles or ARIA on any part",
-        "content in reading order",
-        "axe clean (default, with action, small, content only)"
+        "registers every element of the family",
+        "is a bordered surface with token radius, padding and gap",
+        "size reflects and small tightens padding, gap and the inset of every part",
+        "parts inset by the default padding outside a card",
+        "uses the card colors in light mode",
+        "uses the card colors in dark mode",
+        "title and description take their token type",
+        "header without an action has no data-has-action and keeps one column",
+        "header with an action puts it at the end, spanning both rows",
+        "data-has-action follows an action added and removed later",
+        "adds no roles or ARIA to any part",
+        "renders content in reading order",
+        "has no axe violations"
       ],
       "drift": [
         {
