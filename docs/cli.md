@@ -168,6 +168,34 @@ Examples:
 - `sketchbook upgrade --from ../sketchbook --yes`
 - `sketchbook upgrade --from https://example.com/sketchbook.git --dry-run`
 
+### migrate
+
+Move an existing project onto the decision-backed lifecycle: propose lifecycle decisions for statuses that have none, report missing or stale verification, and (with --enable) require decisions from then on.
+
+```
+sketchbook migrate <topic> [--enable] [--dry-run] [--json]
+```
+
+Changes files; supports `--dry-run`.
+
+| Argument | Meaning |
+| --- | --- |
+| `topic` | lifecycle-decisions |
+
+| Option | Meaning |
+| --- | --- |
+| `--enable` | After a clean migration, set lifecycle.requireDecisions in harness.config.json so a missing decision is an error instead of a warning |
+
+| Subcommand | What it does |
+| --- | --- |
+| `sketchbook migrate lifecycle-decisions` | Propose lifecycle decisions for beta/stable/code-only (and deprecated) components without one, cite them, and report missing or stale verification. Idempotent. |
+
+Examples:
+
+- `sketchbook migrate lifecycle-decisions`
+- `sketchbook migrate lifecycle-decisions --enable`
+- `sketchbook migrate lifecycle-decisions --dry-run`
+
 ### propagate
 
 Rebuild outputs after a source change and record the build. Use --maintainer to include Storybook and the Docs site. Run the generated design scripts to carry the change into Figma.
@@ -246,6 +274,34 @@ Examples:
 - `sketchbook swap design none`
 
 ## Components
+
+### promote
+
+Register the accepted lifecycle decision a status change needs and move the contract and registry statuses together. Preflight checks the same gates R1 enforces before writing; --propose only records a proposal and cites it.
+
+```
+sketchbook promote <Component Name...> [--to <status>] [--by <name>] [--propose] [--dry-run] [--json]
+```
+
+Changes files; supports `--dry-run`.
+
+| Argument | Meaning |
+| --- | --- |
+| `Component Name` | Components to promote in one batch (one decision each; nothing is written if a preflight fails) |
+
+| Option | Meaning |
+| --- | --- |
+| `--to` | Target status: beta, stable or deprecated. A lower status demotes; the decision-only transitions (planned, draft, wip) are not promote’s job |
+| `--by` | The person approving the decision (required for beta and stable; never fabricated) |
+| `--propose` | Register a proposed decision and cite it, without accepting anything or moving a status |
+
+Examples:
+
+- `sketchbook promote button --to beta --by "Ana Diaz"`
+- `sketchbook promote button switch --to stable --by "Ana Diaz"`
+- `sketchbook promote alert --to deprecated`
+- `sketchbook promote card --to beta --propose`
+- `sketchbook promote switch --to stable --by "Ana Diaz" --dry-run`
 
 ### add
 

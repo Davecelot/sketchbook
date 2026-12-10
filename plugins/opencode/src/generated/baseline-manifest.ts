@@ -268,6 +268,86 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
       "dryRun": true
     },
     {
+      "name": "migrate",
+      "group": "project",
+      "summary": "Move an existing project onto the decision-backed lifecycle: propose lifecycle decisions for statuses that have none, report missing or stale verification, and (with --enable) require decisions from then on.",
+      "usage": "sketchbook migrate <topic> [--enable] [--dry-run] [--json]",
+      "args": [
+        {
+          "name": "topic",
+          "required": true,
+          "description": "lifecycle-decisions"
+        }
+      ],
+      "options": {
+        "enable": {
+          "type": "boolean",
+          "description": "After a clean migration, set lifecycle.requireDecisions in harness.config.json so a missing decision is an error instead of a warning"
+        }
+      },
+      "examples": [
+        "sketchbook migrate lifecycle-decisions",
+        "sketchbook migrate lifecycle-decisions --enable",
+        "sketchbook migrate lifecycle-decisions --dry-run"
+      ],
+      "mutates": true,
+      "risk": "write",
+      "dryRun": true,
+      "subcommands": [
+        {
+          "name": "lifecycle-decisions",
+          "usage": "sketchbook migrate lifecycle-decisions",
+          "summary": "Propose lifecycle decisions for beta/stable/code-only (and deprecated) components without one, cite them, and report missing or stale verification. Idempotent.",
+          "mutates": true,
+          "risk": "write",
+          "examples": [
+            "sketchbook migrate lifecycle-decisions --dry-run",
+            "sketchbook migrate lifecycle-decisions --enable"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "promote",
+      "group": "components",
+      "summary": "Register the accepted lifecycle decision a status change needs and move the contract and registry statuses together. Preflight checks the same gates R1 enforces before writing; --propose only records a proposal and cites it.",
+      "usage": "sketchbook promote <Component Name...> [--to <status>] [--by <name>] [--propose] [--dry-run] [--json]",
+      "args": [
+        {
+          "name": "Component Name",
+          "required": true,
+          "variadic": true,
+          "description": "Components to promote in one batch (one decision each; nothing is written if a preflight fails)"
+        }
+      ],
+      "options": {
+        "to": {
+          "type": "string",
+          "description": "Target status: beta, stable or deprecated. A lower status demotes; the decision-only transitions (planned, draft, wip) are not promote’s job",
+          "value": "status"
+        },
+        "by": {
+          "type": "string",
+          "description": "The person approving the decision (required for beta and stable; never fabricated)",
+          "value": "name"
+        },
+        "propose": {
+          "type": "boolean",
+          "description": "Register a proposed decision and cite it, without accepting anything or moving a status"
+        }
+      },
+      "examples": [
+        "sketchbook promote button --to beta --by \"Ana Diaz\"",
+        "sketchbook promote button switch --to stable --by \"Ana Diaz\"",
+        "sketchbook promote alert --to deprecated",
+        "sketchbook promote card --to beta --propose",
+        "sketchbook promote switch --to stable --by \"Ana Diaz\" --dry-run"
+      ],
+      "mutates": true,
+      "risk": "write",
+      "dryRun": true
+    },
+    {
       "name": "propagate",
       "group": "project",
       "summary": "Rebuild outputs after a source change and record the build. Use --maintainer to include Storybook and the Docs site. Run the generated design scripts to carry the change into Figma.",

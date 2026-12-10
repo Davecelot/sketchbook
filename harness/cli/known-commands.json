@@ -33,6 +33,15 @@
     "upgrade": {
       "summary": "Update harness-owned files from the installed engine or a newer Sketchbook source. Preview the files with --dry-run. For a folder or Git URL, use --from. Updating from that source requires --yes when files would change."
     },
+    "migrate": {
+      "summary": "Move an existing project onto the decision-backed lifecycle: propose lifecycle decisions for statuses that have none, report missing or stale verification, and (with --enable) require decisions from then on.",
+      "subcommands": [
+        "lifecycle-decisions"
+      ]
+    },
+    "promote": {
+      "summary": "Register the accepted lifecycle decision a status change needs and move the contract and registry statuses together. Preflight checks the same gates R1 enforces before writing; --propose only records a proposal and cites it."
+    },
     "propagate": {
       "summary": "Rebuild outputs after a source change and record the build. Use --maintainer to include Storybook and the Docs site. Run the generated design scripts to carry the change into Figma."
     },

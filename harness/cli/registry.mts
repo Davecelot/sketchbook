@@ -4,7 +4,7 @@
 import type { Command, GroupId, SubcommandInfo } from './types.mjs';
 
 // Keep this list beside the files it names: a new hand-written module is added here, then to commands/.
-const COMMAND_NAMES = ['init', 'harness', 'workspace', 'status', 'doctor', 'upgrade', 'propagate', 'generate', 'prefix', 'swap', 'add', 'approve', 'remove', 'list', 'kits', 'tokens', 'presets', 'brand', 'icons', 'api', 'audit-css', 'audit-page', 'audit-decisions', 'evidence', 'sync', 'docs', 'check', 'selftest', 'explain', 'help', 'capabilities'] as const;
+const COMMAND_NAMES = ['init', 'harness', 'workspace', 'status', 'doctor', 'upgrade', 'migrate', 'promote', 'propagate', 'generate', 'prefix', 'swap', 'add', 'approve', 'remove', 'list', 'kits', 'tokens', 'presets', 'brand', 'icons', 'api', 'audit-css', 'audit-page', 'audit-decisions', 'evidence', 'sync', 'docs', 'check', 'selftest', 'explain', 'help', 'capabilities'] as const;
 type CommandName = typeof COMMAND_NAMES[number];
 
 const load = async (name: CommandName): Promise<Command> => ((await import(`./commands/${name}.mjs`)) as { default: Command }).default;

@@ -48,9 +48,9 @@ export function inheritDecisions(root: string, ids: string[] = citedDecisions(ro
   return missing;
 }
 
-export interface DecisionProposal { title: string; context: string; decision: string; why: string; watchOut: string; section: string }
+export interface DecisionProposal { title: string; context: string; decision: string; why: string; watchOut: string; section: string; status?: 'proposed' | 'accepted'; fields?: string[]; supersedes?: string }
 
-export async function proposeDecision(root: string, { title, context, decision, why, watchOut, section }: DecisionProposal): Promise<string> {
+export async function proposeDecision(root: string, { title, context, decision, why, watchOut, section, status = 'proposed', fields = [], supersedes }: DecisionProposal): Promise<string> {
   const path = join(root, LOG);
   const text = await readFile(path, 'utf8');
   const separator = /(\r?\n)---\1\1/;
@@ -60,7 +60,7 @@ export async function proposeDecision(root: string, { title, context, decision, 
   const pinnedIds = existsSync(PINNED) ? idsIn(readFileSync(PINNED, 'utf8')) : [];
   const next = Math.max(0, ...[...idsIn(text), ...pinnedIds].map((id) => Number(id.slice(3)))) + 1;
   const id = `SB-${String(next).padStart(4, '0')}`;
-  const entry = `### ${id} · ${today()} · ${title}\n**Status:** proposed\n**Context:** ${context}\n**Decision:** ${decision}\n**Why:** ${why}\n**Watch out:** ${watchOut}\n\n`.replaceAll('\n', eol);
+  const entry = `### ${id} · ${today()} · ${title}\n**Status:** ${status}\n${supersedes ? `**Supersedes:** ${supersedes}\n` : ''}${fields.map((f) => `${f}\n`).join('')}**Context:** ${context}\n**Decision:** ${decision}\n**Why:** ${why}\n**Watch out:** ${watchOut}\n\n`.replaceAll('\n', eol);
   let out = text.replace(separator, (marker) => marker + entry);
   const line = new RegExp(`- ${section}: `);
   out = line.test(out) ? out.replace(line, `- ${section}: ${id}, `) : out.replace(`## Index${eol}`, `## Index${eol}- ${section}: ${id}${eol}`);
