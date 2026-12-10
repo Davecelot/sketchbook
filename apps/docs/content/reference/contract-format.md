@@ -92,6 +92,8 @@ Move a status with `sketchbook promote <names...> --to <status> --by "<name>"`:
 
 To adopt the decision-backed lifecycle in an existing project, run `sketchbook migrate lifecycle-decisions`: it proposes a decision for each beta/stable/code-only (and deprecated) component without one, cites it, and reports missing or stale verification and legacy `code-only` / design `out-of-scope` usage. A person then accepts each proposal (`sketchbook check` fails until then). Re-running is a no-op for migrated components. When every component has a decision, `sketchbook migrate lifecycle-decisions --enable` sets `lifecycle.requireDecisions: true` in `harness.config.json`, so a missing decision becomes an error instead of a warning.
 
+A default catalog install carries the accepted decision and the green record that authorizes it, so `sketchbook init` can turn on the gate in the catalog's source repository without making a new project fail its first check: `init` clears that installation-specific switch. Renaming the prefix or a token rewrites the shipped unit and does not ask for the green run again; editing the behavior does.
+
 ## Names
 
 Every contract speaks one vocabulary, registered in `spec/api.json`. Check A1 fails on a name that is not registered, and `sketchbook api list` shows each contract against it.
