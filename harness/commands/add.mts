@@ -50,7 +50,7 @@ export async function add(root: string, displayName: string, { dryRun = false }:
     states: {},
     accessibility: { role: 'PROPOSAL', accessibleNameSource: 'PROPOSAL', keyboard: {}, aria: [], contrast: [] },
     tokens: {},
-    realizations: { web: { status: 'not-started', files: [], spec: `playwright/tests/${name}/${name}.behavior.spec.ts`, coverage: [], drift: [] }, design: { status: 'not-started', coverage: [], drift: [] } },
+    realizations: { web: { status: 'not-started', files: [], spec: `playwright/tests/${name}/${name}.behavior.spec.ts`, coverage: [], drift: [] } },
     openQuestions: [{ id: 'Q0', question: 'Is the contract grounded in the design reference and applicable WAI-ARIA guidance?', status: 'open' }],
     decisions: [],
   };

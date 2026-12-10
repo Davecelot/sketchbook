@@ -16,7 +16,7 @@ export async function run({ root, config, all }: CheckContext): Promise<CheckRes
   if (!existsSync(join(root, LIBRARY_VERIFY))) return { errors, warnings, info: [{ note: 'library never read back' }] };
   for (const { name, contract } of all.contracts) {
     const design = contract?.realizations?.design;
-    if (!design || design.status === 'not-started') continue;
+    if (!design || design.status === 'not-started' || design.status === 'out-of-scope') continue;
     const file = `spec/components/${name}/contract.json`;
     const r = await realizationOf(root, name);
     if (design.status !== 'complete') {

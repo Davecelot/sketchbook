@@ -6,12 +6,22 @@ Design-system decisions for this installation, newest first (harness format). Ac
 - Foundations: SB-0111, SB-0110, SB-0109, SB-0107, SB-0106, SB-0064, SB-0063, SB-0058, SB-0050, SB-0044, SB-0043, SB-0042, SB-0041, SB-0040, SB-0029, SB-0027, SB-0026, SB-0025, SB-0024
 - Incidents (error log): SB-0072, SB-0067, SB-0059, SB-0049, SB-0019, SB-0018, SB-0016, SB-0015, SB-0014, SB-0013
 - Docs: SB-0112, SB-0096, SB-0095, SB-0094, SB-0093, SB-0092, SB-0091, SB-0090, SB-0089, SB-0074, SB-0034, SB-0033
-- Process: SB-0126, SB-0125, SB-0124, SB-0123, SB-0122, SB-0120, SB-0119, SB-0117, SB-0116, SB-0114, SB-0113, SB-0099, SB-0098, SB-0097, SB-0088, SB-0086, SB-0085, SB-0084, SB-0083, SB-0082, SB-0081, SB-0080, SB-0079, SB-0078, SB-0077, SB-0076, SB-0075, SB-0073, SB-0071, SB-0070, SB-0068, SB-0066, SB-0065, SB-0062, SB-0061, SB-0057, SB-0053, SB-0052, SB-0051, SB-0048, SB-0046, SB-0039, SB-0038, SB-0037, SB-0028, SB-0023, SB-0022, SB-0020, SB-0017, SB-0011, SB-0010, SB-0008, SB-0003, SB-0002
+- Process: SB-0127, SB-0126, SB-0125, SB-0124, SB-0123, SB-0122, SB-0120, SB-0119, SB-0117, SB-0116, SB-0114, SB-0113, SB-0099, SB-0098, SB-0097, SB-0088, SB-0086, SB-0085, SB-0084, SB-0083, SB-0082, SB-0081, SB-0080, SB-0079, SB-0078, SB-0077, SB-0076, SB-0075, SB-0073, SB-0071, SB-0070, SB-0068, SB-0066, SB-0065, SB-0062, SB-0061, SB-0057, SB-0053, SB-0052, SB-0051, SB-0048, SB-0046, SB-0039, SB-0038, SB-0037, SB-0028, SB-0023, SB-0022, SB-0020, SB-0017, SB-0011, SB-0010, SB-0008, SB-0003, SB-0002
 - Theme: SB-0110, SB-0109, SB-0107, SB-0106, SB-0105, SB-0104, SB-0100, SB-0055, SB-0054, SB-0047, SB-0036, SB-0021, SB-0004
 - Components: SB-0121, SB-0118, SB-0115, SB-0108, SB-0103, SB-0102, SB-0101, SB-0087, SB-0060, SB-0045, SB-0012, SB-0009, SB-0007, SB-0006, SB-0005
 - Patterns: SB-0069, SB-0032, SB-0031, SB-0030
 
 ---
+
+### SB-0127 · 2026-12-09 · Statuses are authorized by accepted decisions and recorded verification, not by outputs
+**Status:** proposed
+**Supersedes:** SB-0123
+**Component:** Sketchbook
+**Target-status:** stable
+**Context:** This supersedes SB-0123 in part: R1's output gates; the plan-approval and evidence records stand. Check R1 held beta/stable to output artifacts: stories files, a complete design realization, parity-audit and a11y-audit reports, and an `Approved-by:` line inside the latest audit. A component could reach stable without any executable verification record, and a verified one could be blocked by a missing design file. Audits and design output are materializations, not evidence of behavior.
+**Decision:** Contracts and accepted decisions define intended behavior; code, tests, stories, design files, documentation and audit reports are materializations, and only design/documented outputs stay optional checks of their own consistency. `spec/decisions/DECISIONS.md` gains optional structured fields (**Component:**, **Target-status:**, **Approved-by:**, **Contract-digest:**) parsed by `harness/lib/lifecycle-decisions.mts`. R1 authorizes beta, stable and legacy code-only through: exactly one current accepted lifecycle decision per component, cited in the contract, naming an approver, and carrying a digest over the semantic contract (excluding `$schema`, status, version, realization metadata and the citation list) plus the bodies of the other cited decisions; a declared coded realization and behavior spec whose files exist; C3 parity; and a recorded green run (`spec/components/<name>/evidence.json`) whose fingerprint (contract digest + implementation + spec + test setup) is current — stable also needs every declared coverage entry matched by a recorded passing test. Deprecation and demotion need only an accepted decision. `realizations` becomes optional in the contract schema; `design.status: "out-of-scope"` stays parseable but authorizes nothing. `sketchbook promote` (follow-up) writes these records; `migrate lifecycle-decisions` proposes them for existing components.
+**Why:** A status is then backed by what it claims: settled intent, an approver, and current deterministic evidence. Changing code or realization metadata no longer invalidates the product decision; changing the contract or a cited decision does.
+**Watch out:** Until a component's decisions are migrated, R1 warns instead of failing (a missing lifecycle decision); `lifecycle.requireDecisions` turns the warning into an error. The records do not authenticate the approver. Existing beta/stable components need `migrate lifecycle-decisions` plus fresh green evidence before they satisfy the new gates.
 
 ### SB-0126 · 2026-12-01 · The OpenCode plugin SDK is a dev-only dependency and an optional peer
 **Status:** accepted

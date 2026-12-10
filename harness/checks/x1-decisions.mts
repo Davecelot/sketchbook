@@ -8,12 +8,14 @@ export const title = 'Decision records are complete and referenced decisions exi
 // Typed decision records (one fact per place, settled decisions stay settled): each entry in
 // spec/decisions/DECISIONS.md is "### SB-NNNN · YYYY-MM-DD · Title" with Context, Decision, Why and
 // Watch out; optional **Status:** proposed | accepted | superseded | incident (default accepted) and
-// **Supersedes:** SB-NNNN. Contracts may cite SB-NNNN (this file) or D-NNN (the harness spec log).
+// **Supersedes:** SB-NNNN. Lifecycle decisions (SB-0127) add optional **Component:**, **Target-status:**,
+// **Approved-by:**, **Contract-digest:** and **Evidence:**; **Superseded by:** names the record that replaced one.
+// Contracts may cite SB-NNNN (this file) or D-NNN (the harness spec log).
 const HEAD = /^### (SB-\d{4}) · (\d{4}-\d{2}-\d{2}) · (.+)$/;
 const REQUIRED = ['Context', 'Decision', 'Why', 'Watch out'];
 const STATUS = ['proposed', 'accepted', 'superseded', 'incident'];
 
-export interface DecisionEntry { id: string | undefined; date: string | undefined; title: string | undefined; head: string; body: string; status: string; supersedes: string | undefined; missing: string[] }
+export interface DecisionEntry { id: string | undefined; date: string | undefined; title: string | undefined; head: string; body: string; status: string; supersedes: string | undefined; missing: string[]; component: string | undefined; target: string | undefined; approvedBy: string | undefined; digest: string | undefined; evidence: string | undefined; supersededBy: string | undefined }
 
 export function parseDecisions(text: string): DecisionEntry[] {
   const parts = text.split(/\n(?=### SB-\d{4} )/).slice(1);
@@ -21,7 +23,10 @@ export function parseDecisions(text: string): DecisionEntry[] {
     const head = body.split('\n')[0] ?? '';
     const m = HEAD.exec(head.trim());
     const field = (name: string) => new RegExp(`\\*\\*${name}:\\*\\*\\s*(.+)`).exec(body)?.[1]?.trim();
-    return { id: m?.[1], date: m?.[2], title: m?.[3], head, body, status: field('Status') ?? 'accepted', supersedes: field('Supersedes'), missing: REQUIRED.filter((r) => !field(r)) };
+    return {
+      id: m?.[1], date: m?.[2], title: m?.[3], head, body, status: field('Status') ?? 'accepted', supersedes: field('Supersedes'), missing: REQUIRED.filter((r) => !field(r)),
+      component: field('Component'), target: field('Target-status'), approvedBy: field('Approved-by'), digest: field('Contract-digest'), evidence: field('Evidence'), supersededBy: field('Superseded by'),
+    };
   });
 }
 

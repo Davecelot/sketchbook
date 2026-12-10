@@ -289,37 +289,28 @@ test('A1 rejects a practice that adopts a missing option or cites an unknown sou
   await rm(dir, { recursive: true });
 });
 
-test('R1 rejects a beta status without code, stories or spec', async () => {
+test('R1 beta gates need the decision and evidence, never stories, audits or design (see lifecycle.test.mts)', async () => {
   const dir = await fixture();
   await withProbe(dir, { ...CONTRACT, status: 'beta', realizations: { web: { files: ['src/components/probe/Probe.ts'] } } });
   await edit<ComponentRegistry>(dir, 'spec/registry.json', (r) => { must(r.components.find((c) => c.name === 'Probe'), 'registry entry Probe').status = 'beta'; });
-  const msgs = must((await runChecks(dir, { only: ['C3', 'R1'] })).results.find((x) => x.id === 'R1'), 'the R1 result').errors.map((e) => e.msg).join('\n');
-  assert.match(msgs, /missing src\/components\/probe\/Probe\.ts/);
-  assert.match(msgs, /no stories file/);
-  assert.match(msgs, /no behavior spec/);
+  // No lifecycle decision: a pre-migration warning, not an error (and no stories/audit/design demands).
+  const r = must((await runChecks(dir, { only: ['C3', 'R1'] })).results.find((x) => x.id === 'R1'), 'the R1 result');
+  assert.match(r.warnings.map((w) => w.msg).join('\n'), /no lifecycle decision yet/);
+  assert.deepEqual(r.errors, []);
+  await rm(dir, { recursive: true });
 });
 
-test('R1 counts only <name>-YYYY-MM-DD audits for a stable component, never a longer name that shares the prefix', async () => {
-  const dir = await fixture();
-  await withProbe(dir, { ...CONTRACT, status: 'stable' });
-  await edit<ComponentRegistry>(dir, 'spec/registry.json', (r) => { must(r.components.find((c) => c.name === 'Probe'), 'registry entry Probe').status = 'stable'; });
-  for (const d of ['docs/parity-audits', 'docs/a11y-audits']) {
-    await mkdir(join(dir, d), { recursive: true });
-    await writeFile(join(dir, d, 'probe-group-2026-11-15.md'), 'Verdict: ready\nApproved-by: Someone (2026-11-15)\n');
-  }
-  const msgs = must((await runChecks(dir, { only: ['C3', 'R1'] })).results.find((x) => x.id === 'R1'), 'the R1 result').errors.filter((e) => e.token === 'Probe').map((e) => e.msg).join('\n');
-  assert.match(msgs, /no parity audit report/);
-  assert.match(msgs, /no a11y audit report/);
-});
+// R1's design and audit gates are gone (SB-0127): the lifecycle tests cover the decision and evidence gates,
+// and a stable component passes R1 with no design realization at all.
 
-test('M1 rejects a shipped component missing its docs, only in maintainer mode', async () => {
+test('M1 rejects a shipped component missing its docs site page, only in maintainer mode; the audit and design branches are optional', async () => {
   const dir = await fixture();
   await withProbe(dir, { ...CONTRACT, status: 'beta' });
   await edit<ComponentRegistry>(dir, 'spec/registry.json', (r) => { Object.assign(must(r.components.find((c) => c.name === 'Probe'), 'registry entry Probe'), { status: 'beta', path: 'src/components/probe' }); });
   await mkdir(join(dir, 'apps/docs/content/demo'), { recursive: true });
   assert.deepEqual(failing(await runChecks(dir, { only: ['M1'] })), []);
   const msgs = first(await runChecks(dir, { only: ['M1'], maintainer: true })).errors.filter((e) => e.token === 'Probe').map((e) => e.msg).join('\n');
-  assert.match(msgs, /no parity audit report/);
+  assert.doesNotMatch(msgs, /parity audit|design/, 'the audit and design outputs are optional now (SB-0127)');
   assert.match(msgs, /no docs site page apps\/docs\/content\/demo\/probe\.md/);
   assert.match(msgs, /no docs site example/);
   await rm(dir, { recursive: true });
@@ -337,23 +328,25 @@ test('M1 rejects a contract drafting label on a public demo page, only in mainta
   await rm(dir, { recursive: true });
 });
 
-test('S1 rejects a shipped component with no stored screen-reader view, an unnamed control, or no view after a key press', async () => {
+test('S1 checks stored views when they exist, never demands them, and reads the declared spec path', async () => {
   const dir = await fixture();
-  await withProbe(dir, { ...CONTRACT, status: 'beta', accessibility: { ...CONTRACT.accessibility, keyboard: { Space: 'presses it' } } });
+  await withProbe(dir, { ...CONTRACT, status: 'beta', accessibility: { ...CONTRACT.accessibility, keyboard: { Space: 'presses it' } }, realizations: { web: { files: [], spec: 'playwright/tests/probe/probe.behavior.spec.ts' } } });
   await edit<ComponentRegistry>(dir, 'spec/registry.json', (r) => { Object.assign(must(r.components.find((c) => c.name === 'Probe'), 'registry entry Probe'), { status: 'beta', path: 'src/components/probe' }); });
-  const probeErrors = async () => first(await runChecks(dir, { only: ['S1'] })).errors.filter((e) => e.token === 'Probe').map((e) => e.msg).join('\n');
-  let msgs = await probeErrors();
-  assert.match(msgs, /no stored screen-reader view of its stories/);
-  assert.match(msgs, /stores no screen-reader view after a key press/);
+  // No stored views at all: S1 has nothing to check (SB-0127: views are optional evidence).
+  assert.equal(first(await runChecks(dir, { only: ['S1'] })).errors.filter((e) => e.token === 'Probe').length, 0);
   const views = join(dir, 'playwright/tests/probe/__screen-reader__');
   await mkdir(join(views, 'stories'), { recursive: true });
   await writeFile(join(views, 'stories/components-probe--default.txt'), '- button [focused]\n');
   await writeFile(join(dir, 'playwright/tests/probe/probe.behavior.spec.ts'), "await expectScreenReaderView(page, 'probe-pressed');\n");
-  msgs = await probeErrors();
+  const probeErrors = async () => first(await runChecks(dir, { only: ['S1'] })).errors.filter((e) => e.token === 'Probe').map((e) => e.msg).join('\n');
+  let msgs = await probeErrors();
   assert.match(msgs, /announces a control with no name: - button \[focused\]/);
-  assert.doesNotMatch(msgs, /after a key press|no stored/);
+  assert.doesNotMatch(msgs, /after a key press/, 'the declared spec stores the view');
   await writeFile(join(views, 'stories/components-probe--default.txt'), '- button "Probe" [focused]\n');
   assert.equal(await probeErrors(), '');
+  await writeFile(join(dir, 'playwright/tests/probe/probe.behavior.spec.ts'), "// no stored view\n");
+  msgs = await probeErrors();
+  assert.match(msgs, /stores no screen-reader view after a key press/, 'a key that announces needs the view in the declared spec');
   await rm(dir, { recursive: true });
 });
 
@@ -719,8 +712,8 @@ test('D4 holds a complete design realization to its read-back and drift: unread,
   const dir = await fixture();
   await edit<HarnessConfigJson>(dir, 'harness.config.json', (j) => { j.adapters.design = { ...j.adapters.design, tool: 'figma' }; });
   const { readdir } = await import('node:fs/promises');
-  for (const name of await readdir(join(dir, 'spec/components'))) await edit<ComponentContract>(dir, `spec/components/${name}/contract.json`, (j) => { j.realizations.design = { status: 'partial', coverage: [], drift: [] }; });
-  const complete = (name: string, drift: NonNullable<Realization['drift']> = []): Promise<void> => edit<ComponentContract>(dir, `spec/components/${name}/contract.json`, (j) => { j.realizations.design = { status: 'complete', properties: { sets: { [j.component]: name === 'separator' ? 2 : 1 } }, coverage: [], drift }; });
+  for (const name of await readdir(join(dir, 'spec/components'))) await edit<ComponentContract>(dir, `spec/components/${name}/contract.json`, (j) => { j.realizations = { ...j.realizations, design: { status: 'partial', coverage: [], drift: [] } }; });
+  const complete = (name: string, drift: NonNullable<Realization['drift']> = []): Promise<void> => edit<ComponentContract>(dir, `spec/components/${name}/contract.json`, (j) => { j.realizations = { ...j.realizations, design: { status: 'complete', properties: { sets: { [j.component]: name === 'separator' ? 2 : 1 } }, coverage: [], drift } }; });
   const errors = async () => first(await runChecks(dir, { only: ['D4'] })).errors.map((e) => e.msg).join('\n');
   await complete('separator');
   assert.equal(await errors(), '', 'a library never read back is not checked');

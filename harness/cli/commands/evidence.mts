@@ -117,6 +117,14 @@ export default {
       return { exitCode: 2, data, errors: [{ file: spec, msg: 'blocker, nothing recorded: the component or test inputs changed during the run', fix: 'Keep these inputs unchanged while running the tests, then try again.' }] };
     }
     evidence[stepName] = { on: new Date().toISOString().slice(0, 10), ...before, failed: o.failed, total: o.total };
+    if (stepName === 'green') {
+      // The lifecycle fingerprint (SB-0127): the contract, its cited decisions, the code, the spec and the test
+      // setup at run time. Check R1 refuses a beta/stable status when it no longer matches, and reads the
+      // recorded passing titles for stable coverage.
+      const { decisionLog, currentLifecycle, lifecycleDigest } = await import('../../lib/lifecycle-decisions.mjs');
+      const entries = decisionLog(root);
+      evidence.green = { ...evidence.green!, passing: o.passing, scope: lifecycleDigest(contract, entries, currentLifecycle(entries, name)[0]?.id) };
+    }
     if (stepName === 'red') delete evidence.green;
     await writeFile(join(root, evidenceFile(name)), JSON.stringify(evidence, null, 2) + '\n');
     await writeFile(join(root, planFile), writeRecord(text, { ...record, ...(stepName === 'red' ? { 'test-first': undefined } : {}), stage: step.to, next: step.next.replace('<name>', name) }));

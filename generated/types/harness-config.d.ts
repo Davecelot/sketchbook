@@ -54,6 +54,15 @@ export interface HarnessConfigJson {
     releaseFlow?: boolean;
   };
   /**
+   * Contract-driven lifecycle gates, read by check R1 (accepted decisions and recorded verification).
+   */
+  lifecycle?: {
+    /**
+     * A beta, stable or code-only component with no lifecycle decision fails R1 instead of the pre-migration warning; the migration command sets it after the decisions are accepted.
+     */
+    requireDecisions?: boolean;
+  };
+  /**
    * Plan approval records, verified by check C4 (sketchbook approve).
    */
   approval?: {

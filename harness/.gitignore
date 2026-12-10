@@ -129,10 +129,14 @@
 /cli/commands/kits.d.mts
 /cli/commands/list.mjs
 /cli/commands/list.d.mts
+/cli/commands/migrate.mjs
+/cli/commands/migrate.d.mts
 /cli/commands/prefix.mjs
 /cli/commands/prefix.d.mts
 /cli/commands/presets.mjs
 /cli/commands/presets.d.mts
+/cli/commands/promote.mjs
+/cli/commands/promote.d.mts
 /cli/commands/propagate.mjs
 /cli/commands/propagate.d.mts
 /cli/commands/remove.mjs
@@ -273,6 +277,8 @@
 /lib/installed.d.mts
 /lib/interface.mjs
 /lib/interface.d.mts
+/lib/lifecycle-decisions.mjs
+/lib/lifecycle-decisions.d.mts
 /lib/page-outline.mjs
 /lib/page-outline.d.mts
 /lib/plan-approval.mjs
@@ -343,6 +349,12 @@
 /test/helpers.d.mts
 /test/hooks.test.mjs
 /test/hooks.test.d.mts
+/test/lifecycle-commands.test.mjs
+/test/lifecycle-commands.test.d.mts
+/test/lifecycle-helpers.mjs
+/test/lifecycle-helpers.d.mts
+/test/lifecycle.test.mjs
+/test/lifecycle.test.d.mts
 /test/opencode-live.test.mjs
 /test/opencode-live.test.d.mts
 /test/package-lifecycle.test.mjs

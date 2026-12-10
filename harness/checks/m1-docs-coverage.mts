@@ -15,6 +15,8 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const field = (v: unknown, k: string): unknown => (isRecord(v) ? v[k] : undefined);
 
 // Maintainer only: consumers have no docs site and draw their own design file at their own pace.
+// Documentation and design outputs are optional materializations (SB-0127): the parity audit is never a gate,
+// and the design branches run only for a component that declares a design realization (not out-of-scope).
 export function run({ root, config, registry, all, maintainer }: CheckContext): CheckResult {
   const errors: CheckIssue[] = [];
   if (!maintainer) return { errors };
@@ -25,21 +27,19 @@ export function run({ root, config, registry, all, maintainer }: CheckContext): 
   const batched = new Set(list(loadDesignDocs(root)?.batches).flatMap((b) => list(field(b, 'components'))));
   let progress: Record<string, { stage?: string } | undefined> = {};
   try { progress = parseJson<{ components?: Record<string, { stage?: string }> }>(readFileSync(join(root, PROGRESS), 'utf8')).components ?? {}; } catch { /* absent: nothing checked yet */ }
-  let audits: string[] = [];
-  try { audits = readdirSync(join(root, 'docs/parity-audits')); } catch { /* absent */ }
 
   for (const c of registry.components.filter((x) => SHIPPED.has(x.status))) {
     const name = c.path ? basename(c.path) : kebab(c.name);
     const fail = (msg: string, fix: string) => errors.push({ file: 'spec/registry.json', token: c.name, msg: `${c.status}: ${msg}`, fix });
-    if (!audits.some((f) => f.startsWith(`${name}-`))) fail('no parity audit report', 'Launch .claude/skills/component-builder/agents/parity-auditor.md (writes docs/parity-audits/<name>-<date>.md).');
+    const contract = all.contracts.find((x) => x.name === name)?.contract;
+    const designStatus = contract?.realizations?.design?.status;
     if (site) {
       if (!existsSync(join(root, `${content}/demo/${name}.md`))) fail(`no docs site page ${content}/demo/${name}.md`, 'Run npm run docs:components (generated from the contract).');
       if (!existsSync(join(root, `${content}/_examples/${name}.html`))) fail(`no docs site example ${content}/_examples/${name}.html`, 'Write a curated live example for the docs site.');
     }
-    if (!design || c.status === 'code-only') continue;
+    if (!design || designStatus === undefined || designStatus === 'not-started' || designStatus === 'out-of-scope') continue;
     if (!batched.has(name)) fail('in no batch of spec/design-docs.json', 'Add it to a batch so sync components draws its doc page.');
-    const contract = all.contracts.find((x) => x.name === name)?.contract;
-    if (contract?.realizations?.design?.status !== 'complete') fail('design library realization is not complete', `sketchbook sync library ${name} (build, finish, verify), then sketchbook sync realize ${name}.`);
+    if (designStatus !== 'complete') fail('design library realization is not complete', `sketchbook sync library ${name} (build, finish, verify), then sketchbook sync realize ${name}.`);
     if (progress[name]?.stage !== 'checked') fail(`design doc page is ${progress[name]?.stage ?? 'not started'}, not checked`, `sketchbook sync components <batch>, compare with Storybook, then sketchbook sync stamp checked ${name}.`);
   }
   if (site) {

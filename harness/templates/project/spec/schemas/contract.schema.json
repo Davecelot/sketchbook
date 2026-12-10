@@ -13,7 +13,6 @@
     "anatomy",
     "accessibility",
     "tokens",
-    "realizations",
     "openQuestions"
   ],
   "additionalProperties": false,
@@ -136,6 +135,7 @@
     },
     "realizations": {
       "type": "object",
+      "description": "Optional. Realization metadata is descriptive, not authoritative: omit it for a contract-only draft/wip component, and absence of a design realization simply means no design output is materialized.",
       "additionalProperties": false,
       "properties": {
         "web": {
@@ -532,10 +532,12 @@
       "additionalProperties": false,
       "properties": {
         "status": {
+          "description": "Descriptive only; lifecycle status is decided by accepted decisions and check R1. \"out-of-scope\" is deprecated: omit the design realization instead (kept for backward-compatible parsing).",
           "enum": [
             "not-started",
             "partial",
-            "complete"
+            "complete",
+            "out-of-scope"
           ]
         },
         "files": {

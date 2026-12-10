@@ -55,7 +55,10 @@ export interface ComponentContract {
     [k: string]: Token;
   };
   aiHints?: AiHints;
-  realizations: {
+  /**
+   * Optional. Realization metadata is descriptive, not authoritative: omit it for a contract-only draft/wip component, and absence of a design realization simply means no design output is materialized.
+   */
+  realizations?: {
     web?: Realization;
     design?: Realization;
   };
@@ -156,7 +159,10 @@ export interface AiHints {
   }[];
 }
 export interface Realization {
-  status?: "not-started" | "partial" | "complete";
+  /**
+   * Descriptive only; lifecycle status is decided by accepted decisions and check R1. "out-of-scope" is deprecated: omit the design realization instead (kept for backward-compatible parsing).
+   */
+  status?: "not-started" | "partial" | "complete" | "out-of-scope";
   files?: string[];
   parts?: string[];
   slots?: string[];
