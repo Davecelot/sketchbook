@@ -60,7 +60,6 @@ export function run({ root, all, registry, previous, config }: CheckContext): Ch
     const green = readEvidence(root, name).green;
     // A mechanical rename (prefix or token) rewrites the shipped unit but not the behavior the green run verified:
     // the record also has to match the catalog's pre-rename files. Any real edit no longer does.
-    const canonical = catalogEvidence(root, name);
     const fresh = isGreen(green) && spec !== null && spec !== undefined && existsSync(join(root, spec))
       && (sameRunInputs(green, runInputs(root, name, contract, spec)) || (unit !== null && sameRunInputs(green, unit.runInputs)))
       && (green.scope === lifecycleDigest(contract, entries, decision.id)
@@ -74,7 +73,7 @@ export function run({ root, all, registry, previous, config }: CheckContext): Ch
       // Prefix/token rewrites change the names inside coverage titles and recorded test titles independently, so the
       // stable coverage gate accepts either spelling when the unit itself is unchanged.
       const coverage = web.coverage ?? [];
-      const unitCoverage = (unit?.contract.realizations?.web?.coverage ?? []) as string[];
+      const unitCoverage = unit?.contract.realizations?.web?.coverage ?? [];
       if (!covered(coverage) && !covered(unitCoverage)) {
         const missing = coverage.filter((t) => !passing.includes(t.toLowerCase()));
         if (!coverage.length) fail('no coverage declared for stable', 'List the contract behaviors the tests cover in realizations.web.coverage.');

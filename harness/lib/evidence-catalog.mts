@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { catalogDir, manifestOf, readConfig } from '../commands/catalog.mjs';
 import { rewrite } from '../commands/prefix.mjs';
 import { readRenames, semanticPaths, unapplyRenames } from './renames.mjs';
-import { contextFiles, digestFile, implFiles, sha, specOf, type RunInputs } from './evidence.mjs';
+import { contextFiles, implFiles, sha, specOf, type RunInputs } from './evidence.mjs';
 import type { ComponentContract } from '../../generated/types/contract.js';
 
 export interface CatalogEvidence { contract: ComponentContract; runInputs: RunInputs }
