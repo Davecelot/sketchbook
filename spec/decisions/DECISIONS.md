@@ -14,7 +14,7 @@ Design-system decisions for this installation, newest first (harness format). Ac
 ---
 
 ### SB-0128 · 2026-12-10 · The OpenCode plugin publishes stable directly, verified on packed artifacts first
-**Status:** proposed
+**Status:** accepted
 **Component:** Sketchbook
 **Context:** The runbook previously published a plugin prerelease to npm, then verified, then published stable. npm's automated review gates every publish, and the prerelease added a second review wait and a second auth round without catching anything the packed-artifact verification missed.
 **Decision:** Ship `@usesketchbook/opencode-plugin` stable directly. Before publishing, verify the packed artifacts against a real OpenCode install (sandbox scenarios when available, otherwise a manual pass). A prerelease on `--tag next` remains available for genuinely uncertain changes, such as an untested plugin SDK surface, but is the exception. The CLI is still published first; the changelog runbook is unchanged.
@@ -23,7 +23,7 @@ Design-system decisions for this installation, newest first (harness format). Ac
 **Evidence:** docs/opencode-plugin-release.md
 
 ### SB-0127 · 2026-12-09 · Statuses are authorized by accepted decisions and recorded verification, not by outputs
-**Status:** proposed
+**Status:** accepted
 **Supersedes:** SB-0123
 **Component:** Sketchbook
 **Target-status:** stable
