@@ -23,7 +23,7 @@ Choose one value from a known list, with the platform's own picker (good on mobi
 <!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | text | — | Required. Visible label and accessible name. Required: shadow DOM keeps external &lt;label for&gt; from reaching the inner select. |
+| `label` | text | — | Visible label and accessible name. Required: shadow DOM keeps external &lt;label for&gt; from reaching the inner select. |
 | `hideLabel` (`hide-label`) | boolean | false | Visually hides the label; it stays the accessible name. |
 | `description` | text | "" | Help text under the field. |
 | `errorMessage` (`error-message`) | text | "" | Error message. Setting it marks the field invalid. |

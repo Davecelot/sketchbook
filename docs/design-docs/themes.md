@@ -2,17 +2,17 @@
 
 The design file switches look the way the code does, from the same tokens, so switching proves the token system. Three independent axes; any combination is valid.
 
-<!-- GENERATED from brand.config.json, harness/standards/{radius,density}.json and spec/tokens/brand-links.json by npm run build:docs-regions; do not edit between the markers. -->
+<!-- docs:generated:theme-axes start -->
 | Axis | What changes | Values come from | Today |
 | --- | --- | --- | --- |
-| Mode | color roles | `brand.config.json` > `modes` | light, dark |
+| Mode | color roles | `brand.config.json` &gt; `modes` | light, dark |
 | Shape | `radius.*` | `harness/standards/radius.json` presets | sharp, soft (default), round, pill-heavy |
 | Density | the 11 density-linked tokens (listed below) | `harness/standards/density.json` presets | compact, comfortable (default), spacious |
 
 Density-linked tokens (11, from `spec/tokens/brand-links.json`): `size.control.sm`, `size.control.default`, `size.control.lg`, `space.control.padding-x.xs`, `space.control.padding-x.sm`, `space.control.padding-x.default`, `space.control.padding-x.lg`, `space.control.padding-x.field`, `space.control.gap.xs`, `space.control.gap.sm`, `space.control.gap.default`. Radius-linked tokens: 6.
 
 Combinations: 2 modes x 4 radius presets x 3 density presets = 24.
-<!-- /GENERATED -->
+<!-- docs:generated:theme-axes end -->
 
 Which tokens each axis owns is read from `spec/tokens/brand-links.json` (links whose source is `radius` or `density`; the counts are regenerated above; checked by hand 2026-11-09). Doc chrome (`space.inset.*`, `space.stack.*`) is not linked to density, so Density changes components only; Shape changes components and the doc chrome (radii); Mode changes everything. If chrome should also follow Density, link those tokens to the density family in `brand-links.json` rather than special-casing the renderer.
 

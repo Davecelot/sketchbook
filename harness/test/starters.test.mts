@@ -519,7 +519,7 @@ test('every starter file has the documented shape and every --start id in known-
 // only, and the suite passes after the starters that take the default content away. A self test runs the suite in a
 // copy, so the copy skips these two (no recursion).
 // The pinned skeleton is a copy of this repo's default project; it must not drift from it (refresh: npm run
-// test:reference-sync). DECISIONS.md is generated (npm run build:decisions-seed pins only the entries the shipped
+// test:reference-sync). DECISIONS.md is generated (npm run build:docs pins only the entries the shipped
 // contracts cite), so there each pinned entry must still be in the live log
 // word for word (accepted entries are read-only) instead of the whole file being equal.
 test('R1 the reference skeleton equals its live counterparts (DECISIONS.md: every pinned entry, verbatim)', sourceRepoOnly, async () => {

@@ -7,10 +7,7 @@ import * as regions from './doc-regions.mjs';
 export const MARKER_LABELS = ['props', 'matrix'] as const;
 export type MarkerLabel = (typeof MARKER_LABELS)[number];
 
-const KIND = 'contract-doc';
-export const startMarker = (label: MarkerLabel): string => regions.startMarker(KIND, label);
-export const endMarker = (label: MarkerLabel): string => regions.endMarker(KIND, label);
-export const extractRegion = (md: string, label: MarkerLabel): string | null => regions.extractRegion(md, KIND, label);
+export const KIND = 'contract-doc';
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -30,7 +27,7 @@ const propDefault = (p: Prop): string => {
 const propName = (name: string, p: Prop): string =>
   p.attribute && p.attribute !== name && p.type !== 'instanceSwap' ? `\`${name}\` (\`${p.attribute}\`)` : `\`${name}\``;
 
-const propNote = (p: Prop): string => [p.required && 'Required.', p.proposal && 'Proposal.', p.note].filter(Boolean).join(' ');
+const propNote = (p: Prop): string => [p.required && !/\bRequired:/.test(p.note ?? '') && 'Required.', p.proposal && 'Proposal.', p.note].filter(Boolean).join(' ');
 
 const propRow = (name: string, p: Prop): string[] => [propName(name, p), propType(p), propDefault(p), propNote(p)];
 
@@ -83,20 +80,12 @@ function section(md: string, label: MarkerLabel): { heading: string; start: numb
 
 // `keep` is the old body's prose on first adoption: it moves after the end marker.
 export function spliceRegion(md: string, label: MarkerLabel, region: string, keep?: string): string {
+  const replaced = regions.replaceRegion(md, KIND, label, region);
+  if (replaced !== null) return replaced;
   const found = section(md, label);
   if (!found) return md;
-  // An earlier generator could leave a marker on the heading line itself.
-  const clean = found.heading.replace(/<!--[^>]*-->/g, '').trimEnd();
-  if (clean !== found.heading) return spliceRegion(md.split(found.heading).join(clean), label, region, keep);
   const { start, body } = found;
-  const open = startMarker(label);
-  const close = endMarker(label);
-  const at = body.indexOf(open);
-  const end = body.indexOf(close);
-  const block = `${open}\n${region}\n${close}`;
-  const next = at !== -1 && end !== -1
-    ? `${body.slice(0, at)}${block}${body.slice(end + close.length)}`
-    : `\n\n${block}${keep ? `\n\n${keep}\n\n` : '\n\n'}`;
+  const next = `\n\n${regions.block(KIND, label, region)}${keep ? `\n\n${keep}\n\n` : '\n\n'}`;
   return `${md.slice(0, start)}${next}${md.slice(start + body.length)}`;
 }
 
@@ -125,9 +114,10 @@ export async function refreshContractDocs(root: string, { source }: { source: bo
     for (const label of MARKER_LABELS) {
       const region = wanted[label];
       if (!region) continue;
-      const marked = next.includes(startMarker(label));
+      const marked = regions.extractRegion(next, KIND, label) !== null;
       if (!marked && !source) { unadopted++; continue; }
-      next = spliceRegion(next, label, region, marked ? undefined : humanBody(next, label));
+      try { next = spliceRegion(next, label, region, marked ? undefined : humanBody(next, label)); }
+      catch (e) { throw Object.assign(e as Error, { message: `spec/components/${name}/contract.md: ${(e as Error).message}` }); }
     }
     if (next !== md) {
       await writeFile(join(dir, name, 'contract.md'), next);

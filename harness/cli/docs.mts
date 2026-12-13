@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { commands, GROUPS, subcommandsOf } from './registry.mjs';
 import { usage, GLOBAL_OPTIONS } from './run.mjs';
 import { isMain } from '../lib/files.mjs';
+import { cell, mdTable } from '../lib/doc-regions.mjs';
 
 export async function cliDocs(): Promise<string> {
   const all = await commands();
@@ -35,11 +36,13 @@ export async function cliDocs(): Promise<string> {
     lines.push(`## ${label}`, '');
     for (const c of list) {
       lines.push(`### ${c.name}`, '', c.summary, '', '```', usage(c), '```', '', `${c.mutates ? 'Changes files' : 'Read-only'}${c.dryRun ? '; supports `--dry-run`' : ''}.`, '');
-      if (c.args.length) lines.push('| Argument | Meaning |', '| --- | --- |', ...c.args.map((a) => `| \`${a.name}\`${a.required ? '' : ' (optional)'} | ${a.description} |`), '');
-      if (Object.keys(c.options).length) lines.push('| Option | Meaning |', '| --- | --- |', ...Object.entries(c.options).map(([k, o]) => `| \`--${k}\` | ${o.description.replace(/\|/g, '\\|')} |`), '');
+      const args = mdTable(['Argument', 'Meaning'], c.args.map((a) => [`\`${a.name}\`${a.required ? '' : ' (optional)'}`, a.description]));
+      if (args) lines.push(args, '');
+      const options = mdTable(['Option', 'Meaning'], Object.entries(c.options).map(([k, o]) => [`\`--${k}\``, o.description]));
+      if (options) lines.push(options, '');
       if (c.subcommands) {
         const subs = subcommandsOf(c);
-        lines.push('| Subcommand | What it does |', '| --- | --- |', ...subs.map((sc) => `| \`${sc.usage.replace(/\|/g, '\\|')}\` | ${sc.summary.replace(/\|/g, '\\|')}${sc.mutates ? '' : ' Read-only.'} |`), '');
+        lines.push('| Subcommand | What it does |', '| --- | --- |', ...subs.map((sc) => `| \`${sc.usage.replace(/\|/g, '\\|')}\` | ${cell(sc.summary)}${sc.mutates ? '' : ' Read-only.'} |`), '');
         lines.push('Examples:', '', ...[...c.examples, ...subs.flatMap((sc) => sc.examples)].filter((e, i, a) => a.indexOf(e) === i).map((e) => `- \`${e}\``), '');
         continue;
       }

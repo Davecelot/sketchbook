@@ -5,11 +5,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { contractRegions, extractRegion, matrixRegion, propsRegion, spliceRegion, startMarker, endMarker } from '../lib/contract-docs.mjs';
+import { KIND, contractRegions, matrixRegion, propsRegion, spliceRegion } from '../lib/contract-docs.mjs';
+import * as regions from '../lib/doc-regions.mjs';
 import { runChecks } from '../checks/run.mjs';
-import { fixture, failing } from './helpers.mjs';
+import { fixture, failing, sourceRepoOnly } from './helpers.mjs';
 import { parseJson } from '../lib/files.mjs';
 import type { ComponentContract } from '../../generated/types/contract.js';
+
+const startMarker = (label: string): string => regions.startMarker(KIND, label);
+const endMarker = (label: string): string => regions.endMarker(KIND, label);
+const extractRegion = (md: string, label: string): string | null => regions.extractRegion(md, KIND, label);
 
 const CONTRACT: ComponentContract = {
   component: 'Tabs', tag: 'sb-tabs', status: 'draft', platforms: ['web', 'design'], summary: 'Tabs.',
@@ -55,12 +60,33 @@ test('splice is idempotent and keeps human prose outside the markers', () => {
   assert.equal(extractRegion(`${once}\n${once}`, 'props'), '', 'a duplicated block is not silently checked once');
 });
 
+test('splice refuses broken markers instead of replacing the team prose around them', () => {
+  const md = (body: string) => `## 3. Props / API\n\n${body}\n\n## 4. Variant matrix\nNone.\n`;
+  const prose = '### Team notes\n\nKeep this paragraph.';
+  const open = startMarker('props');
+  const close = endMarker('props');
+  const cases = {
+    'a start without an end': `${open}\n| a | b |\n\n${prose}`,
+    'an end without a start': `| a | b |\n${close}\n\n${prose}`,
+    'an end before the start': `${close}\n| a | b |\n${open}\n\n${prose}`,
+    'a duplicated block': `${open}\nA\n${close}\n\n${prose}\n\n${open}\nB\n${close}`,
+  };
+  for (const [what, body] of Object.entries(cases)) {
+    assert.throws(() => spliceRegion(md(body), 'props', 'REGION'), (e: Error & { fix?: string }) => /unmatched, duplicated or out-of-order/.test(e.message) && Boolean(e.fix), what);
+  }
+});
+
+test('a note that already says Required is not prefixed again', () => {
+  const contract = { ...CONTRACT, props: { label: { type: 'text', required: true, note: 'Accessible name. Required: shadow DOM hides an outer label.' } }, events: {}, elements: [] } as unknown as ComponentContract;
+  assert.match(propsRegion(contract)!, /\| `label` \| text \| — \| Accessible name\. Required: shadow DOM hides an outer label\. \|/);
+});
+
 test('props rows carry the HTML attribute, required and proposal from the contract', () => {
   const contract = { ...CONTRACT, props: { errorMessage: { type: 'text', attribute: 'error-message', required: true, proposal: true, note: 'Error.' } }, events: {}, elements: [] } as unknown as ComponentContract;
   assert.match(propsRegion(contract)!, /\| `errorMessage` \(`error-message`\) \| text \| — \| Required\. Proposal\. Error\. \|/);
 });
 
-test('C6 passes the current repository (the generator owns the regions)', async () => {
+test('C6 passes the current repository (the generator owns the regions)', sourceRepoOnly, async () => {
   const r = await runChecks(process.cwd(), { only: ['C6'] });
   assert.deepEqual(failing(r), []);
 });
@@ -85,6 +111,12 @@ test('C6 rejects drift between contract.json and the generated region', async ()
     await writeFile(mdPath, md.replace(endMarker('props'), ''));
     const unmatched = await runChecks(dir, { only: ['C6'] });
     assert.deepEqual(failing(unmatched), ['C6']);
+    // Out-of-order markers and a duplicated block fail.
+    await writeFile(mdPath, md.replace(startMarker('props'), 'TMP').replace(endMarker('props'), startMarker('props')).replace('TMP', endMarker('props')));
+    assert.match(JSON.stringify((await runChecks(dir, { only: ['C6'] })).results), /out-of-order contract-doc:generated:props/);
+    const props = md.slice(md.indexOf(startMarker('props')), md.indexOf(endMarker('props')) + endMarker('props').length);
+    await writeFile(mdPath, `${md}\n${props}\n`);
+    assert.match(JSON.stringify((await runChecks(dir, { only: ['C6'] })).results), /out-of-order contract-doc:generated:props/);
     // A section with no markers fails in the source repo and is team-owned elsewhere.
     await writeFile(mdPath, md.replace(startMarker('props'), '').replace(endMarker('props'), ''));
     assert.deepEqual(failing(await runChecks(dir, { only: ['C6'] })), ['C6']);
@@ -93,6 +125,18 @@ test('C6 rejects drift between contract.json and the generated region', async ()
     delete config.catalog;
     await writeFile(configPath, JSON.stringify(config, null, 2));
     assert.deepEqual(failing(await runChecks(dir, { only: ['C6'] })), []);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('C6 reports a component without contract.md in the source repo', async () => {
+  const dir = await fixture();
+  try {
+    await rm(join(dir, 'spec/components/tabs/contract.md'));
+    const r = await runChecks(dir, { only: ['C6'] });
+    const outcome = r.results.find((x) => x.id === 'C6');
+    assert.deepEqual(outcome?.errors.map((e) => [e.file, e.msg]), [['spec/components/tabs/contract.md', 'missing contract.md']]);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

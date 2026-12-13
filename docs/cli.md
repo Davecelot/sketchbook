@@ -261,8 +261,8 @@ Changes files; supports `--dry-run`.
 
 | Argument | Meaning |
 | --- | --- |
-| `output` | What to swap: tokens | design |
-| `adapter` | tokens: style-dictionary | plain; design: figma | none |
+| `output` | What to swap: tokens \| design |
+| `adapter` | tokens: style-dictionary \| plain; design: figma \| none |
 
 | Option | Meaning |
 | --- | --- |
@@ -339,7 +339,7 @@ Changes files; supports `--dry-run`.
 
 | Argument | Meaning |
 | --- | --- |
-| `Component Name` (optional) | Component with spec/components/<name>/contract.json and plan.md (not with --review or --backfill) |
+| `Component Name` (optional) | Component with spec/components/&lt;name&gt;/contract.json and plan.md (not with --review or --backfill) |
 
 | Option | Meaning |
 | --- | --- |
@@ -417,7 +417,7 @@ Changes files; supports `--dry-run`.
 
 | Argument | Meaning |
 | --- | --- |
-| `action` (optional) | list (default) | add | remove |
+| `action` (optional) | list (default) \| add \| remove |
 | `kit` (optional) | Kit id(s), e.g. sign-in settings |
 
 | Option | Meaning |
@@ -483,7 +483,7 @@ Changes files; supports `--dry-run`.
 
 | Argument | Meaning |
 | --- | --- |
-| `subcommand` | rebuild | set | preset | presets | diff | impact | add | remove | rename | rename-plan | import | scratch | overrides |
+| `subcommand` | rebuild \| set \| preset \| presets \| diff \| impact \| add \| remove \| rename \| rename-plan \| import \| scratch \| overrides |
 | `args` (optional) | The subcommand's arguments (see below) |
 
 | Option | Meaning |
@@ -512,7 +512,7 @@ Changes files; supports `--dry-run`.
 | --- | --- |
 | `sketchbook tokens rebuild` | Rebuild foundations and linked tokens from the current brand, preserving recorded and hand-edited foundation overrides. Review the dry run first. |
 | `sketchbook tokens set <key> <value>` | Set one value in brand.config.json by dot path (validated against the schema and the catalog); a .preset key replaces its sibling fine overrides. |
-| `sketchbook tokens preset <foundation> <id>` | Switch a foundation to a catalog preset. <foundation> is a family (typeScale), its config key (typography.scale) or an area (typography, color, z-index). |
+| `sketchbook tokens preset <foundation> <id>` | Switch a foundation to a catalog preset. &lt;foundation&gt; is a family (typeScale), its config key (typography.scale) or an area (typography, color, z-index). |
 | `sketchbook tokens presets [foundation]` | List the standards catalog (same as sketchbook presets); an area lists each of its families. Read-only. |
 | `sketchbook tokens diff [--against <ref>]` | CSS custom properties added, removed and changed per mode: generated/css/tokens.css now vs a git ref (default HEAD). Read-only. |
 | `sketchbook tokens impact <token-path \| --css-var>` | What depends on a token: semantic aliases, brand links, contracts (component tokens, contrast pairs), and stories, specs, .storybook and patterns using its CSS variable. Read-only. |
@@ -520,7 +520,7 @@ Changes files; supports `--dry-run`.
 | `sketchbook tokens remove <semantic.path>` | Remove a semantic token from every semantic file; refused (with the impact) while anything depends on it. |
 | `sketchbook tokens rename [<old> <new> \| --map <file>] [--dry-run] [--details]` | Rename one semantic token or group, or use --map to rename several tokens together. Updates references and checks the whole change before writing. |
 | `sketchbook tokens rename-plan [--preset <id> --out <file>] [--dry-run]` | List naming presets, or write an editable JSON rename list. Does not change tokens or overwrite a file. |
-| `sketchbook tokens import <file\|folder> --from dtcg\|css [--name n] \| import apply <proposal> [--only semantic\|foundation\|mapped] [--min-confidence 0.6]` | Parse existing tokens (DTCG / Tokens Studio, one file or a folder of sets, CSS custom properties) into generated/import/<name>.proposal.json with a proposed mapping; "import apply" writes a reviewed proposal into brand.config and the semantic files. |
+| `sketchbook tokens import <file\|folder> --from dtcg\|css [--name n] \| import apply <proposal> [--only semantic\|foundation\|mapped] [--min-confidence 0.6]` | Parse existing tokens (DTCG / Tokens Studio, one file or a folder of sets, CSS custom properties) into generated/import/&lt;name&gt;.proposal.json with a proposed mapping; "import apply" writes a reviewed proposal into brand.config and the semantic files. |
 | `sketchbook tokens scratch [--answers file.json]` | Restart the foundations: a minimal brand.config.json from answers (a JSON file, or questions when interactive; defaults otherwise). The semantic interface is kept. |
 | `sketchbook tokens overrides list \| reset <path> \| reset --all [--yes]` | Hand edits kept in spec/tokens/overrides.json: list them, reset one to the generated value (a hand-added token is removed), or reset all (asks unless --yes). |
 
@@ -591,7 +591,7 @@ Changes files; supports `--dry-run`.
 
 | Argument | Meaning |
 | --- | --- |
-| `action` (optional) | list (default) | add | use | build |
+| `action` (optional) | list (default) \| add \| use \| build |
 | `name` (optional) | Brand name (lowercase), for add and use |
 
 | Option | Meaning |
@@ -646,7 +646,7 @@ Changes files; supports `--dry-run`.
 
 | Argument | Meaning |
 | --- | --- |
-| `action` (optional) | list (default) | add | remove |
+| `action` (optional) | list (default) \| add \| remove |
 | `names` (optional) | Lucide icon names, e.g. chevron-down check |
 
 | Option | Meaning |
@@ -678,7 +678,7 @@ Changes files; supports `--dry-run`.
 | Argument | Meaning |
 | --- | --- |
 | `what` (optional) | a target: tokens, pages, brand, guide, foundations, icons, library, describe, verify-library, layout, theme-matrix, components, patterns; or a phase: verify, stamp, progress, realize, compare |
-| `names` (optional) | After "stamp": tokens|foundations|components, or library|doc|checked|note|clear, then component names (clear takes names only, and removes the note and its fix flag without changing the stage); after "library" or "describe": the components (describe defaults to every drawn one); after "components": one batch id of spec/design-docs.json; after "realize" or "verify-library --ingest": the components (default every drawn one) |
+| `names` (optional) | After "stamp": tokens\|foundations\|components, or library\|doc\|checked\|note\|clear, then component names (clear takes names only, and removes the note and its fix flag without changing the stage); after "library" or "describe": the components (describe defaults to every drawn one); after "components": one batch id of spec/design-docs.json; after "realize" or "verify-library --ingest": the components (default every drawn one) |
 
 | Option | Meaning |
 | --- | --- |
@@ -686,7 +686,7 @@ Changes files; supports `--dry-run`.
 | `--full` | With tokens: write every variable, not only what changed since the last stamp |
 | `--detail` | With verify: also return that combination's values (e.g. "Dark \| Round \| Compact") so --ingest names each differing variable. With library: the variant (e.g. "Variant=Primary, Size=Medium, State=Rest, Disabled=False") whose node-by-node bindings its verify script lists when they differ |
 | `--url` | With compare: the running Storybook to render the pattern states from (default http://localhost:6006) |
-| `--ingest` | With compare: the folder holding what each compare-<id>.js returned (<id>.fg.json); writes docs/design-docs/parity.md. With verify: compare the JSON that verify.js returned with the spec per theme combination and write generated/design/verify.json (read by check D1). With verify-library: record what verify-all.js returned per set in generated/design/library-verify.json (read by sync realize and check D4) |
+| `--ingest` | With compare: the folder holding what each compare-&lt;id&gt;.js returned (&lt;id&gt;.fg.json); writes docs/design-docs/parity.md. With verify: compare the JSON that verify.js returned with the spec per theme combination and write generated/design/verify.json (read by check D1). With verify-library: record what verify-all.js returned per set in generated/design/library-verify.json (read by sync realize and check D4) |
 
 | Subcommand | What it does |
 | --- | --- |
@@ -810,7 +810,7 @@ Changes files; supports `--dry-run`.
 
 | Argument | Meaning |
 | --- | --- |
-| `step` | red | green | stub | ready |
+| `step` | red \| green \| stub \| ready |
 | `Component Name` | Component whose contract names realizations.web.spec |
 
 | Subcommand | What it does |

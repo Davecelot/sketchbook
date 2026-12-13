@@ -6,7 +6,7 @@ Use this map to check how your coding tool finds project guidance, which edit ho
 
 Plain `sketchbook init` creates a core-only project. Pass `--agent claude`, or a comma-separated list such as `--agent codex,trae`, during setup. Use the same flag from an existing Sketchbook project to add an integration. Use `--dry-run` to preview paths and `sketchbook doctor` to see the current setup. `--with forge` selects Claude and includes the optional forge skill.
 
-<!-- GENERATED from harness/lib/agent-config.mts by npm run build:docs-regions; do not edit between the markers. -->
+<!-- docs:generated:agent-profiles start -->
 | `--agent` profile | Project files |
 | --- | --- |
 | `claude` | `CLAUDE.md`, `.agents/skills/contract-author/SKILL.md`, `.agents/skills/component-builder/SKILL.md` |
@@ -16,7 +16,7 @@ Plain `sketchbook init` creates a core-only project. Pass `--agent claude`, or a
 | `trae` | `AGENTS.md`, `AGENT-WORKFLOWS.md`, `.agents/skills/sketchbook/SKILL.md`, `.agents/skills/contract-author/SKILL.md`, `.agents/skills/component-builder/SKILL.md`, `.trae/rules/sketchbook.md` |
 | `jetbrains` | `AGENTS.md`, `AGENT-WORKFLOWS.md`, `.agents/skills/sketchbook/SKILL.md`, `.agents/skills/contract-author/SKILL.md`, `.agents/skills/component-builder/SKILL.md`, `.aiassistant/rules/sketchbook.md` |
 | `generic` | `AGENTS.md`, `AGENT-WORKFLOWS.md`, `.agents/skills/sketchbook/SKILL.md`, `.agents/skills/contract-author/SKILL.md`, `.agents/skills/component-builder/SKILL.md` |
-<!-- /GENERATED -->
+<!-- docs:generated:agent-profiles end -->
 
 Every profile installs the same [standard Agent Skills](https://agentskills.io/specification) `contract-author`, `component-builder`, `hammock`, and `review-rangers` under `.agents/skills/`. For Claude Code, Sketchbook also stages native commands, rules, and hooks for you to activate. Other profiles add `AGENTS.md`, `AGENT-WORKFLOWS.md`, and the `sketchbook` skill for finding workflows. If your client doesn’t discover skills automatically, have it read the installed `SKILL.md` directly. Plain `sketchbook init` doesn’t add agent guidance. To install one workflow without adding a profile, [browse the skills](https://sketchbook-docs.vercel.app/harness/skills/) or run `sketchbook harness list` to find its ID and `sketchbook harness add <item> --dry-run` to preview the files.
 

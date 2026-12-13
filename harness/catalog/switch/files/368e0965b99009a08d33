@@ -23,7 +23,7 @@ A setting that is on or off and usually applies at once (notifications, dark mod
 <!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | text | — | Required. Visible label next to the box and accessible name. Required: shadow DOM keeps external &lt;label for&gt; from reaching the inner input. |
+| `label` | text | — | Visible label next to the box and accessible name. Required: shadow DOM keeps external &lt;label for&gt; from reaching the inner input. |
 | `hideLabel` (`hide-label`) | boolean | false | Visually hides the label; it stays the accessible name. Use only when the row has other visible text naming the box. |
 | `description` | text | "" | Help text under the label. |
 | `errorMessage` (`error-message`) | text | "" | Error message. Setting it marks the field invalid. |

@@ -6,10 +6,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { REFERENCE_REGIONS, endMarker, extractRegion, presetRegion, spliceRegion, startMarker } from '../lib/options-docs.mjs';
+import { KIND, REFERENCE_REGIONS, presetRegion, spliceRegion } from '../lib/options-docs.mjs';
+import * as regions from '../lib/doc-regions.mjs';
 import { loadCatalog, type Family } from '../standards/resolve.mjs';
 import { runChecks } from '../checks/run.mjs';
-import { fixture, failing, PARTS } from './helpers.mjs';
+import { fixture, failing, PARTS, sourceRepoOnly } from './helpers.mjs';
+
+const startMarker = (label: string): string => regions.startMarker(KIND, label);
+const endMarker = (label: string): string => regions.endMarker(KIND, label);
+const extractRegion = (md: string, label: string): string | null => regions.extractRegion(md, KIND, label);
+const f2Messages = async (dir: string): Promise<string[]> => (await runChecks(dir, { only: ['F2'] })).results.find((r) => r.id === 'F2')?.errors.map((e) => e.msg) ?? [];
 
 const catalog = loadCatalog();
 const spec = REFERENCE_REGIONS['spacing-grid.md']![0]!;
@@ -47,7 +53,20 @@ test('splice adopts the table after the anchor and keeps the prose around it', (
   assert.equal(spliceRegion('no anchor here', spec, 'REGION'), 'no anchor here');
 });
 
-test('F2 passes the current repository (the generator owns the regions)', async () => {
+test('splice refuses broken markers instead of leaving a stray one or dropping prose', () => {
+  const open = startMarker('spacing');
+  const close = endMarker('spacing');
+  const cases = {
+    'a start without an end': `## Options\n${open}\n| a | b |\n\nProse after.\n`,
+    'an end before the start': `## Options\n${close}\n| a | b |\n${open}\n\nProse after.\n`,
+    'a duplicated block': `## Options\n${open}\nA\n${close}\n\nProse.\n\n${open}\nB\n${close}\n`,
+  };
+  for (const [what, md] of Object.entries(cases)) {
+    assert.throws(() => spliceRegion(md, spec, 'REGION'), (e: Error & { fix?: string }) => /unmatched, duplicated or out-of-order/.test(e.message) && Boolean(e.fix), what);
+  }
+});
+
+test('F2 passes the current repository (the generator owns the regions)', sourceRepoOnly, async () => {
   const r = await runChecks(process.cwd(), { only: ['F2'] });
   assert.deepEqual(failing(r), []);
 });
@@ -69,6 +88,22 @@ test('F2 rejects drift between the standards catalog and the generated region', 
     await writeFile(mdPath, md.replace(endMarker('spacing'), ''));
     const unmatched = await runChecks(dir, { only: ['F2'] });
     assert.deepEqual(failing(unmatched), ['F2']);
+    // Out-of-order markers and a duplicated block fail.
+    await writeFile(mdPath, md.replace(startMarker('spacing'), 'TMP').replace(endMarker('spacing'), startMarker('spacing')).replace('TMP', endMarker('spacing')));
+    assert.deepEqual(await f2Messages(dir), ['unmatched, duplicated or out-of-order options-doc:generated:spacing markers']);
+    const region = md.slice(md.indexOf(startMarker('spacing')), md.indexOf(endMarker('spacing')) + endMarker('spacing').length);
+    await writeFile(mdPath, `${md}\n${region}\n`);
+    assert.deepEqual(await f2Messages(dir), ['unmatched, duplicated or out-of-order options-doc:generated:spacing markers']);
+    // A section without markers is not generated.
+    await writeFile(mdPath, md.replace(startMarker('spacing'), '').replace(endMarker('spacing'), ''));
+    assert.deepEqual(await f2Messages(dir), ['spacing section is not generated from harness/standards']);
+    // A guide listed in REFERENCE_REGIONS that is gone.
+    await writeFile(mdPath, md);
+    await rm(join(dir, 'harness/templates/agent-catalog/foundations/references/radius.md'));
+    assert.deepEqual(await f2Messages(dir), ['reference guide listed in REFERENCE_REGIONS is missing']);
+    // A family the catalog in this repo does not have.
+    await rm(join(dir, 'harness/standards/motion.json'));
+    assert.deepEqual(await f2Messages(dir), ['unknown standards family: motion', 'reference guide listed in REFERENCE_REGIONS is missing']);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

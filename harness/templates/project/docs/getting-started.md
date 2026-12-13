@@ -15,7 +15,7 @@ In a project created by `sketchbook init`, open `docs/harness.md` to see what in
 ## 2. Pick a starting point
 Sketchbook is a first draft: start from wherever you are, and edit or redo the default. Choose a starter when you create the project. In Claude Code, `/start` can help you choose.
 
-<!-- GENERATED from harness/starters/*.json by npm run build:docs-regions; do not edit between the markers. -->
+<!-- docs:generated:starters start -->
 | Starter | For |
 | --- | --- |
 | `blank` | Blank — Build every component yourself, starting with an empty library. |
@@ -25,7 +25,7 @@ Sketchbook is a first draft: start from wherever you are, and edit or redo the d
 | `library+kits` | Library and template kits — Start with every component and page templates you can adapt. |
 | `library` (default) | Reference library — Start with a working component library and make it yours. |
 | `pick` | Pick components — Choose the components you need with --components. Sketchbook includes their dependencies. |
-<!-- /GENERATED -->
+<!-- docs:generated:starters end -->
 
 To see what your current project contains, run `npx sketchbook status`.
 

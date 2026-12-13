@@ -23,7 +23,7 @@ Longer free text: comments, messages, notes. Not for a short single-line value (
 <!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | text | — | Required. Visible label and accessible name. Required: shadow DOM keeps external &lt;label for&gt; from reaching the inner textarea. |
+| `label` | text | — | Visible label and accessible name. Required: shadow DOM keeps external &lt;label for&gt; from reaching the inner textarea. |
 | `hideLabel` (`hide-label`) | boolean | false | Visually hides the label; it stays the accessible name. |
 | `description` | text | "" | Help text under the field. |
 | `errorMessage` (`error-message`) | text | "" | Error message. Setting it marks the field invalid. |

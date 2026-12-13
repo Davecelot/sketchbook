@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { MARKER_LABELS, contractRegions, extractRegion } from '../lib/contract-docs.mjs';
+import { KIND, MARKER_LABELS, contractRegions } from '../lib/contract-docs.mjs';
+import { regionIssue } from '../lib/doc-regions.mjs';
 
 import type { CheckContext, CheckIssue, CheckResult } from './types.mjs';
 
@@ -25,15 +26,8 @@ export async function run({ root, all, config }: CheckContext): Promise<CheckRes
     const regions = contractRegions(contract);
     for (const label of MARKER_LABELS) {
       const region = regions[label];
-      if (!region) continue;
-      const found = extractRegion(md, label);
-      if (found === null) {
-        if (source) errors.push({ file, msg: `${label} section is not generated from contract.json`, fix: FIX });
-      } else if (found === '') {
-        errors.push({ file, msg: `unmatched or duplicated contract-doc:generated:${label} markers`, fix: FIX });
-      } else if (found !== region.trim()) {
-        errors.push({ file, msg: `generated ${label} region differs from contract.json`, fix: FIX });
-      }
+      const msg = region && regionIssue(md, KIND, label, region, { from: 'contract.json', adopt: source });
+      if (msg) errors.push({ file, msg, fix: FIX });
     }
   }
   return { errors };

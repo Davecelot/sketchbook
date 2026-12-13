@@ -18,7 +18,7 @@ Run `sketchbook check` for the project checks or pass `--only` once with a comma
 | T6 | Declared color pairs meet contrast in every mode and brand |
 | T7 | Interface tokens, brand links and CSS variables used outside components resolve |
 | F1 | Foundations follow their declared standard (warnings only) |
-| F2 | The generated Options tables of the foundations reference guides match the standards catalog (`npm run options-docs`) |
+| F2 | The generated Options tables of the foundations reference guides match the standards catalog (`npm run build:docs`) |
 
 ## Contracts and components
 

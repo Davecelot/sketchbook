@@ -1,5 +1,9 @@
+import { readdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { radiusSteps } from '../standards/resolve.mjs';
-import type { Family, JsonObject, Preset } from '../standards/resolve.mjs';
+import type { Catalog, Family, JsonObject, Preset } from '../standards/resolve.mjs';
+import { readJson } from './files.mjs';
 import * as regions from './doc-regions.mjs';
 
 export interface RegionSpec {
@@ -32,10 +36,17 @@ export const REFERENCE_REGIONS: Record<string, RegionSpec[]> = {
   'z-index.md': [{ label: 'zIndex', families: ['zIndex'] }],
 };
 
-const KIND = 'options-doc';
-export const startMarker = (label: string): string => regions.startMarker(KIND, label);
-export const endMarker = (label: string): string => regions.endMarker(KIND, label);
-export const extractRegion = (md: string, label: string): string | null => regions.extractRegion(md, KIND, label);
+export const KIND = 'options-doc';
+export const REFERENCES_DIR = 'harness/templates/agent-catalog/foundations/references';
+
+// The catalog in `root`, not the engine's cached one: the guides and the standards they render live in the same repo.
+export function catalogAt(root: string): Catalog {
+  const dir = join(root, 'harness/standards');
+  return Object.fromEntries(readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => {
+    const f = readJson<Family>(join(dir, n));
+    return [f.family, f];
+  }));
+}
 
 // Per-family summary of the preset values (null: the description alone describes the preset).
 const fmt = (x: unknown): string => (typeof x === 'string' || typeof x === 'number' || typeof x === 'boolean' ? `${x}` : '');
@@ -101,18 +112,11 @@ export function presetRegion(families: Family[], spec: RegionSpec): string | nul
   return regions.mdTable(['Preset id', spec.valueCol ?? 'What it is', 'Pick it when', 'Source'], rows);
 }
 
-// Replaces or inserts one generated region at its anchor. Adoption wraps the first table after the
-// anchor line (the table runs to the next blank line) so the surrounding prose stays put; with
-// markers present only the region between them is rewritten.
+// Adoption wraps the first table after the anchor line (the table runs to the next blank line) so the
+// surrounding prose stays put; with markers present only the region between them is rewritten.
 export function spliceRegion(md: string, spec: RegionSpec, region: string): string {
-  const start = startMarker(spec.label);
-  const end = endMarker(spec.label);
-  const startAt = md.indexOf(start);
-  const endAt = md.indexOf(end);
-  const regionText = `${start}\n${region}\n${end}`;
-  if (startAt !== -1 && endAt !== -1) {
-    return `${md.slice(0, startAt)}${regionText}${md.slice(endAt + end.length)}`;
-  }
+  const replaced = regions.replaceRegion(md, KIND, spec.label, region);
+  if (replaced !== null) return replaced;
   const anchorRe = spec.anchor
     ? new RegExp(`^${spec.anchor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}.*$`, 'm')
     : /^## Options.*$/m;
@@ -122,8 +126,31 @@ export function spliceRegion(md: string, spec: RegionSpec, region: string): stri
   const tableAt = /^\|/m.exec(md.slice(afterAnchor));
   if (!tableAt) return md;
   const tableStart = afterAnchor + tableAt.index;
-  // The table ends at the first blank line after its first row; the old table is replaced, not duplicated.
   const blankAt = /\n(?:[ \t]*\n|$)/.exec(md.slice(tableStart));
   const tableEnd = blankAt ? tableStart + blankAt.index : md.length;
-  return `${md.slice(0, tableStart)}${regionText}${md.slice(tableEnd)}`;
+  return `${md.slice(0, tableStart)}${regions.block(KIND, spec.label, region)}${md.slice(tableEnd)}`;
+}
+
+const familiesOf = (catalog: Catalog, spec: RegionSpec): Family[] => spec.families.map((name) => {
+  const f = catalog[name];
+  if (!f) throw Object.assign(new Error(`unknown standards family "${name}"`), { fix: 'Fix REFERENCE_REGIONS in harness/lib/options-docs.mts.' });
+  return f;
+});
+
+// Every reference guide with its regions regenerated.
+export async function optionsDocFiles(root: string): Promise<{ file: string; text: string }[]> {
+  const catalog = catalogAt(root);
+  const out: { file: string; text: string }[] = [];
+  for (const [name, specs] of Object.entries(REFERENCE_REGIONS)) {
+    const file = `${REFERENCES_DIR}/${name}`;
+    let text = await readFile(join(root, file), 'utf8');
+    try {
+      for (const spec of specs) {
+        const region = presetRegion(familiesOf(catalog, spec), spec);
+        if (region) text = spliceRegion(text, spec, region);
+      }
+    } catch (e) { throw Object.assign(e as Error, { message: `${file}: ${(e as Error).message}` }); }
+    out.push({ file, text });
+  }
+  return out;
 }

@@ -23,7 +23,7 @@ Short free text: names, emails, codes, search terms. Not for multi-line text (Te
 <!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | text | — | Required. Visible label and accessible name. Required: shadow DOM keeps an external &lt;label for&gt; from reaching the inner input. |
+| `label` | text | — | Visible label and accessible name. Required: shadow DOM keeps an external &lt;label for&gt; from reaching the inner input. |
 | `hideLabel` (`hide-label`) | boolean | false | Visually hides the label; it stays the accessible name. |
 | `description` | text | "" | Help text under the field. |
 | `errorMessage` (`error-message`) | text | "" | Error message. Setting it marks the field invalid. |

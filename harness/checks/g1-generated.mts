@@ -59,7 +59,7 @@ function styleOutputs(root: string): string[] {
   } catch { return []; }
 }
 
-export async function run({ root, brand }: CheckContext): Promise<CheckResult> {
+export async function run({ root, brand, config }: CheckContext): Promise<CheckResult> {
   const errors: CheckIssue[] = [];
   const warnings: CheckIssue[] = [];
   const stale = (file: string, cmd: string) => errors.push({ file, msg: 'differs from a fresh rebuild (edited by hand, or not regenerated)', fix: `Run ${cmd}; change the source, not the output.` });
@@ -99,6 +99,14 @@ export async function run({ root, brand }: CheckContext): Promise<CheckResult> {
     const name = /^tokens\.(.+)\.css$/.exec(f)?.[1];
     if (name !== undefined && !brands.has(name)) errors.push({ file: `generated/css/${f}`, msg: `no brand "${name}" in brands/ (brands/${name}.brand.json)`, fix: 'Delete the file, or add the brand back (sketchbook brand add), then npm run generate.' });
     if (f === 'brands.css' && !brands.size) errors.push({ file: 'generated/css/brands.css', msg: 'no brands/ to build it from', fix: 'Delete the file (single brand), or add brands with sketchbook brand add.' });
+  }
+  // The decision seed and the docs regions are built from the source repo's own files (init keeps catalog.source, so
+  // the seed's folder tells the source repo apart). Built lazily: an install never needs the generator.
+  if (config.catalog?.source === true && existsSync(join(root, 'harness/templates/project'))) {
+    try {
+      const { docFiles } = await import('../../scripts/build-docs.mjs');
+      for (const { file, text } of await docFiles(root)) if (read(join(root, file)) !== text) stale(file, 'npm run build:docs');
+    } catch (e) { errors.push({ msg: errorMessage(e), fix: (e as { fix?: string }).fix ?? 'Run npm run build:docs and fix what it reports.' }); }
   }
   // The component catalog follows the repo it is built from (SB-0045); brand token files follow brands/ (SB-0047).
   const catalog = catalogDrift(root);
