@@ -63,10 +63,10 @@ export default {
         status: 'proposed',
         section: 'Components',
         fields: [`**Component:** ${c.name}`, `**Target-status:** ${c.status}`, `**Contract-digest:** ${lifecycleDigest(contract, entries)}`],
-        context: `${c.name} is ${c.status} from before decisions governed statuses; this record proposes that status so a person can accept it.`,
-        decision: `${c.name} stays ${c.status}, authorized by this accepted decision (after a person accepts it).`,
-        why: 'The migration proposes; only a person accepts, and no approver is synthesized.',
-        watchOut: 'Check the Target-status still matches the registry and contract, then set Status to accepted and add Approved-by for beta and stable.',
+        context: `${c.name} was ${c.status} before decisions governed statuses; the lifecycle migration recorded this decision for that status.`,
+        decision: `${c.name} stays ${c.status}, authorized by this decision once it is accepted (Status accepted, plus Approved-by for beta and stable).`,
+        why: 'The migration only records the decision; a person accepts it, and no approver is synthesized.',
+        watchOut: 'Before accepting, check the Target-status still matches the registry and contract.',
       });
       proposed.push({ name, label: c.name, id });
       const withCite = { ...contract, decisions: [...new Set([...(contract.decisions ?? []), id])] };

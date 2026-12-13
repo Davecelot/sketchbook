@@ -248,6 +248,9 @@ test('migrate lifecycle-decisions: proposals, not approvals, and idempotent', as
   const entry = entryOf(log, id);
   assert.equal(accepted(log, id), 'proposed');
   assert.doesNotMatch(entry, /\*\*Approved-by:\*\*/);
+  // The text must stay true once a person sets Status to accepted (SB-0169).
+  assert.doesNotMatch(entry, /proposes that status|after a person accepts|set Status to accepted/);
+  assert.match(entry, /once it is accepted/);
   const after = await readJson<ComponentContract>(dir, 'spec/components/probe/contract.json');
   assert.equal(after.status, 'beta', 'no status moved');
   assert.deepEqual(after.decisions, [id]);

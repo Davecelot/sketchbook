@@ -1,11 +1,18 @@
 # Decisions
 
-The pinned default decisions a fresh project can inherit: init starts with an empty log, and installing a component copies in the decisions its contract cites (harness/lib/decisions.mts). Entries come from the source repo's spec/decisions/DECISIONS.md; rebuild with npm run build:decisions-seed. Accepted decisions are read-only; change one by adding a new entry that supersedes it.
+The pinned default decisions a fresh project can inherit: init starts with an empty log, and installing a component copies in the decisions its contract cites (harness/lib/decisions.mts). Entries come from the source repo's spec/decisions/DECISIONS.md; rebuild with npm run build:docs. Accepted decisions are read-only; change one by adding a new entry that supersedes it.
 
 ## Index
-- Inherited from Sketchbook: SB-0005, SB-0006, SB-0007, SB-0009, SB-0011, SB-0101, SB-0102, SB-0103, SB-0109, SB-0110, SB-0115, SB-0121, SB-0129, SB-0130, SB-0131, SB-0132, SB-0133, SB-0134, SB-0135, SB-0136, SB-0137, SB-0138, SB-0139, SB-0140, SB-0141, SB-0142, SB-0143, SB-0144, SB-0145, SB-0146, SB-0147, SB-0148, SB-0149, SB-0150, SB-0151, SB-0152, SB-0153, SB-0154, SB-0155, SB-0156, SB-0157, SB-0158, SB-0159, SB-0160, SB-0161, SB-0162, SB-0163, SB-0164, SB-0165, SB-0166
+- Inherited from Sketchbook: SB-0005, SB-0006, SB-0007, SB-0009, SB-0011, SB-0101, SB-0102, SB-0103, SB-0109, SB-0110, SB-0115, SB-0121, SB-0129, SB-0130, SB-0131, SB-0132, SB-0133, SB-0134, SB-0135, SB-0136, SB-0137, SB-0138, SB-0139, SB-0140, SB-0141, SB-0142, SB-0143, SB-0144, SB-0145, SB-0146, SB-0147, SB-0148, SB-0149, SB-0150, SB-0151, SB-0152, SB-0153, SB-0154, SB-0155, SB-0156, SB-0157, SB-0158, SB-0159, SB-0160, SB-0161, SB-0162, SB-0163, SB-0164, SB-0165, SB-0166, SB-0169
 
 ---
+
+### SB-0169 · 2026-12-13 · Lifecycle acceptance is the Status and Approved-by fields
+**Status:** proposed
+**Context:** `sketchbook migrate lifecycle-decisions` wrote its lifecycle records with text that only fits a proposal ("this record proposes that status so a person can accept it", "(after a person accepts it)", "then set Status to accepted and add Approved-by"). All 38 migrated records (SB-0129, SB-0130, SB-0131, SB-0132, SB-0133, SB-0134, SB-0135, SB-0136, SB-0137, SB-0138, SB-0139, SB-0140, SB-0141, SB-0142, SB-0143, SB-0144, SB-0145, SB-0146, SB-0147, SB-0148, SB-0149, SB-0150, SB-0151, SB-0152, SB-0153, SB-0154, SB-0155, SB-0156, SB-0157, SB-0158, SB-0159, SB-0160, SB-0161, SB-0162, SB-0163, SB-0164, SB-0165, SB-0166) were then accepted, so their text contradicts their fields. Accepted records are read-only and are not edited.
+**Decision:** A lifecycle record is accepted by its fields: `**Status:** accepted`, plus `**Approved-by:**` for beta and stable. The proposal wording inside SB-0129, SB-0130, SB-0131, SB-0132, SB-0133, SB-0134, SB-0135, SB-0136, SB-0137, SB-0138, SB-0139, SB-0140, SB-0141, SB-0142, SB-0143, SB-0144, SB-0145, SB-0146, SB-0147, SB-0148, SB-0149, SB-0150, SB-0151, SB-0152, SB-0153, SB-0154, SB-0155, SB-0156, SB-0157, SB-0158, SB-0159, SB-0160, SB-0161, SB-0162, SB-0163, SB-0164, SB-0165, SB-0166 is template text superseded by this record and carries no meaning for their status. The migration template now uses state-neutral wording that stays true after acceptance.
+**Why:** R1 and X1 already read the fields, not the prose; recording that keeps the 38 records valid without rewriting accepted history.
+**Watch out:** Any other template that writes a decision must word its text so it stays true once a person changes the Status.
 
 ### SB-0166 · 2026-12-10 · Migrate Command: a lifecycle decision for stable
 **Status:** accepted
