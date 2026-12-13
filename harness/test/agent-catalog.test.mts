@@ -5,11 +5,14 @@ import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { syncHarness } from '../commands/bootstrap.mjs';
 import { dispatch } from '../cli/run.mjs';
-import { catalogPresence, harnessCatalog } from '../lib/agent-catalog.mjs';
+import { catalogPresence, harnessCatalog, matchesLegacyCatalogFile } from '../lib/agent-catalog.mjs';
 import { catalogProjections, catalogSourceFiles } from '../lib/agent-render.mjs';
 import { ENGINE, parseJson, readJson } from '../lib/files.mjs';
 import type { Envelope } from '../cli/types.mjs';
+import { ROOT, sourceRepoOnly } from './helpers.mjs';
 
 async function run(root: string, ...args: string[]) {
   let output = '';
@@ -172,3 +175,31 @@ for (const concurrentEdit of [false, true]) {
     }
   });
 }
+
+const git = (...args: string[]) => { try { return execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }); } catch { return null; } };
+
+const hasTag = git('rev-parse', '--verify', 'v0.12.0^{commit}') !== null;
+
+test('an untouched Claude catalog file from v0.12.0 upgrades instead of conflicting', { skip: sourceRepoOnly.skip || (hasTag ? false : 'needs the v0.12.0 tag') }, () => {
+  const stale = catalogProjections().filter(({ path, bytes }) => {
+    if (!path.startsWith('.claude/')) return false;
+    const old = git('show', `v0.12.0:${path}`);
+    return old && !old.equals(bytes) && !matchesLegacyCatalogFile(path, old);
+  }).map(({ path }) => path);
+  assert.deepEqual(stale, []);
+});
+
+test('the shared workflow skills of a v0.12.0 project upgrade when untouched and stay put when edited', { skip: sourceRepoOnly.skip || (hasTag ? false : 'needs the v0.12.0 tag') }, async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'sketchbook-workflow-skills-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const [authored, built] = ['contract-author', 'component-builder'].map((name) => `.agents/skills/${name}/SKILL.md`) as [string, string];
+  syncHarness(root, { all: true, profiles: ['generic'] });
+  const current = await readFile(join(root, authored));
+  await writeFile(join(root, authored), git('show', `v0.12.0:${authored}`)!);
+  await writeFile(join(root, built), `${git('show', `v0.12.0:${built}`)!.toString()}\nTeam note.\n`);
+  const result = syncHarness(root, { all: true, profiles: ['generic'] });
+  assert.ok(result.updated.includes(authored));
+  assert.ok(result.preserved.includes(built));
+  assert.deepEqual(await readFile(join(root, authored)), current);
+  assert.match(await readFile(join(root, built), 'utf8'), /Team note\./);
+});

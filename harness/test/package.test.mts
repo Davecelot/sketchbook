@@ -96,3 +96,9 @@ test('the CLI runs when started through a symlink (the npm .bin link)', async ()
   await rm(dir, { recursive: true, force: true });
   assert.equal(parseJson<{ command: string }>(out).command, 'help');
 });
+
+test('the harness manifest version is the package version, so a project records the engine it was installed or upgraded from', sourceRepoOnly, async () => {
+  const pkg = parseJson<{ version: string }>(await readFile(join(ROOT, 'package.json'), 'utf8'));
+  const manifest = parseJson<{ version: string }>(await readFile(join(ROOT, 'harness/manifest.json'), 'utf8'));
+  assert.equal(manifest.version, pkg.version, 'Bump harness/manifest.json "version" with package.json.');
+});

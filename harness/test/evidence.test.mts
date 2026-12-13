@@ -147,6 +147,28 @@ test('C5 rejects a stage past test without red, and a red run against code that 
   await rm(dir, { recursive: true });
 });
 
+test('recording green rewrites the pre-record label, so C5 stops exempting the green run from drift validation', async () => {
+  const dir = await probe();
+  const plan = async (): Promise<void> => writeFile(join(dir, PLAN), writeRecord(await readFile(join(dir, PLAN), 'utf8'), { ...readRecord(await readFile(join(dir, PLAN), 'utf8')), stage: 'implement', 'test-first': 'unverified (pre-record)' }));
+  await plan();
+  assert.equal(sb(dir, report(0, 4), 'evidence', 'green', 'probe').status, 0, 'green honors the exemption when no red run exists');
+  assert.equal(readRecord(await readFile(join(dir, PLAN), 'utf8'))?.['test-first'], 'unverified (pre-record, green)', 'the label is rewritten, the exemption self-retires');
+  const r = await c5(dir);
+  assert.deepEqual(r.errors, [], 'a fresh green passes the green checks it was blanket-exempt from before');
+  assert.match(JSON.stringify(r.info), /no red run to validate/, 'the impossible red run stays exempt, as information');
+  await mkdir(join(dir, 'src/components/probe'), { recursive: true });
+  await writeFile(join(dir, IMPL), 'export class Probe { changed = true }\n');
+  assert.match(msgs((await c5(dir)).warnings), /changed after the green run/, 'the recorded green is validated against the current code');
+  // A plan that has not recorded a green yet keeps the blanket exemption.
+  const dir2 = await probe();
+  await writeFile(join(dir2, PLAN), writeRecord(await readFile(join(dir2, PLAN), 'utf8'), { ...readRecord(await readFile(join(dir2, PLAN), 'utf8')), stage: 'review', 'test-first': 'unverified (pre-record)' }));
+  const legacy = await c5(dir2);
+  assert.deepEqual(legacy.errors, []);
+  assert.match(JSON.stringify(legacy.info), /test-first unverified \(pre-record\)/);
+  await rm(dir, { recursive: true });
+  await rm(dir2, { recursive: true });
+});
+
 test('stub runs the spec with the element never defined and lists tests that pass without it', async () => {
   const dir = await probe();
   const r = sbEnv(dir, titled(['axe finds nothing'], ['Space toggles', 'has a name']), { FAKE_TAG: 'sb-probe' }, 'evidence', 'stub', 'probe', '--json');

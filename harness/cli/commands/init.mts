@@ -1,6 +1,6 @@
 import { init, INIT_OPTIONS } from '../../commands/init.mjs';
 import { staleLinks } from '../../commands/tokens.mjs';
-import { applyStarter, listStarters, planStarter, preflightStarter, refuseStaleLinks } from '../../commands/start.mjs';
+import { applyStarter, DEFAULT_STARTER, listStarters, planStarter, preflightStarter, refuseStaleLinks } from '../../commands/start.mjs';
 import { installAgents, bootstrap, EXTRAS, isProject, repair, STAGED } from '../../commands/bootstrap.mjs';
 import { AGENT_PROFILES, parseAgentProfiles } from '../../lib/agent-config.mjs';
 import { installedSummary } from '../../lib/installed.mjs';
@@ -55,7 +55,7 @@ export default {
     const extras = options.with?.split(',').map((group) => group.trim()).filter(Boolean) ?? [];
     const target = resolve(root, options.dir ?? (options.adopt ? 'design-system' : '.'));
     if (!isProject(target)) {
-      const r = await bootstrap(root, { dir: options.dir, adopt: options.adopt, engine: options.engine, extras, profiles, start: start ?? 'library', components: options.components, from: options.from, opts, dryRun, install: !options['no-install'], json, out });
+      const r = await bootstrap(root, { dir: options.dir, adopt: options.adopt, engine: options.engine, extras, profiles, start: start ?? DEFAULT_STARTER, components: options.components, from: options.from, opts, dryRun, install: !options['no-install'], json, out });
       for (const l of r.lines ?? []) out(l);
       if (r.exitCode === 1) return r;
       if (!dryRun && r.data && 'target' in r.data) { out(`\nCreated your design system in ${r.data.target}. See docs/harness.md in that folder for the installation details.`); for (const l of installedSummary(r.data.installed)) out(l); }

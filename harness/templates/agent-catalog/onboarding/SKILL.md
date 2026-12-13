@@ -49,34 +49,7 @@ Ask who they are first, then where they start. Each question carries a recommend
 
 ### 5. The command tour
 
-Two surfaces: named workflows (`sketchbook harness list`, optionally invoked through a client's slash commands) and the `sketchbook` CLI. Whenever someone asks what commands exist, explain the purpose beside every name in plain words. Use the examples below and `sketchbook help <cmd>` for current options.
-
-| Slash command | What it does |
-| --- | --- |
-| `/start` | Choose a starting point and set it up |
-| `/init` | Set up or rebrand (starting point, brand, font, radius, density, prefix) |
-| `/tour` | This tour |
-| `/foundations` | Change color, type, spacing, radius, density and the rest (studio) |
-| `/add` | Install a component from the catalog, or design a new one (planning gate first) |
-| `/kits` | Add, adapt or remove page templates and blocks |
-| `/import-tokens` | Bring existing tokens in as a reviewed proposal |
-| `/check` | Run the checks and explain any failure |
-| `/explain` | Say where a token, component or decision comes from |
-| `/roast-foundations` | Critique the foundations against the standards (read-only) |
-| `/sync` | Sync variables, styles and docs to the Figma file |
-| `/swap` | Swap a token builder or design tool without touching the spec |
-
-| CLI group | What it is for |
-| --- | --- |
-| `init`, `doctor`, `status`, `upgrade` | Set up, health, what is installed, update harness files |
-| `add`, `remove`, `list`, `kits`, `brand`, `presets` | Components, template kits, brands, presets |
-| `tokens`, `generate`, `prefix`, `swap` | Foundations, rebuild generated files, rename the prefix, swap an adapter |
-| `check`, `selftest` | Deterministic checks; prove the checks can reject |
-| `explain`, `docs`, `api`, `audit-css`, `icons` | Explain a value, write docs, API standard, audit CSS, icon set |
-| `sync` | Sync to the design file |
-| `help` | Options for any command: `sketchbook help <cmd>` |
-
-Commands are read in full from `sketchbook help <cmd>`; `docs/cli.md` is the same text in one file. Do not invent commands: anything not in these tables is not a command.
+Two surfaces: named workflows (`sketchbook harness list`, optionally invoked through a client's slash commands) and the `sketchbook` CLI. Whenever someone asks what commands exist, explain the purpose beside every name in plain words, using `sketchbook help <cmd>` and `docs/cli.md` as the source — do not copy a command catalog here, it drifts. Do not invent commands: anything not listed there is not a command.
 
 ### 6. Changing things safely
 
@@ -145,20 +118,7 @@ Then, when they want pages: the `kits` skill. Several brands from one system: `s
 
 ## Commands
 
-```bash
-sketchbook init --start <starter> --dry-run   # preview a starter (blank|foundations|library|library+kits|pick|import|from-codebase)
-sketchbook init --start <starter>             # set it up
-sketchbook help init                          # confirm options (pick, import, flags)
-sketchbook status                             # what is installed
-sketchbook explain <thing>                    # token, CSS variable, component, tag or decision
-sketchbook add <name>                         # install a component from the catalog
-sketchbook remove <name>                      # drop a component
-sketchbook brand add <name>                   # several brands from one system
-sketchbook doctor                             # starter, versions, overrides, drift
-sketchbook upgrade --dry-run                  # harness files only; team files never overwritten
-sketchbook check                              # prove it all fits together
-npm run storybook                             # see the components
-```
+The setup sequence each starter needs is in the Decision tree ("Start"); read current options with `sketchbook help init` and `sketchbook help <cmd>` rather than quoting a fixed list here.
 
 ---
 

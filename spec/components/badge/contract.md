@@ -19,14 +19,21 @@ Mark an item with a short status, category or count. Not a control: for actions 
 `badge` (part `badge`) is a `span`, or a native `a` when `href` is set. It holds the default slot: text or a number, optionally with a 12px svg icon.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `variant` | primary, secondary, destructive, tertiary, ghost, link | primary | look of the pill |
-| `href` | text | — | renders a native link; adds hover, focus ring and a 24px minimum height; `javascript:`, `vbscript:` and `data:` URLs are dropped (SB-0115) |
-| slot | default | — | short text or number, optional svg icon |
+| `variant` | primary, secondary, destructive, tertiary, ghost, link | primary | Look of the pill. primary is filled with the primary color; secondary and destructive are filled; tertiary has a border; ghost and link have no fill. |
+| `href` | text | — | Renders the pill as a native link (a). Gains hover and a focus ring, and a 24px minimum height for the target size rule. javascript:, vbscript: and data: URLs are dropped: the link renders without href and a console warning names it (SB-0115). |
+| `label` | slot | — | Default slot: the text or number, optionally with a small svg icon. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
-6 variants, one dimension. Hover and focus apply to link badges only.
+
+<!-- contract-doc:generated:matrix start -->
+`variant` (primary, secondary, destructive, tertiary, ghost, link) = 6 combinations.
+<!-- contract-doc:generated:matrix end -->
+Hover and focus apply to link badges only.
 
 ## 5. Roles and color
 | Variant | Background | Text | Border |

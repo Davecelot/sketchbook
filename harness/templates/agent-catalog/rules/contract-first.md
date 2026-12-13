@@ -1,22 +1,9 @@
 # Rule: contract-first
 
-No Web Component implementation may be added or merged without a
-corresponding `spec/components/<name>/contract.json` that passes
-`npm run check`.
+No component implementation may be added or merged without a `spec/components/<name>/contract.json` that passes `npm run check` (C1 rejects a missing or invalid one). Before implementing, check whether the contract exists; if not, invoke the `contract-author` skill first. If it is `draft` with open questions blocking implementation, resolve or explicitly accept them — don't implement against unresolved ambiguity without saying so.
 
-**Why:** the entire point of the contract-first workflow is that the
-contract is the source of truth the implementation is built and verified
-against — not something reverse-engineered from whatever the component
-happens to look like in code. Skipping the contract for "just this one
-component" is how implementation and design silently diverge with no
-record of why.
+**Why:** the contract is the source of truth the implementation is built and verified against, not something reverse-engineered from whatever the component happens to look like in code. Skipping it for "just this one component" is how implementation and design silently diverge with no record of why.
 
-**Enforcement (manual for now):** before implementing a component, check
-whether `spec/components/<name>/` already exists. If there is none, invoke
-the `contract-author` skill first. If one exists but is `draft` with open
-questions blocking implementation, resolve or explicitly accept them
-(don't implement against unresolved ambiguity without saying so).
-Planning and test-first gates still apply (see `planning-gate.md` and
-`test-first.md`).
+In `contract.md`, the Props / API table and the variant matrix between `contract-doc:generated` markers are outputs: change `contract.json` and run `sketchbook generate` (check C6). The prose around them is yours.
 
-There is no automated pre-commit hook for this yet.
+The planning and test-first gates still apply (`planning-gate.md`, `test-first.md`).

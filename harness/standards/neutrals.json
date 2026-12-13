@@ -11,6 +11,7 @@
         "chroma": 0
       },
       "description": "No tint. The default.",
+      "pickWhen": "It never clashes",
       "source": "https://tailwindcss.com/docs/colors",
       "verified": true
     },
@@ -22,6 +23,7 @@
         "chroma": 0.03
       },
       "description": "Noticeably blue gray; pairs with blue and violet brands.",
+      "pickWhen": "Blue and violet brands",
       "source": "https://tailwindcss.com/docs/colors",
       "verified": false
     },
@@ -33,6 +35,7 @@
         "chroma": 0.02
       },
       "description": "Lightly cool gray.",
+      "pickWhen": "A little cool character",
       "source": "https://tailwindcss.com/docs/colors",
       "verified": false
     },
@@ -44,6 +47,7 @@
         "chroma": 0.01
       },
       "description": "Almost neutral with a faint cool cast.",
+      "pickWhen": "Nearly neutral with a hint",
       "source": "https://tailwindcss.com/docs/colors",
       "verified": false
     },
@@ -55,6 +59,7 @@
         "chroma": 0.01
       },
       "description": "Faintly warm gray; pairs with earthy and orange brands.",
+      "pickWhen": "Earthy and orange brands",
       "source": "https://tailwindcss.com/docs/colors",
       "verified": false
     }

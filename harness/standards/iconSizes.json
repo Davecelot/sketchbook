@@ -13,7 +13,9 @@
         "xl": 24
       },
       "description": "Small icons for compact text and controls. The default.",
+      "pickWhen": "Most product UI",
       "source": null,
+      "sourceNote": "our default set",
       "verified": false
     },
     {
@@ -26,6 +28,7 @@
         "xl": 32
       },
       "description": "Starts at 16 px; pair with 14 to 16 px text. Interactive icons still need a larger hit area.",
+      "pickWhen": "You also need a large display size",
       "source": "https://carbondesignsystem.com/elements/icons/usage/",
       "verified": true
     }

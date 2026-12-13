@@ -19,10 +19,13 @@ Keep a long list, log or block of text inside a fixed-size panel. The browser ke
 `sb-scroll-area` renders `viewport` (the native scroll container) around `content`. Optional `sb-scroll-bar` children name the axes to scroll on; they draw nothing.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Element | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `sb-scroll-area` | `label` | text | "" | names the region while scrollable |
-| `sb-scroll-bar` | `orientation` | vertical, horizontal | vertical | axis to enable |
+| `sb-scroll-area` | `label` | text | "" | Accessible name of the scrollable region. Required for a good experience: it names the focus stop that keyboard users land on. |
+| `sb-scroll-bar` | `orientation` | vertical, horizontal | vertical | The axis to enable. A scroll area with no sb-scroll-bar scrolls vertically; with some, it scrolls on exactly the axes they name. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 None.

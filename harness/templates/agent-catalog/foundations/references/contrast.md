@@ -9,11 +9,13 @@ Where it lives: `brand.config.json` → `contrast` (`preset` or `standard`: wcag
 4. **Disabled and placeholder.** WCAG exempts inactive controls; decide whether you hold them to a lower target (APCA Lc 30) or leave them unchecked, and record it.
 
 ## Options (`sketchbook tokens presets contrast` is authoritative)
+<!-- options-doc:generated:contrast start -->
 | Preset id | Targets | Pick it when | Source |
 | --- | --- | --- | --- |
-| `contrast: wcag-aa` (default) | Text 4.5:1, large text 3:1, UI parts and graphics 3:1 | Almost always | [WCAG 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) |
-| `contrast: wcag-aaa` | Text 7:1, large text 4.5:1, UI 3:1 | Audiences with low vision; public service | [WCAG 1.4.6](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html) |
-| `contrast: apca` (not implemented as a standard) | Lc 90 preferred body, 75 minimum body, 60 other text, 45 large/heavy text, 30 placeholder/disabled, 15 minimum non-text | Judging small text quality | [APCA in a Nutshell](https://git.apcacontrast.com/documentation/APCA_in_a_Nutshell.html) |
+| `contrast: wcag-aa` (default) | Text 4.5:1, large text 3:1, UI 3:1 | Almost always | [w3.org/WAI/WCAG22/Understanding/contrast-minimum.html](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) |
+| `contrast: wcag-aaa` | Text 7:1, large text 4.5:1, UI 3:1 | Audiences with low vision; public service | [w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html) |
+| `contrast: apca` (not implemented) | Lc 90 preferred body, 75 minimum body, 60 other text, 45 large/heavy text, 30 placeholder/disabled, 15 minimum non-text | Judging small text quality | [git.apcacontrast.com/documentation/APCA_in_a_Nutshell.html](https://git.apcacontrast.com/documentation/APCA_in_a_Nutshell.html) |
+<!-- options-doc:generated:contrast end -->
 
 APCA is catalogued for information only: it cannot be chosen as the enforced standard. To see Lc values next to each WCAG ratio, turn on reporting instead: `sketchbook tokens set contrast.apca true`. The old ids `WCAG21-AA` and `WCAG21-AAA` are aliases of the first two.
 

@@ -19,9 +19,12 @@ Mix left-to-right and right-to-left content on one page, or scope a direction to
 A single element, `sb-direction`, with no shadow content except a slot. Its host is `display: contents`.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `dir` | ltr, rtl | ltr | reflects the native `dir` attribute |
+| `dir` | ltr, rtl | ltr | The direction applied to the subtree. It is the native dir attribute, so text, flex rows and logical CSS properties all follow it. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 None.

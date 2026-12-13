@@ -31,7 +31,7 @@ export async function swap(root: string, output: string, adapter: string, { file
   const before = output === 'design' ? config.adapters.design.tool : config.adapters[output];
   if (dryRun) return { before, after: adapter, dryRun: true };
   if (output === 'tokens') config.adapters.tokens = adapter;
-  else config.adapters.design = adapter === 'none' ? { tool: null, file: null, available: false } : { ...config.adapters.design, tool: adapter, file: file ?? config.adapters.design.file ?? null, available: Boolean(file ?? config.adapters.design.file) };
+  else config.adapters.design = adapter === 'none' ? { ...config.adapters.design, tool: null, file: null, available: false } : { ...config.adapters.design, tool: adapter, file: file ?? config.adapters.design.file ?? null, available: Boolean(file ?? config.adapters.design.file) };
   await writeFile(path, JSON.stringify(config, null, 2) + '\n');
   if (output === 'tokens') await buildTokens({ root });
   return { before, after: adapter };

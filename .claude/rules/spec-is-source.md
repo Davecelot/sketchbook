@@ -1,6 +1,6 @@
 # Rule: the spec is the source
 
-- Change `brand.config.json`, `spec/tokens/semantic/*`, or a contract; then rebuild. Never edit `generated/**`, `spec/tokens/foundation/*` (hand edits there become flagged overrides), `src/index.ts` or `*.styles.ts` by hand.
-- Component CSS may use only its own component token variables (`--sb-<component>-*`) and private `--_*` properties. Need another value? Add a component token to the contract first.
-- A literal value in component CSS needs a `/* sketchbook-allow-literal: <reason> */` comment on the line before; check T5 reports it as a warning.
-- Never change an accepted decision in `spec/decisions/DECISIONS.md` (hook guard-decisions blocks it). Propose a new one that supersedes it.
+Edit the sources (`brand.config.json`, `spec/tokens/semantic/*`, contracts); never the generated outputs (`generated/**`, `spec/tokens/foundation/*`, `src/index.ts`, `*.styles.ts`). G1 fails when an output no longer matches a fresh rebuild, and a foundation hand edit is kept only as a flagged override (check exits 2).
+
+- Component CSS uses only its own component token variables and private `--_*` properties (T4). A literal value needs a `/* sketchbook-allow-literal: <reason> */` comment on the line before (T5 reports it as a warning).
+- Never change an accepted decision in `spec/decisions/DECISIONS.md` (the guard hook blocks it; X1 checks the records). Propose a new decision that supersedes it.

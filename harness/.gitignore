@@ -37,6 +37,8 @@
 /checks/c4-plan-approval.d.mts
 /checks/c5-test-first.mjs
 /checks/c5-test-first.d.mts
+/checks/c6-contract-docs.mjs
+/checks/c6-contract-docs.d.mts
 /checks/d1-design-drift.mjs
 /checks/d1-design-drift.d.mts
 /checks/d3-design-docs.mjs
@@ -45,6 +47,8 @@
 /checks/d4-design-realization.d.mts
 /checks/f1-foundations.mjs
 /checks/f1-foundations.d.mts
+/checks/f2-options-docs.mjs
+/checks/f2-options-docs.d.mts
 /checks/g1-generated.mjs
 /checks/g1-generated.d.mts
 /checks/h1-claude-layer.mjs
@@ -53,6 +57,10 @@
 /checks/h2-typescript-sources.d.mts
 /checks/h3-skill-catalog.mjs
 /checks/h3-skill-catalog.d.mts
+/checks/h4-local-policy.mjs
+/checks/h4-local-policy.d.mts
+/checks/h5-rule-claims.mjs
+/checks/h5-rule-claims.d.mts
 /checks/k1-patterns.mjs
 /checks/k1-patterns.d.mts
 /checks/m1-docs-coverage.mjs
@@ -231,6 +239,8 @@
 /lib/color.d.mts
 /lib/contract-diff.mjs
 /lib/contract-diff.d.mts
+/lib/contract-docs.mjs
+/lib/contract-docs.d.mts
 /lib/css.mjs
 /lib/css.d.mts
 /lib/decisions.mjs
@@ -267,6 +277,8 @@
 /lib/design/tokens.d.mts
 /lib/design/verify.mjs
 /lib/design/verify.d.mts
+/lib/doc-regions.mjs
+/lib/doc-regions.d.mts
 /lib/evidence-catalog.mjs
 /lib/evidence-catalog.d.mts
 /lib/evidence.mjs
@@ -281,6 +293,8 @@
 /lib/interface.d.mts
 /lib/lifecycle-decisions.mjs
 /lib/lifecycle-decisions.d.mts
+/lib/options-docs.mjs
+/lib/options-docs.d.mts
 /lib/page-outline.mjs
 /lib/page-outline.d.mts
 /lib/plan-approval.mjs
@@ -329,6 +343,8 @@
 /test/codex-instructions.test.d.mts
 /test/codex-live.test.mjs
 /test/codex-live.test.d.mts
+/test/contract-docs.test.mjs
+/test/contract-docs.test.d.mts
 /test/copilot-guard.test.mjs
 /test/copilot-guard.test.d.mts
 /test/copilot-live.test.mjs
@@ -337,6 +353,10 @@
 /test/design.test.d.mts
 /test/docs-reference.test.mjs
 /test/docs-reference.test.d.mts
+/test/docs-regions.test.mjs
+/test/docs-regions.test.d.mts
+/test/evidence-catalog.test.mjs
+/test/evidence-catalog.test.d.mts
 /test/evidence.test.mjs
 /test/evidence.test.d.mts
 /test/fonts.test.mjs
@@ -359,6 +379,8 @@
 /test/lifecycle.test.d.mts
 /test/opencode-live.test.mjs
 /test/opencode-live.test.d.mts
+/test/options-docs.test.mjs
+/test/options-docs.test.d.mts
 /test/package-lifecycle.test.mjs
 /test/package-lifecycle.test.d.mts
 /test/package.test.mjs
@@ -377,6 +399,8 @@
 /test/propagate.test.d.mts
 /test/reference.mjs
 /test/reference.d.mts
+/test/renames.test.mjs
+/test/renames.test.d.mts
 /test/safety.test.mjs
 /test/safety.test.d.mts
 /test/skill-catalog.test.mjs

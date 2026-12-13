@@ -1,5 +1,64 @@
 {
-  ".agents/skills/component-builder/SKILL.md": "60ce305e1596bd1b2f53",
+  ".agents/sketchbook/rules/AGENT-WORKFLOWS.md": "fbeccc18ef33ba60f44f",
+  ".agents/sketchbook/rules/content-guidelines.md": "1bd4367a7c34287766ee",
+  ".agents/sketchbook/rules/contract-first.md": "4d6b76a20a37c8f788d8",
+  ".agents/sketchbook/rules/figma-fidelity.md": "cccc0278b494476befaa",
+  ".agents/sketchbook/rules/form-associated-controls.md": "89455e45ec24bb5998e7",
+  ".agents/sketchbook/rules/local-verification.md": "f534df5fac8052271d98",
+  ".agents/sketchbook/rules/planning-gate.md": "43087b3c9c09d6e3f13e",
+  ".agents/sketchbook/rules/spec-is-source.md": "419e89640db227935c7c",
+  ".agents/sketchbook/rules/test-first.md": "2dbf70d298497399dd73",
+  ".agents/sketchbook/rules/tokens-through-the-harness.md": "3ee32433e0737cafd025",
+  ".agents/skills/a11y-checker/SKILL.md": "0935fcd013e67524180d",
+  ".agents/skills/a11y-checker/references/self-validation-checklist.md": "938f2883a632685b2194",
+  ".agents/skills/component-builder/SKILL.md": [
+    "60ce305e1596bd1b2f53",
+    "ba98d8660d1745b5ff41",
+    "004813d2778bf77193c5"
+  ],
+  ".agents/skills/contract-author/SKILL.md": [
+    "517a0565cb029a1e4325",
+    "abf792afddd9c688a6b8"
+  ],
+  ".agents/skills/design-figma/SKILL.md": "8f905d00fb388ed194ef",
+  ".agents/skills/design-refiner/SKILL.md": "5570a72a016e6a7f0737",
+  ".agents/skills/design-refiner/agents/design-critic.md": "83043f613b91a1ca5fb9",
+  ".agents/skills/design-refiner/references/sources.md": "0fcf3b2bf28a0900a3bf",
+  ".agents/skills/design-refiner/references/taste-lenses.md": "910e63e4461fb4d5fb76",
+  ".agents/skills/forge-me-a-skill/SKILL.md": [
+    "45a2f36a1cd0b2abfc63",
+    "e63701392c59795e384b"
+  ],
+  ".agents/skills/foundations/SKILL.md": "4d091a1d8466e742385c",
+  ".agents/skills/foundations/references/border-width.md": "2c9bd6cc575bd26d896f",
+  ".agents/skills/foundations/references/color.md": "cbacd73cdc0cbc3038c7",
+  ".agents/skills/foundations/references/contrast.md": "212ad5c308606fc51410",
+  ".agents/skills/foundations/references/density.md": "d4d45c7c92b395bd2ea9",
+  ".agents/skills/foundations/references/elevation.md": "a63e819c785914c501bb",
+  ".agents/skills/foundations/references/iconography.md": "53648de08296ff5289b9",
+  ".agents/skills/foundations/references/layout-grid.md": "4873a823779191acbef1",
+  ".agents/skills/foundations/references/motion.md": "6f2960492a076fc2d0c5",
+  ".agents/skills/foundations/references/opacity.md": "55b1588fe0503346e4eb",
+  ".agents/skills/foundations/references/radius.md": "02275a8bcb616cc18a6f",
+  ".agents/skills/foundations/references/spacing-grid.md": "c34802956a8ea72ba2e7",
+  ".agents/skills/foundations/references/typography.md": "8fcbd99b306d90aa39a6",
+  ".agents/skills/foundations/references/z-index.md": "4cd6035a58f26d2f94f8",
+  ".agents/skills/hammock/SKILL.md": [
+    "19a7eee011fa653a77fa",
+    "d537ef2bb8e4e01c23a0",
+    "ebe68f8c78d80b7d03e1"
+  ],
+  ".agents/skills/hammock/scripts/audit-simplicity.sh": "012be81011a52669a00a",
+  ".agents/skills/kits/SKILL.md": "f74886d205b92cbcf482",
+  ".agents/skills/onboarding/SKILL.md": "ce69387421facbcf26bb",
+  ".agents/skills/playwright-worker/SKILL.md": "83317ca8d45733f36fc4",
+  ".agents/skills/review-rangers/SKILL.md": "2af345ad16fa587f2d5f",
+  ".agents/skills/security-guardian/SKILL.md": "9c5722ea2c0a120ede43",
+  ".agents/skills/web-components-best-practices/SKILL.md": "7b257ebf2f01131f010f",
+  ".agents/skills/web-components-best-practices/references/api-and-interop-conventions.md": "1094aeddc53fff6f9a6b",
+  ".agents/skills/web-components-best-practices/references/composition-patterns.md": "0b5e701957336151e4aa",
+  ".agents/skills/web-components-best-practices/references/performance-rules.md": "2b77dbb7d6dd682296fd",
+  ".agents/skills/web-components-best-practices/references/platform-fundamentals.md": "80a3315ad8f3e59c4dec",
   ".claude/commands/add.md": "09e2651c055c4e2c5407",
   ".claude/commands/check.md": "05b633d824605c15339c",
   ".claude/commands/explain.md": "e2bc3f286127a7f77e74",
@@ -13,15 +72,26 @@
   ".claude/commands/sync.md": "ea2c2faae4aa470937a4",
   ".claude/commands/tour.md": "6d6231b6f535929938e5",
   ".claude/rules/comment-minimalism.md": "bd239f36893c8feee45f",
+  ".claude/rules/content-guidelines.md": "1bd4367a7c34287766ee",
   ".claude/rules/contract-first.md": "90002f98e3cfae417ca4",
   ".claude/rules/figma-fidelity.md": "1666b25a30c057604ac5",
   ".claude/rules/form-associated-controls.md": "2fcca54f829c0dabf8f7",
+  ".claude/rules/local-verification.md": "f534df5fac8052271d98",
   ".claude/rules/no-ai-attribution.md": "5f3407d80dd3a391b1c2",
-  ".claude/rules/planning-gate.md": "ee4d52aaecba59078aef",
+  ".claude/rules/planning-gate.md": [
+    "ee4d52aaecba59078aef",
+    "1875105463443f45e353"
+  ],
   ".claude/rules/spec-is-source.md": "419e89640db227935c7c",
-  ".claude/rules/test-first.md": "c97be44ec54c73499bd6",
+  ".claude/rules/test-first.md": [
+    "c97be44ec54c73499bd6",
+    "f77f39f5fa8710ce11f6"
+  ],
   ".claude/rules/tokens-through-the-harness.md": "3ee32433e0737cafd025",
-  ".claude/skills/a11y-checker/SKILL.md": "866351fbfb10863edba4",
+  ".claude/skills/a11y-checker/SKILL.md": [
+    "866351fbfb10863edba4",
+    "3fa8b27b94cc3e034459"
+  ],
   ".claude/skills/a11y-checker/agents/a11y-auditor.md": "6c4aa3a8c6829fd73c2e",
   ".claude/skills/a11y-checker/references/self-validation-checklist.md": "938f2883a632685b2194",
   ".claude/skills/a11y-checker/references/wcag-checklist.md": "5585a8080dd27efeeda1",
@@ -31,12 +101,25 @@
   ".claude/skills/contract-author/agents/drafter.md": "cc9c5d32323e1c04cdef",
   ".claude/skills/contract-author/agents/extractor.md": "73d11ef8a33c785e4fae",
   ".claude/skills/contract-author/agents/validator.md": "26063bb49e2b1d5990bc",
-  ".claude/skills/design-figma/SKILL.md": "725c9fb465db26ca5f4d",
+  ".claude/skills/design-figma/SKILL.md": [
+    "725c9fb465db26ca5f4d",
+    "506546c951501ac8b4e5"
+  ],
   ".claude/skills/design-figma/references/screenshots/README.md": "af68721c10025f9c98c0",
   ".claude/skills/design-figma/references/working-method.md": "abd96b3e2886c81c7fd8",
-  ".claude/skills/forge-me-a-skill/SKILL.md": "65f7c334ea35970fca16",
+  ".claude/skills/design-refiner/SKILL.md": "c3a15236955f833f76b8",
+  ".claude/skills/design-refiner/agents/design-critic.md": "67b2a1dd120e107e8af0",
+  ".claude/skills/design-refiner/references/sources.md": "0fcf3b2bf28a0900a3bf",
+  ".claude/skills/design-refiner/references/taste-lenses.md": "910e63e4461fb4d5fb76",
+  ".claude/skills/forge-me-a-skill/SKILL.md": [
+    "65f7c334ea35970fca16",
+    "38812f204274ef8fd0d3"
+  ],
   ".claude/skills/forge-me-a-skill/assets/SKILL-TEMPLATE.md": "a0f2667c999a0e54888d",
-  ".claude/skills/foundations/SKILL.md": "65f009cec7379f0fef6a",
+  ".claude/skills/foundations/SKILL.md": [
+    "65f009cec7379f0fef6a",
+    "c4aeed624a4a136dab5a"
+  ],
   ".claude/skills/foundations/agents/foundations-critic.md": "5f90f59e46d9d0aee8c8",
   ".claude/skills/foundations/agents/token-mapper.md": "f7b961e040d0ce630e7d",
   ".claude/skills/foundations/references/border-width.md": "2c9bd6cc575bd26d896f",
@@ -53,27 +136,48 @@
   ".claude/skills/foundations/references/spacing-grid.md": "c34802956a8ea72ba2e7",
   ".claude/skills/foundations/references/typography.md": "8fcbd99b306d90aa39a6",
   ".claude/skills/foundations/references/z-index.md": "4cd6035a58f26d2f94f8",
-  ".claude/skills/hammock/SKILL.md": ["5eec1707c735f5d03a06", "81b8c482662d57cc551b", "2bdbba8f1b121b37ef44"],
-  ".claude/skills/hammock/hooks/hammock-config.mjs": "2a8537a124e39dfae6d1",
-  ".claude/skills/hammock/scripts/audit-simplicity.sh": "012be81011a52669a00a",
-  ".agents/skills/hammock/scripts/audit-simplicity.sh": "012be81011a52669a00a",
-  ".agents/skills/hammock/SKILL.md": ["19a7eee011fa653a77fa", "d537ef2bb8e4e01c23a0", "ebe68f8c78d80b7d03e1"],
-  ".agents/skills/review-rangers/SKILL.md": "2af345ad16fa587f2d5f",
+  ".claude/skills/hammock/SKILL.md": [
+    "5eec1707c735f5d03a06",
+    "81b8c482662d57cc551b",
+    "2bdbba8f1b121b37ef44"
+  ],
   ".claude/skills/hammock/assets/DEBT-LOG-TEMPLATE.md": "3449ed745353e9858ae5",
   ".claude/skills/hammock/assets/DECISION-LADDER.md": "5135322ae61e9f39a62b",
-  ".claude/skills/kits/SKILL.md": "8424055854ba8188a15f",
-  ".claude/skills/onboarding/SKILL.md": "3b73cd2c1a01224fbec0",
-  ".claude/skills/playwright-worker/SKILL.md": "14b52d519e371d1fe694",
+  ".claude/skills/hammock/hooks/hammock-config.mjs": "2a8537a124e39dfae6d1",
+  ".claude/skills/hammock/scripts/audit-simplicity.sh": "012be81011a52669a00a",
+  ".claude/skills/kits/SKILL.md": [
+    "8424055854ba8188a15f",
+    "ce2c11e6e4fc7308944e"
+  ],
+  ".claude/skills/onboarding/SKILL.md": [
+    "3b73cd2c1a01224fbec0",
+    "3d80d6820f3356b5236d"
+  ],
+  ".claude/skills/playwright-worker/SKILL.md": [
+    "14b52d519e371d1fe694",
+    "56549f3f19bf519fe867"
+  ],
   ".claude/skills/review-rangers/SKILL.md": "67cc79b5b47f032ff471",
   ".claude/skills/review-rangers/assets/committee-member-template.md": "5cf32d765e4a171988bc",
   ".claude/skills/review-rangers/assets/mender-template.md": "a327eedf039b335577bd",
   ".claude/skills/review-rangers/assets/safety-guard-template.md": "141e9874002842dd3f0d",
-  ".claude/skills/security-guardian/SKILL.md": "e604156b3c1a7028b20a",
-  ".claude/skills/security-guardian/scripts/security-scan.sh": "f54eaa969f8933f0dfb7",
+  ".claude/skills/security-guardian/SKILL.md": [
+    "e604156b3c1a7028b20a",
+    "f8e6ed1607fd4e772b28"
+  ],
   ".claude/skills/security-guardian/assets/SECURE-CONTRIBUTING-CHECKLIST.md": "61255206da082ecc7f76",
-  ".claude/skills/web-components-best-practices/SKILL.md": "f63236ea5de7ebef6721",
+  ".claude/skills/security-guardian/scripts/security-scan.sh": "f54eaa969f8933f0dfb7",
+  ".claude/skills/web-components-best-practices/SKILL.md": [
+    "f63236ea5de7ebef6721",
+    "ed79484865d0cf158b20"
+  ],
   ".claude/skills/web-components-best-practices/references/api-and-interop-conventions.md": "1094aeddc53fff6f9a6b",
   ".claude/skills/web-components-best-practices/references/composition-patterns.md": "0b5e701957336151e4aa",
   ".claude/skills/web-components-best-practices/references/performance-rules.md": "2b77dbb7d6dd682296fd",
-  ".claude/skills/web-components-best-practices/references/platform-fundamentals.md": "80a3315ad8f3e59c4dec"
+  ".claude/skills/web-components-best-practices/references/platform-fundamentals.md": "80a3315ad8f3e59c4dec",
+  "docs/sketchbook-harness/.githooks/pre-push": [
+    "5021bc1aea44aefc5883",
+    "9a6ef311ae9d3576a18a"
+  ],
+  "docs/sketchbook-harness/CLAUDE.md": "8f09b1e3bb0456c09b1f"
 }

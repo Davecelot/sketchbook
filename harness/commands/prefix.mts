@@ -2,6 +2,7 @@
 // Deterministic codemod over hand-written sources, then harness.config.json, then the generate pipeline
 // (tokens.css, *.styles.ts, src/index.ts). Decision history, generated/ and build output are not touched.
 import { buildInterface } from '../lib/interface.mjs';
+import { refreshContractDocs } from '../lib/contract-docs.mjs';
 import { readFile, writeFile, readdir, stat } from 'node:fs/promises';
 import type { Stats } from 'node:fs';
 import { join, extname, relative } from 'node:path';
@@ -84,6 +85,8 @@ export async function regenerate(root: string): Promise<void> {
   await buildBrands(root);
   // What the components and stories rely on changes when components come or go (check T7, G1).
   await buildInterface(root);
+  const config = parseJson<HarnessConfigJson>(await readFile(join(root, 'harness.config.json'), 'utf8'));
+  await refreshContractDocs(root, { source: config.catalog?.source === true });
 }
 
 // A prefix is reversible only if it names nothing yet: when `<to>-`, `--<to>-` or `<To>Name` already occurs in the

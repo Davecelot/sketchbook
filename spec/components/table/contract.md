@@ -19,10 +19,12 @@ Present records that share the same fields so people can compare them. Not for p
 `sb-table` > `sb-table-header` / `sb-table-body` / `sb-table-footer` > `sb-table-row` > `sb-table-head` / `sb-table-cell`, plus an optional `sb-table-caption`. None of the elements draws shadow content other than a slot; each host has a table role and a CSS table display value.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Element | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `sb-table-row` | `selected` | boolean | false | selected fill and a 3:1 `input` outline, `aria-selected` |
-
+| `sb-table-row` | `selected` | boolean | false | Selected fill and aria-selected=true. |
+<!-- contract-doc:generated:props end -->
 All other elements take only content.
 
 ## 4. Variant matrix

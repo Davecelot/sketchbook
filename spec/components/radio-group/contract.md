@@ -19,16 +19,20 @@ Pick exactly one of a few options, all visible. Not for on/off (Checkbox, Switch
 `sb-radio-group` renders a `group` (`div role="radiogroup"`) around its default slot. Each `sb-radio-group-item` renders a `root` (`<label>`) holding the `control` (native `<input type="radio">`) and the `label` text.
 
 ## 3. Props / API
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `name` | text | — | form field name |
-| `value` | text | null | selected item's value; the initial attribute is the reset value |
-| `required` | boolean | false | valueMissing until one is selected; `aria-required` |
-| `disabled` | boolean | false | disables all items; not submitted |
-| `orientation` | vertical, horizontal | vertical | layout only |
-| events | `change` | — | `detail.value`; only on person input |
 
-`sb-radio-group-item`: `value` (required), `label`, `disabled`.
+<!-- contract-doc:generated:props start -->
+| Element | Prop | Type | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `sb-radio-group` | `name` | text | "" | Form field name. The group submits the selected item's value under it. |
+| `sb-radio-group` | `value` | text | — | Value of the selected item; null when none is selected. The initial attribute is the reset value. |
+| `sb-radio-group` | `required` | boolean | false | A selection is required: valueMissing while none is selected; aria-required on the radiogroup. |
+| `sb-radio-group` | `disabled` | boolean | false | Disables every item; the group is not submitted. |
+| `sb-radio-group` | `orientation` | vertical, horizontal | vertical | Layout only; every arrow key moves in both orientations, as in a native radio group. |
+| `sb-radio-group` | `change` (event) | { value: string } | — | Fired once after a person selects an item (click, label, Space or arrow key). Not fired when value is set from code or by form reset. |
+| `sb-radio-group-item` | `value` | text | — | Required. Submitted as the group's value when selected. |
+| `sb-radio-group-item` | `label` | text | "" | Visible label next to the control; names the radio. |
+| `sb-radio-group-item` | `disabled` | boolean | false | Disables this item only; it is skipped by the arrows. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 None.

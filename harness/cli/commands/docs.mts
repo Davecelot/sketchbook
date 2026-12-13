@@ -18,7 +18,9 @@ export default {
     // dispatch refuses a missing <name> (required), so the default never applies.
     const [name = ''] = args;
     const isComponent = existsSync(join(root, 'spec/components', name, 'contract.json'));
-    const doc = !isComponent && (await patternIds(root)).includes(name) ? await patternDoc(root, name) : await componentDoc(root, name);
+    const isPattern = !isComponent && (await patternIds(root)).includes(name);
+    if (!isComponent && !isPattern) throw Object.assign(new Error(`"${name}" is not installed here: no spec/components/${name}/contract.json or src/patterns/${name}.`), { fix: `Run sketchbook list or sketchbook kits list, then sketchbook add ${name} or sketchbook kits add ${name}.` });
+    const doc = isPattern ? await patternDoc(root, name) : await componentDoc(root, name);
     const tty = process.stdout.isTTY && !('NO_COLOR' in process.env);
     out(docText(doc, { highlight: tty ? (s) => `\x1b[34m${s}\x1b[0m` : (s) => s }));
     return { data: { doc } };

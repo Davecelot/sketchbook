@@ -19,12 +19,18 @@ Tell people something important that stays on screen: a result, a warning, an er
 `sb-alert` is the callout. Slots: `icon` (optional, decorative svg) and the default slot with `sb-alert-title`, `sb-alert-description` and an optional `sb-alert-action`.
 
 ## 3. Props / API
-| Element | Prop | Type | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `sb-alert` | `feedback` | neutral, danger | neutral | colors and live-region role |
-| parts | none | | | content only |
+
+<!-- contract-doc:generated:props start -->
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `feedback` | neutral, danger | neutral | neutral: card colors, announced politely (role=status). danger: error colors, announced assertively (role=alert). |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
+
+<!-- contract-doc:generated:matrix start -->
+`feedback` (neutral, danger) = 2 combinations.
+<!-- contract-doc:generated:matrix end -->
 `feedback`: neutral, danger (2 combinations).
 
 ## 5. Roles and color

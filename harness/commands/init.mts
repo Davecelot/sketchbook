@@ -1,6 +1,7 @@
 // sketchbook init: set up (or rebrand) the system from a few answers. Deterministic: writes brand.config.json and
 // harness.config.json, regenerates the foundation (which re-points the linked semantic tokens), rebuilds, and
 // reports the checks. The /init Claude command asks the questions; flags work without Claude.
+import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BrandConfig } from '../../generated/types/brand-config.js';
@@ -60,7 +61,7 @@ export function planInit(brand: BrandConfig, config: AdapterConfig, opts: InitOp
   if (opts.density) brand.density = typeof brand.density === 'object' ? { preset: opts.density } : opts.density;
   if (opts.design) {
     config.adapters.design = opts.design === 'none'
-      ? { tool: null, file: null, available: false }
+      ? { ...config.adapters.design, tool: null, file: null, available: false }
       : { ...config.adapters.design, tool: opts.design, file: opts.file ?? config.adapters.design.file ?? null, available: Boolean(opts.file ?? config.adapters.design.file) };
   }
   return { brand, config };
@@ -83,6 +84,8 @@ export async function init(root: string, opts: InitOptions, { dryRun = false }: 
   // Validate the answers before anything is written (a bad --primary must not leave a prefix rewrite behind).
   planInit(await readJson<BrandConfig>(brandPath), await readJson<AdapterConfig>(configPath), opts);
   // The prefix codemod writes harness.config.json itself, so it runs before the config is read below.
+  // A new project has no foundation tokens yet, and the rename rebuilds tokens.css from them.
+  if (opts.prefix && !existsSync(join(root, 'spec/tokens/foundation'))) await runGenerator(root, { quiet: true });
   const renamed = opts.prefix ? await renamePrefix(root, undefined, opts.prefix, { quiet: true }) : null;
   const { brand, config } = planInit(await readJson<BrandConfig>(brandPath), await readJson<AdapterConfig>(configPath), opts);
   await writeJson(brandPath, brand);

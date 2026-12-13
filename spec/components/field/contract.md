@@ -29,17 +29,22 @@ Compose a form from parts: a label, a control, helper text and an error in one b
 | `sb-field-separator` | divider with optional text | `separator`, `line`, `text` |
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Element | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `sb-field` | `orientation` | vertical, horizontal | vertical | horizontal places control and text side by side |
-| `sb-field` | `validation` | `none` \| `error` | `none` | `error`: error color on the label, `aria-invalid` on the native control |
-| `sb-field-set` | `legend` | text | — | visible group name |
-| `sb-field-label` | `for` | text | — | id of the control to focus on click; filled in by `sb-field` |
-
+| `sb-field` | `orientation` | vertical, horizontal | vertical | vertical stacks label, control, description and error; horizontal puts the control and its text side by side (checkbox or switch rows). |
+| `sb-field` | `validation` | none, error | none | error marks the field as invalid: label turns to the error color, the native control gets aria-invalid, and children receive data-invalid. |
+| `sb-field-set` | `legend` | text | "" | Visible group name; becomes the accessible name of the group. |
+| `sb-field-label` | `for` | text | — | Id of the control to focus or activate on click. sb-field fills it in for its native control. |
+<!-- contract-doc:generated:props end -->
 All other elements take only their default slot.
 
 ## 4. Variant matrix
-`orientation` has two values.
+
+<!-- contract-doc:generated:matrix start -->
+`orientation` (vertical, horizontal) = 2 combinations.
+<!-- contract-doc:generated:matrix end -->
 
 ## 5. Roles and color
 Label and title use `foreground`; the label turns `destructive` when invalid. Description uses `muted-foreground`. Error uses `destructive`. Separator lines use `border`; separator text sits on `background` in `muted-foreground`.

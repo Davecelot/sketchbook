@@ -25,9 +25,9 @@ import type { FixError } from './catalog.mjs';
 import { buildBrands } from './brand.mjs';
 import { buildInterface, loadInterfaceInputs, collectReferences, varIndex, referenceFiles, INTERFACE_FILE } from '../lib/interface.mjs';
 import type { ContrastPair, InterfaceDoc, InterfaceToken, Reference } from '../lib/interface.mjs';
-import { renameJsonText, renameCodeText } from '../lib/renames.mjs';
+import { renameJsonText, renameCodeText, renameProseText } from '../lib/renames.mjs';
 import type { Rename } from '../lib/renames.mjs';
-import { patternFiles } from '../lib/design-docs.mjs';
+import { DOCS_FILE, patternFiles } from '../lib/design-docs.mjs';
 import { resolveBrand, families, family, presetsOf, getPreset, FAMILY_KEYS, modesOf } from '../standards/resolve.mjs';
 import type { Mode } from '../standards/resolve.mjs';
 
@@ -852,11 +852,22 @@ export async function planRenames(root: string, renames: RenamePair[], { single 
     const out = text && jsonText(text);
     if (out && out !== text) files[c.file] = out;
   }
-  const ct = await readText(root, CONTRAST);
-  if (ct && jsonText(ct) !== ct) files[CONTRAST] = jsonText(ct);
+  for (const file of [CONTRAST, DOCS_FILE]) {
+    const text = await readText(root, file);
+    if (text && jsonText(text) !== text) files[file] = jsonText(text);
+  }
   for (const file of patternFiles(root)) {
     const text = await readText(root, file);
     if (text && jsonText(text) !== text) files[file] = jsonText(text);
+  }
+  // The readable doc shell (D3 checks its token names): whole paths and renamed groups.
+  const prose = new Map([...renames.map((pair): [string, string] => [pair.from, pair.to]), ...map]);
+  const docsDir = join(root, 'docs/design-docs');
+  for (const name of (await readdir(docsDir).catch(() => [] as string[])).filter((f) => f.endsWith('.md'))) {
+    const file = `docs/design-docs/${name}`;
+    const text = await readText(root, file);
+    const out = text && renameProseText(text, prose);
+    if (out && out !== text) files[file] = out;
   }
   // CSS variables (and exact quoted token paths) in stories, specs, .storybook and patterns.
   for (const { file } of referenceFiles(root)) {
@@ -886,7 +897,7 @@ export async function planRenames(root: string, renames: RenamePair[], { single 
     files, warnings: [], summary,
     data: { renames, tokens: Object.fromEntries(map), files: filenames },
     decision: single && pair
-      ? { title: `Rename ${pair.from} to ${pair.to}`, decision: `Rename the semantic token${paths.length > 1 ? 's under' : ''} ${pair.from} to ${pair.to} in semantic files, brand links, contracts, contrast pairs, stories, specs, patterns and .storybook (sketchbook tokens rename).` }
+      ? { title: `Rename ${pair.from} to ${pair.to}`, decision: `Rename the semantic token${paths.length > 1 ? 's under' : ''} ${pair.from} to ${pair.to} in semantic files, brand links, contracts, contrast pairs, the design-docs shell, stories, specs, patterns and .storybook (sketchbook tokens rename).` }
       : { title: `Rename ${map.size} semantic ${map.size === 1 ? 'token' : 'tokens'}`, decision: `Rename ${renames.map(({ from, to }) => `${from} to ${to}`).join('; ')} (sketchbook tokens rename --map).` },
   };
 }

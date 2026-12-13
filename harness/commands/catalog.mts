@@ -14,7 +14,7 @@ import type { ComponentContract } from '../../generated/types/contract.js';
 import type { HarnessConfigJson } from '../../generated/types/harness-config.js';
 import type { ComponentRegistry } from '../../generated/types/registry.js';
 import { walk, hashOf, readJsonSync, parseJson, harnessPath, isText, errorMessage } from '../lib/files.mjs';
-import { readRenames, semanticPaths, applyRenames } from '../lib/renames.mjs';
+import { readRenames, semanticPaths, applyRenames, unapplyRenames } from '../lib/renames.mjs';
 import type { Rename } from '../lib/renames.mjs';
 import { rewrite, regenerate } from './prefix.mjs';
 import { inheritDecisions } from '../lib/decisions.mjs';
@@ -358,20 +358,44 @@ export async function installComponents(root: string, names: string[], { dryRun 
 }
 
 
+// ---- shipped unit files -------------------------------------------------------------------------------------------------------------
+// How the manifest may name a blob: 20 hex characters (hashOf), never a path.
+const SB = 'sb';
+export interface ShippedUnitOptions { renames?: Rename[]; paths?: string[]; prefix?: string }
+
+// One file as the catalog unit shipped it: the blob named by the manifest, with the given token renames undone (the
+// blob still names the old paths) and the unit's prefix rewritten to `prefix` (default: the unit's own). `null` means:
+// no unit, no such file in it, a manifest hash that is not a hash, or a missing blob — callers treat that as
+// "unknown, not matching" (never as a pass).
+export function shippedUnitFile(root: string, name: string, file: string, { renames = [], paths = [], prefix }: ShippedUnitOptions = {}): string | null {
+  if (!/^[a-z0-9-]+$/.test(name) || file.split('/').some((part) => part === '' || part === '.' || part === '..')) return null;
+  const manifest = manifestOf(root, name);
+  const entry = manifest?.files.find((f) => f.path === file);
+  if (!manifest || !entry || typeof entry.hash !== 'string' || !HASH_RE.test(entry.hash)) return null;
+  try {
+    let text = readFileSync(join(catalogDir(root), name, 'files', entry.hash), 'utf8');
+    const from = manifest.prefix ?? prefix ?? SB;
+    const to = prefix ?? from;
+    if (renames.length) text = unapplyRenames(text, renames, from, { file, paths });
+    return rewrite(text, from, to).text;
+  } catch { return null; }
+}
+
+// sketchbook prefix never rewrites an evidence record (it is history), so a record installed before a prefix change
+// still names the old prefix: compare both with the prefix normalized to the catalog's.
+const EVIDENCE_RECORD = /^spec\/components\/[^/]+\/evidence\.json$/;
+const sameRecord = (shipped: string, now: string, prefix: string): boolean => rewrite(shipped, prefix, SB).text === rewrite(now, prefix, SB).text;
+
 // The catalog ships the evidence record with a unit (SB-0127). Whether the installed copy still is the shipped one
 // decides whether that evidence is project-local work (then its plan stays required) or merely an untouched install.
 export function shippedEvidenceDiffers(root: string, name: string): boolean {
-  const manifest = manifestOf(root, name);
   const file = `spec/components/${name}/evidence.json`;
-  if (!manifest) return true;
-  const entry = manifest.files.find((f) => f.path === file);
-  if (!entry) return true;
+  if (!manifestOf(root, name)) return true;
+  const shipped = shippedUnitFile(root, name, file, { prefix: readConfig(root).prefix ?? undefined });
+  if (shipped === null) return true;
   try {
-    const unit = readFileSync(join(catalogDir(root), name, 'files', entry.hash), 'utf8');
-    const local = readFileSync(join(root, file), 'utf8');
-    // Installing rewrites the unit's text for the project's prefix (and token renames); the record itself did not change.
-    const shipped = rewrite(unit, manifest.prefix, readConfig(root).prefix ?? manifest.prefix).text;
-    return shipped !== local;
+    // Installing rewrites the unit's text for the project's prefix; the record itself did not change.
+    return !sameRecord(shipped, readFileSync(join(root, file), 'utf8'), readConfig(root).prefix ?? SB);
   } catch { return true; }
 }
 
@@ -380,7 +404,11 @@ function unitDiffers(root: string, unitDir: string, manifest: ComponentManifest 
   let staged: StagedFile[];
   try { staged = stageUnit(root, unitDir, manifest, roots, ctx); } catch { return true; }
   if (now.length !== staged.length) return true;
-  return staged.some(({ path, buf }) => !existsSync(join(root, path)) || !buf.equals(readFileSync(join(root, path))));
+  return staged.some(({ path, buf }) => {
+    if (!existsSync(join(root, path))) return true;
+    const now = readFileSync(join(root, path));
+    return !buf.equals(now) && !(EVIDENCE_RECORD.test(path) && sameRecord(buf.toString('utf8'), now.toString('utf8'), ctx.prefix));
+  });
 }
 
 const componentDiffers = (root: string, name: string, ctx: InstallContext): boolean => {

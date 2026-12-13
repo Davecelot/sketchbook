@@ -19,10 +19,13 @@ Divide groups of content visually, in a column (horizontal line) or in a row (ve
 `sb-separator` holds one part, `line`, drawn with the border color.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `orientation` | horizontal, vertical | horizontal | direction of the line |
-| `decorative` | boolean | true | true hides it from assistive technology; `decorative="false"` exposes role separator |
+| `orientation` | horizontal, vertical | horizontal | Direction of the line. Horizontal is full width and 1px high; vertical is 1px wide and as high as its container. |
+| `decorative` | boolean | true | Default true. True removes the separator from the accessibility tree (role none). Set decorative="false" (or the property to false) to expose role separator. Because an attribute cannot default to true in HTML, the value "false" turns it off. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 2 orientations; `decorative` changes semantics only.

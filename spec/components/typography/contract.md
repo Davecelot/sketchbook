@@ -21,13 +21,19 @@ One element, `sb-typography`, with a `kind`. The shadow root holds one native el
 Decision: one element with a `kind` prop rather than a family of twelve elements. The kinds share one token set and one stylesheet, only the native tag and the style change. It is `kind`, not `variant`: a text role, not an emphasis (spec/api.json). Real tags in the shadow root keep heading and list semantics.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `kind` | h1, h2, h3, h4, p, blockquote, list, inline-code, lead, large, small, muted | p | picks the native element and the style |
-| slot | default | — | text; `li` elements for `list` |
+| `kind` | h1, h2, h3, h4, p, blockquote, list, inline-code, lead, large, small, muted | p | Picks the native element and the text style: h1-h4 headings, p, blockquote, list (ul around slotted li), inline-code (code), lead (p), large (div), small (small), muted (p). Heading level follows the kind; there is no separate level prop. |
+| `content` | slot | — | Default slot: the text. For kind list, slot li elements. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
-12 kinds, one dimension.
+
+<!-- contract-doc:generated:matrix start -->
+`kind` (h1, h2, h3, h4, p, blockquote, list, inline-code, lead, large, small, muted) = 12 combinations.
+<!-- contract-doc:generated:matrix end -->
 
 ## 5. Roles and color
 Text is `foreground`. `lead` and `muted` use `muted-foreground`. `inline-code` sits on `muted`. The `h2` rule and the `blockquote` bar use `border`.

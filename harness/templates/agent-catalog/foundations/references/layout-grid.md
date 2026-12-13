@@ -11,12 +11,14 @@ Where it lives: `brand.config.json` → `grid` (columns, gutter, margin) and `br
 ## Options (`sketchbook tokens presets layout-grid` lists the grid; `sketchbook tokens presets breakpoints` lists the breakpoints)
 Two families: the page grid (config key `grid`) and the breakpoints (config key `breakpoints`, none by default).
 
+<!-- options-doc:generated:layout-grid start -->
 | Preset id | What it is | Pick it when | Source |
 | --- | --- | --- | --- |
-| `layoutGrid: 12-col` (default) | 12 columns, 24px gutter, 24px margin: divides into halves, thirds and quarters | Most web apps | [getbootstrap.com grid](https://getbootstrap.com/docs/5.3/layout/grid/) |
-| `layoutGrid: 16-col` | 16 columns, 32px gutter, 16px margin, on an 8px rhythm | Wide, data-dense layouts | [carbondesignsystem.com 2x grid](https://carbondesignsystem.com/elements/2x-grid/overview/) |
-| `breakpoints: tailwind` | 640, 768, 1024, 1280, 1536 px | Familiar steps, web apps | [tailwindcss.com/docs/responsive-design](https://tailwindcss.com/docs/responsive-design) |
-| `breakpoints: bootstrap` | 0, 576, 768, 992, 1200, 1400 px | Teams moving from that ecosystem | [getbootstrap.com breakpoints](https://getbootstrap.com/docs/5.3/layout/breakpoints/) |
+| `layoutGrid: 12-col` (default) | 12 columns, 24px gutter, 24px margin. Twelve columns divide into halves, thirds and quarters. The default. | Most web apps | [getbootstrap.com/docs/5.3/layout/grid](https://getbootstrap.com/docs/5.3/layout/grid/) |
+| `layoutGrid: 16-col` | 16 columns, 32px gutter, 16px margin. Sixteen columns for wide, data-dense layouts on an 8 px rhythm. | Wide, data-dense layouts | [carbondesignsystem.com/elements/2x-grid/overview](https://carbondesignsystem.com/elements/2x-grid/overview/) |
+| `breakpoints: tailwind` (default) | 640, 768, 1024, 1280, 1536 px. Common device-agnostic steps from small tablets to wide desktops. | Familiar steps, web apps | [tailwindcss.com/docs/responsive-design](https://tailwindcss.com/docs/responsive-design) |
+| `breakpoints: bootstrap` | 0, 576, 768, 992, 1200, 1400 px. Starts at 0 and adds an extra wide step. | Teams moving from that ecosystem | [getbootstrap.com/docs/5.3/layout/breakpoints](https://getbootstrap.com/docs/5.3/layout/breakpoints/) |
+<!-- options-doc:generated:layout-grid end -->
 
 ## Not in the catalog yet
 - **Carbon's 2x breakpoints** (320 / 672 / 1056 / 1312 / 1584 px with 4, 8 and 16 columns; [carbondesignsystem.com 2x grid](https://carbondesignsystem.com/elements/2x-grid/overview/)): there is no per-breakpoint column count. Closest: `layoutGrid: 16-col` for the grid, plus your own breakpoint widths.

@@ -40,6 +40,20 @@ test('propagate without a Figma key explains the skip and does not suggest apply
   }
 });
 
+test('propagate in a project runs only the npm steps its package.json defines (no source-only tokens:generate)', sourceRepoOnly, async () => {
+  const dir = await fixture();
+  try {
+    await edit<HarnessConfigJson>(dir, 'harness.config.json', (j) => { j.adapters.design = { ...j.adapters.design, tool: 'none', file: null }; });
+    await writeJson(dir, 'package.json', { scripts: { tokens: 'node -e ""', build: 'node -e ""' } });
+    const r = spawnSync(process.execPath, [join(ROOT, 'harness/cli.mjs'), 'propagate'], { cwd: dir, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.doesNotMatch(r.stdout, /tokens:generate/);
+    assert.match(r.stdout, /npm run tokens\n[\s\S]*npm run build/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('O1 record gate: no record yet is not a failure; a record that matches the inputs passes; a changed foundation fails until propagate records again', async () => {
   const dir = await fixture(PARTS);
   await rm(join(dir, RECORD), { force: true });

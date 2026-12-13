@@ -19,11 +19,14 @@ Report the advance of a task that runs for a noticeable time. When the amount is
 `track` (part, rounded and clipped) holds `indicator` (part, the fill). The host carries `role="progressbar"`.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `value` | number | none | 0 to `max`, clamped; absent means indeterminate |
-| `max` | number | 100 | the amount that means done |
-| `label` | text | "" | accessible name only; not drawn |
+| `value` | number | — | Current amount, from 0 to max. Values outside the range are clamped. When absent the bar is indeterminate. An empty value attribute is the same as no value (indeterminate). |
+| `max` | number | 100 | The amount that means done. Must be greater than 0. |
+| `label` | text | "" | Accessible name of the bar, not drawn. Alternatively use aria-label or aria-labelledby on the host. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 None.

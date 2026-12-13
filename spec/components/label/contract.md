@@ -19,11 +19,13 @@ Name a control that does not carry its own label: a native input, or a custom co
 `sb-label` holds one part, `label`, around the default slot. The slot takes the label text, optionally with an icon, or a control to wrap.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `for` (property `htmlFor`) | text | — | id of the control, looked up in the label's own tree scope |
-| `disabled` | boolean | false | dims the label, stops click forwarding |
-| slot | default | — | label text, icon, or a wrapped control |
+| `htmlFor` (`for`) | text | "" | The id of the control to label, looked up in the same document or shadow tree as the label. Without it, the first control inside the label is used. |
+| `disabled` | boolean | false | Dims the label and stops it forwarding clicks. Set it when the labelled control is disabled; the label does not read the control's state. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 None.

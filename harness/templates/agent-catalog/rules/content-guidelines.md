@@ -14,6 +14,4 @@ paths:
 
 Before writing docs, agent guidance, or user-facing CLI copy, read `docs/content-guidelines.md` in the Sketchbook source checkout. If your project doesn't have it, use the [Sketchbook content guidelines](https://github.com/Davecelot/sketchbook/blob/main/docs/content-guidelines.md).
 
-Lead with the reader’s goal or the command result. Name the next action, what it changes, and how to verify it. Use the exact names and commands from the source. For terminal copy, preserve the JSON output contract and verify the message in a terminal, without color, and in a pipe. Edit the wording where it is defined, then regenerate any published copies.
-
-The source checkout’s pre-commit hook reminds contributors to review this guidance. It does not judge writing quality or block a commit on copy.
+Two things the guidelines file does not carry: edit the wording where it is defined, then regenerate any published copies; and for terminal copy, preserve the JSON output contract and verify the message in a terminal, without color, and in a pipe. The source checkout's pre-commit hook reminds contributors to review this guidance — it does not judge writing quality or block a commit on copy.

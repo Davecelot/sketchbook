@@ -19,11 +19,15 @@ Keep secondary detail out of the way until a person asks for it. For a set of si
 A family of three elements: `sb-collapsible` (state owner, no visuals), `sb-collapsible-trigger` (native `<button>`, part `trigger`) and `sb-collapsible-content` (parts `content` and `inner`). The family is deliberately unstyled; the author supplies the look of the trigger content and the panel.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Element | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `sb-collapsible` | `expanded` | boolean | false | reflects; toggled by the trigger |
-| `sb-collapsible` | `disabled` | boolean | false | disables the trigger |
-| `sb-collapsible` | event `sb-toggle` | Event | | after `expanded` changes; bubbles and is composed |
+| `sb-collapsible` | `expanded` | boolean | false | Whether the panel is shown. The trigger flips it; code can set it too. |
+| `sb-collapsible` | `disabled` | boolean | false | Disables the trigger. The current state is kept. |
+| `sb-collapsible` | `sb-toggle` (event) | — | — | Fires on the sb-collapsible host after expanded changes, from the trigger or from code (like &lt;details&gt; toggle, but it bubbles; shaped like Dialog's sb-toggle). Read host.expanded for the new state. |
+| `sb-collapsible-trigger` | `click` (event) | — | — | Pointer, Enter or Space; toggles the collapsible. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 None.

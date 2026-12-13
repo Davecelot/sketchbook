@@ -10,7 +10,9 @@
         "base": 2
       },
       "description": "Nearly square corners for a technical, dense look.",
+      "pickWhen": "Technical tools, dense data",
       "source": null,
+      "sourceNote": "our default set",
       "verified": false
     },
     {
@@ -20,6 +22,7 @@
         "base": 10
       },
       "description": "Gently rounded, 10 px on surfaces. The default.",
+      "pickWhen": "General product UI",
       "source": "https://ui.shadcn.com/docs/theming",
       "verified": true
     },
@@ -30,7 +33,9 @@
         "base": 16
       },
       "description": "Friendly, clearly rounded corners.",
+      "pickWhen": "Consumer, friendly tone",
       "source": null,
+      "sourceNote": "our default set",
       "verified": false
     },
     {
@@ -43,7 +48,9 @@
         }
       },
       "description": "Soft surfaces with fully rounded buttons and fields.",
+      "pickWhen": "A brand built on chips and pills",
       "source": null,
+      "sourceNote": "our default set",
       "verified": false
     }
   ]

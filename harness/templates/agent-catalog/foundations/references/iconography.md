@@ -9,10 +9,12 @@ Where it lives: `brand.config.json` → `icons` (a preset, or sizes sm, default,
 4. **Hit area.** Recommended: the clickable area is the control, never the glyph: an icon button is at least the control height.
 
 ## Options (`sketchbook tokens presets icons` is authoritative; the family is called iconSizes)
+<!-- options-doc:generated:iconSizes start -->
 | Preset id | What it is | Pick it when | Source |
 | --- | --- | --- | --- |
-| `iconSizes: standard` (default) | 12 / 16 / 20 / 24 px (sm / default / lg / xl), paired with small, base and large text | Most product UI | our default set |
-| `iconSizes: carbon-like` | 16 / 20 / 24 / 32 px: starts at 16, adds a large display size; pair with 14 to 16px text | You also need a large display size | [carbondesignsystem.com icons](https://carbondesignsystem.com/elements/icons/usage/) |
+| `iconSizes: standard` (default) | 12 / 16 / 20 / 24 px (sm / default / lg / xl). Small icons for compact text and controls. The default. | Most product UI | our default set |
+| `iconSizes: carbon-like` | 16 / 20 / 24 / 32 px (sm / default / lg / xl). Starts at 16 px; pair with 14 to 16 px text. Interactive icons still need a larger hit area. | You also need a large display size | [carbondesignsystem.com/elements/icons/usage](https://carbondesignsystem.com/elements/icons/usage/) |
+<!-- options-doc:generated:iconSizes end -->
 
 ## Not in the catalog yet
 - **Your own sizes** (say 14 / 18 / 22 / 28): set each step, for example `sketchbook tokens set icons.sm 14`, or write `{ "sm": 14, "default": 18, "lg": 22, "xl": 28 }` under `icons` in `brand.config.json`. Stroke weight and the icon set's name are not foundations here; they belong to the icon library you pick.

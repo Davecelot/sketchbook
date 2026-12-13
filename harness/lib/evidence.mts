@@ -3,8 +3,6 @@ import { join } from 'node:path';
 import { HARNESS, walk } from './files.mjs';
 import { sha } from './plan-approval.mjs';
 
-export { sha } from './plan-approval.mjs';
-
 export interface RunInputs { spec: string; context: string; impl: Record<string, string> }
 export interface Run extends RunInputs { on: string; failed: number; total: number; scope?: string; passing?: string[] }
 // A stub run: the spec against a page where the element is never defined. Tests that still pass do not need it.

@@ -240,6 +240,38 @@ test('local engine specs resolve from the command directory without changing reg
   for (const spec of ['^1.2.3', 'latest', 'git+https://example.com/repo.git', 'https://example.com/engine.tgz', 'file:///tmp/engine.tgz']) assert.equal(engineSpec(spec, cwd), spec);
 });
 
+pkgTest('B7b init --prefix in an empty folder builds the foundations first, then renames everything to the new prefix', async () => {
+  const { dir } = await created('pick', '--components', 'button', '--prefix', 'acme');
+  const css = await readFile(join(dir, 'generated/css/tokens.css'), 'utf8');
+  assert.match(css, /--acme-/);
+  assert.doesNotMatch(css, /--sb-/);
+  assert.equal((await readJson<HarnessConfigJson>(dir, 'harness.config.json')).prefix, 'acme');
+  await rm(dir, { recursive: true, force: true });
+});
+
+pkgTest('B7c prefix after install keeps shipped evidence recognized: the records keep the old prefix (history) and C4 and C5 still pass', async () => {
+  const { dir } = await created('pick', '--components', 'dialog');
+  const renamed = run(dir, 'prefix', 'acme');
+  assert.equal(renamed.code, 0, renamed.out + renamed.err);
+  assert.match(await readFile(join(dir, 'spec/components/dialog/evidence.json'), 'utf8'), /sb-cancel/);
+  const checked = run(dir, 'check', '--only', 'C4,C5');
+  assert.equal(checked.code, 0, checked.out + checked.err);
+  await rm(dir, { recursive: true, force: true });
+});
+
+pkgTest('B7d a Figma project gets the doc shell the design-figma skill names, keeps the doc width through swaps, and can sync foundations', async () => {
+  const { dir } = await created('pick', '--components', 'button', '--design', 'figma', '--file', 'DUMMYKEY0000000000000');
+  for (const f of ['spec/design-docs.json', 'docs/design-docs/README.md', 'docs/design-docs/tool-mapping.md']) assert.ok(existsSync(join(dir, f)), f);
+  for (const args of [['swap', 'design', 'none'], ['swap', 'design', 'figma', '--file', 'DUMMYKEY0000000000000']]) {
+    const r = run(dir, ...args);
+    assert.equal(r.code, 0, r.out + r.err);
+  }
+  assert.equal((await readJson<HarnessConfigJson>(dir, 'harness.config.json')).adapters.design.docs?.width, 1440);
+  const synced = run(dir, 'sync', 'foundations');
+  assert.equal(synced.code, 0, synced.out + synced.err);
+  await rm(dir, { recursive: true, force: true });
+});
+
 pkgTest('B7 init with options in an existing project keeps today\'s behavior (no bootstrap)', async () => {
   const { dir } = await created('blank');
   const r = run<InitData>(dir, 'init', '--primary', '#2563EB', '--json');

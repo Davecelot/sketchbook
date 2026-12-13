@@ -19,17 +19,23 @@ An independent yes/no choice, or picking several options from a list. Not for ch
 `field` (grid) holds `control` (the 16px box with the native `<input type="checkbox">` and the check and dash icons), `label` (+ `required-indicator`), `description` (optional) and `error` (live region).
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | text | — | required; visible label and accessible name |
-| `hide-label` | boolean | false | visually hidden, still the name |
-| `description` | text | — | help text under the control |
-| `errorMessage` (`error-message`) | text | — | marks the field invalid |
-| `name` | text | — | form field name |
-| `value` | text | on | submitted while checked |
-| `selected` | boolean | false | current state; the attribute is the reset default |
-| `indeterminate` | boolean | false | mixed state; cleared by the first toggle |
-| `required`, `disabled` | boolean | false | native |
+| `label` | text | — | Required. Visible label next to the box and accessible name. Required: shadow DOM keeps external &lt;label for&gt; from reaching the inner input. |
+| `hideLabel` (`hide-label`) | boolean | false | Visually hides the label; it stays the accessible name. Use only when the row has other visible text naming the box. |
+| `description` | text | "" | Help text under the label. |
+| `errorMessage` (`error-message`) | text | "" | Error message. Setting it marks the field invalid. |
+| `name` | text | "" | Form field name. |
+| `value` | text | on | Submitted with the form while checked. |
+| `selected` | boolean | false | Current state. Not reflected: the attribute is the default restored by form reset. |
+| `indeterminate` | boolean | false | Mixed state (dash). Cleared by the first user toggle. Not reflected. |
+| `required` | boolean | false | Native required: must be checked. Adds an aria-hidden asterisk after the label. |
+| `disabled` | boolean | false | Native disabled; dimmed; not submitted. |
+| `input` (event) | — | — | Each toggle. Native and composed, so it crosses the shadow boundary. |
+| `change` (event) | — | — | Toggle committed. Re-dispatched from the host because native change is not composed (NativeControl). |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 No visual variants. States below.

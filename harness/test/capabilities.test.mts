@@ -5,7 +5,7 @@ import { rm } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fixture, ROOT, must } from './helpers.mjs';
+import { fixture, ROOT, must, sourceRepoOnly } from './helpers.mjs';
 import { parseJson } from '../lib/files.mjs';
 import '../cli/registry.mjs'; // evaluate the registry (which imports this command) before capabilities.mjs itself
 import type { CapabilitiesData } from '../cli/commands/capabilities.mjs';
@@ -96,7 +96,7 @@ const liveData = (): CapabilitiesData => {
   return must(r.json?.data, 'capabilities data');
 };
 
-test('bundled plugin baseline manifest stays synchronized with the CLI', () => {
+test('bundled plugin baseline manifest stays synchronized with the CLI', sourceRepoOnly, () => {
   const baselineFile = join(ROOT, 'plugins/opencode/src/generated/baseline-manifest.ts');
   const text = readFileSync(baselineFile, 'utf8');
   const start = text.indexOf('{', text.indexOf('BASELINE_MANIFEST'));

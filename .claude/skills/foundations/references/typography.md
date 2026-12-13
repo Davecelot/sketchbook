@@ -14,23 +14,25 @@ Where it lives: `brand.config.json` → `typography` (family, fallback, mono, fo
 ## Options (`sketchbook tokens presets typography` is authoritative; it lists four families)
 Steps are named xs, sm, base, lg, xl, 2xl, 3xl, 4xl. A modular scale multiplies `typography.baseSize` by the ratio per step and rounds to even pixels.
 
+<!-- options-doc:generated:typography start -->
 | Preset id | What it is | Pick it when | Source |
 | --- | --- | --- | --- |
-| `typeScale: tailwind` (default) | Hand-picked sizes 12–36px, each with its own line height; ignores `baseSize` | Product UI; you want familiar steps | [tailwindcss.com/docs/font-size](https://tailwindcss.com/docs/font-size) |
-| `typeScale: minor-second` | Ratio 1.067: steps are hard to tell apart | Dense data screens with few levels | [modularscale.com](https://www.modularscale.com/) |
-| `typeScale: major-second` | Ratio 1.125 | Product UI with many text levels | [modularscale.com](https://www.modularscale.com/) |
-| `typeScale: minor-third` | Ratio 1.2 | Balanced growth for most interfaces | [modularscale.com](https://www.modularscale.com/) |
-| `typeScale: major-third` | Ratio 1.25 | Clear hierarchy without very large headings | [modularscale.com](https://www.modularscale.com/) |
-| `typeScale: perfect-fourth` | Ratio 1.333; small steps get small fast | Content and marketing pages | [modularscale.com](https://www.modularscale.com/) |
-| `typeScale: augmented-fourth` | Ratio 1.414: large jumps | Few levels; headings get huge | [modularscale.com](https://www.modularscale.com/) |
-| `typeScale: perfect-fifth` | Ratio 1.5 | Editorial layouts | [modularscale.com](https://www.modularscale.com/) |
-| `typeScale: golden` | Ratio 1.618, the largest common ratio | Display-heavy pages only | [modularscale.com](https://www.modularscale.com/) |
-| `weights: standard` (default) | Five weights: 400, 500, 600, 700, 800 | Most products | [tailwindcss.com/docs/font-weight](https://tailwindcss.com/docs/font-weight) |
-| `weights: full` | Nine weights, thin (100) to black (900) | Variable fonts | [tailwindcss.com/docs/font-weight](https://tailwindcss.com/docs/font-weight) |
-| `lineHeight: standard` (default) | Body 1.5, headings 1.25 | Most products | [tailwindcss.com/docs/line-height](https://tailwindcss.com/docs/line-height) |
-| `lineHeight: relaxed` | Body 1.625, headings 1.3; stays above the 1.5 that text-spacing settings must survive | Long reading | [WCAG 1.4.12](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) |
-| `letterSpacing: standard` (default) | Three steps: tight (-0.025em), normal, wide (0.025em) | Most products | [tailwindcss.com/docs/letter-spacing](https://tailwindcss.com/docs/letter-spacing) |
-| `letterSpacing: tailwind` | Six steps, tighter (-0.05em) to widest (0.1em) | Display and label styles | [tailwindcss.com/docs/letter-spacing](https://tailwindcss.com/docs/letter-spacing) |
+| `typeScale: tailwind` (default) | Fixed sizes picked by hand rather than by a ratio, each paired with its own line height. The default; ignores baseSize. | Product UI; you want familiar steps | [tailwindcss.com/docs/font-size](https://tailwindcss.com/docs/font-size) |
+| `typeScale: minor-second` | Ratio 1.067. Very gentle growth; steps are hard to tell apart. Suits dense data screens with few levels. | Dense data screens with few levels | [modularscale.com](https://www.modularscale.com/) |
+| `typeScale: major-second` | Ratio 1.125. Small steps for product UI with many text levels. | Product UI with many text levels | [modularscale.com](https://www.modularscale.com/) |
+| `typeScale: minor-third` | Ratio 1.2. Balanced growth for most interfaces. | Balanced growth for most interfaces | [modularscale.com](https://www.modularscale.com/) |
+| `typeScale: major-third` | Ratio 1.25. Clear hierarchy without very large headings. | Clear hierarchy without very large headings | [modularscale.com](https://www.modularscale.com/) |
+| `typeScale: perfect-fourth` | Ratio 1.333. Strong contrast between levels; good for content and marketing pages. Small steps get small fast. | Content and marketing pages | [modularscale.com](https://www.modularscale.com/) |
+| `typeScale: augmented-fourth` | Ratio 1.414. Large jumps; few levels fit before headings get huge. | Few levels; headings get huge | [modularscale.com](https://www.modularscale.com/) |
+| `typeScale: perfect-fifth` | Ratio 1.5. Dramatic scale for editorial layouts. | Editorial layouts | [modularscale.com](https://www.modularscale.com/) |
+| `typeScale: golden` | Ratio 1.618. The largest common ratio; display-heavy pages only. | Display-heavy pages only | [modularscale.com](https://www.modularscale.com/) |
+| `weights: standard` (default) | Weights: 400, 500, 600, 700, 800. Regular to extra bold. The default. | Most products | [tailwindcss.com/docs/font-weight](https://tailwindcss.com/docs/font-weight) |
+| `weights: full` | Weights: 100, 200, 300, 400, 500, 600, 700, 800, 900. Every weight from thin to black, for variable fonts. | Variable fonts | [tailwindcss.com/docs/font-weight](https://tailwindcss.com/docs/font-weight) |
+| `lineHeight: standard` (default) | Body text at 1.5, headings at 1.25. The default. | Most products | [tailwindcss.com/docs/line-height](https://tailwindcss.com/docs/line-height) |
+| `lineHeight: relaxed` | More air for long reading; body stays above the 1.5 minimum that user text-spacing settings must survive. | Long reading | [w3.org/WAI/WCAG22/Understanding/text-spacing.html](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) |
+| `letterSpacing: standard` (default) | Slightly tighter headings, neutral body, slightly wider small caps, and the widest step for keyboard shortcuts (font.letter-spacing.key). The default. | Most products | [tailwindcss.com/docs/letter-spacing](https://tailwindcss.com/docs/letter-spacing) |
+| `letterSpacing: tailwind` | The three default steps plus tighter, wider and widest for display and label styles. | Display and label styles | [tailwindcss.com/docs/letter-spacing](https://tailwindcss.com/docs/letter-spacing) |
+<!-- options-doc:generated:typography end -->
 
 ## Not in the catalog yet
 Ideas from the research draft with no preset. Do not pass these ids to `tokens preset`; they do not exist.

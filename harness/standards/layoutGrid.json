@@ -12,6 +12,7 @@
         "margin": 24
       },
       "description": "Twelve columns divide into halves, thirds and quarters. The default.",
+      "pickWhen": "Most web apps",
       "source": "https://getbootstrap.com/docs/5.3/layout/grid/",
       "verified": false
     },
@@ -24,6 +25,7 @@
         "margin": 16
       },
       "description": "Sixteen columns for wide, data-dense layouts on an 8 px rhythm.",
+      "pickWhen": "Wide, data-dense layouts",
       "source": "https://carbondesignsystem.com/elements/2x-grid/overview/",
       "verified": true
     }

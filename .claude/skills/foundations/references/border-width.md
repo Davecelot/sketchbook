@@ -9,9 +9,11 @@ Where it lives: `brand.config.json` → `border` (a preset, or fine overrides of
 4. **Borders or shadows?** Decide with [elevation.md](elevation.md): borders for things that sit on the page, shadows for floating layers. A flat elevation preset leans on borders, so they must reach 3:1 where they identify a control.
 
 ## Options (`sketchbook tokens presets border` is authoritative; the family is called borderWidth)
+<!-- options-doc:generated:borderWidth start -->
 | Preset id | What it is | Pick it when | Source |
 | --- | --- | --- | --- |
-| `borderWidth: standard` (default) | 0, 1, 2, 3 px: hairline, emphasis and a 3px focus ring | Always; it is the only preset | [Atlassian design tokens](https://atlassian.design/components/tokens/all-tokens) |
+| `borderWidth: standard` (default) | Hairline borders, 2 px emphasis and a 3 px focus ring. The default. | Always; it is the only preset | [atlassian.design/components/tokens/all-tokens](https://atlassian.design/components/tokens/all-tokens) |
+<!-- options-doc:generated:borderWidth end -->
 
 Changing one step is a fine override on top of the preset: `sketchbook tokens set border.3 2` thins the focus ring and anything else on `border.width.3`; `sketchbook tokens set border.4 4` adds a step.
 

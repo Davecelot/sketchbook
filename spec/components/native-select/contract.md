@@ -19,21 +19,29 @@ Choose one value from a known list, with the platform's own picker (good on mobi
 `field` (vertical stack) holds `label` (+ `required-indicator`), `control` (the native `select` and the chevron `icon`), `description` (optional), `error` (live region).
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | text | — | required; visible label and accessible name |
-| `hide-label` | boolean | false | visually hidden, still the name |
-| `description` | text | — | help text under the control |
-| `errorMessage` (`error-message`) | text | — | marks the field invalid |
-| `size` | medium, small | medium | 36px or 32px high |
-| `name` | text | — | form field name |
-| `value` | text | — | selected option's value; default is the `selected` option, else the first |
-| `required`, `disabled` | boolean | false | native |
-
+| `label` | text | — | Required. Visible label and accessible name. Required: shadow DOM keeps external &lt;label for&gt; from reaching the inner select. |
+| `hideLabel` (`hide-label`) | boolean | false | Visually hides the label; it stays the accessible name. |
+| `description` | text | "" | Help text under the field. |
+| `errorMessage` (`error-message`) | text | "" | Error message. Setting it marks the field invalid. |
+| `size` | medium, small | medium | Control height: medium 36px, small 32px. |
+| `name` | text | "" | Form field name. |
+| `value` | text | "" | Value of the selected option; submitted with the form. Without it, the option marked selected (else the first option) is the default restored by form reset. |
+| `required` | boolean | false | Native required: the selected option must have a non-empty value. Adds an aria-hidden asterisk after the label. |
+| `disabled` | boolean | false | Native disabled; dimmed; not submitted. |
+| `input` (event) | — | — | Each selection change. Native and composed, so it crosses the shadow boundary. |
+| `change` (event) | — | — | Selection committed. Re-dispatched from the host because native change is not composed (NativeControl). |
+<!-- contract-doc:generated:props end -->
 Content: plain `<option>` and `<optgroup label>` children of `<sb-native-select>` (a disabled option or group works as in HTML). They are mirrored into the shadow select and stay unrendered themselves.
 
 ## 4. Variant matrix
-`size`: medium, small.
+
+<!-- contract-doc:generated:matrix start -->
+`size` (medium, small) = 2 combinations.
+<!-- contract-doc:generated:matrix end -->
 
 ## 5. Roles and color
 Border `input`, background `input-background`, text `foreground`, chevron `muted-foreground`, option list `popover` / `popover-foreground`, label `foreground`, description `muted-foreground`, error and invalid border `destructive`, focus ring `ring`.

@@ -19,15 +19,26 @@ Longer free text: comments, messages, notes. Not for a short single-line value (
 `field` (vertical stack) holds `label` (+ `required-indicator`), `textarea` (native `<textarea>`), `description` (optional), `error` (live region).
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | text | — | required; visible label and accessible name |
-| `hide-label` | boolean | false | visually hidden, still the name |
-| `description` | text | — | help text under the control |
-| `errorMessage` (`error-message`) | text | — | marks the field invalid |
-| `name`, `value`, `placeholder`, `autocomplete` | text | — | native |
-| `required`, `disabled`, `readOnly` (`readonly`) | boolean | false | native |
-| `minlength`, `maxlength` | number | — | native validation |
+| `label` | text | — | Required. Visible label and accessible name. Required: shadow DOM keeps external &lt;label for&gt; from reaching the inner textarea. |
+| `hideLabel` (`hide-label`) | boolean | false | Visually hides the label; it stays the accessible name. |
+| `description` | text | "" | Help text under the field. |
+| `errorMessage` (`error-message`) | text | "" | Error message. Setting it marks the field invalid. |
+| `name` | text | "" | Form field name. |
+| `value` | text | "" | Current text; submitted with the form. |
+| `placeholder` | text | "" | Example of the expected input. Never a substitute for the label. |
+| `autocomplete` | text | "" | Native autocomplete token (WCAG 1.3.5 for personal data). |
+| `required` | boolean | false | Native required, plus an aria-hidden asterisk after the label . Explain * once per form. |
+| `disabled` | boolean | false | Native disabled; dimmed; not submitted. |
+| `readOnly` (`readonly`) | boolean | false | Focusable and submitted; not editable. |
+| `minlength` | number | — | Native validation. |
+| `maxlength` | number | — | Native validation. |
+| `input` (event) | — | — | Each edit. Native and composed, so it crosses the shadow boundary. |
+| `change` (event) | — | — | Value committed (blur). Re-dispatched from the host because native change is not composed. Enter inserts a newline and never changes the commit state. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 No visual variants. States below.

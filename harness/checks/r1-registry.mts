@@ -36,7 +36,7 @@ export function run({ root, all, registry, previous, config }: CheckContext): Ch
     if (open.length) fail(`${open.length} open question(s)`, 'Answer them before this status.');
     if (!contract) continue;
     const unit = catalogEvidence(root, name);
-    const verdict = verifyLifecycle(entries, { component: c.name, status: c.status, contract, needApproval: c.status !== 'deprecated', canonical: unit?.contract });
+    const verdict = verifyLifecycle(entries, { component: c.name, status: c.status, contract, needApproval: c.status !== 'deprecated', catalogContract: unit?.contract });
     if (!verdict.ok) {
       if (!lifecycleOf(entries, c.name).length && config.lifecycle?.requireDecisions !== true) {
         warnings.push({ file: 'spec/decisions/DECISIONS.md', token: c.name, msg: `${c.status}: no lifecycle decision yet (pre-migration)`, fix: 'Run migrate lifecycle-decisions, review the proposed records, and have a person accept one.' });
@@ -58,10 +58,13 @@ export function run({ root, all, registry, previous, config }: CheckContext): Ch
     else if (!existsSync(join(root, spec))) fail(`missing ${spec}`, 'Write the behavior spec from the contract.');
     if (c3?.errors.some((e) => (web.files ?? []).includes(e.file ?? ''))) fail('contract/code parity errors (C3)', 'Fix C3 first.');
     const green = readEvidence(root, name).green;
-    // A mechanical rename (prefix or token) rewrites the shipped unit but not the behavior the green run verified:
-    // the record also has to match the catalog's pre-rename files. Any real edit no longer does.
+    // The green run must match the project's current files (the canonical digests catalogEvidence computed in the
+    // same pass) — so a post-green edit to any implementation, spec or test-setup file fails this even when a
+    // catalog unit ships the old content. A mechanical rename rewrites the shipped unit but not the behavior the
+    // green run verified: the record may instead match the catalog's pre-rename files; any real edit no longer does.
+    const current = unit?.project ?? (spec ? runInputs(root, name, contract, spec) : null);
     const fresh = isGreen(green) && spec !== null && spec !== undefined && existsSync(join(root, spec))
-      && (sameRunInputs(green, runInputs(root, name, contract, spec)) || (unit !== null && sameRunInputs(green, unit.runInputs)))
+      && (current !== null && sameRunInputs(green, current) || (unit !== null && sameRunInputs(green, unit.runInputs)))
       && (green.scope === lifecycleDigest(contract, entries, decision.id)
         || (unit !== null && green.scope === lifecycleDigest(unit.contract, entries, decision.id)));
     if (!fresh) {

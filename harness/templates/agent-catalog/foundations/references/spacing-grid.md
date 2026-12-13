@@ -21,13 +21,15 @@ Where it lives: `brand.config.json` → `spacing` (base unit and steps, or a pre
 Whatever the base, check: the smallest control height and the body line height must be multiples of it, or the grid is a fiction.
 
 ## Options (`sketchbook tokens presets spacing` is authoritative)
+<!-- options-doc:generated:spacing start -->
 | Preset id | What it is | Pick it when | Source |
 | --- | --- | --- | --- |
-| `spacing: grid-4` (default) | One 4px unit; steps are multiples, with 2px half-steps | Product UI | [tailwindcss.com/docs/theme](https://tailwindcss.com/docs/theme) |
-| `spacing: grid-8` | 8px unit, 4px half-steps: every default distance doubles | Coarser rhythm, layout-first | [Carbon 2x grid](https://carbondesignsystem.com/elements/2x-grid/overview/) (8px mini unit) |
-| `spacing: grid-2` | 2px unit: the default step names give half the distances, and extra large steps are added | Dense tools that need hairline adjustments | [Carbon spacing](https://carbondesignsystem.com/elements/spacing/overview/) (2px step) |
-| `spacing: grid-5` | 5px unit, in the spirit of public-service systems (line heights in multiples of 5); static, no responsive shrink | 5px base, reading-first | [GOV.UK spacing](https://design-system.service.gov.uk/styles/spacing/) |
-| `spacing: grid-10` | 10px unit, 5px half-steps; our own, not taken from a published system | Teams that already think in tens | none |
+| `spacing: grid-4` (default) | Every space is a multiple of 4 px, with 2 px half steps. Divides common type and control sizes cleanly. The default. | Product UI | [tailwindcss.com/docs/theme](https://tailwindcss.com/docs/theme) |
+| `spacing: grid-2` | Fine 2 px unit for dense tools that need hairline adjustments; the same step names give half the default distances, so extra large steps are added. | Dense tools that need hairline adjustments | (2px step); [carbondesignsystem.com/elements/spacing/overview](https://carbondesignsystem.com/elements/spacing/overview/) |
+| `spacing: grid-8` | Coarser 8 px unit with 4 px half steps. Quick to apply and roomy; every default distance doubles. | Coarser rhythm, layout-first | (8px mini unit); [carbondesignsystem.com/elements/2x-grid/overview](https://carbondesignsystem.com/elements/2x-grid/overview/) |
+| `spacing: grid-10` | Round 10 px unit with 5 px half steps, for teams that think in tens. Not taken from a published system. | Teams that already think in tens | ours |
+| `spacing: grid-5` | A 5 px unit, in the spirit of public-service systems whose line heights are multiples of 5. Static: no responsive shrink. | 5px base, reading-first | [design-system.service.gov.uk/styles/spacing](https://design-system.service.gov.uk/styles/spacing/) |
+<!-- options-doc:generated:spacing end -->
 
 Every preset keeps the same step names (`space.1`, `space.2` …) because the semantic layer aliases them; only the unit changes.
 

@@ -141,7 +141,7 @@ test('C1 rejects lifecycle metadata that disagrees with the JSON contract', asyn
   }
 });
 
-test('runtime schema validation honors constraints used by the API and harness config', async () => {
+test('runtime schema validation honors constraints used by the API and harness config', sourceRepoOnly, async () => {
   const api = await readJson<APIVocabulary>(ROOT, 'spec/api.json');
   const schema = must(engineSchema('api'), 'API schema');
   assert.deepEqual(validate(schema, api), []);
@@ -747,6 +747,45 @@ test('H1 rejects a Claude layer that names an invented command or breaks the ski
   assert.match(msgs, /Trigger:/);
   assert.doesNotMatch(msgs, /sketchbook check/);
   await rm(dir, { recursive: true });
+});
+
+test('H4 rejects a hosted CI workflow; a repo without one passes', async () => {
+  const dir = await fixture();
+  assert.deepEqual(failing(await runChecks(dir, { only: ['H4'] })), []);
+  await mkdir(join(dir, '.github/workflows'), { recursive: true });
+  await writeFile(join(dir, '.github/workflows/check.yml'), 'on: push\njobs: {}\n');
+  const r = await runChecks(dir, { only: ['H4'] });
+  assert.deepEqual(failing(r), ['H4']);
+  assert.equal(first(r).errors[0]?.file, '.github/workflows/check.yml');
+  assert.match(first(r).errors[0]?.msg ?? '', /SB-0120/);
+  await edit<{ catalog?: unknown }>(dir, 'harness.config.json', (c) => { delete c.catalog; });
+  assert.deepEqual(failing(await runChecks(dir, { only: ['H4'] })), [], 'an installed project keeps its own CI');
+  await rm(dir, { recursive: true });
+});
+
+test('H5 rejects a stale manual-enforcement claim or an unknown check pointer in canonical rules; the pruned rules pass', sourceRepoOnly, async () => {
+  const dir = await fixture();
+  const put = async (body: string) => {
+    await mkdir(join(dir, 'harness/templates/agent-catalog/rules'), { recursive: true });
+    await writeFile(join(dir, 'harness/templates/agent-catalog/rules/contract-first.md'), body);
+  };
+  await put('# Rule\n\n**Enforcement (manual for now):** nothing enforces this.\n');
+  const r = await runChecks(dir, { only: ['H5'] });
+  assert.deepEqual(failing(r), ['H5']);
+  assert.match(first(r).errors[0]?.msg ?? '', /stale enforcement claim/);
+  assert.match(first(r).errors[0]?.fix ?? '', /enforcing check/);
+  await put('# Rule\n\nCheck H99 verifies the contract.\n');
+  const stale = first(await runChecks(dir, { only: ['H5'] }));
+  assert.deepEqual(stale.errors.map((e) => e.msg), []);
+  // With a checks directory present, `check <ID>` pointers are validated against its check files.
+  await mkdir(join(dir, 'harness/checks'), { recursive: true });
+  await writeFile(join(dir, 'harness/checks/t1-tokens-valid.mts'), 'export const id = "T1";\n');
+  assert.match(first(await runChecks(dir, { only: ['H5'] })).errors[0]?.msg ?? '', /unknown check "H99"/);
+  await put('# Rule\n\nCheck T1 verifies the tokens.\n');
+  assert.deepEqual(failing(await runChecks(dir, { only: ['H5'] })), []);
+  await rm(dir, { recursive: true });
+  // The source repository's own canonical rules pass.
+  assert.deepEqual(failing(await runChecks(ROOT, { only: ['H5'] })), []);
 });
 
 test('H2 rejects a hand-written .mjs in the harness sources; a compiled one, an allowlisted one and a project with no build script pass', async () => {

@@ -18,6 +18,7 @@ import { auditCss, writeProposal, OUT as PROPOSAL } from './audit-css.mjs';
 import { staleLinks } from './tokens.mjs';
 import { buildProposal, importFormatOf, importReviewNext, writeImportProposal } from './tokens-import.mjs';
 
+export const DEFAULT_STARTER = 'library';
 export type StarterPick = 'all' | 'none' | string[];
 export interface Starter { id: string; title: string; for?: string; foundations: Record<string, unknown> | null; components: StarterPick; kits: StarterPick; next: string[] }
 export interface StarterPlan {

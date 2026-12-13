@@ -36,7 +36,9 @@ export default {
   dryRun: false,
   async run({ root, options, out }) {
     const changed: string[] = [];
-    for (const s of STEPS) { out(`npm run ${s}`); run(root, ['npm', 'run', s], `npm run ${s}`); changed.push(`npm run ${s}`); }
+    // A project defines tokens and build itself; tokens:generate exists only in the source repo.
+    const scripts = parseJson<{ scripts?: Record<string, string> }>(await readFile(join(root, 'package.json'), 'utf8')).scripts ?? {};
+    for (const s of STEPS.filter((step) => step in scripts)) { out(`npm run ${s}`); run(root, ['npm', 'run', s], `npm run ${s}`); changed.push(`npm run ${s}`); }
     const design = parseJson<HarnessConfigJson>(await readFile(join(root, 'harness.config.json'), 'utf8')).adapters?.design ?? {};
     const syncDesign = design.tool === 'figma' && Boolean(designFile(design));
     if (design.tool === 'figma' && !syncDesign) out(`sync skipped: ${(noFileError() as Error & { fix: string }).fix}`);

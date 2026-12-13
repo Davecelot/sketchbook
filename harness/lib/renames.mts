@@ -56,6 +56,14 @@ export function renameJsonText(text: string, map: RenameMap): string {
   return out;
 }
 
+// Prose (docs/design-docs/*.md, checked by D3): whole token paths or group prefixes, longest first; a neighbouring
+// letter, digit or dash means a different token (color.primary is not color.primary-foreground).
+export function renameProseText(text: string, map: RenameMap): string {
+  let out = text;
+  for (const [a, b] of [...map].sort((x, y) => y[0].length - x[0].length)) out = out.replace(new RegExp(`(?<![A-Za-z0-9.-])${esc(a)}(?![A-Za-z0-9-])`, 'g'), b);
+  return out;
+}
+
 // Code, styles, stories, specs: CSS variables (longest first, whole names) and exact quoted token paths.
 export function renameCodeText(text: string, map: RenameMap, prefix: string): string {
   let out = text;

@@ -83,26 +83,25 @@ Request
 
 ## Commands
 
+`sketchbook help sync` lists the subcommands; the ones worth their semantics here:
+
 ```bash
-sketchbook sync pages                        # writes generated/design/figma/pages.js
-sketchbook sync tokens [--full]              # writes variables/*.js (changed only, or all) and styles.js; prints coverage
-sketchbook sync stamp tokens                 # after every script ran without errors
-sketchbook sync verify                       # writes generated/design/figma/verify.js (read-only)
-sketchbook sync verify --ingest <file.json>  # compares every mode combination with the spec (D1)
-sketchbook sync icons                        # writes generated/design/figma/icons/*.js (a first script with one icon to check by eye, then batches)
-sketchbook sync library <components>         # writes <name>.build-N.js, <name>.finish.js, <name>.verify.js (names come from spec/api.json); an element set is <component>/<element> (spec/api.json sets), files <component>--<element>.*
-sketchbook sync describe [components]        # descriptions-N.js: sets the generated description on sets already on the Library page
-sketchbook sync verify-library [components]  # verify-all.js: read-only; every variant's nodes (bindings, styles, visibility, property wiring) against the contract tokens
-sketchbook sync verify-library --ingest <file.json>  # records what verify-all.js returned per set (generated/design/library-verify.json)
-sketchbook sync realize [components]         # writes realizations.design: sets, coverage, complete only if read back clean and every styled token is drawn or in drift (D4)
-sketchbook sync library <name> --detail "<variant>"   # its verify script also lists the differing nodes and fields of that variant
-sketchbook api figma <component>             # axes, properties, tokens drawn and tokens the styles use that are not drawn yet
-sketchbook docs <component> [--json]         # the component doc, tool-neutral (text, or the blueprint every renderer reads; docs/design-docs/components.md)
-sketchbook sync components <batch>           # components-<batch>-N.js (docs on the batch's Components page, checksum-guarded) + components-<batch>-verify.js (read-only); then sync stamp doc
-sketchbook sync stamp library|doc|checked <components>
+sketchbook sync pages                        # page structure from the spec (creates and renames, never deletes)
+sketchbook sync tokens [--full]              # variables/*.js in file order, then styles.js; then sync stamp tokens
+sketchbook sync verify [--ingest <file>]     # read-only script; ingest feeds sketchbook check (D1)
+sketchbook sync icons                        # a first script with one icon to check by eye, then batches
+sketchbook sync library <components>         # <name>.build-N.js / .finish.js / .verify.js; then sync layout
+sketchbook sync library <name> --detail "<variant>"   # verify also lists that variant's differing nodes and fields
+sketchbook sync describe|verify-library|realize [components]   # descriptions, per-variant node checks (D1), realizations.design (D4)
+sketchbook sync components <batch>           # checksum-guarded docs page + verify; then sync stamp doc
+sketchbook sync stamp tokens|library|doc|checked <...>   # record progress only after everything ran clean
 sketchbook sync progress                     # writes docs/design-docs/progress.md
+sketchbook api figma <component>             # axes, properties, tokens drawn and not yet drawn
+sketchbook docs <component> [--json]         # the tool-neutral doc blueprint
 sketchbook check
 ```
+
+Two invariants when running them: pass each generated file's content verbatim in file order, and run the generated scripts one at a time, never in parallel.
 
 ---
 

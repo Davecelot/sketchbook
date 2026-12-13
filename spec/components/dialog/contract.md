@@ -19,14 +19,16 @@ Hold a short task that needs a person's full attention, then return them to wher
 Eight elements. `sb-dialog` owns the open state. `sb-dialog-trigger` wraps the control that opens it. `sb-dialog-content` is the surface over a dimmed backdrop, with a built-in close button in its top inline-end corner. Inside it, `sb-dialog-header` stacks `sb-dialog-title` (the name, a level 2 heading) and `sb-dialog-description`; the body is free content; `sb-dialog-footer` holds the actions; `sb-dialog-close` wraps a control that closes the dialog.
 
 ## 3. Props / API
-| Element | Prop / event | Type | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `sb-dialog` | `open` | boolean | false | showing or not; people and code change it |
-| `sb-dialog` | event `sb-toggle` | no detail | | after `open` changes, from a person or code; read `open` (`PROPOSAL`) |
-| `sb-dialog` | event `sb-cancel` | cancelable, no detail | | before Escape or a backdrop click closes; `preventDefault()` keeps it open (`PROPOSAL`) |
-| `sb-dialog-content` | `hideCloseButton` | boolean | false | hides the built-in close button (`PROPOSAL`) |
-| `sb-dialog-content` | `closeLabel` | text | "Close" | name of the built-in close button; translate it (`PROPOSAL`) |
 
+<!-- contract-doc:generated:props start -->
+| Element | Prop | Type | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `sb-dialog` | `open` | boolean | false | Whether the dialog is showing. The trigger, the close controls, Escape and a backdrop click change it; code can set it too. Set on first render, the dialog opens as soon as it is connected. |
+| `sb-dialog` | `sb-toggle` (event) | — | — | PROPOSAL: fires on the sb-dialog host after open changes, from a person or from code (like the native dialog's toggle and Collapsible). Read host.open for the new state. Bubbles and is composed, so a listener on an outer dialog also receives a nested dialog's sb-toggle: check event.target. |
+| `sb-dialog` | `sb-cancel` (event) | — | — | PROPOSAL: fires on the sb-dialog host before Escape or a backdrop click closes the dialog (like the native dialog's cancel). preventDefault() keeps it open, for example to confirm discarding unsaved input. Not fired for the close button, sb-dialog-close or code. Bubbles and is composed, so a listener on an outer dialog also receives a nested dialog's sb-cancel: check event.target before calling preventDefault(). |
+| `sb-dialog-content` | `hideCloseButton` (`hide-close-button`) | boolean | false | Proposal. Hides the built-in close button. Named so the attribute is off by default (the visual reference shows the button by default). Keep another visible way to close, such as a Cancel button in sb-dialog-close (APG). |
+| `sb-dialog-content` | `closeLabel` (`close-label`) | text | Close | Proposal. Accessible name of the built-in close button. Translate it. |
+<!-- contract-doc:generated:props end -->
 `sb-toggle` fires for changes from code too, like the platform's own dialog and like Collapsible; the alternative (people only) would leave code that sets `open` without a signal. One cancelable `sb-cancel` covers both Escape and the backdrop (`PROPOSAL`); separate events per cause were not needed by any use case yet. The reference's footer option that adds its own Close button is left out (`PROPOSAL`): a Button in `sb-dialog-close` does the same with a label the author writes and translates. Both events bubble and are composed, so a listener on an outer dialog also receives a nested dialog's events: check `event.target` (before calling `preventDefault()` on `sb-cancel`). Collapsible still spells its event `toggle` (a registered alias); Dialog uses the canonical prefixed names.
 
 ## 4. Variant matrix

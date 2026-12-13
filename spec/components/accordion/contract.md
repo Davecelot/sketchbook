@@ -19,15 +19,20 @@ Let people scan a list of section titles and open only the ones they need. For a
 Four elements. `sb-accordion` owns which items are open; `sb-accordion-item` is the bordered block; `sb-accordion-trigger` is a heading (part `header`) around a native button (part `trigger`) with `label` and `chevron`; `sb-accordion-content` (parts `content`, `inner`) is the animated panel.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Element | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `sb-accordion` | `selection` | single, multiple | single | one or many open at once |
-| `sb-accordion` | `collapsible` | boolean | false | single only: allow closing the open item |
-| `sb-accordion` | `value` | text | "" | open item value; space-separated for multiple |
-| `sb-accordion` | `disabled` | boolean | false | all items |
-| `sb-accordion` | event `change` | detail `{ value: string[] }` | | after a person opens or closes an item; a slotted control's own `change` also bubbles here: check `event.target === host` |
-| `sb-accordion-item` | `value`, `disabled` | text, boolean | "", false | unique value per item |
-| `sb-accordion-trigger` | `level` | number | 3 | heading level 2 to 6 |
+| `sb-accordion` | `selection` | single, multiple | single | single opens one item at a time; multiple lets any number be open. |
+| `sb-accordion` | `collapsible` | boolean | false | With selection=single, lets the open item be closed. Without it the open item's trigger is aria-disabled so one item always stays open. Ignored for multiple. |
+| `sb-accordion` | `value` | text | "" | The open item value. With selection=multiple, a space-separated list of item values. Updated when a person opens or closes an item. |
+| `sb-accordion` | `disabled` | boolean | false | Disables every item. |
+| `sb-accordion` | `change` (event) | { value: string[] } | — | Fires on the sb-accordion host after a person opens or closes an item. detail.value lists the open item values. Not fired for changes made from code. A change from a form control inside the content also bubbles to the host: listen with event.target === host (that one has no detail). |
+| `sb-accordion-item` | `value` | text | "" | Identifies the item in the accordion value. Must be unique within the accordion. |
+| `sb-accordion-item` | `disabled` | boolean | false | Disables this item's trigger. |
+| `sb-accordion-trigger` | `level` | number | 3 | Heading level of the wrapper (aria-level), 2 to 6. Pick the level that fits the page outline. |
+| `sb-accordion-trigger` | `click` (event) | — | — | Toggles the item. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 None; `selection` changes behavior, not appearance.

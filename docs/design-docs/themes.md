@@ -2,17 +2,21 @@
 
 The design file switches look the way the code does, from the same tokens, so switching proves the token system. Three independent axes; any combination is valid.
 
+<!-- GENERATED from brand.config.json, harness/standards/{radius,density}.json and spec/tokens/brand-links.json by npm run build:docs-regions; do not edit between the markers. -->
 | Axis | What changes | Values come from | Today |
 | --- | --- | --- | --- |
 | Mode | color roles | `brand.config.json` > `modes` | light, dark |
 | Shape | `radius.*` | `harness/standards/radius.json` presets | sharp, soft (default), round, pill-heavy |
-| Density | the 11 density-linked tokens: `size.control.sm`, `size.control.default`, `size.control.lg`, `space.control.padding-x.*`, `space.control.gap.*` | `harness/standards/density.json` presets | compact, comfortable (default), spacious |
+| Density | the 11 density-linked tokens (listed below) | `harness/standards/density.json` presets | compact, comfortable (default), spacious |
 
-Which tokens each axis owns is read from `spec/tokens/brand-links.json` (links whose source is `radius` or `density`; checked 2026-11-09: 6 radius tokens, 11 density tokens). Doc chrome (`space.inset.*`, `space.stack.*`) is not linked to density, so Density changes components only; Shape changes components and the doc chrome (radii); Mode changes everything. If chrome should also follow Density, link those tokens to the density family in `brand-links.json` rather than special-casing the renderer.
+Density-linked tokens (11, from `spec/tokens/brand-links.json`): `size.control.sm`, `size.control.default`, `size.control.lg`, `space.control.padding-x.xs`, `space.control.padding-x.sm`, `space.control.padding-x.default`, `space.control.padding-x.lg`, `space.control.padding-x.field`, `space.control.gap.xs`, `space.control.gap.sm`, `space.control.gap.default`. Radius-linked tokens: 6.
+
+Combinations: 2 modes x 4 radius presets x 3 density presets = 24.
+<!-- /GENERATED -->
+
+Which tokens each axis owns is read from `spec/tokens/brand-links.json` (links whose source is `radius` or `density`; the counts are regenerated above; checked by hand 2026-11-09). Doc chrome (`space.inset.*`, `space.stack.*`) is not linked to density, so Density changes components only; Shape changes components and the doc chrome (radii); Mode changes everything. If chrome should also follow Density, link those tokens to the density family in `brand-links.json` rather than special-casing the renderer.
 
 The values in the last column are read from the catalog; add a preset to the catalog and it becomes an axis value with no other edit. "Rounded", "regular", "relaxed" in conversation are the labels `round`, `soft` and `spacious`.
-
-Combinations today: 2 x 4 x 3 = 24.
 
 ## How a value reaches the design file
 
@@ -33,7 +37,7 @@ standards preset  --resolve-->  semantic token values  --push-->  theme (one per
 | Figma | a variable collection (`Semantic - Color`, `Semantic - Shape`, `Semantic - Density`) | a mode of that collection |
 | Other | any "independent switch" the tool offers | its states |
 
-If a tool allows only one switch at a time, build one theme per combination (24) instead and say so in `tool-mapping.md`.
+If a tool allows only one switch at a time, build one theme per combination instead and say so in `tool-mapping.md`.
 
 ## The Theme matrix page
 
@@ -49,7 +53,7 @@ Every library set under the corner combinations, side by side (SB-0088). In Figm
 |      Cell    background card, the set's representative variants as instances, stacked               |
 +-----------------------------------------------------------------------------------------------------+
 ```
-- Columns: Live, then every axis at its first and last value (Mode: Light, Dark; Shape: Sharp, Pill controls; Density: Compact, Spacious), 8 corners today. The values come from the theme axes, not from the renderer.
+- Columns: Live, then every axis at its first and last value (Mode: Light, Dark; Shape: Sharp, Pill controls; Density: Compact, Spacious), 8 corners today (the first and last preset of each generated axis list). The values come from the theme axes, not from the renderer.
 - Rows: every drawn library set (element sets included), in library order.
 - Representative variants: the set's first non-state axis varied (Variant, Size, Orientation, Selected, Kind...), every other axis at its first value (Rest, False, None), at most 6. A single-variant set shows its one variant.
 - Cells keep their rows aligned whatever the density, because the pins sit on the cells, not on whole columns.
@@ -57,7 +61,7 @@ Every library set under the corner combinations, side by side (SB-0088). In Figm
 
 ## Proof
 
-One unit is a combination: one mode of every axis collection (24 today: 2 Mode x 4 Shape x 3 Density).
+One unit is a combination: one mode of every axis collection (the count above: Mode x Shape x Density).
 1. `sketchbook sync verify` writes a read-only script; run it in the file (one call).
 2. It resolves every managed variable for every combination by following aliases with that combination's modes (no canvas switching) and returns one digest per combination, plus a digest of each collection's variable names and any missing or extra modes (about 2 KB).
 3. `sketchbook sync verify --ingest <file>` computes the same digests from the variables model. The model is proven equal to the spec for every combination by test F2 (the same engine as the code build: the brand with that Shape and Density preset applied, in that Mode, through `brand-links.json`), so equal digests mean the file equals the spec. A differing combination fails D1; `sync verify --detail "<combination>"` returns that combination's values so the next ingest names each differing variable.

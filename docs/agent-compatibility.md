@@ -6,15 +6,17 @@ Use this map to check how your coding tool finds project guidance, which edit ho
 
 Plain `sketchbook init` creates a core-only project. Pass `--agent claude`, or a comma-separated list such as `--agent codex,trae`, during setup. Use the same flag from an existing Sketchbook project to add an integration. Use `--dry-run` to preview paths and `sketchbook doctor` to see the current setup. `--with forge` selects Claude and includes the optional forge skill.
 
+<!-- GENERATED from harness/lib/agent-config.mts by npm run build:docs-regions; do not edit between the markers. -->
 | `--agent` profile | Project files |
 | --- | --- |
-| `claude` | Shared component skills, `CLAUDE.md`, and the staged native wrappers, skills, commands, rules, hooks and activation guide under `move-to-.claude/` |
-| `codex` | Shared guidance, `.codex/hooks.json`, and `.codex/sketchbook-guard.mjs` |
-| `gemini` | Shared guidance, `GEMINI.md`, `.gemini/settings.json`, and `.gemini/sketchbook-guard.mjs` |
-| `copilot` | Shared guidance, `.github/copilot-instructions.md`, `.github/hooks/sketchbook.json`, and `.github/hooks/sketchbook-guard.mjs` |
-| `trae` | Shared guidance and `.trae/rules/sketchbook.md` |
-| `jetbrains` | Shared guidance and `.aiassistant/rules/sketchbook.md` for AI Assistant chat |
-| `generic` | Shared guidance for clients that read `AGENTS.md`, such as Cursor, OpenCode, Windsurf, Kiro, and Antigravity |
+| `claude` | `CLAUDE.md`, `.agents/skills/contract-author/SKILL.md`, `.agents/skills/component-builder/SKILL.md` |
+| `codex` | `AGENTS.md`, `AGENT-WORKFLOWS.md`, `.agents/skills/sketchbook/SKILL.md`, `.agents/skills/contract-author/SKILL.md`, `.agents/skills/component-builder/SKILL.md`, `.codex/hooks.json`, `.codex/sketchbook-guard.mjs` |
+| `gemini` | `AGENTS.md`, `AGENT-WORKFLOWS.md`, `.agents/skills/sketchbook/SKILL.md`, `.agents/skills/contract-author/SKILL.md`, `.agents/skills/component-builder/SKILL.md`, `GEMINI.md`, `.gemini/settings.json`, `.gemini/sketchbook-guard.mjs` |
+| `copilot` | `AGENTS.md`, `AGENT-WORKFLOWS.md`, `.agents/skills/sketchbook/SKILL.md`, `.agents/skills/contract-author/SKILL.md`, `.agents/skills/component-builder/SKILL.md`, `.github/copilot-instructions.md`, `.github/hooks/sketchbook.json`, `.github/hooks/sketchbook-guard.mjs` |
+| `trae` | `AGENTS.md`, `AGENT-WORKFLOWS.md`, `.agents/skills/sketchbook/SKILL.md`, `.agents/skills/contract-author/SKILL.md`, `.agents/skills/component-builder/SKILL.md`, `.trae/rules/sketchbook.md` |
+| `jetbrains` | `AGENTS.md`, `AGENT-WORKFLOWS.md`, `.agents/skills/sketchbook/SKILL.md`, `.agents/skills/contract-author/SKILL.md`, `.agents/skills/component-builder/SKILL.md`, `.aiassistant/rules/sketchbook.md` |
+| `generic` | `AGENTS.md`, `AGENT-WORKFLOWS.md`, `.agents/skills/sketchbook/SKILL.md`, `.agents/skills/contract-author/SKILL.md`, `.agents/skills/component-builder/SKILL.md` |
+<!-- /GENERATED -->
 
 Every profile installs the same [standard Agent Skills](https://agentskills.io/specification) `contract-author`, `component-builder`, `hammock`, and `review-rangers` under `.agents/skills/`. For Claude Code, Sketchbook also stages native commands, rules, and hooks for you to activate. Other profiles add `AGENTS.md`, `AGENT-WORKFLOWS.md`, and the `sketchbook` skill for finding workflows. If your client doesn’t discover skills automatically, have it read the installed `SKILL.md` directly. Plain `sketchbook init` doesn’t add agent guidance. To install one workflow without adding a profile, [browse the skills](https://sketchbook-docs.vercel.app/harness/skills/) or run `sketchbook harness list` to find its ID and `sketchbook harness add <item> --dry-run` to preview the files.
 

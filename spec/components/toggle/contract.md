@@ -19,16 +19,23 @@ An option that is on or off and takes effect immediately (bold, italic, show gri
 `button` (native `<button>`, part `button`) holds the default slot: text, an icon, or both.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `variant` | ghost, tertiary | ghost | tertiary adds border and shadow |
-| `size` | medium, small, large | medium | 36 / 32 / 40px high |
-| `selected` | boolean | false | on state; reflected as `aria-pressed` |
-| `disabled` | boolean | false | native disabled |
-| slots | default | — | |
-| events | `change` | — | `detail.selected`; only on person input |
+| `variant` | ghost, tertiary | ghost | Variants: tertiary adds a border and a shadow. |
+| `size` | medium, small, large | medium | Sizes: 32/36/40px high, at least as wide as high. |
+| `selected` | boolean | false | On state. Toggled by click, Enter or Space; reflected as aria-pressed on the inner button. |
+| `disabled` | boolean | false | Native disabled: dimmed, not interactive, out of the tab order. |
+| `change` (event) | { selected: boolean } | — | Fired after a person toggles it. Not fired when the selected property is set from code. |
+| `click` (event) | — | — | Pointer, Enter or Space. Cancelled while disabled. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
+
+<!-- contract-doc:generated:matrix start -->
+`variant` (ghost, tertiary) × `size` (medium, small, large) = 6 combinations.
+<!-- contract-doc:generated:matrix end -->
 2 variants × 3 sizes = 6 combinations.
 
 ## 5. Roles and color

@@ -35,6 +35,7 @@
         }
       },
       "description": "Soft, single-layer shadows that grow with height. The default.",
+      "pickWhen": "Product UI, familiar look",
       "source": "https://tailwindcss.com/docs/box-shadow",
       "verified": true
     },
@@ -70,6 +71,7 @@
         }
       },
       "description": "No shadows: layers separate by border and surface color only. Works the same in dark mode.",
+      "pickWhen": "Dense tools, very flat brands",
       "source": null,
       "verified": false
     },
@@ -111,7 +113,9 @@
         }
       },
       "description": "Five clearly separated levels, in the spirit of tonal elevation systems. Our own values.",
+      "pickWhen": "You need more distinct floating levels",
       "source": "https://m3.material.io/styles/elevation/overview",
+      "sourceNote": "inspiration only",
       "verified": false
     }
   ]

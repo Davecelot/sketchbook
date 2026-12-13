@@ -19,10 +19,12 @@ Keep media or other content in a stable shape while its container changes width,
 `sb-aspect-ratio` holds one part, `frame`, which owns the ratio. The default slot takes one child that is stretched to fill the frame.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `ratio` | number | 1 | width / height; also accepts `16/9`; invalid values fall back to 1 |
-| slot | default | — | one child (img, video, iframe) |
+| `ratio` | number | 1 | Width divided by height. Accepts a number (1.7778) or a fraction written as 16/9. Invalid or non-positive values fall back to 1. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 None.

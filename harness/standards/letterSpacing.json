@@ -13,6 +13,7 @@
         "widest": "0.1em"
       },
       "description": "Slightly tighter headings, neutral body, slightly wider small caps, and the widest step for keyboard shortcuts (font.letter-spacing.key). The default.",
+      "pickWhen": "Most products",
       "source": "https://tailwindcss.com/docs/letter-spacing",
       "verified": true
     },
@@ -28,6 +29,7 @@
         "widest": "0.1em"
       },
       "description": "The three default steps plus tighter, wider and widest for display and label styles.",
+      "pickWhen": "Display and label styles",
       "source": "https://tailwindcss.com/docs/letter-spacing",
       "verified": true
     }

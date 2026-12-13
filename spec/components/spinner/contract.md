@@ -19,10 +19,13 @@ Show that something is in progress when its duration is unknown. For known progr
 Two parts: `label` (visually hidden text inside the status, so the live region has content) and `icon`, an inline SVG (Lucide `loader`, ISC license, see THIRD_PARTY_NOTICES.md) stroked in `currentColor`.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | text | "Loading" | accessible name |
-| `decorative` | boolean | false | hidden from assistive technology |
+| `label` | text | Loading | Accessible name announced by the status role. Change it to say what is loading. |
+| `decorative` | boolean | false | Hides the spinner from assistive technology. Use it when the container already announces busy (e.g. a loading Button). |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 None. Size follows `--sb-spinner-size` (16px by default).

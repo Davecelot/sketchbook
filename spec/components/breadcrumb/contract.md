@@ -19,12 +19,14 @@ Show where the current page sits and let people jump to an ancestor. Not a repla
 `sb-breadcrumb` holds a native `nav` landmark. Inside, `sb-breadcrumb-list` holds `sb-breadcrumb-item` elements and `sb-breadcrumb-separator` marks between them. An item contains a `sb-breadcrumb-link`, the `sb-breadcrumb-page` for the current page, or a `sb-breadcrumb-ellipsis`.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Element | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `sb-breadcrumb` | `label` | text | Breadcrumb | name of the landmark |
-| `sb-breadcrumb-link` | `href` | text | none | link address; `javascript:`, `vbscript:` and `data:` URLs are dropped (SB-0115) |
-| `sb-breadcrumb-ellipsis` | `label` | text | More | read in place of the dots |
-| other elements | none | | | content only |
+| `sb-breadcrumb` | `label` | text | Breadcrumb | Accessible name of the navigation landmark. Translate it, and make it unique when a page has several navigation landmarks. |
+| `sb-breadcrumb-link` | `href` | text | — | Link address. Without it the element renders an anchor without href, which is not focusable or a link. javascript:, vbscript: and data: URLs are dropped: the link renders without href and a console warning names it (SB-0115). |
+| `sb-breadcrumb-ellipsis` | `label` | text | More | Text read in place of the dots. Translate it. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 None.

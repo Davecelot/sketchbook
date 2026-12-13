@@ -12,6 +12,7 @@
         "ui": 3
       },
       "description": "The legal baseline in most places: 4.5:1 for text, 3:1 for large text and UI parts. The default.",
+      "pickWhen": "Almost always",
       "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
       "verified": true,
       "aliases": [
@@ -27,6 +28,7 @@
         "ui": 3
       },
       "description": "Enhanced contrast for text; harder to meet with colorful brands.",
+      "pickWhen": "Audiences with low vision; public service",
       "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html",
       "verified": true,
       "aliases": [
@@ -45,6 +47,7 @@
         "nonTextMin": 15
       },
       "description": "Lightness contrast values a future WCAG may use. Shown next to WCAG results when contrast.apca is true; not enforced.",
+      "pickWhen": "Judging small text quality",
       "source": "https://git.apcacontrast.com/documentation/APCA_in_a_Nutshell.html",
       "verified": true,
       "implemented": false

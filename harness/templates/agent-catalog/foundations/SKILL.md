@@ -179,27 +179,7 @@ The roast questions in each reference are the prompts; ask them as questions, no
 
 ## Commands
 
-```bash
-sketchbook status                                  # what is installed, presets in use
-sketchbook tokens overrides list                   # hand edits the generator kept
-sketchbook tokens presets <area>                   # catalog ids, labels, sources
-sketchbook tokens preset <area> <id> --dry-run     # apply a preset (drop --dry-run for real)
-sketchbook tokens set <key> <value>                # one value, e.g. color.primary "#0F766E"
-sketchbook tokens add|remove                       # semantic tokens
-sketchbook tokens rename <old> <new>               # the only way to rename an interface token
-sketchbook tokens import <file> --from dtcg|css
-sketchbook tokens import apply generated/import/<name>.proposal.json --dry-run
-sketchbook tokens scratch --dry-run                # reset every foundation decision
-sketchbook tokens overrides reset <path>           # or --all (asks first)
-sketchbook tokens diff                             # CSS change per mode
-sketchbook tokens impact <token>                   # who uses a semantic token
-sketchbook check                                   # T1-T7, F1, G1; exit 2 = pass with overrides
-sketchbook explain <token | --css-var>             # trace a value to its source
-sketchbook sync foundations                        # foundations boards (planned)
-sketchbook help <cmd>                              # confirm options
-npm run tokens                                     # rebuild after editing brand.config.json
-npm run storybook                                  # Foundations/<Page>
-```
+The full `sketchbook tokens` subcommand list is in `sketchbook help tokens` (and `docs/cli.md`); every mutating command accepts `--dry-run`. The modes above name the commands each step needs; do not run a command you have not previewed.
 
 ---
 

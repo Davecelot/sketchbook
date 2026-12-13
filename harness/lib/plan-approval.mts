@@ -8,6 +8,12 @@ import type { CheckContext, CheckIssue } from '../checks/types.mjs';
 export const STAGES = ['plan', 'test', 'implement', 'review', 'ready'] as const;
 export type Stage = (typeof STAGES)[number];
 
+// The `test-first` plan labels. `approve --backfill` writes PRE_RECORD for components whose tests predate evidence
+// recording (SB-0123); `evidence green` rewrites it to PRE_RECORD_GREEN, so check C5 stops exempting the green run
+// from drift validation while the (impossible) red run stays exempt.
+export const PRE_RECORD = 'unverified (pre-record)';
+export const PRE_RECORD_GREEN = 'unverified (pre-record, green)';
+
 export interface PlanRecord {
   stage?: string;
   next?: string;

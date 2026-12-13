@@ -19,18 +19,24 @@ Identify who or what something belongs to (an author, an assignee, an account) i
 `sb-avatar` is the disc. Inside: `sb-avatar-image`, `sb-avatar-fallback` and an optional `sb-avatar-badge`. `sb-avatar-group` overlaps several avatars and can end with `sb-avatar-group-count`.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Element | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `sb-avatar` | `size` | medium, small, large | medium | 32, 24, 40px |
-| `sb-avatar-image` | `src`, `alt` | text | none, empty | empty `alt` is decorative |
-| `sb-avatar-fallback` | `label` | text | none | names initials or an icon |
-| `sb-avatar-badge` | `label` | text | none | without it the badge is decorative |
-| `sb-avatar-group-count` | `label` | text | none | names the count or an icon |
-
+| `sb-avatar` | `size` | medium, small, large | medium | Diameter from the media size tokens: 32px, 24px or 40px. |
+| `sb-avatar-image` | `src` | text | — | Image address. Changing it starts a new load and brings the fallback back until it finishes. |
+| `sb-avatar-image` | `alt` | text | "" | Text alternative. Empty means the image is decorative, which suits an avatar whose name is written next to it. |
+| `sb-avatar-fallback` | `label` | text | — | Accessible name for initials or an icon. When set the fallback is exposed as an image with this name. |
+| `sb-avatar-badge` | `label` | text | — | Says what the badge means (for example Online). Without it the badge is decorative and hidden from assistive technology. |
+| `sb-avatar-group-count` | `label` | text | — | Accessible name for the count or an icon (for example 3 more members). When set the count is exposed as an image with this name. |
+<!-- contract-doc:generated:props end -->
 The avatar shares the image status with its children through a context and reflects it in `data-image-status` (idle, loaded, error).
 
 ## 4. Variant matrix
-`size`: medium, small, large (3 combinations).
+
+<!-- contract-doc:generated:matrix start -->
+`size` (medium, small, large) = 3 combinations.
+<!-- contract-doc:generated:matrix end -->
 
 ## 5. Roles and color
 Fallback and group count: `foreground` on `border` gray (SB-0087: `muted` reads as transparent on light surfaces and on muted panels). Badge: `primary-foreground` on `primary`. Rings around badge and grouped avatars use the page `background`.

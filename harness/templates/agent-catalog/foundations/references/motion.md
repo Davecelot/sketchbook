@@ -11,13 +11,15 @@ Where it lives: `brand.config.json` → `motion` (a preset or custom durations a
 ## Options (`sketchbook tokens presets motion` is authoritative)
 Every preset assumes components drop movement under `prefers-reduced-motion` and keep state feedback.
 
+<!-- options-doc:generated:motion start -->
 | Preset id | What it is | Pick it when | Source |
 | --- | --- | --- | --- |
-| `motion: tailwind-like` (default) | 100–1000 ms, short quiet transitions, standard/in/out/linear curves | General product UI | [tailwindcss.com/docs/transition-timing-function](https://tailwindcss.com/docs/transition-timing-function) |
-| `motion: material-like` | A fine 50 ms ladder up to 1000 ms; entering slows down sharply, leaving speeds up | You want role-named easings | [Material motion (Android docs)](https://raw.githubusercontent.com/material-components/material-components-android/master/docs/theming/Motion.md) |
-| `motion: carbon-productive` | 70–1000 ms, fast and efficient curves for tasks; loop and linear are our additions | Data and productivity tools | [carbondesignsystem.com motion](https://carbondesignsystem.com/elements/motion/overview/) |
-| `motion: carbon-expressive` | Same durations, livelier curves; loop and linear are our additions | Onboarding, celebratory moments | [carbondesignsystem.com motion](https://carbondesignsystem.com/elements/motion/overview/) |
-| `motion: minimal` | 100 and 150 ms, one curve plus linear: feedback without choreography | Calm, utilitarian brands; most users on reduced motion | [MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) |
+| `motion: tailwind-like` (default) | 100–1000 ms. Short, quiet transitions with classic ease curves. The default. | General product UI | [tailwindcss.com/docs/transition-timing-function](https://tailwindcss.com/docs/transition-timing-function) |
+| `motion: material-like` | 50–1000 ms. A fine 50 ms duration ladder; entering elements slow down sharply, leaving ones speed up. Expressive but still brief. | You want role-named easings | [raw.githubusercontent.com/material-components/material-components-android/master/docs/theming/Motion.md](https://raw.githubusercontent.com/material-components/material-components-android/master/docs/theming/Motion.md) |
+| `motion: carbon-productive` | 70–1000 ms. Fast and efficient curves for task-focused tools. The 1000 ms loop (spinners) and linear curve are our additions. | Data and productivity tools | [carbondesignsystem.com/elements/motion/overview](https://carbondesignsystem.com/elements/motion/overview/) |
+| `motion: carbon-expressive` | 70–1000 ms. Livelier curves and longer durations for moments that deserve attention. Loop and linear are our additions. | Onboarding, celebratory moments | [carbondesignsystem.com/elements/motion/overview](https://carbondesignsystem.com/elements/motion/overview/) |
+| `motion: minimal` | 100–1000 ms. One short curve for everything: feedback without choreography. A good base when most users prefer reduced motion. | Calm, utilitarian brands; most users on reduced motion | [developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) |
+<!-- options-doc:generated:motion end -->
 
 Every preset applies with `sketchbook tokens preset motion <id>`. Presets name their steps differently (`duration.110`, `easing.entrance`), so each one declares **roles** (`duration.fast|normal|slow|loop`, `easing.standard|enter|exit|linear`) mapped to its own steps, and `spec/tokens/brand-links.json` re-points the semantic `motion.*` tokens to them on every generate (SB-0058). Components keep using `motion.duration.normal`; only what it points at changes:
 ```sh

@@ -19,14 +19,23 @@ Move between numbered pages of results that live at their own addresses. It is n
 `sb-pagination` (native `nav`, part `nav`) > `sb-pagination-content` (list) > `sb-pagination-item` (list item) > one of `sb-pagination-link` (part `link`), `sb-pagination-previous`, `sb-pagination-next` (parts `link`, `icon`, `text`) or `sb-pagination-ellipsis` (parts `icon`, `text`).
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Element | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `sb-pagination` | `label` | text | pagination | landmark name |
-| `sb-pagination-link` | `href` | text | none | target; `javascript:`, `vbscript:` and `data:` URLs are dropped (SB-0115) |
-| `sb-pagination-link` | `active` | boolean | false | current page |
-| `sb-pagination-link` | `size` | icon, medium | icon | square or padded |
-| `sb-pagination-previous`, `-next` | `href`, `label` | text | none, "" | without `label` the slotted text names the link; with no text, "Go to previous page" / "Go to next page"; `javascript:`, `vbscript:` and `data:` URLs are dropped (SB-0115) |
-| `sb-pagination-ellipsis` | `label` | text | More pages | visually hidden |
+| `sb-pagination` | `label` | text | pagination | Accessible name of the navigation landmark. Translate it for other languages. |
+| `sb-pagination-link` | `href` | text | — | Target of the link. Without it the anchor is not a link. javascript:, vbscript: and data: URLs are dropped: the link renders without href and a console warning names it (SB-0115). |
+| `sb-pagination-link` | `active` | boolean | false | The current page: aria-current="page" and the outlined look. |
+| `sb-pagination-link` | `size` | icon, medium | icon | icon is a 36px square for page numbers; medium is padded for words. |
+| `sb-pagination-link` | `click` (event) | — | — | Follows the link. |
+| `sb-pagination-previous` | `href` | text | — | Target of the link. javascript:, vbscript: and data: URLs are dropped: the link renders without href and a console warning names it (SB-0115). |
+| `sb-pagination-previous` | `label` | text | "" | Accessible name override. Without it the slotted text names the link (so the visible text is always in the name); with no slotted text the name is "Go to previous page". Translate it, keep the visible text inside it. |
+| `sb-pagination-previous` | `click` (event) | — | — | Follows the link. |
+| `sb-pagination-next` | `href` | text | — | Target of the link. javascript:, vbscript: and data: URLs are dropped: the link renders without href and a console warning names it (SB-0115). |
+| `sb-pagination-next` | `label` | text | "" | Accessible name override. Without it the slotted text names the link (so the visible text is always in the name); with no slotted text the name is "Go to next page". Translate it, keep the visible text inside it. |
+| `sb-pagination-next` | `click` (event) | — | — | Follows the link. |
+| `sb-pagination-ellipsis` | `label` | text | More pages | Visually hidden text. The element is hidden from assistive technology. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 None; the current page is a state (`active`).

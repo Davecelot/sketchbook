@@ -6,7 +6,7 @@ export const STAGED = 'move-to-.claude';
 export const WORKFLOW_SKILLS = ['.agents/skills/contract-author/SKILL.md', '.agents/skills/component-builder/SKILL.md'];
 const SHARED = ['AGENTS.md', 'AGENT-WORKFLOWS.md', '.agents/skills/sketchbook/SKILL.md', ...WORKFLOW_SKILLS];
 
-const PROFILE_FILES = {
+export const PROFILE_FILES = {
   claude: ['CLAUDE.md', ...WORKFLOW_SKILLS],
   codex: [...SHARED, '.codex/hooks.json', '.codex/sketchbook-guard.mjs'],
   gemini: [...SHARED, 'GEMINI.md', '.gemini/settings.json', '.gemini/sketchbook-guard.mjs'],

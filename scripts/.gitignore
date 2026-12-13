@@ -2,7 +2,11 @@
 /build-agent-catalog.mjs
 /build-barrel.mjs
 /build-catalog.mjs
+/build-decisions-seed.mjs
+/build-docs-regions.mjs
 /build-schema-types.mjs
 /build-styles.mjs
 /check-skills.mjs
+/contract-docs.mjs
 /discover-components.mjs
+/options-docs.mjs

@@ -26,14 +26,18 @@ Attach small pieces to a text input or textarea: a leading icon, a currency symb
 The control is a slotted `sb-input` or `sb-textarea` (with `hide-label`), a native `<input>`, or a native `<textarea>`. A slotted `sb-textarea` keeps its own vertical resize handle.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Element | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `sb-input-group` | `validation` | `none` \| `error` | `none` | `error`: error color on the shell; `aria-invalid` on the slotted control |
-| `sb-input-group-addon` | `align` | inline-start, inline-end, block-start, block-end | inline-start | position; block-* makes the shell a column |
-| `sb-input-group-button` | `variant` | ghost, primary, tertiary, secondary | ghost | passed to `sb-button` |
-| `sb-input-group-button` | `size` | tiny, small, icon-tiny, icon-small | tiny | passed to `sb-button` |
-| `sb-input-group-button` | `type` | button, submit, reset | button | submit and reset are done by the group button (form-associated); `name` and `value` unsupported |
-| `sb-input-group-button` | `disabled` | boolean | false | passed to `sb-button` |
+| `sb-input-group` | `validation` | none, error | none | error draws the whole shell in the error color and sets aria-invalid="true" on the slotted control (a native input or textarea directly; a sb-input or sb-textarea on its host, which passes it to its inner control). Also give the error message outside the shell (sb-field-error). |
+| `sb-input-group-addon` | `align` | inline-start, inline-end, block-start, block-end | inline-start | Where the addon sits. A block-* addon turns the shell into a column. |
+| `sb-input-group-button` | `variant` | ghost, primary, tertiary, secondary | ghost | Passed to the inner sb-button. |
+| `sb-input-group-button` | `size` | tiny, small, icon-tiny, icon-small | tiny | Passed to the inner sb-button; icon sizes are square. |
+| `sb-input-group-button` | `type` | button, submit, reset | button | Submit and reset are done by the group button itself (it is form-associated for that), because the inner sb-button sits in a shadow root outside the page's form. name and value are not supported. |
+| `sb-input-group-button` | `disabled` | boolean | false | Passed to the inner sb-button. |
+| `sb-input-group-button` | `click` (event) | — | — | From the inner button; cancelled while disabled. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 None.

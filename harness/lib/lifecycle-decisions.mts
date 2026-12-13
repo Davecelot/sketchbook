@@ -73,7 +73,7 @@ export function lifecycleDigest(contract: object, entries: DecisionEntry[], self
 export interface LifecycleProblem { msg: string; fix: string }
 export interface LifecycleVerdict { ok: boolean; decision?: LifecycleEntry; errors: LifecycleProblem[] }
 
-export interface LifecycleClaim { component: string; status: string; contract: { decisions?: string[] } & object; needApproval?: boolean; canonical?: object }
+export interface LifecycleClaim { component: string; status: string; contract: { decisions?: string[] } & object; needApproval?: boolean; catalogContract?: object }
 
 // Whether an accepted lifecycle decision may authorize the claimed status. Every failure is actionable:
 // it names the missing piece (decision, approval, citation or digest).
@@ -107,7 +107,7 @@ export function verifyLifecycle(entries: DecisionEntry[], claim: LifecycleClaim)
     return err(`decision ${d.id} is not cited in the contract (contract.decisions)`, `Add "${d.id}" to the contract's decisions.`);
   }
   if (d.digest !== lifecycleDigest(contract, entries, d.id)
-    && !(claim.canonical && d.digest === lifecycleDigest(claim.canonical, entries, d.id))) {
+    && !(claim.catalogContract && d.digest === lifecycleDigest(claim.catalogContract, entries, d.id))) {
     return err(`decision ${d.id} has a stale Contract-digest: the contract or one of its cited decisions changed after acceptance`, 'Record a new accepted decision for the current contract and cite it (the old one stays as history).');
   }
   return { ok: true, decision: d, errors: [] };

@@ -87,19 +87,7 @@ Sign in / sign up, settings, data table list, dashboard overview, profile, conte
 
 ## Commands
 
-```bash
-sketchbook kits list                          # kits and the components they need
-sketchbook kits add <kit> --dry-run           # preview files and component installs
-sketchbook kits add <kit>                     # add the kit
-sketchbook kits remove <kit> --dry-run        # preview removal (then for real)
-sketchbook add <name>                         # install a missing component
-sketchbook remove <name>                      # drop a component
-sketchbook help kits                          # confirm options
-sketchbook init --start library+kits          # installs all kits
-sketchbook check                              # patterns use only installed components and semantic tokens
-npm run storybook                             # open the kit's story, light and dark
-npm run test:component -- patterns/<kit>      # the kit's specs
-```
+The kit commands (`sketchbook kits list|add|remove`, `--dry-run` first) are named in the Decision tree steps above; run `sketchbook help kits` for current options. Missing components install with `sketchbook add <name>`; removal leaves installed components in place — drop them separately only if nothing else uses them.
 
 ---
 

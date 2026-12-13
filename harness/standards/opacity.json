@@ -17,6 +17,7 @@
         "90": 0.9
       },
       "description": "A zero step for anything bound to nothing, and enough steps for overlays, disabled states and subtle fills. Disabled at 50% can fail contrast; it is exempt for inactive controls only. The default.",
+      "pickWhen": "Always; it is the only preset",
       "source": "https://tailwindcss.com/docs/opacity",
       "verified": false
     }

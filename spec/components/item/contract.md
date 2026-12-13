@@ -19,16 +19,21 @@ Present one entry in a list or stack (a file, a person, a setting) with a leadin
 `sb-item` is the row; its shadow root holds a wrapper (`item`, a div or an anchor) around a slot. Inside: `sb-item-media`, `sb-item-content` (with `sb-item-title` and `sb-item-description`), `sb-item-actions`, and optional full-width `sb-item-header` and `sb-item-footer`. `sb-item-group` stacks items; `sb-item-separator` draws a rule between them.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Element | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `sb-item` | `variant` | primary, tertiary, muted | primary | surface |
-| `sb-item` | `size` | medium, small | medium | padding and gap |
-| `sb-item` | `href` | text | none | whole row is a native link; `javascript:`, `vbscript:` and `data:` URLs are dropped (SB-0115) |
-| `sb-item-media` | `variant` | primary, icon, image | primary | frame |
-| other elements | none | | | content only |
+| `sb-item` | `variant` | primary, tertiary, muted | primary | primary: no surface. tertiary: bordered. muted: tinted surface (muted at half strength). |
+| `sb-item` | `size` | medium, small | medium | medium: 16px padding and gap. small: 12px block padding, 10px gap. |
+| `sb-item` | `href` | text | — | Renders the whole row as a native link. Without it, or when empty, the row is a plain container. javascript:, vbscript: and data: URLs are dropped: the link renders without href and a console warning names it (SB-0115). |
+| `sb-item-media` | `variant` | primary, icon, image | primary | primary: no frame. icon: 32px muted tile with a border and a 16px svg. image: 40px rounded crop. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
-`variant` x `size`: 3 x 2 = 6 combinations.
+
+<!-- contract-doc:generated:matrix start -->
+`variant` (primary, tertiary, muted) × `size` (medium, small) = 6 combinations.
+<!-- contract-doc:generated:matrix end -->
 
 ## 5. Roles and color
 Default: transparent. Outline: 1px `border`. Muted: `muted` at half strength. Linked rows tint to `accent` at half strength on hover. Description is `muted-foreground`; icon media sits on `muted` with a `border`.

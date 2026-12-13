@@ -19,20 +19,29 @@ Related on/off options shown together (bold, italic, underline) or a small set o
 `sb-toggle-group` renders a `group` (`div role="group"`, part `group`) around its default slot. Each `sb-toggle-group-item` renders a native `<button aria-pressed>` (part `button`) around its default slot.
 
 ## 3. Props / API
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `selection` | single, multiple | single | single: at most one pressed, pressing it again clears it |
-| `variant` | ghost, tertiary | ghost | applied to every item |
-| `size` | medium, small, large | medium | applied to every item |
-| `spacing` | number | 0 | gap in 4px units; 0 joins the items |
-| `orientation` | horizontal, vertical | horizontal | layout and arrow axis |
-| `value` | string[] (attribute: space-separated) | none | values of the pressed items |
-| `disabled` | boolean | false | disables all items |
-| events | `change` | — | `detail.value`; only on person input |
 
+<!-- contract-doc:generated:props start -->
+| Element | Prop | Type | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `sb-toggle-group` | `selection` | single, multiple | single | single: at most one item is pressed (pressing it again clears it). multiple: any number. |
+| `sb-toggle-group` | `variant` | ghost, tertiary | ghost | Applied to every item. |
+| `sb-toggle-group` | `size` | medium, small, large | medium | Applied to every item. |
+| `sb-toggle-group` | `spacing` | number | 0 | Gap between items in 4px units. 0 joins the items into one bar with shared borders. |
+| `sb-toggle-group` | `orientation` | horizontal, vertical | horizontal | Layout and arrow-key axis. |
+| `sb-toggle-group` | `value` | text | — | Values of the pressed items. Property: string[]. Attribute: space-separated values. |
+| `sb-toggle-group` | `disabled` | boolean | false | Disables every item. |
+| `sb-toggle-group` | `change` (event) | { value: string[] } | — | Fired after a person changes the pressed items. Not fired when value is set from code. |
+| `sb-toggle-group-item` | `value` | text | — | Required. Identifies the item in the group's value. |
+| `sb-toggle-group-item` | `disabled` | boolean | false | Disables this item only; it is skipped by the arrows. |
+| `sb-toggle-group-item` | `click` (event) | — | — | Pointer, Enter or Space. Cancelled while disabled. |
+<!-- contract-doc:generated:props end -->
 `sb-toggle-group-item`: `value` (required), `disabled`; slot default; sets `data-pressed` and reads variant, size and orientation from the group (`@lit/context`). The group writes `data-position`.
 
 ## 4. Variant matrix
+
+<!-- contract-doc:generated:matrix start -->
+`variant` (ghost, tertiary) × `size` (medium, small, large) = 6 combinations.
+<!-- contract-doc:generated:matrix end -->
 2 variants × 3 sizes = 6 combinations, each in both selections and orientations.
 
 ## 5. Roles and color

@@ -19,10 +19,12 @@ Explain an empty list, table, search or inbox, and offer the next step. Not for 
 `sb-empty` is a centered column. It holds `sb-empty-header` (with `sb-empty-media`, `sb-empty-title`, `sb-empty-description`) and `sb-empty-content` (actions).
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Element | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `sb-empty-media` | `variant` | primary, icon | primary | icon: 40px muted rounded square with a 24px svg |
-| other elements | none | | | content only |
+| `sb-empty-media` | `variant` | primary, icon | primary | primary: no box, the media is shown as is. icon: 40px muted square, 24px svg. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 `sb-empty-media` `variant`: primary, icon.

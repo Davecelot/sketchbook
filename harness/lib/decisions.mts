@@ -48,6 +48,27 @@ export function inheritDecisions(root: string, ids: string[] = citedDecisions(ro
   return missing;
 }
 
+// The pinned decision catalog a fresh project inherits from (harness/templates/project/spec/decisions/DECISIONS.md):
+// only the entries the shipped contracts cite, each kept verbatim from the live log (a record's trailing separator
+// belongs to its parsed body, so the recorded Contract-digests only recompute on the original slice), never the
+// source repo's whole history. A fresh install writes an empty log; installing a component copies in what it cites.
+export function decisionSeed(liveText: string, cited: string[]): string {
+  const want = new Set(cited);
+  // parseDecisions gives an entry the text up to (excluding) the '\n' right before the next record, and everything
+  // to the end of file for the last one; the recorded Contract-digests only recompute on those exact bodies, so the
+  // seed keeps each cited record's slice verbatim and ends the file the way the record sits in the live log.
+  const slices = liveText.split(/(?=^### SB-\d{4} )/m);
+  const missing = cited.filter((id) => !slices.some((s) => s.startsWith(`### ${id} `)));
+  if (missing.length) throw new Error(`The live decision log has no entry for ${missing.join(', ')}; record them before seeding.`);
+  const last = slices.length - 1;
+  const kept = slices.filter((s) => want.has(/^### (SB-\d{4})/.exec(s)?.[1] ?? ''));
+  // The seed's final record is not the live log's final record: drop the '\n' that the live log's next record
+  // consumes as its split point, so the body (and the recorded Contract-digest) recomputes unchanged.
+  if (kept.length && kept[kept.length - 1] !== slices[last]) kept[kept.length - 1] = kept[kept.length - 1]!.replace(/\n$/, '');
+  const header = `# Decisions\n\nThe pinned default decisions a fresh project can inherit: init starts with an empty log, and installing a component copies in the decisions its contract cites (harness/lib/decisions.mts). Entries come from the source repo's spec/decisions/DECISIONS.md; rebuild with npm run build:decisions-seed. Accepted decisions are read-only; change one by adding a new entry that supersedes it.\n\n## Index\n- ${INHERITED}: ${cited.join(', ')}\n\n---\n\n`;
+  return header + kept.join('');
+}
+
 export interface DecisionProposal { title: string; context: string; decision: string; why: string; watchOut: string; section: string; status?: 'proposed' | 'accepted'; fields?: string[]; supersedes?: string }
 
 export async function proposeDecision(root: string, { title, context, decision, why, watchOut, section, status = 'proposed', fields = [], supersedes }: DecisionProposal): Promise<string> {

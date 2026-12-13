@@ -30,28 +30,32 @@ Scope of this version (`PROPOSAL`): what a docs-site shell needs plus what is ch
 
 ## 3. Props / API
 
-Sidebar:
-- `label` (text, default "Sidebar", `PROPOSAL`): name of the navigation and of the drawer. Set a specific one ("Documentation").
-- `collapsible` (`offcanvas` | `none`, default `offcanvas`): on wide viewports, `offcanvas` slides the panel out of the layout when the provider is closed; `none` never hides it. Narrow viewports always use the drawer (`PROPOSAL`: the reference turns the drawer off too with `none`; a docs site still needs navigation on a phone). A third value that collapses to icons is deferred.
-
-Provider:
-- `expanded` (boolean, default true): whether the panel is shown on wide viewports. The reference spells it `open`; it is the shared `expanded` meaning, as in Collapsible. The drawer has its own state, which always starts closed.
-- The default of true differs from Collapsible's `expanded` on purpose: the navigation is visible until someone hides it.
-- Event `sb-toggle`: after `expanded` changes, from the trigger or from code. Not for the drawer.
-- The `sb-toggle` name and shape (no detail, read `host.expanded`) mirror Collapsible's and Dialog's `sb-toggle` on purpose.
-
-Menu button:
-- `href` (text): the page the item links to; `javascript:`, `vbscript:` and `data:` URLs are dropped (SB-0115).
-- `active` (boolean): the current page. Same name as on the pagination link; at most one per sidebar; ignored without `href`.
-
-Trigger:
-- `label` (text, default "Toggle Sidebar"): the button's name, since it shows only an icon.
+<!-- contract-doc:generated:props start -->
+| Element | Prop | Type | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `sb-sidebar` | `label` | text | Sidebar | Proposal. Accessible name of the navigation landmark, and of the drawer on narrow viewports. Give a page's navigations distinct names. |
+| `sb-sidebar` | `collapsible` | offcanvas, none | offcanvas | Wide viewports only. offcanvas slides the panel out of the layout when the provider is closed; none keeps it always shown and hides the trigger there. Narrow viewports always use the drawer. |
+| `sb-sidebar-provider` | `expanded` | boolean | true | Wide viewports: whether the panel is shown. Unlike Collapsible's expanded, it defaults to true on purpose: the navigation is visible until someone hides it. The trigger flips it; code can set it too. The narrow-viewport drawer has its own state, which always starts closed. |
+| `sb-sidebar-provider` | `sb-toggle` (event) | — | — | Fires on the provider after expanded changes, from the trigger or from code. Named and shaped like Collapsible's and Dialog's sb-toggle on purpose. Read host.expanded. Not fired for the drawer. |
+| `sb-sidebar-menu-button` | `href` | text | "" | The address the item links to. Navigation items always set it. javascript:, vbscript: and data: URLs are dropped: the link renders without href and a console warning names it (SB-0115). |
+| `sb-sidebar-menu-button` | `active` | boolean | false | The current page: aria-current="page" and the filled look. Only one item per sidebar. Ignored without href. |
+| `sb-sidebar-menu-button` | `click` (event) | — | — | Follows the link, or activates the button. |
+| `sb-sidebar-trigger` | `label` | text | Toggle Sidebar | Accessible name of the button (its only text is an icon). |
+| `sb-sidebar-trigger` | `click` (event) | — | — | Pointer, Enter or Space; toggles. |
+<!-- contract-doc:generated:props end -->
+Not in the table:
+- `collapsible`: narrow viewports keep the drawer even with `none` (`PROPOSAL`: the reference turns it off too; a docs site still needs navigation on a phone). A third value that collapses to icons is deferred.
+- `expanded`: the reference spells it `open`; it is the shared `expanded` meaning, as in Collapsible.
+- `active`: same name as on the pagination link.
 
 Header, content, footer, group, group label, menu and menu item have no props.
 
 ## 4. Variant matrix
 
-One dimension: `collapsible` (`offcanvas`, `none`). It changes behavior on wide viewports only; the look is the same.
+<!-- contract-doc:generated:matrix start -->
+`collapsible` (offcanvas, none) = 2 combinations.
+<!-- contract-doc:generated:matrix end -->
+It changes behavior on wide viewports only; the look is the same.
 
 ## 5. Roles and color
 

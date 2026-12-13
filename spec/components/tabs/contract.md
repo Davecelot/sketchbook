@@ -19,15 +19,20 @@ Offer peer views of the same subject on one page. If choosing a tab changes the 
 Four elements: `sb-tabs` (layout and selected value, part `root`), `sb-tabs-list` (tablist, part `list`, `variant`), `sb-tabs-trigger` (native button with `role="tab"`, part `trigger`), `sb-tabs-content` (tabpanel, part `panel`).
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Element | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `sb-tabs` | `value` | text | "" | selected tab; empty selects the first enabled one |
-| `sb-tabs` | `orientation` | horizontal, vertical | horizontal | list direction and arrow keys |
-| `sb-tabs` | `activation` | automatic, manual | automatic | select on focus, or on Enter/Space |
-| `sb-tabs` | event `change` | detail `{ value: string }` | | after a person picks another tab; a slotted control's own `change` also bubbles here: check `event.target === host` |
-| `sb-tabs-list` | `variant` | primary, line | primary | filled track, or transparent with an indicator |
-| `sb-tabs-trigger` | `value`, `disabled` | text, boolean | "", false | pairs with the panel of the same value |
-| `sb-tabs-content` | `value` | text | "" | the tab this panel belongs to |
+| `sb-tabs` | `value` | text | "" | Value of the selected tab. When empty, the first enabled tab is selected. |
+| `sb-tabs` | `orientation` | horizontal, vertical | horizontal | Direction of the tab list. Vertical lists use Arrow Up and Down. |
+| `sb-tabs` | `activation` | automatic, manual | automatic | automatic selects a tab as soon as it takes focus; manual moves focus only, and Enter or Space selects. |
+| `sb-tabs` | `change` (event) | { value: string } | — | Fires on the sb-tabs host after a person selects a different tab. Not fired for changes made from code. A change from a form control inside a panel also bubbles to the host: listen with event.target === host (that one has no detail). |
+| `sb-tabs-list` | `variant` | primary, line | primary | primary is a filled track with a raised selected tab; line is transparent with an indicator bar under the selected tab. |
+| `sb-tabs-trigger` | `value` | text | "" | Links the tab to the panel with the same value. Unique within the tabs. |
+| `sb-tabs-trigger` | `disabled` | boolean | false | Not focusable and not selectable. |
+| `sb-tabs-trigger` | `click` (event) | — | — | Selects the tab. |
+| `sb-tabs-content` | `value` | text | "" | The tab value this panel belongs to. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
 `variant` (primary, line) × `orientation` (horizontal, vertical).

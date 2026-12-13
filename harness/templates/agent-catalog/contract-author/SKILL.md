@@ -62,14 +62,10 @@ Is the planning gate on for a new or redesigned component?
 ```bash
 npx sketchbook add "<name>" --blank --dry-run   # preview the scaffold (drop --dry-run to write it)
 npm run check                                   # validate contracts, schemas and related checks
-npm run check -- --only=C4                      # verify the planning-gate approval
 sketchbook approve <name> --diff                # classify changes when approval no longer holds
-sketchbook approve <name> --review --by <name>  # review pending editorial carries
-sketchbook approve <name> --by <name>           # the person records approval
-sketchbook help <command>                       # confirm supported options
 ```
 
-Never write approval frontmatter by hand, and never approve on the person's behalf.
+Never write approval frontmatter by hand, and never approve on the person's behalf; run `sketchbook help approve` for the remaining approval subcommands rather than quoting them here.
 
 ---
 

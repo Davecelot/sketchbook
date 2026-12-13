@@ -29,20 +29,23 @@ Eight elements:
 The command dialog of the visual reference is not a part: it is the composition `sb-dialog` > `sb-command` (see Composition).
 
 ## 3. Props / API
-| Element | Prop / event | Type | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `sb-command` | `label` | text | "" | required; names the search field and the list |
-| `sb-command` | `filter` | auto, manual | auto | `PROPOSAL`; auto hides non-matching items, manual leaves filtering to the consumer |
-| `sb-command` | `loop` | boolean | false | `PROPOSAL`; arrows wrap |
-| `sb-command` | `results-label` | text | "{count} results" | `PROPOSAL`; template of the announced count |
-| `sb-command-input` | `placeholder`, `value` | text | "" | hint; the search text |
-| `sb-command-input` | event `input` | native | | every edit |
-| `sb-command-group` | `label` | text | "" | heading and group name |
-| `sb-command-item` | `value` | text | "" | matched and reported; empty means the item's text |
-| `sb-command-item` | `keywords` | text | "" | `PROPOSAL`; hidden extra words that match |
-| `sb-command-item` | `disabled` | boolean | false | cannot become active or be selected |
-| `sb-command-item` | event `sb-select` | detail `{ value: string }` | | a person chose the item |
 
+<!-- contract-doc:generated:props start -->
+| Element | Prop | Type | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `sb-command` | `label` | text | "" | Required. Accessible name of the search field and of the list ("Search documentation"). The placeholder is not a name. |
+| `sb-command` | `filter` | auto, manual | auto | Proposal. auto hides the items that do not match the search text (rule in Usage, Behavior). manual never hides items: the consumer listens to input and renders the matching items itself (remote or custom search). |
+| `sb-command` | `loop` | boolean | false | Proposal. Arrow Down on the last item moves to the first, and Arrow Up on the first moves to the last. |
+| `sb-command` | `resultsLabel` (`results-label`) | text | {count} results | Proposal. Template for the polite announcement of how many items match after the search text changes; {count} is replaced by the number. Set it to translate the announcement. |
+| `sb-command-input` | `placeholder` | text | "" | Hint shown while the field is empty ("Search documentation..."). Not an accessible name. |
+| `sb-command-input` | `value` | text | "" | The search text. Setting it from code filters the list as typing does. |
+| `sb-command-input` | `input` (event) | — | — | From the native field on every edit; read the search text from the sb-command-input value. With filter=manual this is where the consumer filters. |
+| `sb-command-group` | `label` | text | "" | Visible heading and accessible name of the group (the section name). |
+| `sb-command-item` | `value` | text | "" | What the search text is matched against and what sb-select reports. Empty means the item's trimmed text. Unique within the command. |
+| `sb-command-item` | `keywords` | text | "" | Proposal. Extra space-separated words that also match (synonyms, the section name), never shown. |
+| `sb-command-item` | `disabled` | boolean | false | Cannot become active or be selected; skipped by the arrows. |
+| `sb-command-item` | `sb-select` (event) | { value: string } | — | Fires on the item when a person chooses it (Enter while active, or a click). Listen on sb-command and read event.detail.value (or event.target). Not fired for disabled items or changes made from code. |
+<!-- contract-doc:generated:props end -->
 `sb-select` bubbles and crosses shadow roots, so one listener on `sb-command` handles every item. The event carries the element prefix because `select` is already a native event of text fields.
 
 ## 4. Variant matrix

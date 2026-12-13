@@ -14,10 +14,12 @@ export interface Preset {
   id: string;
   label?: string;
   description?: string;
+  pickWhen?: string;
   aliases?: string[];
   implemented?: boolean;
   recommended?: boolean;
   source?: Json;
+  sourceNote?: string;
   verified?: Json;
   values: JsonObject;
 }
@@ -150,13 +152,15 @@ function typography(t: NonNullable<BrandConfig['typography']> = {}) {
   };
 }
 
+export const radiusSteps = (base: number) => ({ xs: Math.max(0, base - 6), sm: Math.max(0, base - 4), md: Math.max(0, base - 2), lg: base, xl: base + 4 });
+
 function radius(input: unknown) {
   let r = input;
   if (isObj(r) && 'style' in r) { const { style, ...rest } = r; r = { preset: style, ...rest }; }
   const fromCustom = (c: unknown): unknown => (Array.isArray(c) ? { scale: Object.fromEntries(c.map((v: unknown, i) => [String(RADIUS_STEPS[i]), v])) } : isObj(c) && !c.scale && !('base' in c) ? { scale: c } : c);
   const v = required('radius', option('radius', r, fromCustom));
   const b = v.base;
-  const computed = b === undefined ? {} : { xs: Math.max(0, Number(b) - 6), sm: Math.max(0, Number(b) - 4), md: Math.max(0, Number(b) - 2), lg: Number(b), xl: Number(b) + 4 };
+  const computed: Partial<ReturnType<typeof radiusSteps>> = b === undefined ? {} : radiusSteps(Number(b));
   const scale = asObj(v.scale);
   const roles: JsonObject = { ...RADIUS_ROLES, ...(asObj(v.roles) ?? {}) };
   return { scale: { none: 0, ...computed, ...(scale ?? {}), full: scale?.full ?? 9999 }, roles };

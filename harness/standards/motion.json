@@ -53,6 +53,7 @@
         }
       },
       "description": "Short, quiet transitions with classic ease curves. The default.",
+      "pickWhen": "General product UI",
       "source": "https://tailwindcss.com/docs/transition-timing-function",
       "verified": true
     },
@@ -128,6 +129,7 @@
         }
       },
       "description": "A fine 50 ms duration ladder; entering elements slow down sharply, leaving ones speed up. Expressive but still brief.",
+      "pickWhen": "You want role-named easings",
       "source": "https://raw.githubusercontent.com/material-components/material-components-android/master/docs/theming/Motion.md",
       "verified": true
     },
@@ -182,6 +184,7 @@
         }
       },
       "description": "Fast and efficient curves for task-focused tools. The 1000 ms loop (spinners) and linear curve are our additions.",
+      "pickWhen": "Data and productivity tools",
       "source": "https://carbondesignsystem.com/elements/motion/overview/",
       "verified": true
     },
@@ -236,6 +239,7 @@
         }
       },
       "description": "Livelier curves and longer durations for moments that deserve attention. Loop and linear are our additions.",
+      "pickWhen": "Onboarding, celebratory moments",
       "source": "https://carbondesignsystem.com/elements/motion/overview/",
       "verified": true
     },
@@ -274,6 +278,7 @@
         }
       },
       "description": "One short curve for everything: feedback without choreography. A good base when most users prefer reduced motion.",
+      "pickWhen": "Calm, utilitarian brands; most users on reduced motion",
       "source": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion",
       "verified": true
     }

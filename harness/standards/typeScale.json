@@ -29,6 +29,7 @@
         }
       },
       "description": "Fixed sizes picked by hand rather than by a ratio, each paired with its own line height. The default; ignores baseSize.",
+      "pickWhen": "Product UI; you want familiar steps",
       "source": "https://tailwindcss.com/docs/font-size",
       "verified": true
     },
@@ -39,6 +40,7 @@
         "ratio": 1.067
       },
       "description": "Very gentle growth; steps are hard to tell apart. Suits dense data screens with few levels.",
+      "pickWhen": "Dense data screens with few levels",
       "source": "https://www.modularscale.com/",
       "verified": true
     },
@@ -49,6 +51,7 @@
         "ratio": 1.125
       },
       "description": "Small steps for product UI with many text levels.",
+      "pickWhen": "Product UI with many text levels",
       "source": "https://www.modularscale.com/",
       "verified": true
     },
@@ -59,6 +62,7 @@
         "ratio": 1.2
       },
       "description": "Balanced growth for most interfaces.",
+      "pickWhen": "Balanced growth for most interfaces",
       "source": "https://www.modularscale.com/",
       "verified": true,
       "recommended": true
@@ -70,6 +74,7 @@
         "ratio": 1.25
       },
       "description": "Clear hierarchy without very large headings.",
+      "pickWhen": "Clear hierarchy without very large headings",
       "source": "https://www.modularscale.com/",
       "verified": true,
       "recommended": true
@@ -81,6 +86,7 @@
         "ratio": 1.333
       },
       "description": "Strong contrast between levels; good for content and marketing pages. Small steps get small fast.",
+      "pickWhen": "Content and marketing pages",
       "source": "https://www.modularscale.com/",
       "verified": true,
       "recommended": true
@@ -92,6 +98,7 @@
         "ratio": 1.414
       },
       "description": "Large jumps; few levels fit before headings get huge.",
+      "pickWhen": "Few levels; headings get huge",
       "source": "https://www.modularscale.com/",
       "verified": true
     },
@@ -102,6 +109,7 @@
         "ratio": 1.5
       },
       "description": "Dramatic scale for editorial layouts.",
+      "pickWhen": "Editorial layouts",
       "source": "https://www.modularscale.com/",
       "verified": true
     },
@@ -112,6 +120,7 @@
         "ratio": 1.618
       },
       "description": "The largest common ratio; display-heavy pages only.",
+      "pickWhen": "Display-heavy pages only",
       "source": "https://www.modularscale.com/",
       "verified": true
     }

@@ -14,6 +14,7 @@
         "extrabold": 800
       },
       "description": "Regular to extra bold. The default.",
+      "pickWhen": "Most products",
       "source": "https://tailwindcss.com/docs/font-weight",
       "verified": true
     },
@@ -32,6 +33,7 @@
         "black": 900
       },
       "description": "Every weight from thin to black, for variable fonts.",
+      "pickWhen": "Variable fonts",
       "source": "https://tailwindcss.com/docs/font-weight",
       "verified": true
     }

@@ -19,15 +19,19 @@ Group related content (a summary, a form section, a settings block) on a bordere
 `sb-card` is the surface. Its default slot holds `sb-card-header` (with `sb-card-title`, `sb-card-description`, optional `sb-card-action`), `sb-card-content` and `sb-card-footer`. Every part is its own custom element with a default slot.
 
 ## 3. Props / API
-| Element | Prop | Type | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `sb-card` | `size` | medium, small | medium | 24px or 16px padding and gap |
-| other parts | none | | | content only |
 
+<!-- contract-doc:generated:props start -->
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `size` | medium, small | medium | medium: 24px padding and gap. small: 16px. |
+<!-- contract-doc:generated:props end -->
 `sb-card-header` sets `data-has-action` on itself from `slotchange` when a `sb-card-action` child exists, and lays title and description in the first column and the action in the last, spanning both rows.
 
 ## 4. Variant matrix
-`size`: medium, small (2 combinations).
+
+<!-- contract-doc:generated:matrix start -->
+`size` (medium, small) = 2 combinations.
+<!-- contract-doc:generated:matrix end -->
 
 ## 5. Roles and color
 | Part | Color |

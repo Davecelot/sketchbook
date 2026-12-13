@@ -13,6 +13,7 @@
         "3": 3
       },
       "description": "Hairline borders, 2 px emphasis and a 3 px focus ring. The default.",
+      "pickWhen": "Always; it is the only preset",
       "source": "https://atlassian.design/components/tokens/all-tokens",
       "verified": false
     }

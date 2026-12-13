@@ -19,19 +19,29 @@ A setting that is on or off and usually applies at once (notifications, dark mod
 `field` (grid) holds `control` (the track: native `<input type="checkbox" role="switch">` plus the `thumb`), `label` (+ `required-indicator`), `description` (optional), `error` (live region).
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | text | — | required; visible label and accessible name |
-| `hide-label` | boolean | false | visually hidden, still the name |
-| `description` | text | — | help text under the control |
-| `errorMessage` (`error-message`) | text | — | marks the field invalid |
-| `size` | medium, small | medium | track and thumb size |
-| `name` | text | — | form field name |
-| `value` | text | on | submitted while on |
-| `selected` | boolean | false | on/off; the attribute is the reset default |
-| `required`, `disabled` | boolean | false | native |
+| `label` | text | — | Required. Visible label next to the box and accessible name. Required: shadow DOM keeps external &lt;label for&gt; from reaching the inner input. |
+| `hideLabel` (`hide-label`) | boolean | false | Visually hides the label; it stays the accessible name. Use only when the row has other visible text naming the box. |
+| `description` | text | "" | Help text under the label. |
+| `errorMessage` (`error-message`) | text | "" | Error message. Setting it marks the field invalid. |
+| `name` | text | "" | Form field name. |
+| `value` | text | on | Submitted with the form while checked. |
+| `selected` | boolean | false | On/off state. Not reflected: the attribute is the default restored by form reset. |
+| `required` | boolean | false | Native required: must be checked. Adds an aria-hidden asterisk after the label. |
+| `disabled` | boolean | false | Native disabled; dimmed; not submitted. |
+| `size` | medium, small | medium | Track and thumb size. medium 32x20, small 24x16. |
+| `input` (event) | — | — | Each toggle. Native and composed, so it crosses the shadow boundary. |
+| `change` (event) | — | — | Toggle committed. Re-dispatched from the host because native change is not composed (NativeControl). |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
+
+<!-- contract-doc:generated:matrix start -->
+`size` (medium, small) = 2 combinations.
+<!-- contract-doc:generated:matrix end -->
 `size`: medium (32×20 track, 16px thumb), small (24×16 track, 12px thumb).
 
 ## 5. Roles and color

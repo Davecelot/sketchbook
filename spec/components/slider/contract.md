@@ -19,21 +19,31 @@ Choose a value where position matters more than the exact digit (volume, a rough
 `field` holds `label`, `control` (the `track` with its filled `range`, and one native-range `thumb` per value), `description` (optional) and `error` (live region).
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `label` | text | — | required; visible label and accessible name |
-| `hide-label` | boolean | false | visually hidden, still the name |
-| `description` | text | — | help text under the control |
-| `errorMessage` (`error-message`) | text | — | marks the field invalid |
-| `name` | text | — | form field name; a range submits one entry per thumb |
-| `value` | text | — | comma-separated numbers, one thumb each: `40` or `20,80`; the attribute is the reset default |
-| `min`, `max`, `step` | number | 0, 100, 1 | bounds and increment |
-| `orientation` | horizontal, vertical | horizontal | direction of the track |
-| `required` | boolean | false | accepted for parity; never blocks submission |
-| `disabled` | boolean | false | native |
+| `label` | text | — | Required. Visible label and accessible name. With two values each thumb is named "&lt;label&gt; minimum" and "&lt;label&gt; maximum". |
+| `hideLabel` (`hide-label`) | boolean | false | Visually hides the label; it stays the accessible name. |
+| `description` | text | "" | Help text under the field. |
+| `errorMessage` (`error-message`) | text | "" | Error message. Setting it marks the field invalid. |
+| `name` | text | "" | Form field name. A range submits one entry per thumb under this name. |
+| `value` | text | "" | Current values as numbers separated by commas: "40" for one thumb, "20,80" for a range. One thumb per number. Empty means the minimum. Not reflected: the attribute is the default restored by form reset. |
+| `min` | number | 0 | Lowest value. |
+| `max` | number | 100 | Highest value. |
+| `step` | number | 1 | Increment for keys and snapping. |
+| `orientation` | horizontal, vertical | horizontal | Direction of the track. Vertical grows upward. |
+| `required` | boolean | false | Accepted for form-associated parity; a slider always has a value, so it never blocks submission and shows no asterisk. |
+| `disabled` | boolean | false | Native disabled; dimmed; not submitted. |
+| `input` (event) | — | — | While a thumb moves. Native and composed; a press on the track of a range emits an equivalent event from the host. |
+| `change` (event) | — | — | Value committed (key press, release). Re-dispatched from the host because native change is not composed (NativeControl). |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
-`orientation`: horizontal, vertical.
+
+<!-- contract-doc:generated:matrix start -->
+`orientation` (horizontal, vertical) = 2 combinations.
+<!-- contract-doc:generated:matrix end -->
 
 ## 5. Roles and color
 Track `input` (the 3:1 form-field color; the visual reference uses `muted`), range `primary`, thumb fill `background` with a `primary` border, label `foreground`, description `muted-foreground`, error and invalid thumb border `destructive`, focus ring `ring`.

@@ -19,19 +19,33 @@ Start an action in the current view (save, send, create, confirm, cancel), or su
 `button` (native `<button>`, or a native `<a>` when `href` is set; part `button` either way) holds, in order: `leading-icon` (optional) or `spinner` (`sb-spinner`, decorative, while loading), `label` (default slot), `trailing-icon` (optional). Icons are 16px and decorative.
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `variant` | primary, destructive, tertiary, secondary, ghost, link | primary | emphasis levels |
-| `size` | medium, tiny, small, large, icon, icon-tiny, icon-small, icon-large | medium | 36 / 24 / 32 / 40px (medium / tiny / small / large); icon sizes are square and need `aria-label` |
-| `type` | button, submit, reset | button | never submits by accident |
-| `disabled` | boolean | false | native disabled, out of tab order; with `href` the link loses its href; wins over loading |
-| `loading` | boolean | false | harness addition; spinner + label, focus kept |
-| `name`, `value` | text | — | submitted with type=submit |
-| `href` | text | — | renders a native link styled as a button; `type`, `name` and `value` are ignored; `javascript:`, `vbscript:` and `data:` URLs are dropped (SB-0115) |
-| slots | default, leading-icon, trailing-icon | — | |
+| `variant` | primary, destructive, tertiary, secondary, ghost, link | primary | Emphasis level. One primary per view. |
+| `size` | medium, tiny, small, large, icon, icon-tiny, icon-small, icon-large | medium | 24/32/36/40px high (tiny/small/medium/large); icon sizes are square and need aria-label. |
+| `type` | button, submit, reset | button | Form behavior. Defaults to button so it never submits by accident. |
+| `disabled` | boolean | false | Native disabled: dimmed, not interactive, out of the tab order. With href, the link loses its href. Wins over loading. |
+| `loading` | boolean | false | Harness addition: spinner before the label, dimmed; stays focusable with aria-busy and aria-disabled. |
+| `name` | text | — | Submitted with the form when type is submit. |
+| `value` | text | — | Submitted with name when type is submit. |
+| `label` | slot | — | Default slot: visible text and accessible name. |
+| `leadingIcon` | slot (slot=leading-icon) | — | Optional leading icon (16px), decorative. |
+| `trailingIcon` | slot (slot=trailing-icon) | — | Optional trailing icon (16px), decorative. |
+| `href` | text | — | Renders a native link styled as a button. type, name and value are ignored; disabled removes the href. javascript:, vbscript: and data: URLs are dropped: the link renders without href and a console warning names it (SB-0115). |
+| `click` (event) | — | — | Pointer, Enter or Space. Cancelled while disabled or loading. |
+<!-- contract-doc:generated:props end -->
 
 ## 4. Variant matrix
-6 variants × 8 sizes = 48, minus `link` with the four icon sizes (no affordance) = 44 combinations.
+
+<!-- contract-doc:generated:matrix start -->
+`variant` (primary, destructive, tertiary, secondary, ghost, link) × `size` (medium, tiny, small, large, icon, icon-tiny, icon-small, icon-large) = 48 combinations, 4 excluded.
+- `variant=link` × `size=icon` — A link-styled icon has no visible affordance.
+- `variant=link` × `size=icon-tiny` — A link-styled icon has no visible affordance.
+- `variant=link` × `size=icon-small` — A link-styled icon has no visible affordance.
+- `variant=link` × `size=icon-large` — A link-styled icon has no visible affordance.
+<!-- contract-doc:generated:matrix end -->
 
 ## 5. Roles and color
 | Variant | Background | Text | Hover |

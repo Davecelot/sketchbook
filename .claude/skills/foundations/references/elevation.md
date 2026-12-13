@@ -9,11 +9,13 @@ Where it lives: `brand.config.json` → `elevation` (a preset or custom shadow l
 4. **Elevation vs z-index.** Recommended: keep them independent; a higher shadow does not imply a higher layer (see [z-index.md](z-index.md)).
 
 ## Options (`sketchbook tokens presets elevation` is authoritative)
+<!-- options-doc:generated:elevation start -->
 | Preset id | What it is | Pick it when | Source |
 | --- | --- | --- | --- |
-| `elevation: tailwind` (default) | Soft, single-layer shadows xs to lg that grow with height | Product UI, familiar look | [tailwindcss.com/docs/box-shadow](https://tailwindcss.com/docs/box-shadow) |
-| `elevation: flat` | No shadows: layers separate by border and surface color only; works the same in dark mode | Dense tools, very flat brands | none (ours) |
-| `elevation: layered-5` | Five levels xs to xl, each clearly separated; our own values, in the spirit of tonal elevation | You need more distinct floating levels | [m3.material.io elevation](https://m3.material.io/styles/elevation/overview) (inspiration only) |
+| `elevation: tailwind` (default) | Soft, single-layer shadows that grow with height. The default. | Product UI, familiar look | [tailwindcss.com/docs/box-shadow](https://tailwindcss.com/docs/box-shadow) |
+| `elevation: flat` | No shadows: layers separate by border and surface color only. Works the same in dark mode. | Dense tools, very flat brands | ours |
+| `elevation: layered-5` | Five clearly separated levels, in the spirit of tonal elevation systems. Our own values. | You need more distinct floating levels | inspiration only; [m3.material.io/styles/elevation/overview](https://m3.material.io/styles/elevation/overview) |
+<!-- options-doc:generated:elevation end -->
 
 ## Not in the catalog yet
 - **Tonal elevation** (levels 0–5 expressed as surface tint rather than shadow, as in [Material elevation](https://m3.material.io/styles/elevation/overview)). Shadows only here; for tint, point the semantic surface tokens at different neutral steps per level (`sketchbook tokens impact color.card`).

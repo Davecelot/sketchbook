@@ -9,7 +9,7 @@ import type { ComponentRegistry } from '../../generated/types/registry.js';
 import { walk, HARNESS, ENGINE, globToRegExp, parseJson, readJson, readJsonSync, writeFileAtomic } from '../lib/files.mjs';
 import { loadOwnership, classify } from './upgrade.mjs';
 import type { HarnessManifest } from './upgrade.mjs';
-import { applyStarter, DETACHED_NOTE } from './start.mjs';
+import { applyStarter, DEFAULT_STARTER, DETACHED_NOTE } from './start.mjs';
 import { init, INIT_OPTIONS } from './init.mjs';
 import type { InitOptions } from './init.mjs';
 import type { FixError } from './catalog.mjs';
@@ -142,7 +142,7 @@ export function syncHarness(root: string, {
   for (const file of profileFiles(profiles)) {
     const source = file === 'CLAUDE.md' ? join(HARNESS, 'templates', file)
       : join(WORKFLOW_SKILLS.includes(file) ? ENGINE : TEMPLATE, file);
-    copy(source, file, { agent: true });
+    copy(source, file, { agent: true, catalog: WORKFLOW_SKILLS.includes(file) });
   }
   for (const { source, path } of recommendedCatalogFiles(profiles)) copy(join(ENGINE, source), path, { agent: true, catalog: true });
   if (profiles.includes('claude')) {
@@ -300,7 +300,7 @@ async function build(stage: string, target: string, { start, components, from, b
   writeFileSync(lockPath, serialize(lock));
   const configPath = join(stage, 'harness.config.json');
   const config = readJson<ProjectConfig>(configPath);
-  config.adapters.design = { tool: null, file: null, available: false };
+  config.adapters.design = { ...config.adapters.design, tool: null, file: null, available: false };
   config.catalog = { source: false, note: DETACHED_NOTE };
   // The source repo's lifecycle gate is an installation choice, not the default project's: an init starts with an
   // empty decision log, so the team turns the gate on itself after it migrates and accepts its decisions.
@@ -440,7 +440,7 @@ function wireApp(app: string, target: string): { lines: string[]; warnings: Warn
   return { lines, warnings };
 }
 
-export async function bootstrap(cwd: string, { dir, adopt = false, start = 'library', components, from, opts = {}, engine, extras = [], profiles = [], dryRun = false, install = true, json = false, out = () => {} }: BootstrapOptions = {}) {
+export async function bootstrap(cwd: string, { dir, adopt = false, start = DEFAULT_STARTER, components, from, opts = {}, engine, extras = [], profiles = [], dryRun = false, install = true, json = false, out = () => {} }: BootstrapOptions = {}) {
   dir ??= adopt ? 'design-system' : undefined;
   const target = resolve(cwd, dir ?? '.');
   validateExtras(extras);

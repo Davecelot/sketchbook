@@ -8,11 +8,13 @@ Where it lives: `brand.config.json` → `density` (compact, comfortable, spaciou
 3. **What scales with density?** Recommended: control height, horizontal padding and gaps together; keep font size unless compact needs 13–14px.
 
 ## Options (`sketchbook tokens presets density` is authoritative)
+<!-- options-doc:generated:density start -->
 | Preset id | Control heights sm / default / lg | Pick it when | Source |
 | --- | --- | --- | --- |
-| `density: compact` | 28 / 32 / 36 px | Dense data, expert desktop users | our default set; [WCAG 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) sets the floor; names after [Primer](https://primer.style/product/primitives/token-names/) (condensed/normal/spacious) |
+| `density: compact` | 28 / 32 / 36 px | Dense data, expert desktop users | our default set; names after [Primer](https://primer.style/product/primitives/token-names/) (condensed/normal/spacious); [w3.org/WAI/WCAG22/Understanding/target-size-minimum.html](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) |
 | `density: comfortable` (default) | 32 / 36 / 40 px | General product UI | our default set |
 | `density: spacious` | 36 / 40 / 44 px | Touch, occasional or less confident users | our default set |
+<!-- options-doc:generated:density end -->
 
 ## Not in the catalog yet
 - **Density through type size** (productive 14px vs expressive 16px type, as in [Carbon type sets](https://carbondesignsystem.com/elements/typography/type-sets/)). Density here moves control heights, paddings and gaps; type size is a separate foundation (`sketchbook tokens set typography.baseSize 14`, see [typography.md](typography.md)).

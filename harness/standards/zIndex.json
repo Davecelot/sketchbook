@@ -25,7 +25,9 @@
         }
       },
       "description": "Six layers ten apart. The default.",
+      "pickWhen": "Small systems",
       "source": "https://tailwindcss.com/docs/z-index",
+      "sourceNote": "(examples)",
       "verified": false
     },
     {
@@ -51,6 +53,7 @@
         }
       },
       "description": "Wide gaps leave room for one-off layers; sticky headers sit below menus. Our own convention.",
+      "pickWhen": "Room to add layers",
       "source": null,
       "verified": false
     }

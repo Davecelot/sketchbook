@@ -583,3 +583,18 @@ test('terminal presentation shows concise help and respects pipes, NO_COLOR, and
   assert.match(error.err, /Next/);
   await rm(dir, { recursive: true });
 });
+
+test('docs for a component or kit that is not installed says so and names how to add it', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'sketchbook-docs-'));
+  try {
+    await writeFile(join(dir, 'harness.config.json'), await readFile(join(ROOT, 'harness/templates/project/harness.config.json'), 'utf8'));
+    const r = cli(dir, 'docs', 'no-such-thing', '--json');
+    assert.equal(r.code, 1, r.out + r.err);
+    envelope(r.json, 'docs');
+    const error = must(r.json.errors[0], 'an error');
+    assert.match(error.msg, /"no-such-thing" is not installed here/);
+    assert.match(error.fix ?? '', /sketchbook add no-such-thing/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

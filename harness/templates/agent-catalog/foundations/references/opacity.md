@@ -9,9 +9,11 @@ Where it lives: `brand.config.json` → `opacity` (a preset, or fine overrides o
 4. **How many steps.** Recommended: the seven default steps. Add one only when a role needs it, and give that role a semantic token instead of using the raw step in a component.
 
 ## Options (`sketchbook tokens presets opacity` is authoritative)
+<!-- options-doc:generated:opacity start -->
 | Preset id | What it is | Pick it when | Source |
 | --- | --- | --- | --- |
-| `opacity: standard` (default) | Seven steps: 10, 15, 20, 30, 50, 80, 90 % | Always; it is the only preset | [tailwindcss.com/docs/opacity](https://tailwindcss.com/docs/opacity) |
+| `opacity: standard` (default) | Steps: 10, 15, 20, 30, 50, 80, 90 %. A zero step for anything bound to nothing, and enough steps for overlays, disabled states and subtle fills. Disabled at 50% can fail contrast; it is exempt for inactive controls only. The default. | Always; it is the only preset | [tailwindcss.com/docs/opacity](https://tailwindcss.com/docs/opacity) |
+<!-- options-doc:generated:opacity end -->
 
 Changing one step is a fine override on top of the preset: `sketchbook tokens set opacity.50 0.6` changes every semantic token that aliases `opacity.50`; `sketchbook tokens set opacity.40 0.4` adds a step.
 

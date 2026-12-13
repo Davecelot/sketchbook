@@ -23,23 +23,27 @@ Ramps are generated from one input color by `harness/generators/foundation.mts`,
 ## Options (`sketchbook tokens presets color` lists both families and is authoritative)
 Ramp methods (how one brand color becomes a ramp). Only `oklch` is implemented; the others are in the catalog for later and `tokens preset` refuses them.
 
+<!-- options-doc:generated:rampMethods start -->
 | Preset id | What it is | Pick it when | Source |
 | --- | --- | --- | --- |
-| `rampMethods: oklch` (default) | Fixed lightness ladder, chroma curve, one hue; 11 steps 50–950; the step closest to the brand color keeps its exact hex | You want one rule for every hue | [oklch.com](https://oklch.com/) |
-| `rampMethods: tailwind-11` (not implemented) | 11 hand-tuned steps 50–950 stored in OKLCH; cannot be derived from one color | You want steps people already know | [tailwindcss.com/docs/colors](https://tailwindcss.com/docs/colors) |
-| `rampMethods: radix-12` (not implemented) | 12 steps, each with a job (backgrounds, borders, solids, text), with separate dark scales | You want the step number to say what it is for | [radix-ui.com colors](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) |
-| `rampMethods: m3-tonal` (not implemented) | Tones 0–100; roles point at tones per mode | You think in roles and tones | [Material color (Android docs)](https://raw.githubusercontent.com/material-components/material-components-android/master/docs/theming/Color.md) |
-| `rampMethods: contrast-targeted` (not implemented) | Steps generated from target contrast ratios against a background | Contrast matters more than an even look | [leonardocolor.io](https://leonardocolor.io/) |
+| `rampMethods: oklch` (default) | Fixed lightness per step and a chroma curve per hue; the step closest to the brand color keeps its exact hex. The default. | You want one rule for every hue | [oklch.com](https://oklch.com/) |
+| `rampMethods: tailwind-11` (not implemented) | Hand-tuned palettes in OKLCH; cannot be derived from one color. | You want steps people already know | [tailwindcss.com/docs/colors](https://tailwindcss.com/docs/colors) |
+| `rampMethods: radix-12` (not implemented) | Each step has a job (backgrounds, borders, solids, text), with separate dark scales. | You want the step number to say what it is for | [radix-ui.com/colors/docs/palette-composition/understanding-the-scale](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale) |
+| `rampMethods: m3-tonal` (not implemented) | Tone means lightness; roles pick tones per mode. | You think in roles and tones | [raw.githubusercontent.com/material-components/material-components-android/master/docs/theming/Color.md](https://raw.githubusercontent.com/material-components/material-components-android/master/docs/theming/Color.md) |
+| `rampMethods: contrast-targeted` (not implemented) | Steps generated to hit target contrast ratios against a background. | Contrast matters more than an even look | [leonardocolor.io](https://leonardocolor.io/) |
+<!-- options-doc:generated:rampMethods end -->
 
 Neutral tint (the grey family under the page, borders and text), under `color.neutral`:
 
+<!-- options-doc:generated:neutrals start -->
 | Preset id | What it is | Pick it when | Source |
 | --- | --- | --- | --- |
-| `neutrals: neutral` (default) | Pure gray, no tint | It never clashes | [tailwindcss.com/docs/colors](https://tailwindcss.com/docs/colors) |
-| `neutrals: slate` | Noticeably blue gray (hue 257, chroma 0.03) | Blue and violet brands | [tailwindcss.com/docs/colors](https://tailwindcss.com/docs/colors) |
-| `neutrals: gray` | Lightly cool gray (hue 264, chroma 0.02) | A little cool character | [tailwindcss.com/docs/colors](https://tailwindcss.com/docs/colors) |
-| `neutrals: zinc` | Almost neutral, faint cool cast (hue 286, chroma 0.01) | Nearly neutral with a hint | [tailwindcss.com/docs/colors](https://tailwindcss.com/docs/colors) |
-| `neutrals: stone` | Faintly warm gray (hue 58, chroma 0.01) | Earthy and orange brands | [tailwindcss.com/docs/colors](https://tailwindcss.com/docs/colors) |
+| `neutrals: neutral` (default) | No tint. The default. | It never clashes | [tailwindcss.com/docs/colors](https://tailwindcss.com/docs/colors) |
+| `neutrals: slate` | Noticeably blue gray; pairs with blue and violet brands. (hue 257, chroma 0.03) | Blue and violet brands | [tailwindcss.com/docs/colors](https://tailwindcss.com/docs/colors) |
+| `neutrals: gray` | Lightly cool gray. (hue 264, chroma 0.02) | A little cool character | [tailwindcss.com/docs/colors](https://tailwindcss.com/docs/colors) |
+| `neutrals: zinc` | Almost neutral with a faint cool cast. (hue 286, chroma 0.01) | Nearly neutral with a hint | [tailwindcss.com/docs/colors](https://tailwindcss.com/docs/colors) |
+| `neutrals: stone` | Faintly warm gray; pairs with earthy and orange brands. (hue 58, chroma 0.01) | Earthy and orange brands | [tailwindcss.com/docs/colors](https://tailwindcss.com/docs/colors) |
+<!-- options-doc:generated:neutrals end -->
 
 ## Not in the catalog yet
 - **A brand-tinted neutral** (the brand hue at very low chroma) has no preset, but needs none: set `color.neutral` hue and chroma yourself, for example `sketchbook tokens set color.neutral.hue 175` and `sketchbook tokens set color.neutral.chroma 0.015`, or edit `{ "hue": 175, "chroma": 0.015 }` in `brand.config.json`. The same works for any cool or warm tint.

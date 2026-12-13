@@ -69,13 +69,10 @@ When the person asks for a shared task board for a new composite component or su
 
 ```bash
 npm run check -- --only=C4            # planning-gate approval
-sketchbook evidence red <name>        # first failing behavior test (test-first)
-sketchbook evidence green <name>      # the same spec passing after implementation
-sketchbook evidence ready <name>      # readiness after review (test-first)
+sketchbook evidence red|green|ready <name>   # test-first markers (never write evidence.json yourself)
 npm run generate                      # rebuild generated styles, barrel and tokens outputs
-npm run check                         # deterministic checks
+npm run check && npm run typecheck    # deterministic checks and type-level verification
 npm run test:component -- tests/<name> # focus the browser run on one component
-npm run typecheck                     # type-level verification
 ```
 
 Use `sketchbook help <command>` when unsure of an option. Never write `evidence.json` or generated outputs by hand.

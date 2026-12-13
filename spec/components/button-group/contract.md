@@ -19,11 +19,12 @@ Show closely related actions as one control: previous and next, a main action wi
 `sb-button-group` renders a `group` (`div role="group"`) around its default slot. Children are `sb-button`, `sb-button-group-separator` (part `separator`) and `sb-button-group-text` (part `text`).
 
 ## 3. Props / API
+
+<!-- contract-doc:generated:props start -->
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `orientation` | horizontal, vertical | horizontal | direction of the strip |
-| slots | default | — | direct children only |
-
+| `orientation` | horizontal, vertical | horizontal | Direction of the strip. Vertical stacks the children and joins their top and bottom edges. |
+<!-- contract-doc:generated:props end -->
 The group writes `data-position` (first, middle, last, only), `data-orientation` and `data-overlap` on its children whenever the slot changes.
 
 ## 4. Variant matrix

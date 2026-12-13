@@ -15,15 +15,17 @@ In a project created by `sketchbook init`, open `docs/harness.md` to see what in
 ## 2. Pick a starting point
 Sketchbook is a first draft: start from wherever you are, and edit or redo the default. Choose a starter when you create the project. In Claude Code, `/start` can help you choose.
 
+<!-- GENERATED from harness/starters/*.json by npm run build:docs-regions; do not edit between the markers. -->
 | Starter | For |
 | --- | --- |
-| `library` (default) | A working component library now, rebranded later |
-| `library+kits` | The library plus page templates (sign-in, settings, data table, dashboard …) |
-| `pick` | Only some components (and what they depend on) |
-| `foundations` | Foundations first, components later |
-| `blank` | Everything from zero, one component at a time |
-| `import` | Your existing tokens (DTCG / Tokens Studio, CSS variables) |
-| `from-codebase` | An existing product's CSS |
+| `blank` | Blank — Build every component yourself, starting with an empty library. |
+| `foundations` | Foundations first — Settle your tokens first and explore them in Storybook or your design file. |
+| `from-codebase` | From a codebase — Audit your product CSS and review proposed foundations. The library and kits are included. |
+| `import` | Import tokens — Bring existing tokens from DTCG, Tokens Studio, or CSS variables. The library and kits are included. |
+| `library+kits` | Library and template kits — Start with every component and page templates you can adapt. |
+| `library` (default) | Reference library — Start with a working component library and make it yours. |
+| `pick` | Pick components — Choose the components you need with --components. Sketchbook includes their dependencies. |
+<!-- /GENERATED -->
 
 To see what your current project contains, run `npx sketchbook status`.
 

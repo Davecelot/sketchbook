@@ -9,10 +9,12 @@ Where it lives: `brand.config.json` → `z` (a preset, or `values` and `roles`).
 4. **Native top layer.** Elements opened with the `popover` attribute or `<dialog>.showModal()` sit in the browser's top layer, above any z-index. Prefer them for modals and menus; keep tokens for everything else.
 
 ## Options (`sketchbook tokens presets z-index` is authoritative; the family is called zIndex)
+<!-- options-doc:generated:zIndex start -->
 | Preset id | What it is | Pick it when | Source |
 | --- | --- | --- | --- |
-| `zIndex: standard` (default) | Six layers ten apart: base 0, dropdown 10, sticky 20, overlay 30, modal 40, toast 50 | Small systems | [tailwindcss.com/docs/z-index](https://tailwindcss.com/docs/z-index) (examples) |
-| `zIndex: named-layers` | Six layers a hundred apart: base 0, sticky 100, dropdown 200, overlay 300, modal 400, toast 500 (value 600 is free for a tooltip layer) | Room to add layers | our own convention, not taken from any system |
+| `zIndex: standard` (default) | base 0, dropdown 10, sticky 20, overlay 30, modal 40, toast 50. Six layers ten apart. The default. | Small systems | (examples); [tailwindcss.com/docs/z-index](https://tailwindcss.com/docs/z-index) |
+| `zIndex: named-layers` | base 0, sticky 100, dropdown 200, overlay 300, modal 400, toast 500. Wide gaps leave room for one-off layers; sticky headers sit below menus. Our own convention. | Room to add layers | ours |
+<!-- options-doc:generated:zIndex end -->
 
 Both presets apply with `sketchbook tokens preset z-index <id>`. Each declares **roles** (`base`, `dropdown`, `sticky`, `overlay`, `modal`, `toast`) mapped to its own values, and `spec/tokens/brand-links.json` re-points the semantic `layer.*` tokens to them on every generate (SB-0058), so `named-layers` moves `layer.modal` from `z.40` to `z.400` and puts sticky below dropdown. To change one layer, override its role (the value must exist, or the change is refused): `sketchbook tokens set z '{"preset":"named-layers","roles":{"toast":"600"}}' --dry-run` gives toasts their own layer above modals.
 

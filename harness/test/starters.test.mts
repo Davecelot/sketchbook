@@ -269,7 +269,9 @@ test('source kit removal keeps a restore copy without hiding unrelated catalog d
   await appendFile(join(dir, 'src/components/badge/Badge.ts'), '\n// Unrelated catalog drift.\n');
   const drift = cliJson(dir, 'kits', 'remove', 'sign-in', '--json');
   assert.equal(drift.code, 1, drift.out);
-  assert.deepEqual(drift.json.errors.map((e) => e.file), ['harness/catalog/badge/manifest.json']);
+  // The appended Badge.ts also stales the green evidence the catalog shipped with it (R1, SB-0127): a real edit
+  // after the green run must fail even though the frozen catalog blob still matches what was recorded.
+  assert.deepEqual(drift.json.errors.map((e) => e.file), ['spec/registry.json', 'harness/catalog/badge/manifest.json']);
 });
 
 test('S13 a starter foundations patch merges into brand.config.json', async () => {
@@ -410,7 +412,7 @@ test('S19 doctor --json reports starter, versions, components, kits, brands, ove
   assert.equal(d.overrides, 0);
   assert.ok('tool' in d.design);
   assert.deepEqual(Object.keys(d.checks).sort(), ['exitCode', 'failing', 'warnings']);
-  assert.deepEqual(d.checks.failing, ['C4', 'C5']);
+  assert.deepEqual(d.checks.failing, ['C4', 'C5', 'R1'], 'the customized component also stales the green evidence shipped with its unit (R1)');
   await rm(dir, { recursive: true });
 });
 
@@ -517,7 +519,8 @@ test('every starter file has the documented shape and every --start id in known-
 // only, and the suite passes after the starters that take the default content away. A self test runs the suite in a
 // copy, so the copy skips these two (no recursion).
 // The pinned skeleton is a copy of this repo's default project; it must not drift from it (refresh: npm run
-// test:reference-sync). DECISIONS.md grows with every change, so there each pinned entry must still be in the live log
+// test:reference-sync). DECISIONS.md is generated (npm run build:decisions-seed pins only the entries the shipped
+// contracts cite), so there each pinned entry must still be in the live log
 // word for word (accepted entries are read-only) instead of the whole file being equal.
 test('R1 the reference skeleton equals its live counterparts (DECISIONS.md: every pinned entry, verbatim)', sourceRepoOnly, async () => {
   const { skeletonDrift } = await import('./sync-reference.mjs');

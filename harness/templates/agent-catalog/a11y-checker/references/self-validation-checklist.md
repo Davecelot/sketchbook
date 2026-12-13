@@ -3,9 +3,9 @@
 This is Sketchbook's accessibility self-validation checklist — a set of
 actual checkboxes to run through before calling a component's
 accessibility work done, organized by **area of a product you're
-touching** rather than by WCAG guideline number. [`wcag-checklist.md`](wcag-checklist.md)
-already has the full per-success-criterion detail with worked examples;
-this file is the other axis — "what do I actually check, in what order,
+touching** rather than by WCAG guideline number. The [WCAG 2.2 quick
+reference](https://www.w3.org/WAI/WCAG22/quickref/) has the full
+per-success-criterion detail; this file is the other axis — "what do I actually check, in what order,
 for the component in front of me" — and it exists specifically to make
 one category (Keyboard navigation) an explicit, mandatory, separately
 checked-off item instead of an implied afterthought to automated scanning.

@@ -11,12 +11,14 @@ Where it lives: `brand.config.json` → `radius` (a preset, or a base and steps 
 ## Options (`sketchbook tokens presets radius` is authoritative)
 From a base r: xs = r-6, sm = r-4, md = r-2, lg = r, xl = r+4 (never below 0), plus none and full.
 
+<!-- options-doc:generated:radius start -->
 | Preset id | What it is | Pick it when | Source |
 | --- | --- | --- | --- |
-| `radius: sharp` | Base 2: xs–xl 0, 0, 0, 2, 6 px | Technical tools, dense data | our default set |
-| `radius: soft` (default) | Base 10: xs–xl 4, 6, 8, 10, 14 px | General product UI | [shadcn/ui theming](https://ui.shadcn.com/docs/theming) |
-| `radius: round` | Base 16: xs–xl 10, 12, 14, 16, 20 px | Consumer, friendly tone | our default set |
-| `radius: pill-heavy` | Soft surfaces (base 10) with fully rounded controls | A brand built on chips and pills | our default set |
+| `radius: sharp` | Base 2: xs–xl 0, 0, 0, 2, 6 px. Nearly square corners for a technical, dense look. | Technical tools, dense data | our default set |
+| `radius: soft` (default) | Base 10: xs–xl 4, 6, 8, 10, 14 px. Gently rounded, 10 px on surfaces. The default. | General product UI | [ui.shadcn.com/docs/theming](https://ui.shadcn.com/docs/theming) |
+| `radius: round` | Base 16: xs–xl 10, 12, 14, 16, 20 px. Friendly, clearly rounded corners. | Consumer, friendly tone | our default set |
+| `radius: pill-heavy` | Base 10: xs–xl 4, 6, 8, 10, 14 px. Soft surfaces with fully rounded buttons and fields. | A brand built on chips and pills | our default set |
+<!-- options-doc:generated:radius end -->
 
 ## Not in the catalog yet
 - **Tailwind's** named steps (2, 4, 6, 8, 12, 16, 24, 32 px and full; [tailwindcss.com/docs/border-radius](https://tailwindcss.com/docs/border-radius)) and **Material shape families** (0 to 48 px; [Material shape](https://raw.githubusercontent.com/material-components/material-components-android/master/docs/theming/Shape.md)). Closest: the presets above.

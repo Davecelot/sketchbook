@@ -16,6 +16,7 @@
         "display": 1.25
       },
       "description": "Body text at 1.5, headings at 1.25. The default.",
+      "pickWhen": "Most products",
       "source": "https://tailwindcss.com/docs/line-height",
       "verified": false
     },
@@ -32,6 +33,7 @@
         "display": 1.3
       },
       "description": "More air for long reading; body stays above the 1.5 minimum that user text-spacing settings must survive.",
+      "pickWhen": "Long reading",
       "source": "https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html",
       "verified": true
     }

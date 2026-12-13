@@ -1,7 +1,7 @@
 import { regenerate } from '../../commands/prefix.mjs';
 import type { Command } from '../types.mjs';
 
-export const GENERATED = ['generated/css/tokens.css', 'generated/css/fonts.css', 'generated/tokens/component.tokens.json', 'src/components/*/*.styles.ts', 'src/index.ts', 'spec/tokens/interface.json'];
+export const GENERATED = ['generated/css/tokens.css', 'generated/css/fonts.css', 'generated/tokens/component.tokens.json', 'src/components/*/*.styles.ts', 'src/index.ts', 'spec/tokens/interface.json', 'spec/components/*/contract.md (generated regions)'];
 
 export default {
   name: 'generate',

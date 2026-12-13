@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { kebab } from '../../commands/catalog.mjs';
 import { parseJson } from '../../lib/files.mjs';
-import { readRecord, writeRecord } from '../../lib/plan-approval.mjs';
+import { readRecord, writeRecord, PRE_RECORD, PRE_RECORD_GREEN } from '../../lib/plan-approval.mjs';
 import { digestFile, evidenceFile, isGreen, isRed, outcomeOf, readEvidence, runInputs, sameRunInputs, specOf, STUB_HOOK_FIX } from '../../lib/evidence.mjs';
 import type { Outcome } from '../../lib/evidence.mjs';
 import type { Command, OptionSpecs } from '../types.mjs';
@@ -100,7 +100,7 @@ export default {
     const { features } = parseJson<HarnessConfigJson>(await readFile(join(root, 'harness.config.json'), 'utf8'));
     // The same pre-record exemption C5 applies: an installation whose tests existed before evidence was
     // recorded has no honest red run to demand, and demanding one would make real green unrecordable.
-    const preRecord = record['test-first'] === 'unverified (pre-record)' && !isRed(evidence.red);
+    const preRecord = (record['test-first'] === PRE_RECORD || record['test-first'] === PRE_RECORD_GREEN) && !isRed(evidence.red);
     const needsRed = stepName === 'green' && features?.testFirst === true && !preRecord;
     const redFix = `Set stage: test and record red for the current test suite against the pre-change implementation (sketchbook evidence red ${name}).`;
     if (needsRed && !isRed(evidence.red)) return { exitCode: 1, errors: [{ file: evidenceFile(name), msg: 'no valid red run', fix: redFix }] };
@@ -129,8 +129,13 @@ export default {
       evidence.green = { ...evidence.green!, passing: o.passing, scope: lifecycleDigest(contract, entries, currentLifecycle(entries, name)[0]?.id) };
     }
     if (stepName === 'red') delete evidence.green;
+    // Recording red clears the pre-record label (a real red run retires it); recording green rewrites it, so C5's
+    // exemption self-retires and validates the recorded green against the current code.
+    const testFirst = stepName === 'red' ? undefined
+      : stepName === 'green' && record['test-first'] === PRE_RECORD ? PRE_RECORD_GREEN
+      : record['test-first'];
     await writeFile(join(root, evidenceFile(name)), JSON.stringify(evidence, null, 2) + '\n');
-    await writeFile(join(root, planFile), writeRecord(text, { ...record, ...(stepName === 'red' ? { 'test-first': undefined } : {}), stage: step.to, next: step.next.replace('<name>', name) }));
+    await writeFile(join(root, planFile), writeRecord(text, { ...record, 'test-first': testFirst, stage: step.to, next: step.next.replace('<name>', name) }));
     out(`Recorded ${stepName} for ${name}: ${o.detail}. Stage: ${step.to}.`);
     return { changed: [evidenceFile(name), planFile], data, next: step.next.replace('<name>', name) };
   },
