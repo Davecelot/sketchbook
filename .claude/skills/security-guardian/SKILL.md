@@ -53,6 +53,7 @@ Do NOT use this skill for:
    exits 0. Prefer a dedicated secret scanner (gitleaks, trufflehog) when
    installed; the script's grep fallback runs regardless, over the diff —
    not the whole tree.
+   The secret scan also flags a design file key added to `harness.config.json` or `generated/design/*.json`, as path:line only.
 4. **Never print a secret value.** Quote only the file path, line number,
    and the variable name or pattern that matched (e.g. "AWS-style access
    key pattern"). This applies to the report and to any transcript.

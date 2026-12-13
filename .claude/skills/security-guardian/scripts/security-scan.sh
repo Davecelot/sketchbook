@@ -68,6 +68,23 @@ if [ -n "$PATTERN_HITS" ]; then
 else
   echo -e "  ${GREEN}grep fallback: no secret-shaped strings in diff${NC}"
 fi
+
+# A design-tool file key is not secret-shaped, so the fallback above misses it. Report path:line only.
+DESIGN_KEY_HITS=$("${DIFF_CMD[@]}" 2>/dev/null | awk '
+  /^\+\+\+ / { path = substr($0, 7); next }
+  /^@@ / { split($3, h, ","); line = substr(h[1], 2) + 0; next }
+  /^\+/ {
+    if ((path == "harness.config.json" || path ~ /^generated\/design\/[^\/]+\.json$/) && $0 ~ /"file"[[:space:]]*:[[:space:]]*"[^"]+"/) print path ":" line
+    line++; next
+  }
+  /^ / { line++ }' || true)
+if [ -n "$DESIGN_KEY_HITS" ]; then
+  echo -e "  ${RED}design file key added (value not shown); keep it in SKETCHBOOK_FIGMA_FILE, out of the repo:${NC}"
+  echo "$DESIGN_KEY_HITS" | sed 's/^/    /'
+  FLAGGED=1
+else
+  echo -e "  ${GREEN}no design file key added${NC}"
+fi
 echo ""
 
 # --- Gate 2: JS dependency audit ---
