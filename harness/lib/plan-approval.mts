@@ -2,17 +2,25 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { frontmatter } from './claude-layer.mjs';
-import { atRisk, shippedEvidenceDiffers } from '../commands/catalog.mjs';
+import { atRisk } from '../commands/catalog.mjs';
+import { shippedEvidenceDiffers } from './shipped-unit.mjs';
+import { knownDecision } from './decisions.mjs';
 import type { CheckContext, CheckIssue } from '../checks/types.mjs';
 
 export const STAGES = ['plan', 'test', 'implement', 'review', 'ready'] as const;
 export type Stage = (typeof STAGES)[number];
 
 // The `test-first` plan labels. `approve --backfill` writes PRE_RECORD for components whose tests predate evidence
-// recording (SB-0123); `evidence green` rewrites it to PRE_RECORD_GREEN, so check C5 stops exempting the green run
-// from drift validation while the (impossible) red run stays exempt.
+// recording (SB-0123); `evidence green` rewrites it to PRE_RECORD_GREEN. No approval digest covers the frontmatter,
+// so the label counts only beside a basis that holds: a known decision, or the approved Status line the plan carries.
+// Both fields can still be typed by hand; review of the plan diff is the remaining guard.
 export const PRE_RECORD = 'unverified (pre-record)';
 export const PRE_RECORD_GREEN = 'unverified (pre-record, green)';
+const basisHolds = (root: string, planText: string, basis: string): boolean =>
+  /^SB-\d{4}$/.test(basis) ? knownDecision(root, basis)
+    : basis.startsWith('plan Status line') && /^Status:.*approved/im.test(planBody(planText));
+export const isPreRecord = (root: string, planText: string, record: PlanRecord | null | undefined): boolean =>
+  (record?.['test-first'] === PRE_RECORD || record?.['test-first'] === PRE_RECORD_GREEN) && basisHolds(root, planText, record.basis ?? '');
 
 export interface PlanRecord {
   stage?: string;

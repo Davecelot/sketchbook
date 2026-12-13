@@ -3,38 +3,17 @@
 // catalog blob still holds the shipped content.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runChecks } from '../checks/run.mjs';
-import { hashOf } from '../lib/files.mjs';
 import { catalogEvidence } from '../lib/evidence-catalog.mjs';
-import { contextFiles, implFiles } from '../lib/evidence.mjs';
 import { fixture, must } from './helpers.mjs';
-import { CODE_FILE, PROBE, SPEC_FILE, writeGreen, writeProbe } from './lifecycle-helpers.mjs';
+import { CODE_FILE, PROBE, installUnit, writeGreen, writeProbe } from './lifecycle-helpers.mjs';
 import type { ComponentContract } from '../../generated/types/contract.js';
 
 const R1 = async (dir: string): Promise<{ errors: { msg: string }[] }> =>
   must((await runChecks(dir, { only: ['R1'] })).results.find((x) => x.id === 'R1'), 'the R1 result');
 const msgs = (r: { errors: { msg: string }[] }): string => r.errors.map((e) => e.msg).join('\n');
-
-// Installs a minimal harness/catalog unit for probe: one blob per file (project content where the file exists,
-// a placeholder where the project does not have it) and a manifest naming them, like catalog:build would.
-async function installUnit(dir: string, name: string, contract: ComponentContract): Promise<string[]> {
-  const spec = contract.realizations?.web?.spec ?? SPEC_FILE;
-  const files = [...new Set([`spec/components/${name}/contract.json`, spec, ...implFiles(dir, name, contract), ...contextFiles(dir, name, contract, spec)])];
-  const unit = { name, component: 'Probe', displayName: 'Probe', tier: 1, status: 'beta', tag: 'sb-probe', prefix: 'sb', dependsOn: [], uses: [], files: [] as { path: string; hash: string }[] };
-  for (const file of files) {
-    const content = existsSync(join(dir, file)) ? await readFile(join(dir, file), 'utf8') : `// shipped by the unit: ${file}\n`;
-    const hash = hashOf(content);
-    unit.files.push({ path: file, hash });
-    await mkdir(join(dir, 'harness/catalog', name, 'files'), { recursive: true });
-    await writeFile(join(dir, 'harness/catalog', name, 'files', hash), content);
-  }
-  await mkdir(join(dir, 'harness/catalog', name), { recursive: true });
-  await writeFile(join(dir, 'harness/catalog', name, 'manifest.json'), JSON.stringify(unit, null, 2) + '\n');
-  return files;
-}
 
 test('a catalog unit makes R1 pass on an untouched install, and a post-green implementation edit fails even though the unit still ships the old blob', async () => {
   const dir = await fixture();
@@ -47,20 +26,6 @@ test('a catalog unit makes R1 pass on an untouched install, and a post-green imp
   assert.match(msgs(await R1(dir)), /green evidence is stale/, 'the edit fails R1 even with the frozen blob still matching the green run');
   const drifted = must(catalogEvidence(dir, 'probe'), 'the catalog evidence after the edit');
   assert.notEqual(drifted.runInputs.impl[CODE_FILE], unit.runInputs.impl[CODE_FILE], 'the canonical digest follows the current file, not the blob');
-  assert.equal(drifted.project.impl[CODE_FILE], must(drifted.runInputs.impl[CODE_FILE], 'the plain digest'), 'with no renames the plain and canonical digests agree');
-  await rm(dir, { recursive: true });
-});
-
-test('the frozen blob is only a fallback: a file the project does not have digests from the unit, and "absent" as the project sees it', async () => {
-  const dir = await fixture();
-  const contract = await writeProbe(dir, { status: 'beta' });
-  await writeGreen(dir, contract);
-  await installUnit(dir, 'probe', contract);
-  const before = must(catalogEvidence(dir, 'probe'), 'the catalog evidence');
-  await rm(join(dir, CODE_FILE));
-  const after = must(catalogEvidence(dir, 'probe'), 'the catalog evidence with the file removed');
-  assert.equal(after.runInputs.impl[CODE_FILE], before.runInputs.impl[CODE_FILE], 'the shipped blob digests the absent file');
-  assert.equal(after.project.impl[CODE_FILE], 'absent', 'the project side records it as absent, like a recorded run does');
   await rm(dir, { recursive: true });
 });
 

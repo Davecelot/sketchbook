@@ -25,7 +25,7 @@ test('npm pack runs prepack and emits parseable JSON', { skip: process.env.SKETC
     const packed = parsePackedPackage(result.stdout);
     assert.ok(packed.filename.endsWith('.tgz'));
     for (const file of ['dist/index.js', 'harness/cli.mjs', 'harness/templates/project/.codex/hooks.json', 'docs/agent-compatibility.md',
-      'harness/templates/agent-catalog/hammock/SKILL.md', 'harness/templates/agent-catalog/hammock/default-mode.example.json',
+      'harness/templates/agent-catalog/hammock/SKILL.md', 'harness/templates/agent-catalog/hammock/assets/default-mode.example.json',
       '.claude/skills/hammock/scripts/audit-simplicity.sh', '.claude/skills/review-rangers/assets/committee-member-template.md']) {
       assert.ok(packed.files.some((entry) => entry.path === file), `${file} was not packed`);
     }

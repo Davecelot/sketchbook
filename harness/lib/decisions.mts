@@ -21,6 +21,10 @@ export function entriesOf(text: string): Map<string, string> {
   return new Map(text.split(/\n(?=### SB-\d{4} )/).slice(1).map((e): [string, string] => [/^### (SB-\d{4})/.exec(e)?.[1] ?? '', e.replace(/\n---\n*$|\n+$/, '') + '\n\n']));
 }
 
+// A decision is known when the project's log or the pinned defaults (which an install inherits from) hold it.
+export const knownDecision = (root: string, id: string): boolean =>
+  [join(root, LOG), PINNED].some((file) => existsSync(file) && entriesOf(readFileSync(file, 'utf8')).has(id));
+
 // SB ids the installed contracts cite.
 export function citedDecisions(root: string): string[] {
   const dir = join(root, 'spec/components');
@@ -32,6 +36,18 @@ export function citedDecisions(root: string): string[] {
   return [...ids].sort();
 }
 
+// Records that amend others without superseding them (a supersede would void accepted lifecycle records): each
+// travels with any record it names, so an install never holds the amended text without its amendment.
+const COMPANIONS = ['SB-0169'];
+export function withCompanions(ids: string[], entries: Map<string, string>): string[] {
+  const out = new Set(ids);
+  for (const id of COMPANIONS) {
+    const named = (entries.get(id) ?? '').match(/SB-\d{4}/g) ?? [];
+    if (named.some((n) => n !== id && out.has(n))) out.add(id);
+  }
+  return [...out].sort();
+}
+
 // Copies the cited default decisions the project's log does not have yet (X1 needs every cited id).
 export function inheritDecisions(root: string, ids: string[] = citedDecisions(root)): string[] {
   const path = join(root, LOG);
@@ -39,7 +55,7 @@ export function inheritDecisions(root: string, ids: string[] = citedDecisions(ro
   let text = readFileSync(path, 'utf8');
   const have = new Set(idsIn(text));
   const pinned = entriesOf(readFileSync(PINNED, 'utf8'));
-  const missing = ids.filter((id) => !have.has(id) && pinned.has(id));
+  const missing = withCompanions(ids, pinned).filter((id) => !have.has(id) && pinned.has(id));
   if (!missing.length) return [];
   text = text.replace(/\n---\n\n/, `\n---\n\n${missing.map((id) => pinned.get(id)).join('')}`);
   const line = new RegExp(`^- ${INHERITED}: (.*)$`, 'm');
@@ -48,25 +64,23 @@ export function inheritDecisions(root: string, ids: string[] = citedDecisions(ro
   return missing;
 }
 
+const SEED_INTRO = "The pinned default decisions a fresh project can inherit: init starts with an empty log, and installing a component copies in the decisions its contract cites (harness/lib/decisions.mts). Entries come from the source repo's spec/decisions/DECISIONS.md; rebuild with npm run build:docs. Accepted decisions are read-only; change one by adding a new entry that supersedes it.";
+
 // The pinned decision catalog a fresh project inherits from (harness/templates/project/spec/decisions/DECISIONS.md):
-// only the entries the shipped contracts cite, each kept verbatim from the live log (a record's trailing separator
-// belongs to its parsed body, so the recorded Contract-digests only recompute on the original slice), never the
-// source repo's whole history. A fresh install writes an empty log; installing a component copies in what it cites.
-export function decisionSeed(liveText: string, cited: string[]): string {
+// only the entries the shipped contracts cite and their companions, never the source repo's whole history.
+export function decisionSeed(liveText: string, citedIds: string[]): string {
+  const cited = withCompanions(citedIds, entriesOf(liveText));
   const want = new Set(cited);
-  // parseDecisions gives an entry the text up to (excluding) the '\n' right before the next record, and everything
-  // to the end of file for the last one; the recorded Contract-digests only recompute on those exact bodies, so the
-  // seed keeps each cited record's slice verbatim and ends the file the way the record sits in the live log.
+  // A recorded Contract-digest recomputes only on the exact body parseDecisions gives a record: the text up to the '\n'
+  // before the next record (or to end of file for the last). So each slice is kept verbatim, and the seed's final
+  // record, unless it is also the live log's final one, drops the '\n' the next live record splits on.
   const slices = liveText.split(/(?=^### SB-\d{4} )/m);
   const missing = cited.filter((id) => !slices.some((s) => s.startsWith(`### ${id} `)));
   if (missing.length) throw new Error(`The live decision log has no entry for ${missing.join(', ')}; record them before seeding.`);
   const last = slices.length - 1;
   const kept = slices.filter((s) => want.has(/^### (SB-\d{4})/.exec(s)?.[1] ?? ''));
-  // The seed's final record is not the live log's final record: drop the '\n' that the live log's next record
-  // consumes as its split point, so the body (and the recorded Contract-digest) recomputes unchanged.
   if (kept.length && kept[kept.length - 1] !== slices[last]) kept[kept.length - 1] = kept[kept.length - 1]!.replace(/\n$/, '');
-  const header = `# Decisions\n\nThe pinned default decisions a fresh project can inherit: init starts with an empty log, and installing a component copies in the decisions its contract cites (harness/lib/decisions.mts). Entries come from the source repo's spec/decisions/DECISIONS.md; rebuild with npm run build:decisions-seed. Accepted decisions are read-only; change one by adding a new entry that supersedes it.\n\n## Index\n- ${INHERITED}: ${cited.join(', ')}\n\n---\n\n`;
-  return header + kept.join('');
+  return `# Decisions\n\n${SEED_INTRO}\n\n## Index\n- ${INHERITED}: ${cited.join(', ')}\n\n---\n\n${kept.join('')}`;
 }
 
 export interface DecisionProposal { title: string; context: string; decision: string; why: string; watchOut: string; section: string; status?: 'proposed' | 'accepted'; fields?: string[]; supersedes?: string }

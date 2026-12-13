@@ -103,8 +103,9 @@ pkgTest('B1 init in an empty folder: the engine is a dependency, the Claude laye
   const cited = new Set<string>();
   for (const d of readdirSync(join(dir, 'spec/components'))) for (const id of parseJson<{ decisions?: string[] }>(await readFile(join(dir, `spec/components/${d}/contract.json`), 'utf8')).decisions ?? []) if (id.startsWith('SB-')) cited.add(id);
   assert.ok(cited.has('SB-0129'), 'lifecycle decisions ship with the catalog and are inherited');
-  assert.deepEqual(ids, [...cited].sort(), 'only the decisions the installed contracts cite');
-  assert.match(log, new RegExp(`^- Inherited from Sketchbook: ${[...cited].sort().join(', ')}$`, 'm'));
+  const inherited = [...cited, 'SB-0169'].sort();
+  assert.deepEqual(ids, inherited, 'only the decisions the installed contracts cite, plus the amendment that travels with the lifecycle records');
+  assert.match(log, new RegExp(`^- Inherited from Sketchbook: ${inherited.join(', ')}$`, 'm'));
   assert.match(await readFile(join(dir, 'docs/harness.md'), 'utf8'), /## Skills \(staged in move-to-\.claude\/, not active yet\) \(\d+\)/);
   assert.equal(git(dir, 'config', 'core.hooksPath').stdout.trim(), '.githooks');
   const { statSync } = await import('node:fs');

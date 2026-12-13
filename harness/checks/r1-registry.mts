@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { decisionLog, lifecycleDigest, lifecycleOf, verifyLifecycle } from '../lib/lifecycle-decisions.mjs';
-import { catalogEvidence } from '../lib/evidence-catalog.mjs';
-import { isGreen, readEvidence, runInputs, sameRunInputs } from '../lib/evidence.mjs';
+import { catalogContext, catalogEvidence, type CatalogEvidence } from '../lib/evidence-catalog.mjs';
+import { isGreen, readEvidence, runInputs, sameRunInputs, type Run } from '../lib/evidence.mjs';
+import type { DecisionEntry } from './x1-decisions.mjs';
 import type { ComponentRegistry } from '../../generated/types/registry.js';
 import type { Realization } from '../../generated/types/contract.js';
 import type { CheckContext, CheckIssue, CheckResult } from './types.mjs';
@@ -25,6 +26,7 @@ export function run({ root, all, registry, previous, config }: CheckContext): Ch
   const warnings: CheckIssue[] = [];
   const c3 = previous.find((r) => r.id === 'C3');
   const entries = decisionLog(root);
+  const renameContext = catalogContext(root, config.prefix ?? undefined);
   for (const c of registry.components) {
     const name = kebab(c.name);
     const rank = RANK[c.status];
@@ -35,7 +37,7 @@ export function run({ root, all, registry, previous, config }: CheckContext): Ch
     const open = (contract?.openQuestions ?? []).filter((q) => q.status === 'open');
     if (open.length) fail(`${open.length} open question(s)`, 'Answer them before this status.');
     if (!contract) continue;
-    const unit = catalogEvidence(root, name);
+    const unit = catalogEvidence(root, name, renameContext);
     const verdict = verifyLifecycle(entries, { component: c.name, status: c.status, contract, needApproval: c.status !== 'deprecated', catalogContract: unit?.contract });
     if (!verdict.ok) {
       if (!lifecycleOf(entries, c.name).length && config.lifecycle?.requireDecisions !== true) {
@@ -58,29 +60,19 @@ export function run({ root, all, registry, previous, config }: CheckContext): Ch
     else if (!existsSync(join(root, spec))) fail(`missing ${spec}`, 'Write the behavior spec from the contract.');
     if (c3?.errors.some((e) => (web.files ?? []).includes(e.file ?? ''))) fail('contract/code parity errors (C3)', 'Fix C3 first.');
     const green = readEvidence(root, name).green;
-    // The green run must match the project's current files (the canonical digests catalogEvidence computed in the
-    // same pass) — so a post-green edit to any implementation, spec or test-setup file fails this even when a
-    // catalog unit ships the old content. A mechanical rename rewrites the shipped unit but not the behavior the
-    // green run verified: the record may instead match the catalog's pre-rename files; any real edit no longer does.
-    const current = unit?.project ?? (spec ? runInputs(root, name, contract, spec) : null);
     const fresh = isGreen(green) && spec !== null && spec !== undefined && existsSync(join(root, spec))
-      && (current !== null && sameRunInputs(green, current) || (unit !== null && sameRunInputs(green, unit.runInputs)))
-      && (green.scope === lifecycleDigest(contract, entries, decision.id)
-        || (unit !== null && green.scope === lifecycleDigest(unit.contract, entries, decision.id)));
+      && matchesInputs(green, runInputs(root, name, contract, spec), unit) && matchesScope(green, contract, unit, entries, decision.id);
     if (!fresh) {
       fail(isGreen(green) ? 'the recorded green evidence is stale (the contract, its cited decisions, the code, the spec or the test setup changed)' : 'no recorded green verification',
         `Run sketchbook evidence green ${name} and record the passing run.`);
     } else if (rank >= 4) {
-      const passing = (green?.passing ?? []).join('\n').toLowerCase();
-      const covered = (coverage: string[]): boolean => coverage.length > 0 && coverage.every((t) => passing.includes(t.toLowerCase()));
-      // Prefix/token rewrites change the names inside coverage titles and recorded test titles independently, so the
-      // stable coverage gate accepts either spelling when the unit itself is unchanged.
       const coverage = web.coverage ?? [];
+      const missing = uncovered(coverage, green.passing ?? []);
+      // Prefix and token rewrites change coverage entries and recorded titles independently: the shipped spelling counts too.
       const unitCoverage = unit?.contract.realizations?.web?.coverage ?? [];
-      if (!covered(coverage) && !covered(unitCoverage)) {
-        const missing = coverage.filter((t) => !passing.includes(t.toLowerCase()));
-        if (!coverage.length) fail('no coverage declared for stable', 'List the contract behaviors the tests cover in realizations.web.coverage.');
-        else if (missing.length) fail(`coverage with no passing test: ${missing.join(', ')}`, 'Cover them in the behavior spec and record green again, or lower the status.');
+      if (!coverage.length) fail('no coverage declared for stable', 'List the contract behaviors the tests cover in realizations.web.coverage.');
+      else if (missing.length && (!unitCoverage.length || uncovered(unitCoverage, green.passing ?? []).length)) {
+        fail(`coverage with no passing test: ${missing.join(', ')}`, 'Cover them in the behavior spec and record green again, or lower the status.');
       }
     }
   }
@@ -88,3 +80,15 @@ export function run({ root, all, registry, previous, config }: CheckContext): Ch
 }
 
 const rankOf = (status: string | undefined): number => (status && status in RANK ? RANK[status as keyof typeof RANK] : -1);
+
+// A green run recorded before a mechanical rename matches the project's files with the renames undone (SB-0060).
+const matchesInputs = (green: Run, current: Parameters<typeof sameRunInputs>[1], unit: CatalogEvidence | null): boolean =>
+  sameRunInputs(green, current) || (unit !== null && sameRunInputs(green, unit.runInputs));
+
+const matchesScope = (green: Run, contract: object, unit: CatalogEvidence | null, entries: DecisionEntry[], id: string | undefined): boolean =>
+  green.scope === lifecycleDigest(contract, entries, id) || (unit !== null && green.scope === lifecycleDigest(unit.contract, entries, id));
+
+const uncovered = (coverage: string[], passing: string[]): string[] => {
+  const titles = passing.map((t) => t.toLowerCase());
+  return coverage.filter((entry) => !titles.some((t) => t.includes(entry.toLowerCase())));
+};

@@ -1,9 +1,11 @@
 // Helpers for the lifecycle tests (SB-0127): build a probe component whose beta/stable status is authorized
 // the new way — an accepted, cited, approved lifecycle decision over the current contract digest, and a
 // recorded green verification whose fingerprint matches. Nothing else (no stories, design, docs or audits).
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { runInputs } from '../lib/evidence.mjs';
+import { contextFiles, implFiles, runInputs } from '../lib/evidence.mjs';
+import { hashOf } from '../lib/files.mjs';
 import { lifecycleDigest } from '../lib/lifecycle-decisions.mjs';
 import { readJsonSync } from '../lib/files.mjs';
 import type { DecisionEntry } from '../checks/x1-decisions.mjs';
@@ -114,4 +116,22 @@ export async function writeGreen(dir: string, contract: ComponentContract, { id 
     },
   };
   await writeFile(join(dir, 'spec/components/probe/evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
+}
+
+// A minimal harness/catalog unit for probe, like catalog:build would write: one blob per file (a placeholder where
+// the project does not have the file).
+export async function installUnit(dir: string, name: string, contract: ComponentContract): Promise<string[]> {
+  const spec = contract.realizations?.web?.spec ?? SPEC_FILE;
+  const files = [...new Set([`spec/components/${name}/contract.json`, spec, ...implFiles(dir, name, contract), ...contextFiles(dir, name, contract, spec)])];
+  const unit = { name, component: 'Probe', displayName: 'Probe', tier: 1, status: 'beta', tag: 'sb-probe', prefix: 'sb', dependsOn: [], uses: [], files: [] as { path: string; hash: string }[] };
+  for (const file of files) {
+    const content = existsSync(join(dir, file)) ? await readFile(join(dir, file), 'utf8') : `// shipped by the unit: ${file}\n`;
+    const hash = hashOf(content);
+    unit.files.push({ path: file, hash });
+    await mkdir(join(dir, 'harness/catalog', name, 'files'), { recursive: true });
+    await writeFile(join(dir, 'harness/catalog', name, 'files', hash), content);
+  }
+  await mkdir(join(dir, 'harness/catalog', name), { recursive: true });
+  await writeFile(join(dir, 'harness/catalog', name, 'manifest.json'), JSON.stringify(unit, null, 2) + '\n');
+  return files;
 }

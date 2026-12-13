@@ -133,7 +133,7 @@ test('C5 rejects a stage past test without red, and a red run against code that 
   assert.equal(sb(dir, report(2, 0), 'evidence', 'red', 'probe').status, 0);
   assert.equal(sb(dir, report(0, 2), 'evidence', 'green', 'probe').status, 0);
   assert.match(msgs((await c5(dir)).errors), /unchanged since the red run/);
-  await writeFile(join(dir, PLAN), writeRecord(await readFile(join(dir, PLAN), 'utf8'), { ...readRecord(await readFile(join(dir, PLAN), 'utf8')), 'test-first': 'unverified (pre-record)' }));
+  await writeFile(join(dir, PLAN), writeRecord(await readFile(join(dir, PLAN), 'utf8'), { ...readRecord(await readFile(join(dir, PLAN), 'utf8')), basis: 'SB-0011', 'test-first': 'unverified (pre-record)' }));
   assert.match(msgs((await c5(dir)).errors), /unchanged since the red run/, 'the legacy label does not hide a recorded red run');
   await rm(join(dir, 'spec/components/probe/evidence.json'));
   const legacy = await c5(dir);
@@ -149,7 +149,7 @@ test('C5 rejects a stage past test without red, and a red run against code that 
 
 test('recording green rewrites the pre-record label, so C5 stops exempting the green run from drift validation', async () => {
   const dir = await probe();
-  const plan = async (): Promise<void> => writeFile(join(dir, PLAN), writeRecord(await readFile(join(dir, PLAN), 'utf8'), { ...readRecord(await readFile(join(dir, PLAN), 'utf8')), stage: 'implement', 'test-first': 'unverified (pre-record)' }));
+  const plan = async (): Promise<void> => writeFile(join(dir, PLAN), writeRecord(await readFile(join(dir, PLAN), 'utf8'), { ...readRecord(await readFile(join(dir, PLAN), 'utf8')), stage: 'implement', basis: 'SB-0011', 'test-first': 'unverified (pre-record)' }));
   await plan();
   assert.equal(sb(dir, report(0, 4), 'evidence', 'green', 'probe').status, 0, 'green honors the exemption when no red run exists');
   assert.equal(readRecord(await readFile(join(dir, PLAN), 'utf8'))?.['test-first'], 'unverified (pre-record, green)', 'the label is rewritten, the exemption self-retires');
@@ -161,12 +161,36 @@ test('recording green rewrites the pre-record label, so C5 stops exempting the g
   assert.match(msgs((await c5(dir)).warnings), /changed after the green run/, 'the recorded green is validated against the current code');
   // A plan that has not recorded a green yet keeps the blanket exemption.
   const dir2 = await probe();
-  await writeFile(join(dir2, PLAN), writeRecord(await readFile(join(dir2, PLAN), 'utf8'), { ...readRecord(await readFile(join(dir2, PLAN), 'utf8')), stage: 'review', 'test-first': 'unverified (pre-record)' }));
+  await writeFile(join(dir2, PLAN), writeRecord(await readFile(join(dir2, PLAN), 'utf8'), { ...readRecord(await readFile(join(dir2, PLAN), 'utf8')), stage: 'review', basis: 'SB-0011', 'test-first': 'unverified (pre-record)' }));
   const legacy = await c5(dir2);
   assert.deepEqual(legacy.errors, []);
   assert.match(JSON.stringify(legacy.info), /test-first unverified \(pre-record\)/);
   await rm(dir, { recursive: true });
   await rm(dir2, { recursive: true });
+});
+
+test('a pre-record label typed into plan.md without a basis that holds exempts nothing, and an emptied record after green is not pending again', async () => {
+  const dir = await probe();
+  const label = async (fields: Record<string, string | undefined>): Promise<void> => {
+    const text = await readFile(join(dir, PLAN), 'utf8');
+    await writeFile(join(dir, PLAN), writeRecord(text, { ...readRecord(text), ...fields }));
+  };
+  assert.equal(sb(dir, '', 'approve', 'probe', '--by', 'Ana').status, 0);
+  await label({ stage: 'implement', 'test-first': 'unverified (pre-record)' });
+  const forged = sb(dir, report(0, 4), 'evidence', 'green', 'probe');
+  assert.equal(forged.status, 1, 'evidence green still demands red: ' + forged.stdout + forged.stderr);
+  assert.match(forged.stdout + forged.stderr, /no valid red run/);
+  assert.match(msgs((await c5(dir)).errors), /without a recorded red run/, 'C5 does not take the label alone either');
+  await label({ basis: 'SB-9999' });
+  assert.equal(sb(dir, report(0, 4), 'evidence', 'green', 'probe').status, 1, 'a basis that names no decision exempts nothing');
+  assert.match(msgs((await c5(dir)).errors), /without a recorded red run/);
+  await label({ basis: 'plan Status line (2026-01-01)' });
+  assert.match(msgs((await c5(dir)).errors), /without a recorded red run/, 'a Status-line basis needs an approved Status line in the plan');
+  await label({ basis: 'SB-0011', 'test-first': 'unverified (pre-record)' });
+  assert.equal(sb(dir, report(0, 4), 'evidence', 'green', 'probe').status, 0, 'a basis that names a known decision makes it the SB-0123 exemption');
+  await writeFile(join(dir, 'spec/components/probe/evidence.json'), '{}\n');
+  assert.match(msgs((await c5(dir)).errors), /without a recorded green run/, 'pre-record, green with its green gone is an error, not pending');
+  await rm(dir, { recursive: true });
 });
 
 test('stub runs the spec with the element never defined and lists tests that pass without it', async () => {
@@ -179,7 +203,7 @@ test('stub runs the spec with the element never defined and lists tests that pas
   assert.equal(sbEnv(dir, '', { FAKE_TAG: 'sb-probe' }, 'evidence', 'stub', 'probe').status, 2, 'no report is a blocker');
   await writeFile(join(dir, SPEC), "import { expect, test } from '@playwright/test';\n");
   assert.match(sbEnv(dir, titled([], ['x']), { FAKE_TAG: 'sb-probe' }, 'evidence', 'stub', 'probe').stderr + '', /stub hook is missing/, 'a spec that bypasses the fixture cannot be stubbed');
-  await writeFile(join(dir, PLAN), writeRecord(await readFile(join(dir, PLAN), 'utf8'), { stage: 'ready', 'test-first': 'unverified (pre-record)' }));
+  await writeFile(join(dir, PLAN), writeRecord(await readFile(join(dir, PLAN), 'utf8'), { stage: 'ready', basis: 'SB-0011', 'test-first': 'unverified (pre-record)' }));
   assert.doesNotMatch(JSON.stringify((await c5(dir)).info), /tests need the element/, 'stale stub counts are not reported');
   await writeFile(join(dir, SPEC), PROBE_SPEC);
   assert.match(JSON.stringify((await c5(dir)).info), /2 of 3 tests need the element/);

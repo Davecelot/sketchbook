@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, normalize } from 'node:path';
 import { HARNESS, walk } from './files.mjs';
 import { sha } from './plan-approval.mjs';
 
@@ -31,14 +31,32 @@ export const digestFile = (root: string, file: string): string => (existsSync(jo
 
 export const implDigests = (root: string, name: string, contract: object): Record<string, string> => Object.fromEntries(implFiles(root, name, contract).map((f) => [f, digestFile(root, f)]));
 
+// Storybook's manager files are browser chrome, not the rendering path Playwright drives (SB-0127), so only main.ts,
+// preview.ts and the .storybook/ modules they import are in scope.
+const STORYBOOK = ['.storybook/main.ts', '.storybook/preview.ts'];
+const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g;
+function storybookFiles(root: string): string[] {
+  const seen = new Set(STORYBOOK);
+  const queue = [...STORYBOOK];
+  for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
+    let text: string;
+    try { text = readFileSync(join(root, file), 'utf8'); } catch { continue; }
+    for (const [, spec = ''] of text.matchAll(RELATIVE_IMPORT)) {
+      const base = normalize(join(dirname(file), spec));
+      if (!base.startsWith('.storybook/')) continue;
+      const found = [base, base.replace(/\.js$/, '.ts'), `${base}.ts`, `${base}/index.ts`].find((f) => existsSync(join(root, f)) && !seen.has(f) && f.endsWith('.ts'));
+      if (found) { seen.add(found); queue.push(found); }
+    }
+  }
+  return [...seen];
+}
+
 // Fingerprint the suite's supporting files, not just the entry-point spec: stories, fixtures, helpers and snapshots.
-// Storybook's manager files are browser-chrome, not the rendering path Playwright drives, and they are not part of the
-// shipped unit, so they stay out of the evidence scope (SB-0127).
 export function contextFiles(root: string, name: string, contract: object, spec: string): string[] {
   const stories = [...(web(contract).files ?? []), ...walk(root, `src/components/${name}`)].filter((f) => f.endsWith('.stories.ts'));
   return [...new Set([
     ...stories, ...walk(root, `playwright/tests/${name}`).filter((f) => f !== spec),
-    ...walk(root, 'playwright/helpers'), FIXTURES, 'playwright/playwright.config.ts', '.storybook/main.ts', '.storybook/preview.ts',
+    ...walk(root, 'playwright/helpers'), FIXTURES, 'playwright/playwright.config.ts', ...storybookFiles(root),
   ])].sort();
 }
 
@@ -65,6 +83,7 @@ const isRun = (run: Run | undefined): run is Run => Boolean(run && /^sha256:[a-f
   && Number.isInteger(run.total) && run.total > 0 && Number.isInteger(run.failed) && run.failed >= 0 && run.failed <= run.total);
 export const isRed = (run: Run | undefined): run is Run => isRun(run) && run.failed > 0;
 export const isGreen = (run: Run | undefined): run is Run => isRun(run) && run.failed === 0;
+
 
 export interface Outcome { kind: 'failed' | 'passed' | 'blocker'; failed: number; total: number; detail: string; passing: string[] }
 
