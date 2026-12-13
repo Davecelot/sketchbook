@@ -19,4 +19,4 @@ Storybook is the reference; the design file is an output that must look like it.
 
 **Why:** the person reviews the design file against Storybook and treats any difference as a defect in the output; a token bound to the wrong variable also breaks every theme axis (radius, density) the file exists to show.
 
-Before a pattern is stamped `checked`, `docs/design-docs/parity.md` must show it as a match or as only labeled library gaps. The `design-figma` skill carries the per-pattern workflow and the compare/stamp commands.
+Before a pattern is stamped `checked`, `docs/design-docs/parity.md` must show it as a match or as only labeled library gaps. The per-pattern order and the compare/stamp commands are in the `design-figma` skill's `references/working-method.md` (Patterns).

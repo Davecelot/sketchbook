@@ -5,7 +5,7 @@ import type { ComponentContract, Element } from '../../generated/types/contract.
 import type { CheckContext, CheckIssue, CheckResult } from './types.mjs';
 
 export const id = 'C3';
-export const title = 'Code matches its contract (props, parts, slots, events)';
+export const title = 'Code matches its contract (props, parts, slots, events, form association)';
 
 // Props a mixin provides, so the component class doesn't redeclare them.
 const MIXIN_PROPS: Record<string, string[]> = { 'FormAssociated(': ['name', 'disabled', 'required'], 'NativeControl(': ['label', 'description'] };
@@ -40,6 +40,15 @@ export function run({ root, all }: CheckContext): CheckResult {
     const slots = new Set(Object.keys(contract.content || {}));
     for (const s of slots) if (!el.slots.includes(s)) errors.push({ ...where, token: s, msg: `contract slot "${s}" is not rendered`, fix: 'Render the <slot>, or change the contract.' });
     for (const s of el.slots) if (!slots.has(s)) errors.push({ ...where, token: s, msg: `<slot${s === 'default' ? '' : ` name="${s}"`}> is not in the contract content`, fix: 'Add it to content, or remove it.' });
+    if (api === entry.contract) {
+      const recorded = entry.contract.accessibility?.formAssociation;
+      const mixin = new RegExp(`class\\s+${el.className}\\s+extends\\s+[^{]*\\bFormAssociated\\(`).test(text);
+      // A submit/reset button carries its own ElementInternals rather than the value-control mixin.
+      const associated = mixin || /static\s+formAssociated\s*=\s*true/.test(text);
+      if (recorded?.value === true && !associated) errors.push({ ...where, token: 'formAssociation', msg: `${file} accessibility.formAssociation is true but ${el.className} is not form-associated`, fix: 'Extend FormAssociated(...) (rule form-associated-controls), or set formAssociation.value to false.' });
+      if (mixin && !recorded) errors.push({ ...where, token: 'formAssociation', msg: `${el.className} extends FormAssociated( but ${file} has no accessibility.formAssociation`, fix: 'Record accessibility.formAssociation (value true and a note) in the contract.' });
+      else if (mixin && recorded?.value !== true) errors.push({ ...where, token: 'formAssociation', msg: `${el.className} extends FormAssociated( but ${file} formAssociation.value is false`, fix: 'Set formAssociation.value to true, or drop the mixin.' });
+    }
     const dispatched = new Set(el.events);
     for (const [needle, evs] of Object.entries(MIXIN_EVENTS)) if (text.includes(needle)) evs.forEach((e) => dispatched.add(e));
     const events = Object.entries(contract.events || {}).filter(([, e]) => !e.native).map(([n]) => n);

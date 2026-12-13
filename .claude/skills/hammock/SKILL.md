@@ -23,7 +23,7 @@ Before writing code, read [the decision ladder](assets/DECISION-LADDER.md) and s
 ## Decision tree
 
 - **Lite / full / ultra:** apply the ladder to the proposed work. Full applies it throughout the task. Ultra also questions speculative requirements; it does not override explicit user requirements. Default to full unless the user asks for another mode.
-- **Review:** inspect the actual diff, including uncommitted changes when they are in scope. Report avoidable abstractions, duplicated helpers, dead options, and unnecessary dependencies. Name the file, skipped ladder step, and smallest fix. Don’t make review changes without approval.
+- **Review:** inspect the actual diff, including uncommitted changes when they are in scope. Report avoidable abstractions, duplicated helpers, dead options, unnecessary dependencies, and restating comments (`rule:comment-minimalism`). Name the file, skipped ladder step, and smallest fix. Don’t make review changes without approval.
 - **Audit:** run the bundled `scripts/audit-simplicity.sh` with Bash from the design-system root. Treat the script’s findings as leads, not failures.
 - **Debt / gain:** use the [debt-log template](assets/DEBT-LOG-TEMPLATE.md) if asked to record a simplification; give a short recap if asked what the work avoided.
 - **Off:** skip the ladder, not required checks.

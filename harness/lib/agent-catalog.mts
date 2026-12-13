@@ -16,7 +16,7 @@ const SHARED = '.agents/skills';
 const GUIDANCE = '.agents/sketchbook';
 const RECOMMENDED = ['contract-author', 'component-builder', 'hammock', 'review-rangers'];
 const MODULE_SETTINGS: Record<string, Payload> = {
-  hammock: { source: `${CATALOG_SOURCE}/hammock/default-mode.example.json`, path: '.sketchbook/hammock.json', projectSetting: true },
+  hammock: { source: `${CATALOG_SOURCE}/hammock/assets/default-mode.example.json`, path: '.sketchbook/hammock.json', projectSetting: true },
 };
 export const CATALOG_CLIENTS = [...AGENT_PROFILES, 'opencode', 'cursor', 'windsurf', 'antigravity', 'kiro'] as const;
 export type CatalogClient = typeof CATALOG_CLIENTS[number];

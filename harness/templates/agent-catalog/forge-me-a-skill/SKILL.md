@@ -39,10 +39,19 @@ separate rule).
    When to use → Critical patterns → Decision tree → … → Commands →
    Resources. Build from
    [`assets/SKILL-TEMPLATE.md`](assets/SKILL-TEMPLATE.md), then run
-   `npm run check:skills` (check H3): it fails for any section, naming or
-   command-listing deviation, so do not restate those rules here.
+   `npm run check:skills` (check H3). It fails when the frontmatter or the
+   skeleton's opening three sections or closing Commands → Resources pair
+   deviate, the folder name is not lowercase-hyphens, a folder or loose
+   file sits beside `SKILL.md` outside the approved folders, a link does
+   not resolve, or a command is not one `sketchbook help` lists. The
+   naming patterns below and the middle sections are review items.
    Shipped skills are white-label (check W1) and name only commands that
    `sketchbook help` lists — a check verifies both.
+4. **Independent review needs separate reviewers.** Never claim a review
+   was independent unless separate reviewers (fresh contexts or people)
+   ran it.
+5. **Adapters stay thin.** A client adapter does not inject instructions
+   on every prompt and does not grant permissions.
 
 ## Decision tree
 
@@ -74,4 +83,4 @@ npm run check          # includes H1 for rendered skills and H3 for canonical ca
 - [`assets/SKILL-TEMPLATE.md`](assets/SKILL-TEMPLATE.md): the starting file.
 - `agent:contract-author/drafter`: a multi-phase pipeline brief.
 - `agent:foundations/foundations-critic`: a fresh-context review brief.
-- `scripts/check-skills.mjs`: the per-skill audit behind `npm run check:skills` and check H3.
+- `scripts/check-skills.mjs` at the repository root (source checkout only): the per-skill audit behind `npm run check:skills` and check H3.

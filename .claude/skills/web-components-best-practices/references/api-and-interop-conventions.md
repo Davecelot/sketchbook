@@ -12,6 +12,7 @@ Repo-specific calls:
   already in `contract.json` when implementation starts — never invent
   surface in code.
 - Attributes for simple declarative config; properties for complex data.
+  A boolean attribute is true by presence: `hide-label="false"` is true.
 - Theming goes through the token layer: component tokens alias semantic
   tokens; `--sb-<component>-*` variables are the public override hook.
   `rule:tokens-through-the-harness` owns the layering.

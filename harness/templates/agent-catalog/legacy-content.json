@@ -139,7 +139,8 @@
   ".claude/skills/hammock/SKILL.md": [
     "5eec1707c735f5d03a06",
     "81b8c482662d57cc551b",
-    "2bdbba8f1b121b37ef44"
+    "2bdbba8f1b121b37ef44",
+    "3df242d4891eafb7a5a8"
   ],
   ".claude/skills/hammock/assets/DEBT-LOG-TEMPLATE.md": "3449ed745353e9858ae5",
   ".claude/skills/hammock/assets/DECISION-LADDER.md": "5135322ae61e9f39a62b",
@@ -166,7 +167,10 @@
     "f8e6ed1607fd4e772b28"
   ],
   ".claude/skills/security-guardian/assets/SECURE-CONTRIBUTING-CHECKLIST.md": "61255206da082ecc7f76",
-  ".claude/skills/security-guardian/scripts/security-scan.sh": "f54eaa969f8933f0dfb7",
+  ".claude/skills/security-guardian/scripts/security-scan.sh": [
+    "f54eaa969f8933f0dfb7",
+    "46e508d802912a122d0f"
+  ],
   ".claude/skills/web-components-best-practices/SKILL.md": [
     "f63236ea5de7ebef6721",
     "ed79484865d0cf158b20"

@@ -72,8 +72,9 @@ Do not use this skill for:
    `playwright/tests/<name>/__screen-reader__/`; story views are written by
    `tests/screen-reader/stories.spec.ts`. A new view fails once so someone
    reads it. Read the view diff before updating: a changed view is a review
-   item, not a pass (SB-0113). Check S1 fails if a shipped component has no
-   story views.
+   item, not a pass (SB-0113). Views are optional (SB-0127): check S1
+   validates the views a component has stored and never fails one for
+   having none.
 
 ## Decision tree
 

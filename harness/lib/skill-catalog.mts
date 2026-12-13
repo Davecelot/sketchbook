@@ -151,6 +151,11 @@ function auditSkill(root: string, dir: string, mode: 'source' | 'rendered', know
   const text = readFileSync(file, 'utf8');
   const fm = frontmatter(text);
   issues.push(...describe(root, file, id, mode, folders, fm));
+  if (mode === 'source') {
+    for (const loose of readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile() && e.name !== 'SKILL.md').map((e) => e.name).sort()) {
+      issues.push(issue(root, join(dir, loose), `loose file "${loose}" beside SKILL.md; move it into one of the approved folders`));
+    }
+  }
   if (known) {
     for (const bad of unknownMentions(mentions(text, { markdown: true }), known)) {
       issues.push(issue(root, file, bad, 'Name only commands that sketchbook help lists.'));

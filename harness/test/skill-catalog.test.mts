@@ -77,6 +77,15 @@ test('the auditor rejects structural drift with a file, message and fix', () => 
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('the auditor rejects a loose top-level file beside SKILL.md in a canonical skill', () => {
+  const dir = withSkill('demo-skill', goodSkill, goodBrief);
+  try {
+    writeFileSync(join(dir, 'harness/templates/agent-catalog/demo-skill/settings.example.json'), '{}\n');
+    const found = issues(auditSkills(dir, { scope: 'catalog' }), 'demo-skill');
+    assert.deepEqual(found, ['harness/templates/agent-catalog/demo-skill/settings.example.json: loose file "settings.example.json" beside SKILL.md; move it into one of the approved folders']);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('check H3 reports the catalog and rejects a broken canonical skill', () => {
   const dir = withSkill('demo-skill', goodSkill, goodBrief);
   try {

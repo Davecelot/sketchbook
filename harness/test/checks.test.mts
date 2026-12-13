@@ -763,26 +763,23 @@ test('H4 rejects a hosted CI workflow; a repo without one passes', async () => {
   await rm(dir, { recursive: true });
 });
 
-test('H5 rejects a stale manual-enforcement claim or an unknown check pointer in canonical rules; the pruned rules pass', sourceRepoOnly, async () => {
+test('H5 keeps an honest manual caveat, rejects one beside a check that enforces it and an unknown check pointer; projects are skipped', sourceRepoOnly, async () => {
   const dir = await fixture();
   const put = async (body: string) => {
     await mkdir(join(dir, 'harness/templates/agent-catalog/rules'), { recursive: true });
     await writeFile(join(dir, 'harness/templates/agent-catalog/rules/contract-first.md'), body);
   };
-  await put('# Rule\n\n**Enforcement (manual for now):** nothing enforces this.\n');
-  const r = await runChecks(dir, { only: ['H5'] });
-  assert.deepEqual(failing(r), ['H5']);
-  assert.match(first(r).errors[0]?.msg ?? '', /stale enforcement claim/);
-  assert.match(first(r).errors[0]?.fix ?? '', /enforcing check/);
-  await put('# Rule\n\nCheck H99 verifies the contract.\n');
+  await put('# Rule\n\nCheck T1 verifies the tokens.\n\n**Enforcement:** manual for now; review catches it.\n');
+  assert.deepEqual(failing(await runChecks(dir, { only: ['H5'] })), [], 'an honest caveat in its own paragraph is legal');
+  await put('# Rule\n\n**Enforcement (manual for now):** check T1 verifies the tokens.\n');
   const stale = first(await runChecks(dir, { only: ['H5'] }));
-  assert.deepEqual(stale.errors.map((e) => e.msg), []);
-  // With a checks directory present, `check <ID>` pointers are validated against its check files.
-  await mkdir(join(dir, 'harness/checks'), { recursive: true });
-  await writeFile(join(dir, 'harness/checks/t1-tokens-valid.mts'), 'export const id = "T1";\n');
-  assert.match(first(await runChecks(dir, { only: ['H5'] })).errors[0]?.msg ?? '', /unknown check "H99"/);
-  await put('# Rule\n\nCheck T1 verifies the tokens.\n');
-  assert.deepEqual(failing(await runChecks(dir, { only: ['H5'] })), []);
+  assert.match(stale.errors[0]?.msg ?? '', /stale caveat .* beside check T1/);
+  await put('# Rule\n\nCheck H99 verifies the contract.\n');
+  const unknown = first(await runChecks(dir, { only: ['H5'] }));
+  assert.match(unknown.errors[0]?.msg ?? '', /unknown check "H99"/);
+  assert.match(unknown.errors[0]?.fix ?? '', /CHECKS registry/);
+  await edit<{ catalog?: unknown }>(dir, 'harness.config.json', (c) => { delete c.catalog; });
+  assert.deepEqual(failing(await runChecks(dir, { only: ['H5'] })), [], 'an installed project is not audited');
   await rm(dir, { recursive: true });
   // The source repository's own canonical rules pass.
   assert.deepEqual(failing(await runChecks(ROOT, { only: ['H5'] })), []);
@@ -837,4 +834,26 @@ test('T7 and D3 reject a doc shell or view that names a token that does not exis
   await edit<HarnessConfigJson>(dir3, 'harness.config.json', (j) => { delete j.adapters.design.docs; });
   assert.deepEqual(failing(await runChecks(dir3, { only: ['D3'] })), ['D3']);
   await Promise.all([dir, dir2, dir3].map((d) => rm(d, { recursive: true })));
+});
+
+test('C3 holds form association both ways: formAssociation true needs a form-associated class, FormAssociated( needs true', async () => {
+  const dir = await fixture();
+  const a11y = (value: boolean) => ({ ...CONTRACT, accessibility: { ...CONTRACT.accessibility, formAssociation: { value, note: 'Probe.' } } });
+  const source = (heading: string, body = '') => `import { LitElement, html } from 'lit';\n${heading} {\n${body}  render() { return html\`<div></div>\`; }\n}\ncustomElements.define('sb-probe', SbProbe);\n`;
+  const c3 = async () => first(await runChecks(dir, { only: ['C3'] })).errors.map((e) => e.msg).join('\n');
+  await withProbe(dir, a11y(true));
+  await mkdir(join(dir, 'src/components/probe'), { recursive: true });
+  const file = join(dir, 'src/components/probe/Probe.ts');
+  await writeFile(file, source('export class SbProbe extends LitElement'));
+  assert.match(await c3(), /formAssociation is true but SbProbe is not form-associated/);
+  await writeFile(file, source('export class SbProbe extends LitElement', '  static formAssociated = true;\n'));
+  assert.doesNotMatch(await c3(), /formAssociation/, 'a hand-rolled form-associated class (a submit button) satisfies it');
+  await writeFile(join(dir, 'spec/components/probe/contract.json'), JSON.stringify({ ...CONTRACT, props: { name: { type: 'text', note: 'Name.' }, disabled: { type: 'boolean', note: 'Off.' }, required: { type: 'boolean', note: 'Req.' } } }));
+  await writeFile(file, source('export class SbProbe extends FormAssociated(LitElement)'));
+  assert.match(await c3(), /extends FormAssociated\( but .* has no accessibility\.formAssociation/);
+  await writeFile(join(dir, 'spec/components/probe/contract.json'), JSON.stringify({ ...a11y(false), props: { name: { type: 'text', note: 'Name.' }, disabled: { type: 'boolean', note: 'Off.' }, required: { type: 'boolean', note: 'Req.' } } }));
+  assert.match(await c3(), /extends FormAssociated\( but .* formAssociation\.value is false/);
+  await writeFile(join(dir, 'spec/components/probe/contract.json'), JSON.stringify({ ...a11y(true), props: { name: { type: 'text', note: 'Name.' }, disabled: { type: 'boolean', note: 'Off.' }, required: { type: 'boolean', note: 'Req.' } } }));
+  assert.equal(await c3(), '');
+  await rm(dir, { recursive: true });
 });
