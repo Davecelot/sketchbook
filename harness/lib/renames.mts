@@ -75,26 +75,19 @@ export function renameCodeText(text: string, map: RenameMap, prefix: string): st
   return out;
 }
 
-// Applies the renames to one file's text. `file` picks the rules (.json: JSON strings; code: CSS vars and quoted paths).
-export function applyRenames(text: string, renames: { from: string; to: string }[], prefix: string, { file = '', paths = [] }: { file?: string; paths?: string[] } = {}): string {
+type RenameOptions = { file?: string; paths?: string[] };
+
+// `file` picks the rules (.json: JSON strings; code: CSS vars and quoted paths). Undoing turns the current text back
+// into what the files said before the renames: evidence that predates a mechanical rename still matches.
+function renameFile(text: string, renames: { from: string; to: string }[], prefix: string, { file = '', paths = [] }: RenameOptions, undo: boolean): string {
   const ext = extname(file);
   const json = ext === '.json';
   if (!renames.length || (!json && !CODE.has(ext))) return text;
+  const steps = undo ? [...renameSteps(renames, paths)].reverse().map((map) => new Map([...map].map(([a, b]): [string, string] => [b, a]))) : renameSteps(renames, paths);
   let out = text;
-  for (const map of renameSteps(renames, paths)) out = json ? renameJsonText(out, map) : renameCodeText(out, map, prefix);
+  for (const map of steps) out = json ? renameJsonText(out, map) : renameCodeText(out, map, prefix);
   return out;
 }
 
-// The inverse: turns the current text back into what the same files said before the renames. Used for evidence that
-// predates a mechanical rename; a customized file still matches what its unit shipped.
-export function unapplyRenames(text: string, renames: { from: string; to: string }[], prefix: string, { file = '', paths = [] }: { file?: string; paths?: string[] } = {}): string {
-  const ext = extname(file);
-  const json = ext === '.json';
-  if (!renames.length || (!json && !CODE.has(ext))) return text;
-  let out = text;
-  for (const map of [...renameSteps(renames, paths)].reverse()) {
-    const back = new Map([...map].map(([a, b]): [string, string] => [b, a]));
-    out = json ? renameJsonText(out, back) : renameCodeText(out, back, prefix);
-  }
-  return out;
-}
+export const applyRenames = (text: string, renames: { from: string; to: string }[], prefix: string, opts: RenameOptions = {}): string => renameFile(text, renames, prefix, opts, false);
+export const unapplyRenames = (text: string, renames: { from: string; to: string }[], prefix: string, opts: RenameOptions = {}): string => renameFile(text, renames, prefix, opts, true);

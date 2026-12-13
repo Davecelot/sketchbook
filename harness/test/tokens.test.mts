@@ -2,7 +2,7 @@
 // mutating subcommands regenerate, rebuild and run the token checks, and the interface keeps renames honest.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, writeFile, rm, readdir, chmod } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rm, readdir, chmod } from 'node:fs/promises';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fixture, readJson, edit, failing, errorsOf, reference, must, ROOT, PARTS } from './helpers.mjs';
@@ -248,8 +248,11 @@ test('K9 + K10 + K11 add (per mode or mode-less, with a pair), refuse duplicates
 
 test('K12 rename end to end: no broken variable left, every check passes', async () => {
   const dir = await fixture(PARTS);
+  await mkdir(join(dir, 'docs/design-docs'), { recursive: true });
+  await writeFile(join(dir, 'docs/design-docs/probe.md'), 'Muted text uses `color.muted`; `color.muted-strong` is another token.\n');
   const r = await sb<{ files: string[] }>(dir, 'tokens', 'rename', 'color.muted', 'color.subtle', '--no-record');
   ok(r, 'rename');
+  assert.equal(await readFile(join(dir, 'docs/design-docs/probe.md'), 'utf8'), 'Muted text uses `color.subtle`; `color.muted-strong` is another token.\n', 'the design-docs pages follow the rename (D3)');
   const files = r.json.data.files;
   for (const kind of ['spec/tokens/semantic/', 'spec/components/', 'spec/tokens/contrast.json', 'playwright/', 'src/patterns/', 'src/stories/']) assert.ok(files.some((f) => f.startsWith(kind)), `rewrote ${kind}`);
   const grep = spawnSync('grep', ['-rnE', '--sb-color-muted([^-a-z0-9_]|$)|"\\{color\\.muted\\}"|"color\\.muted"', 'spec', 'src', 'playwright', '.storybook'], { cwd: dir, encoding: 'utf8' });

@@ -54,6 +54,23 @@ test('propagate in a project runs only the npm steps its package.json defines (n
   }
 });
 
+test('propagate fails when a project lacks the tokens or build script, instead of recording a rebuild that never ran', sourceRepoOnly, async () => {
+  const dir = await fixture();
+  try {
+    await edit<HarnessConfigJson>(dir, 'harness.config.json', (j) => { j.adapters.design = { ...j.adapters.design, tool: 'none', file: null }; });
+    const before = await readFile(join(dir, RECORD), 'utf8').catch(() => null);
+    for (const [present, missing] of [['tokens', 'build'], ['build', 'tokens']] as const) {
+      await writeJson(dir, 'package.json', { scripts: { [present]: 'node -e ""' } });
+      const r = spawnSync(process.execPath, [join(ROOT, 'harness/cli.mjs'), 'propagate'], { cwd: dir, encoding: 'utf8' });
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.match(r.stdout + r.stderr, new RegExp(`no npm script ${missing}`));
+      assert.equal(await readFile(join(dir, RECORD), 'utf8').catch(() => null), before, 'the record is not written');
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('O1 record gate: no record yet is not a failure; a record that matches the inputs passes; a changed foundation fails until propagate records again', async () => {
   const dir = await fixture(PARTS);
   await rm(join(dir, RECORD), { force: true });

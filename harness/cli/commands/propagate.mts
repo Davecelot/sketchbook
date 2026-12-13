@@ -12,7 +12,8 @@ import type { Command, OptionSpecs } from '../types.mjs';
 const HARNESS_CLI = fileURLToPath(new URL('../../../harness/cli.mjs', import.meta.url));
 const MAINTAINER_OUTPUTS = { storybook: 'storybook-static/index.html', docs: 'site-dist/index.html' };
 // Foundations, generated outputs and the engine build, in dependency order (npm scripts from package.json).
-const STEPS = ['tokens:generate', 'tokens', 'build'];
+const SOURCE_ONLY = 'tokens:generate';
+const STEPS = [SOURCE_ONLY, 'tokens', 'build'];
 const MAINTAINER_STEPS = ['build-storybook', 'docs:build'];
 
 const run = (root: string, args: string[], label: string): void => {
@@ -36,8 +37,10 @@ export default {
   dryRun: false,
   async run({ root, options, out }) {
     const changed: string[] = [];
-    // A project defines tokens and build itself; tokens:generate exists only in the source repo.
+    // tokens:generate exists only in the source repo; a project without tokens or build cannot rebuild its outputs.
     const scripts = parseJson<{ scripts?: Record<string, string> }>(await readFile(join(root, 'package.json'), 'utf8')).scripts ?? {};
+    const missing = STEPS.filter((step) => step !== SOURCE_ONLY && !(step in scripts));
+    if (missing.length) return { exitCode: 1, errors: [{ file: 'package.json', msg: `no npm script ${missing.join(', ')}: propagate cannot rebuild the outputs`, fix: `Add ${missing.map((m) => `"${m}"`).join(' and ')} to package.json scripts (sketchbook init writes them).` }] };
     for (const s of STEPS.filter((step) => step in scripts)) { out(`npm run ${s}`); run(root, ['npm', 'run', s], `npm run ${s}`); changed.push(`npm run ${s}`); }
     const design = parseJson<HarnessConfigJson>(await readFile(join(root, 'harness.config.json'), 'utf8')).adapters?.design ?? {};
     const syncDesign = design.tool === 'figma' && Boolean(designFile(design));
