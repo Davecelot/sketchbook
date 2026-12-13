@@ -8,155 +8,155 @@
   "components": {
     "spinner": {
       "hash": "458292cbbafdc7e3",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:01:25.776Z"
     },
     "button": {
       "hash": "93e436c82e34971c",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T16:59:09.724Z"
     },
     "input": {
       "hash": "f52dc040d71c271d",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:25.620Z"
     },
     "checkbox": {
       "hash": "379efaa1a5bf67f1",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T16:59:46.932Z"
     },
     "radio-group": {
       "hash": "e09feab6166e2624",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T16:59:46.932Z"
     },
     "switch": {
       "hash": "2ba53b84dc44be9a",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T16:59:46.932Z"
     },
     "toggle": {
       "hash": "51e0af507bb436ed",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T16:59:46.932Z"
     },
     "toggle-group": {
       "hash": "1ac9189f5f657fcb",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T16:59:46.932Z"
     },
     "textarea": {
       "hash": "4157fc3e160eeb21",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:25.620Z"
     },
     "native-select": {
       "hash": "c50d31ddd84000b4",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:25.620Z"
     },
     "field": {
       "hash": "a03ccc8f4520de27",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:25.620Z"
     },
     "input-group": {
       "hash": "08bd71aa8541d069",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:25.620Z"
     },
     "label": {
       "hash": "2404fc3bd8658344",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:25.620Z"
     },
     "slider": {
       "hash": "fef014e7e5c03a03",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:25.620Z"
     },
     "separator": {
       "hash": "a01c16d52c418611",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:01:25.776Z"
     },
     "skeleton": {
       "hash": "4f20e1313bc440f8",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:01:25.776Z"
     },
     "kbd": {
       "hash": "34bb7c69a85a6d09",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:01:25.776Z"
     },
     "progress": {
       "hash": "cd730e4cdfcd4a78",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:01:25.776Z"
     },
     "aspect-ratio": {
       "hash": "4d6eedb9112511d8",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:55.830Z"
     },
     "direction": {
       "hash": "885c6bc59519bab5",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:02:14.138Z"
     },
     "badge": {
       "hash": "eac465dca31e52b0",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:01:25.776Z"
     },
     "avatar": {
       "hash": "f6f5f5dd078515c5",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:55.830Z"
     },
     "card": {
       "hash": "9d440a33a34e1005",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:55.830Z"
     },
     "alert": {
       "hash": "04a794ed569f07ae",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:55.830Z"
     },
     "empty": {
       "hash": "b6eec132ed197d5d",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:55.830Z"
     },
     "item": {
       "hash": "1dd1ac7af647c077",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:00:55.830Z"
     },
     "tabs": {
       "hash": "9205f8462b0a61eb",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:01:54.623Z"
     },
     "accordion": {
       "hash": "6e40843ae97b5278",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:01:54.623Z"
     },
     "collapsible": {
       "hash": "affd2aab765fa842",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:01:54.623Z"
     },
     "breadcrumb": {
       "hash": "00245876a8520e30",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:01:54.623Z"
     },
     "pagination": {
       "hash": "bdb5f1c1a6550dff",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:01:54.623Z"
     },
     "button-group": {
       "hash": "a2420be67ec0ae56",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T16:59:09.724Z"
     },
     "table": {
       "hash": "75f9fc7772552031",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:02:14.138Z"
     },
     "scroll-area": {
       "hash": "088762a27387bc59",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:02:14.138Z"
     },
     "typography": {
       "hash": "b22123b3107d0e6b",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:01:25.776Z"
     },
     "command": {
       "hash": "ecf3eacdf6d4c0f5",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:02:44.455Z"
     },
     "dialog": {
       "hash": "eab4ddfc18da1b59",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:02:44.455Z"
     },
     "sidebar": {
       "hash": "c00e9f4d1300e6c8",
-      "syncedAt": "2026-12-10T21:02:37.668Z"
+      "syncedAt": "2026-12-13T17:02:44.455Z"
     }
   },
   "foundations": {
