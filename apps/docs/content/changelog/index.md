@@ -536,14 +536,6 @@ Sketchbook v0.1.2 starts the tagged release history. The npm package, the GitHub
 
 ## OpenCode plugin
 
-### opencode-plugin-v0.3.0
-
-December 14, 2026
-
-[GitHub release opencode-plugin-v0.3.0](https://github.com/Davecelot/sketchbook/releases/tag/opencode-plugin-v0.3.0) · [Tagged source opencode-plugin-v0.3.0](https://github.com/Davecelot/sketchbook/tree/opencode-plugin-v0.3.0) · [npm package 0.3.0](https://www.npmjs.com/package/@usesketchbook/opencode-plugin/v/0.3.0)
-
-Published the plugin stable directly (SB-0128), verified on the packed artifacts against a real OpenCode install. Bundled the tool registry against Sketchbook CLI 0.13.0.
-
 ### opencode-plugin-v0.4.0
 
 December 14, 2026
@@ -570,6 +562,14 @@ Verified December 13, 2026, on macOS with the packed plugin 0.4.0 and CLI 0.14.0
 - 47 of 47 sandbox scenarios pass. For 20 commands, the preview listed exactly the files the apply wrote. Writes started together ran in call order, five runs out of five. Stale and cross-project previews were refused, and permission asks matched each command's risk.
 - On a real OpenCode 2.4.5 host on its shared background service, in a folder that held only `opencode.json`, an agent previewed and applied `init` with the blank starter through the tools. The palette status showed CLI 0.14.0, and `/sketchbook-*` commands sat beside OpenCode's own `/init`.
 - Rechecked December 14, 2026: 47 of 47 scenarios passed again against artifacts packed from the release commit, with the plugin depending on `^0.14.0`.
+
+### opencode-plugin-v0.3.0
+
+December 14, 2026
+
+[GitHub release opencode-plugin-v0.3.0](https://github.com/Davecelot/sketchbook/releases/tag/opencode-plugin-v0.3.0) · [Tagged source opencode-plugin-v0.3.0](https://github.com/Davecelot/sketchbook/tree/opencode-plugin-v0.3.0) · [npm package 0.3.0](https://www.npmjs.com/package/@usesketchbook/opencode-plugin/v/0.3.0)
+
+Published the plugin stable directly (SB-0128), verified on the packed artifacts against a real OpenCode install. Bundled the tool registry against Sketchbook CLI 0.13.0.
 
 ### opencode-plugin-v0.2.2
 

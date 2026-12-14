@@ -34,13 +34,30 @@ export function parseReleaseTag(
   return null;
 }
 
-/** Splits release tags into the CLI timeline first, then the plugin timeline, in the given order. */
+/** Numeric compare of dotted release versions, newest first; ties keep the input order. */
+function compareReleaseVersions(a: { version: string }, b: { version: string }): number {
+  const parse = (version: string) => version.split('.').map(Number);
+  const left = parse(a.version);
+  const right = parse(b.version);
+  for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
+    const delta = (left[i] ?? 0) - (right[i] ?? 0);
+    if (delta) return -delta;
+  }
+  return 0;
+}
+
+/** Splits release tags into the CLI timeline first, then the plugin timeline, newest version first. */
 export function groupReleases(tags: string[]): { cli: string[]; plugin: string[] } {
   const timelines = { cli: [] as string[], plugin: [] as string[] };
-  for (const tag of tags) {
-    const release = parseReleaseTag(tag);
-    if (!release) continue;
-    timelines[release.plugin ? 'plugin' : 'cli'].push(tag);
+  const parsed = new Map(
+    tags
+      .map((tag) => [tag, parseReleaseTag(tag)] as const)
+      .filter(([, release]) => release !== null),
+  );
+  for (const key of ['cli', 'plugin'] as const) {
+    timelines[key] = tags
+      .filter((tag) => parsed.get(tag)?.plugin === (key === 'plugin'))
+      .sort((a, b) => compareReleaseVersions(parsed.get(a)!, parsed.get(b)!));
   }
   return timelines;
 }
