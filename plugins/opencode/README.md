@@ -134,11 +134,16 @@ For programmatic clients, the plugin exposes a typed RPC interface (`SketchbookR
 
 The plugin is stable at 0.4.1 and depends on CLI 0.14.0 or later.
 
-Current verification (December 13, 2026, packed CLI 0.14.0 and plugin 0.4.0, macOS; [RC verification record](../../docs/research/rc-verification-2026-12-13.md)):
+Verification for 0.4.1 (December 14, 2026, packed CLI 0.14.1 and plugin 0.4.1, macOS; [patch verification record](../../docs/research/patch-verification-2026-12-14.md)):
 
 - **173 of 173 plugin unit tests pass.** The unit tests run a temporary CLI stub, so they do not depend on the published package or this checkout (see [Development](#development)).
-- **47 of 47 sandbox scenarios pass.** For 20 commands, the preview listed exactly the files the apply wrote. Writes started together ran in the order they were called, and stale previews were refused.
-- **Verified on a real OpenCode 2.4.5 host** running on its shared background service: in a folder that held only `opencode.json`, an agent previewed and applied `init` with the blank starter through the tools; the palette's status showed CLI 0.14.0; and the `/sketchbook-*` commands appeared beside OpenCode's own `/init`.
+- **47 of 47 sandbox scenarios pass**: engine resolution (pinned, bundled, older CLIs), previews that write nothing, preview/apply agreement, stale and cross-project preview rejection, call order for concurrent writes, and permission-risk mapping.
+
+Verification for 0.4.0 (December 13, 2026, packed CLI 0.14.0 and plugin 0.4.0, macOS; [RC verification record](../../docs/research/rc-verification-2026-12-13.md)):
+
+- **173 of 173 plugin unit tests passed**, under the same temporary-stub condition.
+- **47 of 47 sandbox scenarios passed.** For 20 commands, the preview listed exactly the files the apply wrote. Writes started together ran in the order they were called, and stale previews were refused.
+- **Verified on a real OpenCode 2.4.5 host** (the latest real-host verification) running on its shared background service: in a folder that held only `opencode.json`, an agent previewed and applied `init` with the blank starter through the tools; the palette's status showed CLI 0.14.0; and the `/sketchbook-*` commands appeared beside OpenCode's own `/init`.
 
 Earlier verification (superseded):
 
