@@ -7,7 +7,7 @@ import { isMain } from '../lib/files.mjs';
 import { cell, mdTable } from '../lib/doc-regions.mjs';
 
 // Summaries are written plain for the terminal; the Markdown reference code-formats literal flags.
-const codeFlags = (s: string): string => s.replace(/(?<!`)(\--[a-z][a-z-]*)\b/g, '`$1`');
+const codeFlags = (s: string): string => s.replace(/(?<!`)(--[a-z][a-z-]*)\b/g, '`$1`');
 
 export async function cliDocs(): Promise<string> {
   const all = await commands();
