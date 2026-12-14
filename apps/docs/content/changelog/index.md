@@ -8,6 +8,42 @@ Sketchbook publishes two release timelines, one for the CLI and one for the Open
 
 ## Sketchbook CLI
 
+### v0.14.1
+
+December 14, 2026
+
+[GitHub release v0.14.1](https://github.com/Davecelot/sketchbook/releases/tag/v0.14.1) · [Tagged source v0.14.1](https://github.com/Davecelot/sketchbook/tree/v0.14.1) · [npm package 0.14.1](https://www.npmjs.com/package/@usesketchbook/cli/v/0.14.1)
+
+##### What changed
+
+- **Governance and community files are in the repository.** `GOVERNANCE.md` (project identity, decision principles, component lifecycle, release governance), `CODE_OF_CONDUCT.md`, `SUPPORT.md`, and GitHub issue/PR templates are added and linked from the README. The security policy's scope now names the OpenCode plugin.
+- **Human CLI output shows the next step.** Commands return a `next` step in the JSON envelope; terminal output now prints it too (`Next: …`, once, from the dispatcher) instead of per-command lines that could drift from it. Dry runs for `add`, `harness add`, `icons` and `remove` now return the exact command that applies the preview. JSON envelopes are unchanged apart from those new dry-run `next` values.
+- **CLI help is cleaner in Markdown.** Literal flags in command summaries are code-formatted in `docs/cli.md` and no longer carry stray backticks in terminal and JSON help.
+- **Documentation aligned with the content guidelines.** Stale claims corrected across the README, repository docs, public site and plugin README: current plugin verification (CLI 0.14.0+, OpenCode 2.4.5, 14 skills / 12 commands / 9 subagents, dated), Claude layer counts (14 skills, 11 rules, 12 commands), the full slash-command table (`/init`, `/roast-foundations`), what the 33 checks cover in an installed project (M1 maintainer-only; H2–H5 source-repo only), Badge's real `stable`/`primary` contract example, screen-reader views as optional evidence, dated November client-test records, and a glossary that defines Agent profile, Engine, Catalog and the other guideline terms.
+- The docs changelog timelines order by version, not publish time.
+
+##### Upgrade
+
+```sh
+npx sketchbook upgrade --dry-run
+npx sketchbook upgrade
+npx sketchbook check
+```
+
+No project file shapes change; `upgrade` refreshes harness-owned files (help text and agent guidance) as usual.
+
+##### Verification
+
+Verified December 14, 2026, on macOS:
+
+- `npm run verify:release` passed on the release tree: 33 checks, 476 harness tests (8 skipped, 0 failed), typecheck, lint, audit (0 vulnerabilities), Storybook build and 1,017 component tests, the plugin gate (173/173), and docs tests (18 passed).
+- The packed CLI 0.14.1 installed cleanly from its tarball; `init --start library` and `check` passed in the new project, and `capabilities` reported engine 0.14.1. [Patch verification](https://github.com/Davecelot/sketchbook/blob/main/docs/research/patch-verification-2026-12-14.md)
+- No `capabilities` surface changed, so the OpenCode plugin's `^0.14.0` range resolves 0.14.1 without a range change.
+
+##### Limits
+
+Verified on macOS. The CLI change is presentation-only in human output; JSON envelopes keep their shape.
+
 ### v0.14.0
 
 December 14, 2026
@@ -535,6 +571,30 @@ Sketchbook v0.1.2 starts the tagged release history. The npm package, the GitHub
 - [Visit the public docs site](https://sketchbook-docs.vercel.app/)
 
 ## OpenCode plugin
+
+### opencode-plugin-v0.4.1
+
+December 14, 2026
+
+[GitHub release opencode-plugin-v0.4.1](https://github.com/Davecelot/sketchbook/releases/tag/opencode-plugin-v0.4.1) · [Tagged source opencode-plugin-v0.4.1](https://github.com/Davecelot/sketchbook/tree/opencode-plugin-v0.4.1) · [npm package 0.4.1](https://www.npmjs.com/package/@usesketchbook/opencode-plugin/v/0.4.1)
+
+Requires Sketchbook CLI 0.14.1 or later (the existing `^0.14.0` range resolves it).
+
+##### What changed
+
+- **Repacked against CLI 0.14.1.** No plugin code changed since 0.4.0; the bundled baseline is regenerated from the 0.14.1 manifest (engine version only — no `capabilities` surface changed). No configuration change is needed.
+- **README evidence restructured.** Status and evidence now leads with this verification, keeps the December 13, 2026 real-host record as the latest live-host evidence, and lists earlier runs chronologically with their conditions. The quick start shows the exact `opencode.json` snippet.
+
+##### Verification
+
+Verified December 14, 2026, on macOS with the packed plugin 0.4.1 and CLI 0.14.1:
+
+- 173 of 173 plugin unit tests pass (temporary CLI stub).
+- 47 of 47 sandbox scenarios pass against the packed artifacts: engine resolution, previews that write nothing, preview/apply agreement, stale and cross-project preview rejection, call order for concurrent writes, permission-risk mapping, typed RPC errors, and surface registration (14 skills, 12 commands, 9 subagents). [Patch verification](https://github.com/Davecelot/sketchbook/blob/main/docs/research/patch-verification-2026-12-14.md)
+
+##### Limits
+
+Verified on macOS with the sandbox scenarios. The manual live-host pass was not rerun for this patch; the latest real-host evidence is December 13, 2026 on OpenCode 2.4.5 with 0.4.0. Windows, Linux, the Desktop GUI beyond registration, deeper TUI behaviour and the minimum OpenCode version remain unverified, as listed in the plugin README.
 
 ### opencode-plugin-v0.4.0
 
