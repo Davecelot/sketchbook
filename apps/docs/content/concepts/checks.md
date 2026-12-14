@@ -31,7 +31,7 @@ When the folder is its own git repository, `sketchbook init` points `core.hooksP
 
 Planning and test-first are enabled by default and configurable in `harness.config.json`. The same CLI records and checks apply with any client or without an agent.
 
-The planning gate (`features.planningGate`) puts the contract and `plan.md` first. A person runs `sketchbook approve <name> --by <name>` before tests or implementation. C4 checks that the recorded approval still covers the contract and plan. With `approval.requireRecord`, locally designed or customized components need a plan; unchanged catalog installs do not.
+The planning gate (`features.planningGate`) puts the contract and `plan.md` first. A person runs `sketchbook approve <name> --by <name>` before tests or implementation. C4 checks that the recorded approval still covers the contract and plan. With `approval.requireRecord`, locally designed or customized components need a plan; unchanged installs from the component catalog do not.
 
 If C4 reports that approval no longer holds, run `sketchbook approve <name> --diff`. Recorded token renames and prefix changes keep the approval. Material changes need a new approval. When `approval.triage` is on, a wording-only change can carry the existing approval with `--carry --reason`.
 

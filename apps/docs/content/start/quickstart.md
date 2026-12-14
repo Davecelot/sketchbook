@@ -4,7 +4,7 @@ description: "Set up your first design system and confirm the project passes its
 order: 10
 ---
 
-Have Node.js 26.13.1 LTS and npm 12.2.3 ready. If you use an older LTS line, use Node.js 24.22.3 or 22.23.5, or a newer security patch on that line.
+Have Node.js 26.13.1 LTS and npm 12.2.3 ready (the tested pin; Sketchbook supports `^22.18 || >=24`). If you use an older LTS line, use Node.js 24.22.3 or 22.23.5, or a newer security patch on that line — see the [November 2026 security releases](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases).
 
 These steps use [the published CLI](https://www.npmjs.com/package/@usesketchbook/cli) and start you with a working component library. If you already have an app, follow [Use in an existing app](/guides/adopt-in-app/).
 
@@ -43,7 +43,7 @@ These steps use [the published CLI](https://www.npmjs.com/package/@usesketchbook
 
 The commands above create a project that works without an agent. If you want your coding tool to load project guidance, [choose an agent profile](/concepts/agent-compatibility/#install-a-profile). Append `--agent <profile>` to both `init` commands to install the recommended skills and client setup, or add the profile later with `npx sketchbook init --agent <profile>`. For multiple clients, pass a comma-separated list such as `--agent codex,trae`. For the `claude` profile, also follow [Claude Code activation](/concepts/claude-layer/#install-it).
 
-If you only need a skill or rule, [browse the harness catalog](/harness/) instead. Run `npx sketchbook doctor` to see what’s on disk, then [confirm what your tool loaded](/concepts/agent-compatibility/#confirm-your-client-loaded-it).
+If you only need a skill or rule, [browse the Harness catalog](/harness/) instead. Run `npx sketchbook doctor` to see what’s on disk, then [confirm what your tool loaded](/concepts/agent-compatibility/#confirm-your-client-loaded-it).
 
 ## Commands you will use
 
@@ -81,6 +81,6 @@ You can keep Sketchbook’s token names and start using the project right away. 
 - [How it works](/concepts/how-it-works/)
 - [Change your foundations](/guides/foundations/)
 - [Add a component](/guides/add-component/)
-- [Upgrade the CLI and harness](/guides/adopt-in-app/#upgrade)
+- [Upgrade the CLI and Harness](/guides/adopt-in-app/#upgrade)
 
 Source of truth: `harness/starters/*.json`, `docs/cli.md`, `harness/templates/move-to-claude-INSTALL.md`

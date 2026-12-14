@@ -57,7 +57,7 @@ npx sketchbook explain SB-0009
 ## 6. Add or change a component
 Run `npx sketchbook add <name>` to install a reference component from the catalog, or use `npx sketchbook kits` for page templates. To design your own component, start with the contract and follow the [component guide](https://sketchbook-docs.vercel.app/guides/add-component/). Run `npx sketchbook help approve` and `npx sketchbook help evidence` to see whether your installed version can record approvals and test runs.
 
-If you selected a shared agent profile, use `AGENT-WORKFLOWS.md` and the `contract-author` and `component-builder` skills under `.agents/skills/`. If you selected and activated the Claude Code integration, you can also use `/add <Name>`. A core-only project includes neither integration and can use the CLI directly.
+If you selected a shared agent profile, use `AGENT-WORKFLOWS.md` and the shared skills (`contract-author`, `component-builder`, `hammock`, `review-rangers`) under `.agents/skills/`. If you selected and activated the Claude Code integration, you can also use `/add <Name>`. A core-only project includes neither integration and can use the CLI directly.
 
 ## 7. Keep the design file in step
 

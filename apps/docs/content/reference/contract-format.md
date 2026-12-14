@@ -44,14 +44,14 @@ Abridged from `spec/components/badge/contract.json`.
 {
   "component": "Badge",
   "tag": "sb-badge",
-  "status": "beta",
+  "status": "stable",
   "platforms": ["web", "design"],
   "summary": "A small pill that labels or counts something, optionally a link.",
   "props": {
     "variant": {
       "type": "variant",
-      "values": ["default", "secondary", "destructive", "outline", "ghost", "link"],
-      "default": "default",
+      "values": ["primary", "secondary", "destructive", "tertiary", "ghost", "link"],
+      "default": "primary",
       "reflect": true
     },
     "href": { "type": "text", "default": null }

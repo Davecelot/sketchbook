@@ -61,7 +61,7 @@ Replace `latest` with a version number to select a specific release. The install
 
 ## Next steps
 
-- [Project CLI](/cli/project/): every option of `init`, `status`, `doctor` and `upgrade`.
+- [Project setup](/cli/project/): every option of `init`, `status`, `doctor` and `upgrade`.
 - [Claude layer](/concepts/claude-layer/): the staged skills, commands, rules and hooks.
 
 Source of truth: `CLAUDE.md`, `harness/templates/move-to-claude-INSTALL.md`, `.claude/skills/onboarding/SKILL.md`, `docs/cli.md`

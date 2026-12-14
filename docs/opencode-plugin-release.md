@@ -8,8 +8,8 @@ The order matters: the plugin reads the CLI's `capabilities` manifest and valida
 
 The plugin depends on CLI features (notably `sketchbook capabilities`), and the npm version the plugin's dependency range resolves to must actually have them.
 
-1. Bump the CLI version in the root `package.json`. A new `capabilities` surface is a minor bump (0.9.x → 0.10.0); use your judgment for what the release contains.
-2. The plugin's dependency range (`plugins/opencode/package.json`, `dependencies["@usesketchbook/cli"]`) stays on the latest **published** CLI until the plugin publish step: a caret range on 0.x pins the minor, and the new version is not on npm until this release publishes it, so a `^0.10.0` range cannot install locally yet. Bump the range to `^0.10.0` in step 3, after this publish.
+1. Bump the CLI version in the root `package.json` and `harness/manifest.json` to match. A new `capabilities` surface is a minor bump; a patch bump needs no plugin range change. Use your judgment for what the release contains.
+2. The plugin's dependency range (`plugins/opencode/package.json`, `dependencies["@usesketchbook/cli"]`) stays on the latest **published** CLI until the plugin publish step: a caret range on 0.x pins the minor, and the new version is not on npm until this release publishes it, so a range naming the new minor cannot install locally yet. After the CLI publishes, set the range to the new minor in step 3 (for example `^0.14.0` for a 0.14.0 CLI). A patch bump within the same minor needs no range change.
 3. Regenerate the plugin's baselines from the new CLI and commit them with the release:
 
    ```sh
@@ -17,15 +17,15 @@ The plugin depends on CLI features (notably `sketchbook capabilities`), and the 
    npm run check:plugin
    ```
 
-4. Run the gates before publishing (see SB-0120 in `spec/decisions/DECISIONS.md`: there is no hosted CI; `npm run verify` is the pre-merge gate). Then publish and tag the CLI, and follow [the changelog runbook](./releasing.md).
+4. Run `npm run verify:release` from a clean tree before publishing (SB-0120 in `spec/decisions/DECISIONS.md`: there is no hosted CI; gates run locally). Then publish and tag the CLI, and follow [the changelog runbook](./releasing.md).
 
 ## 2. Verify the real OpenCode installation before publishing
 
 Verify the packed artifacts against a real OpenCode install, not the test doubles the unit tests use. There is no prerelease round-trip: the verification happens on the packed artifacts before the stable publish. The plugin scenarios do this: they load the installed plugin from the packed artifacts and run it end to end against temporary projects.
 
-- **Opt-in locally.** The scenarios live in the maintainer's sandbox (`~/Desktop/Extras/sketchbook-test`), not in this repository, so default checks never depend on them. The sandbox is a plain folder, not a git checkout. Each run gets its own folder, and the runner is `plugin-scenarios.mjs` in that folder; the newest copy is in `rc-0d2b8f72.JNG4iK/`. To run it on new artifacts:
+- **Opt-in locally.** The scenarios live in the maintainer's sandbox (`~/Desktop/Extras/sketchbook-test`), not in this repository, so default checks never depend on them. The sandbox is a plain folder, not a git checkout. Each run gets its own folder named `runs/<YYYY-MM-DD>-<short-commit>/`; the runner is `plugin-scenarios.mjs` in that folder, copied with `fixtures/` and `old/` from your last run folder. To run it on new artifacts:
   1. Pack both packages into a scratch folder: `npm pack` and `npm pack --workspace @usesketchbook/opencode-plugin`. If the plugin's CLI range still names the published CLI, set it to the new range in an unpacked copy of the plugin and repack, so the run tests what you will publish.
-  2. In a new run folder, copy `plugin-scenarios.mjs`, `fixtures/` and `old/` (the 0.12.2 CLI) from the last run, and unpack the CLI to `unpack/cli/`.
+  2. In a new run folder, copy `plugin-scenarios.mjs`, `fixtures/` and `old/` (the older CLI it already holds) from the last run, and unpack the CLI to `unpack/cli/`.
   3. Install the plugin with the new CLI in `plugin/installed/`: add an npm `overrides` entry that points `@usesketchbook/cli` at the CLI tarball, then `npm i <plugin tarball> @opencode/plugin`. Install the plugin as the repository has it, with no override, in `plugin/unpinned/`. Scenario X13 uses that copy to show which CLI npm resolves.
   4. Run it from this repository's root:
 
@@ -39,7 +39,7 @@ Verify the packed artifacts against a real OpenCode install, not the test double
 
 ## 3. Publish the plugin stable
 
-1. Bump the plugin version in `plugins/opencode/package.json` to the target stable version, set `dependencies["@usesketchbook/cli"]` to the new CLI's range (`^0.13.0` for a 0.13.0 CLI), then refresh the lockfile (`npm install`).
+1. Bump the plugin version in `plugins/opencode/package.json` to the target stable version, set `dependencies["@usesketchbook/cli"]` to the new CLI's range (a patch within the minor keeps the existing range; a new minor uses `^<minor>.0`), then refresh the lockfile (`npm install`).
 2. Build and test:
 
    ```sh

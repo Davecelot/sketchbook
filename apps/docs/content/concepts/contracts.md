@@ -12,7 +12,7 @@ Use the contract to agree on the API, token roles, and accessibility behavior be
 | `contract.md` | The same spec for people |
 | `plan.md` | Scope, files, tokens, accessibility approach, test plan, risks, open questions |
 
-No implementation is added without a `contract.json` that passes `sketchbook check`. The component tokens it declares are the only token variables the component's CSS may use. The full field list is in [Contract format](/reference/contract-format/).
+No implementation is added without a `contract.json` that passes `sketchbook check`. The component tokens it declares are the only token variables the component's CSS may use — plus its own private `--_*` properties. The full field list is in [Contract format](/reference/contract-format/).
 
 When the code and written behavior disagree, start by checking the contract.
 
@@ -28,10 +28,11 @@ The evidence each status needs is in [Lifecycle statuses](/reference/contract-fo
 
 Use the shared `contract-author` and `component-builder` skills when working with an agent. If your client doesn't load skills natively, it can read their `SKILL.md` files under `.agents/skills/`. The workflow below also works without an agent. See [Agent compatibility](/concepts/agent-compatibility/) for installation and discovery.
 
-1. Register a new name in `spec/registry.json` if needed. Preview the scaffold, then run the command without `--dry-run`.
+1. Preview the scaffold, then run the same command without `--dry-run`. `--blank` registers the name as `planned`.
 
    ```terminal
    sketchbook add "<Name>" --blank --dry-run
+   sketchbook add "<Name>" --blank
    ```
 
 2. Fill `contract.json` and `contract.md` from the project's design and applicable accessibility references. Mark unconfirmed details as proposals, using `"proposal": true` where the schema supports it.
@@ -46,7 +47,7 @@ Use the shared `contract-author` and `component-builder` skills when working wit
 
 The gates are described in [Checks](/concepts/checks/). Claude Code's `/add <Name>` is a native entry point for scaffolding and contract planning, not a prerequisite.
 
-Design output is optional (SB-0127): a component with no design realization simply has no design output materialized, and absence never blocks a status. `realizations.design.status: "out-of-scope"` is deprecated but still parses; it authorizes nothing (see [Contract format](/reference/contract-format/)).
+Design output is optional (decision SB-0127 in `spec/decisions/DECISIONS.md`): a component with no design realization simply has no design output materialized, and absence never blocks a status. `realizations.design.status: "out-of-scope"` is deprecated but still parses; it authorizes nothing (see [Contract format](/reference/contract-format/)).
 
 ## Next steps
 

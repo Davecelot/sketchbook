@@ -59,8 +59,8 @@ Make foundation changes in `brand.config.json`. You can choose a preset, set a c
 | `spacing` | grid-4, grid-2, grid-8, grid-10, grid-5 |
 | `radius` | soft, sharp, round, pill-heavy |
 | `density` | comfortable, compact, spacious |
-| `typeScale` | tailwind, and the musical-interval scales (minor second to golden) |
-| `weights`, `lineHeight`, `letterSpacing` | standard and one alternative each |
+| `typeScale` | tailwind, minor-second, major-second, minor-third, major-third, perfect-fourth, augmented-fourth, perfect-fifth, golden |
+| `weights`, `lineHeight`, `letterSpacing` | standard and one alternative each: `full`, `relaxed`, `tailwind` |
 | `neutrals`, `rampMethods` | neutral, slate, gray, zinc, stone; oklch, tailwind-11, radix-12, m3-tonal, contrast-targeted |
 | `semanticRoles` | primary, destructive, success, warning, info |
 | `contrast` | wcag-aa, wcag-aaa, apca |

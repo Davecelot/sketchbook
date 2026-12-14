@@ -4,7 +4,7 @@ description: "Follow a change from the file you edit to the outputs you use."
 order: 10
 ---
 
-Your team edits the spec and brand settings. The harness reads those files, rebuilds the outputs, and checks that they agree. You can see the same source change in the library, preview, or design file.
+Your team edits the spec and brand settings. The Harness reads those files, rebuilds the outputs, and checks that they agree. You can see the same source change in the library, preview, or design file.
 
 ## The loop
 
@@ -13,13 +13,14 @@ When a check fails, follow the loop back to the file that owns the change.
 <!-- illustration: loop | The check closes the loop and shows you where to return when a change needs work. -->
 
 1. **Edit the source.** Change a brand setting, a semantic token, a contract or a decision.
-2. **Rebuild.** Generators write the foundation tokens, CSS and component styles.
+2. **Rebuild.** Run `sketchbook propagate` (or `npm run generate` in the project) to rebuild foundation tokens, CSS and component styles from the source.
 3. **Run the checks.** `sketchbook check` verifies the sources are valid and the outputs match them.
 4. **Follow the gates.** The [planning and test-first gates](/concepts/checks/#gates) are enabled by default and configurable. Follow the same gates with any agent or without one.
 5. **Read the outputs.** Storybook, the design file and the docs show the result.
 
 ```terminal
 sketchbook tokens set color.primary "#0F766E"
+sketchbook propagate
 sketchbook check
 ```
 

@@ -23,11 +23,11 @@ The scripts only create and update. They never delete, so removing or renaming s
 ## Requirements
 
 - The Figma MCP with `use_figma` is connected. Without it, the sync stops and tells you what to do.
-- The file is on a plan that allows several modes per collection. `Semantic - Shape` has 4 modes and `Semantic - Density` has 3, and Figma's free Starter plan may allow only one mode per collection (not confirmed on an official page; see `docs/research/figma-plans.md`).
+- The file is on a plan that allows several modes per collection. `Semantic - Shape` has 4 modes and `Semantic - Density` has 3, and Figma's free Starter plan may allow only one mode per collection (checked November 9, 2026 in [Figma plans](https://github.com/Davecelot/sketchbook/blob/main/docs/research/figma-plans.md), not confirmed on an official page; re-check your plan before relying on this).
 
 ## Sync flow
 
-`sync tokens` writes numbered scripts with only what changed since the last stamp. You run each one through `use_figma`, in order, then stamp and read the file back.
+`sync tokens` writes numbered scripts with only what changed since the last stamp. You run each one through `use_figma`, in order, then stamp and read the file back. Save the JSON `use_figma` returns for the read-back as `figma-verify.json`, then ingest it with `sync verify --ingest`.
 
 ```terminal
 sketchbook sync tokens
@@ -37,6 +37,8 @@ sketchbook sync verify --ingest figma-verify.json
 sketchbook sync components <batch>
 sketchbook sync progress
 ```
+
+Each command's job, in order: `sync tokens` writes the token scripts; `sync stamp tokens` records that you applied them; `sync verify` writes the read-back script (and `--ingest figma-verify.json` compares the saved read-back with the spec); `sync components <batch>` writes the component scripts for one batch, which you run the same way; `sync progress` shows what is still pending.
 
 In Claude Code, `/sync` runs this flow through the `design-figma` skill, and `/sync verify` runs the read-back.
 
@@ -64,7 +66,7 @@ sketchbook sync stamp note button
 
 ## Next steps
 
-- [Design file CLI](/cli/design-file/): every `sync` mode and option.
+- [Design file](/cli/design-file/): every `sync` mode and option.
 - [Checks](/concepts/checks/): how D1 fits with the other checks.
 - [How it works](/concepts/how-it-works/): where outputs sit in the flow.
 

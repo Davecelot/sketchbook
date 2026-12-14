@@ -38,7 +38,7 @@ Already set up? After updating the CLI, preview `npx sketchbook init --dry-run`,
 | Claude Code | `CLAUDE.md` and the optional staged `.claude/` layer | Existing skills, rules, commands and hooks after installation |
 | OpenCode | `AGENTS.md` and `.agents/skills/` | Project guidance and skill loading. Enable project configuration. |
 | Cursor | `AGENTS.md` | Selected Claude-format hooks can be imported when enabled; verify your version |
-| GitHub Copilot | `.github/copilot-instructions.md` and `.agents/skills/` | Tested in Copilot CLI for recognized native `create` and `edit` calls. Cloud discovery and enforcement are not verified. |
+| GitHub Copilot | `.github/copilot-instructions.md` and `.agents/skills/` | Tested in Copilot CLI 1.0.103 (recorded 2026-11-19) for recognized native `create` and `edit` calls. Cloud discovery and enforcement are not verified. |
 | Gemini CLI | `GEMINI.md` | BeforeTool adapter for `write_file` and `replace`, subject to hook trust and the installed engine |
 | Codex | `AGENTS.md` and `.agents/skills/sketchbook/SKILL.md` | Native `apply_patch` guard for generated paths when supported and trusted; other edit paths and decision changes need separate checks |
 | Windsurf | `AGENTS.md` | Project guidance. Check directory scope. |

@@ -56,12 +56,12 @@ Run `sketchbook check` for the project checks or pass `--only` once with a comma
 | H1 | The Claude layer loads: skills, briefs and commands are valid, descriptions are at most 400 characters, briefs declare their tool contract, and what is in context every session stays within `contextBudget.alwaysOnBytes` (team-owned in `harness.config.json`; warns at 90%, fails above it; `sketchbook doctor` shows the usage) |
 | H2 | Only in the Sketchbook source repo (where `scripts/build-harness.mjs` lives; a project skips it): every `.mjs` under `harness/`, `scripts/` and the Claude hooks is compiled from the `.mts` beside it, or is on the allowlist in `harness/checks/h2-typescript-sources.mts` with its reason |
 | H3 | Only in the Sketchbook source repo: every canonical catalog skill follows `forge-me-a-skill` — frontmatter, body skeleton, approved folders, briefs, resource links and real CLI commands. `npm run check:skills` runs the same audit standalone |
-| H4 | Only in the Sketchbook source repo: no hosted CI workflows, so verification stays local (SB-0120). Your project chooses its own CI |
+| H4 | Only in the Sketchbook source repo: no hosted CI workflows, so verification stays local (decision SB-0120 in `spec/decisions/DECISIONS.md`). Your project chooses its own CI |
 | H5 | Only in the Sketchbook source repo: canonical rules do not claim manual enforcement that exists — no stale "manual for now" or "no automated check yet" claims, and `check <ID>` pointers name real checks |
 
 ## Next steps
 
 - [Checks](/concepts/checks/)
-- [Quality commands](/cli/quality/)
+- [Quality and checks](/cli/quality/)
 
 Source of truth: `harness/checks/run.mts`, `harness/checks/*.mts`, `docs/cli.md`

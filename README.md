@@ -24,22 +24,22 @@ Choose a starter, change the sources your team owns, and use the Sketchbook CLI 
 
 ## What is Sketchbook
 
-Sketchbook gives your team a workflow for building and maintaining a design system. It ships a CLI, a reference Web Components library, and starters you can adapt to your brand. The harness connects your design-system spec to generated outputs, checks, and instructions that coding agents can follow.
+Sketchbook gives your team a workflow for building and maintaining a design system. It ships a CLI, a reference Web Components library, and starters you can adapt to your brand. Sketchbook is the product; the Sketchbook CLI is the command-line tool; the harness is the CLI's generators, checks and guidance that turn your sources into outputs and instructions coding agents can follow.
 
 | Part | What it is |
 | --- | --- |
 | **Sources of truth** | Brand config, semantic tokens, one contract per component, a decision log. You edit these. |
 | **Generators** | Rebuild foundation tokens, CSS, component styles, Storybook and the Figma file from the sources. |
-| **Checks** | 33 deterministic checks (including one maintainer-only check): tokens, contrast, contracts, drift, white-label, decisions and more. |
-| **Gates** | A new component stops at a planning gate, is built test-first, and is reviewed before it leaves beta. |
-| **Agent guidance** | Portable project instructions and task workflows for any client, plus the Claude Code layer (13 skills, 10 rules, commands and hooks) and an [OpenCode plugin](#use-sketchbook-in-opencode) that registers tools, skills, slash commands and subagents. |
+| **Checks** | 33 checks in this repository (M1 runs only with `--maintainer`; H2–H5 check Sketchbook's own sources and find nothing in an installed project): tokens, contrast, contracts, drift, white-label, decisions and more. |
+| **Gates** | When the gates are enabled, a new component stops at a planning gate and is built test-first; checks verify the approval (C4) and recorded evidence (C5), and a person or agent reviews it before beta. |
+| **Agent guidance** | Portable project instructions and task workflows for any client, plus the Claude Code layer (14 skills, 11 rules, 12 commands and hooks) and an [OpenCode plugin](#use-sketchbook-in-opencode) that registers tools, skills, slash commands and subagents. |
 | **Outputs** | Tokens, a Web Components library (the default output), 8 page templates, Storybook, a Figma file and docs. The default library follows [shadcn/ui](https://ui.shadcn.com) and is a starting point you can edit or replace. |
 
 Bring your tokens or an existing app, or start with the library and change it as you go.
 
 ## Quick start
 
-Use Node.js 26.13.1 LTS and npm 12.2.3. See the [contributor setup instructions](./CONTRIBUTING.md) for patched versions on older LTS lines. Create a design system with [`@usesketchbook/cli` on npm](https://www.npmjs.com/package/@usesketchbook/cli).
+Use a supported Node (`^22.18 || >=24`); the tested pin is Node.js 26.13.1 LTS with npm 12.2.3. See the [contributor setup instructions](./CONTRIBUTING.md) for patched versions on older LTS lines. Create a design system with [`@usesketchbook/cli` on npm](https://www.npmjs.com/package/@usesketchbook/cli).
 
 ```sh
 mkdir my-design-system
@@ -53,11 +53,11 @@ Run `npx sketchbook` in a terminal to explore the interactive menu. Choose a num
 
 `init` adds the CLI as a dev dependency of the design-system project. For an existing app, add `--adopt` to `init` and run it from the app directory. To bring your own tokens, use `--start import --from <tokens file>`. See the [Quickstart](https://sketchbook-docs.vercel.app/start/quickstart/) for all seven starters and the [upgrade guide](https://sketchbook-docs.vercel.app/guides/adopt-in-app/#upgrade) for updating the CLI and harness.
 
-Plain `init` creates a core-only project and writes its initial inventory to `docs/harness.md`. Add `--agent <profile>` to install the shared `contract-author` and `component-builder` skills and your client's setup. For example, `--agent claude` stages Claude Code, and `--agent codex,trae` selects both integrations. The same flag adds profiles to an existing project. Run `npx sketchbook doctor` to inspect your setup, then confirm what your client loaded. [Agent compatibility guide](./docs/agent-compatibility.md)
+Plain `init` creates a core-only project and writes its initial inventory to `docs/harness.md`. Add `--agent <profile>` to install shared project guidance — the `contract-author`, `component-builder`, `hammock` and `review-rangers` skills and the shared rules — plus your client's files. For example, `--agent claude` stages the Claude layer under `move-to-.claude/` for you to activate, and `--agent codex,trae` selects both integrations. The same flag adds profiles to an existing project. Run `npx sketchbook doctor` to inspect your setup, then confirm what your client loaded. [Agent compatibility guide](./docs/agent-compatibility.md)
 
 ## Use Sketchbook in OpenCode
 
-The `@usesketchbook/opencode-plugin` package brings Sketchbook into OpenCode directly: it registers your engine's commands as OpenCode tools (mutations preview before they write), the shared agent catalog as skills, slash commands and subagents, plus `sketchbook.*` permission actions you can allow or prompt on separately from file edits. It needs Sketchbook CLI 0.10.0 or later; on OpenCode 2.4.3 it was verified to load 11 skills, 12 commands and 8 subagents with fail-closed permissions ([plugin README](./plugins/opencode/README.md)).
+The `@usesketchbook/opencode-plugin` package brings Sketchbook into OpenCode directly: it registers your Sketchbook CLI's commands as OpenCode tools (commands that support `--dry-run` preview before they write), the shared agent catalog as skills, slash commands and subagents, plus `sketchbook.*` permission actions you can allow or prompt on separately from file edits. It needs Sketchbook CLI 0.14.0 or later. Verified on December 13, 2026 on OpenCode 2.4.5 with plugin 0.4.0 and CLI 0.14.0: it loaded 14 skills, 12 commands and 9 subagents with fail-closed permissions ([plugin README](./plugins/opencode/README.md); [RC verification](./docs/research/rc-verification-2026-12-13.md)).
 
 Add the plugin to your OpenCode configuration and restart OpenCode:
 
@@ -65,7 +65,7 @@ Add the plugin to your OpenCode configuration and restart OpenCode:
 { "plugin": ["@usesketchbook/opencode-plugin"] }
 ```
 
-Then call the `sketchbook capabilities` tool in a session to see which engine and version the plugin resolved. Full walkthrough: [the Plugins guide](https://sketchbook-docs.vercel.app/plugins/opencode/). For the lighter-weight path — `AGENTS.md` guidance and shared skills without the plugin — see the [agent profiles](#quick-start) in the quick start.
+Then call the `sketchbook capabilities` tool in a session to see which Sketchbook CLI and version the plugin resolved. Full walkthrough: [the Plugins guide](https://sketchbook-docs.vercel.app/plugins/opencode/). For the lighter-weight path — project guidance for your client (`AGENTS.md` for most profiles, `CLAUDE.md` for `claude`) and shared skills without the plugin — see the [agent profiles](#quick-start) in the quick start.
 
 ## Work on this repository
 
@@ -105,8 +105,10 @@ Use this workflow to design a new component when the planning and test-first gat
 
 | Command | What it does |
 | --- | --- |
+| `/init` | Sets up or rebrands the design system |
 | `/start` | Picks a starting point with you |
 | `/foundations` | Edits foundations: guided, preset, expert, import, scratch or roast |
+| `/roast-foundations` | Roasts the current foundations against standards and accessibility, with evidence (read-only) |
 | `/import-tokens` | Brings in existing tokens as a reviewed proposal |
 | `/kits` | Adds page templates |
 | `/add <Component>` | Installs a component or designs a new one, contract first, up to the planning gate |
@@ -116,14 +118,14 @@ Use this workflow to design a new component when the planning and test-first gat
 | `/swap` | Swaps the token builder or design tool without touching the spec |
 | `/tour` | Explains what each command is for |
 
-Every command, with options: [docs/cli.md](./docs/cli.md).
+For CLI options, run `npx sketchbook help <command> --details`. The slash-command files live in [`.claude/commands/`](./.claude/commands/).
 
 </details>
 
 <details>
 <summary><b>Use the default components</b> in plain HTML</summary>
 
-The `@usesketchbook/cli` package is the engine (CLI, checks, generators and the tools they run) plus this reference library, so it installs those tools too. An app should depend on the team's own package instead: `sketchbook init` creates it with `lit` as its only runtime dependency.
+The `@usesketchbook/cli` package carries the CLI, checks, generators and the tools they run, plus this reference library, so it installs those tools too. An app should depend on the team's own package instead: `sketchbook init` creates it with `lit` as its only runtime dependency.
 
 Without a bundler, load the self-contained bundle (Lit included):
 
@@ -147,7 +149,7 @@ Dark mode follows `prefers-color-scheme`, or set `data-theme="dark"` on `<html>`
 | --- | --- |
 | **Agree on the component before building** | Contract, plan, approval, tests, checks and review, documented for contributors and agents. |
 | **Agent guidance** | Shared instructions describe the process; client-specific hooks and deterministic checks provide additional safeguards. |
-| **Run checks locally** | 33 deterministic checks cost no model spend and can each fail. |
+| **Run checks locally** | 33 checks in this repository run locally at no model cost and can each fail; M1 runs only for maintainers. |
 | **Rebuild from shared sources** | Code, Storybook, CSS variables and Figma stay in step because they come from the same files. |
 | **Every foundation is yours** | 19 foundation families with 63 cited presets, or your own values, in one config. |
 | **Start where you are** | Seven starters, from blank to an existing codebase. |

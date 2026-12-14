@@ -35,7 +35,7 @@ Material decisions are recorded in `spec/decisions/DECISIONS.md`, newest first. 
 
 ## Contribution maturity
 
-New component work follows the contract, plan, approval, tests-first, and evidence flow in [README.md](./README.md) and [CONTRIBUTING.md](./CONTRIBUTING.md):
+New component work follows the contract, plan, approval, tests-first, and evidence flow in [README.md](./README.md) and [`harness/templates/project/AGENT-WORKFLOWS.md`](./harness/templates/project/AGENT-WORKFLOWS.md) (linked from [CONTRIBUTING.md](./CONTRIBUTING.md)):
 
 1. **Contract.** Write `contract.json` and `contract.md`. Run `npm run check`.
 2. **Plan.** Write `plan.md` with scope, files, tokens, accessibility approach, test plan, and open questions.

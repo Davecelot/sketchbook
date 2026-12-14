@@ -1,6 +1,6 @@
 # Support
 
-GitHub issues are open for bug reports, questions and feedback: [https://github.com/Davecelot/sketchbook/issues](https://github.com/Davecelot/sketchbook/issues).
+Report a bug, ask a question, or send feedback in [GitHub issues](https://github.com/Davecelot/sketchbook/issues).
 
 For a vulnerability, follow [SECURITY.md](./SECURITY.md). Do not report a vulnerability in a public issue.
 

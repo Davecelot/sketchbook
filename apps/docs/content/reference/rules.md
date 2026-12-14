@@ -44,7 +44,7 @@ Storybook is the reference; the design file must look like it. A pattern is not 
 
 ## local-verification
 
-Sketchbook runs on a $0 budget: no GitHub Actions, no hosted runners, no automated CI jobs (SB-0120). Maintainers run every gate locally — `npm run check`, `npm run test:harness`, `npm run typecheck`, `npm run lint`, and `npm run verify` before a merge or release. Never create or enable a GitHub workflow. Applies to the Sketchbook source repository only; projects created by `sketchbook init` choose their own CI.
+Sketchbook runs on a $0 budget: no GitHub Actions, no hosted runners, no automated CI jobs (decision SB-0120 in `spec/decisions/DECISIONS.md`). Maintainers run every gate locally — `npm run check`, `npm run test:harness`, `npm run typecheck`, `npm run lint`, and `npm run verify` before a merge or release. Never create or enable a GitHub workflow. Applies to the Sketchbook source repository only; projects created by `sketchbook init` choose their own CI.
 
 ## no-ai-attribution
 
@@ -55,6 +55,6 @@ Commits and pull requests carry no AI attribution: no `Co-Authored-By:` trailer 
 ## Next steps
 
 - [Claude layer](/concepts/claude-layer/): skills, commands and rules together.
-- [Checks reference](/reference/checks/): every deterministic check.
+- [Check list](/reference/checks/): every deterministic check.
 
-Source of truth: `.claude/rules/spec-is-source.md`, `.claude/rules/tokens-through-the-harness.md`, `.claude/rules/planning-gate.md`, `.claude/rules/test-first.md`, `.claude/rules/contract-first.md`, `.claude/rules/comment-minimalism.md`, `.claude/rules/form-associated-controls.md`, `.claude/rules/figma-fidelity.md`, `.claude/rules/local-verification.md`, `.claude/rules/no-ai-attribution.md`
+Source of truth: `.claude/rules/spec-is-source.md`, `.claude/rules/tokens-through-the-harness.md`, `.claude/rules/planning-gate.md`, `.claude/rules/test-first.md`, `.claude/rules/contract-first.md`, `.claude/rules/comment-minimalism.md`, `.claude/rules/content-guidelines.md`, `.claude/rules/form-associated-controls.md`, `.claude/rules/figma-fidelity.md`, `.claude/rules/local-verification.md`, `.claude/rules/no-ai-attribution.md`

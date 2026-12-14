@@ -19,10 +19,10 @@ Start with the component contract. It records the keyboard behavior, names, and 
 | axe-core | No violations in every component story and behavior spec | Storybook a11y addon and `playwright/helpers/a11y.ts` |
 | Behavior specs | Keyboard, focus, states and events in a real browser, across the shadow DOM | `playwright/tests/` |
 | Screen-reader views | Roles, names, descriptions, values and announced states, stored as reviewable text | `__screen-reader__/` beside each component's spec |
-| Check S1 | Every shipped component has stored views, none with an unnamed control, plus a keyboard view where its keys change what is announced | `sketchbook check` |
+| Check S1 | Views a component has stored have no unnamed control, and a stored keyboard view exists where keys change announcements. Views are optional evidence; S1 checks the ones present | `sketchbook check` |
 | Check T6 | Declared color pairs meet contrast | `sketchbook check` |
 
-The screen-reader views are read from Chrome's computed accessibility tree, so no screen reader needs to be installed and no manual pass is run (SB-0113). A changed view is a review item: read the diff before updating a snapshot.
+The screen-reader views are read from Chrome's computed accessibility tree, so no screen reader needs to be installed and no manual pass is run (decision SB-0113 in `spec/decisions/DECISIONS.md`). A changed view is a review item: read the diff before updating a snapshot.
 
 > **Note** The views are Chromium's tree, not speech. Wording, verbosity, announcement timing and position in a set ("2 of 3") are not checked.
 

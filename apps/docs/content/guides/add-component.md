@@ -4,7 +4,7 @@ description: "Install a catalog component as shipped or start your own with a co
 order: 30
 ---
 
-Start with the catalog if it has what you need. To design a new component, [register it and preview a blank scaffold](#design-a-new-component) before writing its contract.
+Start with the component catalog — what `sketchbook list --available` can install — if it has what you need. To design a new component, [preview a blank scaffold](#design-a-new-component) before writing its contract.
 
 ## Install from the catalog
 
@@ -39,7 +39,7 @@ In Claude Code, `/add <Component Name>` runs the dry run, shows the result, then
 
 You can do this with or without an agent profile. Run `sketchbook help approve` and `sketchbook help evidence` to check that your installed CLI supports the records below.
 
-1. Check whether an existing component covers the behavior. If you need a new one, add a `planned` entry to `spec/registry.json` if it’s missing. Use the registry’s display name: preview with `sketchbook add "Status Dot" --blank --dry-run`, then run without `--dry-run` to create the contract and plan. Registering a component does not approve it.
+1. Check whether an existing component covers the behavior. If you need a new one, preview the scaffold with `sketchbook add "Status Dot" --blank --dry-run`, then run the same command without `--dry-run`. `--blank` registers the name as `planned` in `spec/registry.json` and creates the contract and plan. Registering a component does not approve it.
 2. [Draft the contract](/concepts/contracts/) from your design and applicable accessibility references. Use `spec/api.json` for canonical API names. Run `sketchbook check`.
 3. If `features.planningGate` is on, complete `spec/components/<name>/plan.md`. Before writing tests or implementation, have the approving person run `sketchbook approve <name> --by <name>`. C4 verifies that the approval still covers the current scope.
 4. If `features.testFirst` is on, write the story and behavior spec and run `sketchbook evidence red <name>`. Check that the tests fail for the behavior you haven’t implemented yet. A missing browser or server records nothing.
@@ -77,6 +77,6 @@ Once added, a kit is team-owned: edit it freely.
 ## Next steps
 
 - [Contracts](/concepts/contracts/): what a component spec holds.
-- [Components CLI](/cli/components/): every option of `add`, `remove`, `list` and `kits`.
+- [Components and kits](/cli/components/): every option of `add`, `remove`, `list` and `kits`.
 
 Source of truth: `.claude/commands/add.md`, `.claude/skills/kits/SKILL.md`, `docs/cli.md`

@@ -37,7 +37,7 @@ Choose the `claude` agent profile when you want Claude Code to discover Sketchbo
 | PreToolUse (Edit, Write, MultiEdit) | `guard-generated`, `guard-decisions` | Block edits to generated files and accepted decisions, and name the source to change |
 | PreToolUse (Edit, Write, MultiEdit) | hammock gate | Marks a component edit as owing an audit; never blocks |
 | PostToolUse | hammock audit | Runs the audit right after the edit |
-| PostToolUse (Edit, Write, MultiEdit) | `page-outline` | A written `.html` page that uses `sb-*` elements needs an `<h1>` and a `<main>`; on a miss it tells the agent the fix (SB-0117). A static check, not axe |
+| PostToolUse (Edit, Write, MultiEdit) | `page-outline` | A written `.html` page that uses `sb-*` elements needs an `<h1>` and a `<main>`; on a miss it tells the agent the fix (decision SB-0117 in `spec/decisions/DECISIONS.md`). A static check, not axe |
 | Stop | hammock stop gate | Safety net if an audit is still owed |
 
 Switch Hammock mode for the session with `/hammock <mode>`, or set a [project default](/harness/#hammock-configuration). Choose `lite`, `full`, `ultra`, or `off`. If you haven’t set a preference, Hammock uses `full`. Use `off` to skip the decision ladder; required checks still apply.
@@ -50,7 +50,7 @@ Run `sketchbook init --agent claude` when creating a project or from an existing
 Install the Claude layer from move-to-.claude/ (follow move-to-.claude/INSTALL.md).
 ```
 
-Claude copies the files, merges the hook settings, runs `check --only H1` and `doctor`, then removes the staged copy after verification. H1 checks the installed files and context budget (`harness.config.json` `contextBudget`, SB-0114). Confirm discovery and hook activation in the client.
+Claude copies the files, merges the hook settings, runs `check --only H1` and `doctor`, then removes the staged copy after verification. H1 checks the installed files and context budget (`harness.config.json` `contextBudget`; decision SB-0114 in `spec/decisions/DECISIONS.md`). Confirm discovery and hook activation in the client.
 
 > **Warning** Claude Code reads settings and hooks only from the folder where a session starts. If the design system is a folder inside an app, start Claude Code in that folder.
 

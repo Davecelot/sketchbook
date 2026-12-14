@@ -1,6 +1,6 @@
 # Design-file practices
 
-How a component is built in a design file is registered in [`spec/figma-practices.json`](../spec/figma-practices.json): for each aspect, the options found in the libraries studied (Carbon v11, Helsinki 6.0.0 and a third product system, cited only as `reference-c`) and the one Sketchbook adopts, with the reason (decision SB-0079). `sketchbook api practices` lists the aspects; `sketchbook api practices <aspect>` shows the options and why one is adopted. Check A1 fails when an adopted option does not exist or a cited source is not listed.
+How a component is built in a design file is registered in [`spec/figma-practices.json`](../spec/figma-practices.json): for each aspect, the options found in the libraries studied (Carbon v11, Helsinki 6.0.0 and a third product system, cited only as `reference-c`) and the one Sketchbook adopts, with the reason ([SB-0079](../spec/decisions/DECISIONS.md), November 2026). `sketchbook api practices` lists the aspects; `sketchbook api practices <aspect>` shows the options and why one is adopted. Check A1 fails when an adopted option does not exist or a cited source is not listed.
 
 The studied files were read for their approach only: nothing is copied from them, and the third source is not named anywhere in this repository.
 

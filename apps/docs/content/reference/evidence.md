@@ -55,7 +55,7 @@ The November 11, 2026 study tried installing or running the package in an empty 
 
 ## Component parity audits
 
-A parity audit compares a component’s code and tests with its contract. The original 38 audits recorded 24 matches, 11 code fixes, and 3 contract-only updates. Read the dated notes in each audit to see what changed after the initial verdict. See [Status](/reference/status/) for current lifecycle counts. [Component parity audits](https://github.com/Davecelot/sketchbook/tree/main/docs/parity-audits)
+A parity audit compares a component’s code and tests with its contract. The original 38 audits (2026-11-08) recorded 24 matches, 11 code fixes, and 3 contract-only updates. Read the dated notes in each audit to see what changed after the initial verdict. See [Status](/reference/status/) for current lifecycle counts. [Component parity audits](https://github.com/Davecelot/sketchbook/tree/main/docs/parity-audits)
 
 ## Reviews and spikes
 

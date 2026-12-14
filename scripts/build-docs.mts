@@ -15,8 +15,10 @@ const SEED = 'harness/templates/project/spec/decisions/DECISIONS.md';
 const table = (head: string[], rows: string[][]): string => mdTable(head, rows) ?? '';
 
 // The staged Claude layer stays hand-written prose (its own paragraph below the table).
-const agentTable = (): string => table(['`--agent` profile', 'Project files'],
-  (Object.keys(PROFILE_FILES) as AgentProfile[]).map((profile) => [`\`${profile}\``, PROFILE_FILES[profile].map((f) => `\`${f}\``).join(', ')]));
+const agentTable = (): string => `${table(['`--agent` profile', 'Profile-specific project files'],
+  (Object.keys(PROFILE_FILES) as AgentProfile[]).map((profile) => [`\`${profile}\``, PROFILE_FILES[profile].map((f) => `\`${f}\``).join(', ')]))}
+
+Every profile also installs six shared rules under \`.agents/sketchbook/rules/\` and \`.sketchbook/hammock.json\`, with the skills' briefs and assets from the same catalog.`;
 
 const themesRegion = (root: string): string => {
   const brand = parseJson<{ modes?: string[] }>(readFileSync(join(root, 'brand.config.json'), 'utf8'));

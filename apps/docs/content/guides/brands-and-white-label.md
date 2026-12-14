@@ -6,14 +6,17 @@ order: 60
 
 ## Several brands
 
-Give each brand a file at `brands/<name>.brand.json`. The file supplies that brand’s foundation values while the components keep using the same semantic token names.
+Give each brand its own foundations while sharing the same components: create each brand file, switch with `brand use`, then build per-brand tokens. Give each brand a file at `brands/<name>.brand.json`. The file supplies that brand’s foundation values while the components keep using the same semantic token names.
 
 ```terminal
 sketchbook brand add acme
 sketchbook brand list
 sketchbook brand use acme --dry-run
+sketchbook brand use acme
 sketchbook brand build
 ```
+
+After `use`, `brand.config.json` holds acme's values. Run `sketchbook doctor` to confirm the active brand.
 
 - `add` saves the current `brand.config.json` as a brand, or copies another with `--from <brand>`.
 - `use` copies a brand into `brand.config.json` and regenerates. It asks for `--yes` when that would overwrite edits saved in no brand file, or clear foundation overrides.

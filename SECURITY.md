@@ -10,7 +10,7 @@ Include the Sketchbook version and commit SHA, the affected command or component
 
 Security fixes target the current default branch, `main`. If you installed from a tarball, include the source commit if you have it. Tarballs built from different commits can share a version number.
 
-This policy covers Sketchbook's CLI, generators, starter and upgrade flows, bundled agent hooks, reference components, and docs site. For a flaw in a dependency or external service, use that project's security policy. If Sketchbook's integration exposes or amplifies the issue, report that impact here as well.
+This policy covers Sketchbook's CLI, generators, starter and upgrade flows, bundled agent hooks, reference components, the `@usesketchbook/opencode-plugin` (`plugins/opencode/`), and docs site. For a flaw in a dependency or external service, use that project's security policy. If Sketchbook's integration exposes or amplifies the issue, report that impact here as well.
 
 ## How Sketchbook runs
 

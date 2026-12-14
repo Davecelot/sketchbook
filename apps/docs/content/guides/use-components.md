@@ -38,9 +38,7 @@ The package exports five kinds of entry for apps (the `./harness/*` export is fo
 | `@usesketchbook/cli/fonts.css` | The font faces the foundations use |
 | `@usesketchbook/cli/bundle` | One file with every element, for pages without a bundler |
 
-Per-component imports still register that component and the elements it needs. A page that uses a handful of components can import those subpaths instead of the aggregate entry.
-
-`lit` and `@lit/context` are peer dependencies, so the app and the elements share one copy. `lucide-static` is an optional peer used only by `sketchbook icons add`.
+Per-component imports still register that component and the elements it needs. A page that uses a handful of components can import those subpaths instead of the aggregate entry. `lucide-static` is an optional peer used only by `sketchbook icons add`.
 
 ## Theme
 
@@ -56,7 +54,7 @@ The `sb` prefix is a setting. `npx sketchbook prefix <name> --dry-run` shows the
 
 ## Next steps
 
-- [Demo](/demo/): every component, live, with its props, events and tokens.
+- [Demo](/demo/): every component live, with copyable HTML and the properties, events, keyboard behaviour and accessibility notes its contract declares.
 - [Foundations](/guides/foundations/): change the look from one file.
 
 Source of truth: `package.json` exports, `generated/css/tokens.css`, `README.md`, `harness/standards/`, `docs/api-standard.md`
