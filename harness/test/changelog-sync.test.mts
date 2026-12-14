@@ -46,11 +46,11 @@ test('the plugin package name matches the published package', sourceRepoOnly, as
   assert.equal(pluginPackage, '@usesketchbook/opencode-plugin');
 });
 
-test('tags are grouped into the CLI timeline first and the plugin timeline second', sourceRepoOnly, async () => {
+test('tags are grouped into the CLI timeline first and the plugin timeline second, newest version first', sourceRepoOnly, async () => {
   const { groupReleases } = await load();
   assert.deepEqual(
-    groupReleases(['opencode-plugin-v0.1.0', 'unknown-tag', 'v0.10.0', 'opencode-plugin-v0.1.1', 'v0.11.0']),
-    { cli: ['v0.10.0', 'v0.11.0'], plugin: ['opencode-plugin-v0.1.0', 'opencode-plugin-v0.1.1'] }
+    groupReleases(['opencode-plugin-v0.1.1', 'unknown-tag', 'v0.10.0', 'opencode-plugin-v0.1.0', 'v0.11.0']),
+    { cli: ['v0.11.0', 'v0.10.0'], plugin: ['opencode-plugin-v0.1.1', 'opencode-plugin-v0.1.0'] }
   );
 });
 
