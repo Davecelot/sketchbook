@@ -69,7 +69,7 @@ Run `sketchbook help tokens` to confirm options.
 ## Fixing a contrast failure (T6)
 - The failure names the pair, its ratio, the target and the nearest passing step on the same ramp.
 - Fix it in the semantic layer or the brand link: point the semantic token at the suggested step (`spec/tokens/semantic/<mode>.tokens.json`, or the link's step in `brand-links.json`), or pick a slightly darker or lighter brand color and regenerate.
-- Do not fix it by editing `spec/tokens/foundation/color.tokens.json`. The generator would **keep** that edit as a flagged override (listed by `sketchbook tokens overrides list`, check exits 2) — it survives brand changes, but it no longer follows the method, so the next ramp is silently inconsistent. Prefer the semantic or config fix; if an override is truly needed, record why.
+- Do not fix it by editing `spec/tokens/foundation/color.tokens.json`. Once `sketchbook tokens rebuild` records it, the generator would **keep** that edit as a flagged override (listed by `sketchbook tokens overrides list`, check exits 2; until then G1 fails) — it survives brand changes, but it no longer follows the method, so the next ramp is silently inconsistent. Prefer the semantic or config fix; if an override is truly needed, record why.
 - Explain a deliberate departure from the default in the token's `$description` (as `color.input`, `color.ring` and `color.muted` do).
 
 ## APCA

@@ -191,10 +191,10 @@ test('FG4 CLI: sync verify writes verify.js; --ingest writes verify.json that D1
     assert.match(r.stdout + r.stderr, /Sketchbook\.fig/, 'points to the example file');
   }
   const cli = (...args: string[]): CliResult<{ changed: string[]; data: { mismatches: Mismatch[] } }> => { const r = run({ ...noKey, SKETCHBOOK_FIGMA_FILE: 'file-1' }, args); return { code: r.status, json: parseJson(r.stdout) }; };
-  for (const args of [['verify'], ['--verify']]) {
+  for (const [args, changed] of [[['verify'], ['generated/design/figma/verify.js']], [['--verify'], []]] as const) {
     const v = cli('sync', ...args);
     assert.equal(v.code, 0, args.join(' '));
-    assert.deepEqual(v.json.changed, ['generated/design/figma/verify.js']);
+    assert.deepEqual(v.json.changed, changed, 'changed lists a file only when its content changes (the second run writes the same script)');
   }
   assert.equal(cli('sync', 'tokens', '--verify').code, 1);
   assert.equal(cli('sync', 'verify', '--ingest', 'nope.json').code, 1);

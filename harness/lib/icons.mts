@@ -31,7 +31,7 @@ function lucide(): { nodeOf: (name: string) => IconNode[] | null; tags: Record<s
       tags: readJson<Record<string, string[]>>(join(dir, 'tags.json')),
     };
   } catch {
-    throw Object.assign(new Error('lucide-static is not installed.'), { fix: 'npm install --save-dev lucide-static' });
+    throw Object.assign(new Error('icons add reads the Lucide icon files from the lucide-static package, which this project does not have.'), { fix: 'npm install --save-dev lucide-static, then run the command again.' });
   }
 }
 
@@ -61,6 +61,6 @@ export async function removeIcons(root: string, names: string[]): Promise<{ remo
   const catalog = loadIcons(root);
   const removed = names.filter((n) => catalog.icons[n]);
   for (const n of removed) delete catalog.icons[n];
-  await writeIcons(root, catalog);
+  if (removed.length) await writeIcons(root, catalog);
   return { removed, missing: names.filter((n) => !removed.includes(n)), total: Object.keys(catalog.icons).length };
 }

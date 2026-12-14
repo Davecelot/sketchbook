@@ -3,7 +3,8 @@
 // (T1–T7, G1, F1); --dry-run reports and discards, a real run copies the changed files back only when the checks pass,
 // prints the CSS diff, impact, links and overrides, and proposes an SB decision record when a file changed (unless --no-record).
 import { createInterface } from 'node:readline/promises';
-import { resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { proposeDecision } from '../../lib/decisions.mjs';
 import { listOverrides, resetOverride, resetAll } from '../../generators/overrides.mjs';
 import { familiesFor, planSet, planPreset, planAdd, planRemove, planRename, planRenames, planScratch, runPlan, staleLinks, formatDiff, impactOfDiff, diffAgainst, impact, formatImpact, SCRATCH_QUESTIONS, questionDefault, fail } from '../../commands/tokens.mjs';
@@ -294,15 +295,19 @@ const SUBCOMMANDS: TokensSubcommand[] = [
     },
   },
   {
-    name: 'import', usage: 'import <file|folder> --from dtcg|css [--name n] | import apply <proposal> [--only semantic|foundation|mapped] [--min-confidence 0.6]', mutates: true,
+    name: 'import', usage: 'import <file|folder> --from dtcg|css [--name n] | import apply <name|proposal file> [--only semantic|foundation|mapped] [--min-confidence 0.6]', mutates: true,
     summary: 'Parse existing tokens (DTCG / Tokens Studio, one file or a folder of sets, CSS custom properties) into generated/import/<name>.proposal.json with a proposed mapping; "import apply" writes a reviewed proposal into brand.config and the semantic files.',
-    examples: ['sketchbook tokens import tokens.json --from dtcg', 'sketchbook tokens import theme.css --from css --name brand', 'sketchbook tokens import apply generated/import/brand.proposal.json --dry-run'],
+    examples: ['sketchbook tokens import tokens.json --from dtcg', 'sketchbook tokens import theme.css --from css --name brand', 'sketchbook tokens import apply brand --dry-run', 'sketchbook tokens import apply generated/import/brand.proposal.json'],
     async run(ctx) {
       need(ctx.args, 1, this.usage);
       if (ctx.args[0] === 'apply') {
         need(ctx.args, 2, this.usage);
         const min = ctx.options['min-confidence'] !== undefined ? Number(ctx.options['min-confidence']) : undefined;
-        const file = resolve(ctx.root, ctx.args[1]);
+        const given = ctx.args[1];
+        // The name the import step printed (brand) stands for its proposal file.
+        const named = join(ctx.root, 'generated/import', `${given}.proposal.json`);
+        const file = !existsSync(resolve(ctx.root, given)) && /^[\w.-]+$/.test(given) && existsSync(named) ? named : resolve(ctx.root, given);
+        if (!existsSync(file)) throw fail(`No proposal at ${given}.`, 'Pass the proposal name or its file, for example sketchbook tokens import apply brand (generated/import/brand.proposal.json). Create one with sketchbook tokens import <file>.');
         return mutate(ctx, (dir) => planImportApply(dir, file, { only: ctx.options.only, minConfidence: min, displayRoot: ctx.root }));
       }
       const from = ctx.options.from ?? importFormatOf(resolve(ctx.root, ctx.args[0]));

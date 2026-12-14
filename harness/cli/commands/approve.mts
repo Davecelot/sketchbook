@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { kebab } from '../../commands/catalog.mjs';
+import { atRisk, kebab } from '../../commands/catalog.mjs';
 import { parseJson } from '../../lib/files.mjs';
 import { awaitingReview, carryDigest, planFile, readCarries, readRecord, snapshotFile, snapshotOf, stamp, verifyApproval, writeRecord } from '../../lib/plan-approval.mjs';
 import { classifyComponent } from '../../lib/contract-diff.mjs';
@@ -145,6 +145,14 @@ export default {
 
     const name = kebab(args.join(' '));
     if (!name) return { exitCode: 1, errors: [{ msg: 'name a component', fix: 'sketchbook approve <name> --by <name>' }] };
+    // An installed catalog unit left unchanged needs no local plan (check C4): there is no local approval to classify.
+    if (!existsSync(join(root, planFile(name))) && existsSync(join(root, contractFile(name))) && !atRisk(root, [name]).length) {
+      if (options.diff || options.carry) {
+        out(`${name}: installed unchanged from the catalog, so it needs no local plan; nothing to classify or carry.`);
+        return { data: { component: name, class: 'none', contractKeys: [], planSections: [], snapshot: false, catalog: true } };
+      }
+      return { exitCode: 1, errors: [{ file: planFile(name), msg: `${name} is installed unchanged from the catalog and has no plan to approve`, fix: `Approve a plan before you change it: write spec/components/${name}/plan.md (contract-author workflow), then sketchbook approve ${name} --by <name>.` }] };
+    }
     const f = await load(root, name);
     if (!('file' in f)) return f;
 

@@ -403,14 +403,14 @@ if (command === "capabilities") {
 function remoteClient(handlers: SketchbookRpcHandlers): {
   rpc: () => unknown;
   inputs: [string, unknown][];
-  options: Array<{ signal?: AbortSignal } | undefined>;
+  options: Array<{ signal?: AbortSignal; location?: { directory?: string } } | undefined>;
 } {
   const inputs: [string, unknown][] = [];
-  const options: Array<{ signal?: AbortSignal } | undefined> = [];
+  const options: Array<{ signal?: AbortSignal; location?: { directory?: string } } | undefined> = [];
   const client = Object.fromEntries(
     Object.entries(handlers).map(([name, handler]) => [
       name,
-      (input: unknown, callOptions?: { signal?: AbortSignal }) => {
+      (input: unknown, callOptions?: { signal?: AbortSignal; location?: { directory?: string } }) => {
         inputs.push([name, input]);
         options.push(callOptions);
         return (handler as (input: unknown, context: unknown) => Promise<unknown>)(input, {});
@@ -424,7 +424,7 @@ test("with the host client, the apply flow goes through the server plugin's RPC 
   const { handlers } = fakeHandlers();
   const client = remoteClient(handlers);
   const { ctx, dialog, keymapLayers } = makeTuiContext();
-  Object.assign(ctx, { client });
+  Object.assign(ctx, { client, location: { directory: "/work/project" } });
   Object.assign(ctx.ui as object, { router: { current: () => ({ type: "session", sessionID: "ses_open" }) } });
   dialog.selectAnswer = "init";
   dialog.confirmAnswer = true;
@@ -442,6 +442,10 @@ test("with the host client, the apply flow goes through the server plugin's RPC 
   assert.ok(
     client.options.slice(1).every((option) => option?.signal instanceof AbortSignal),
     "the palette forwards its flow signal to preview and apply",
+  );
+  assert.ok(
+    client.options.every((option) => option?.location?.directory === "/work/project"),
+    "every call names the project's location, so a shared background service routes it to this plugin instance",
   );
   assert.match(dialog.alerts.at(-1)!.message, /Applied init/);
 });

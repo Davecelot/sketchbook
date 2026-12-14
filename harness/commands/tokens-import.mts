@@ -515,6 +515,7 @@ export async function planImportApply(root: string, proposalFile: string, { only
   const before = Object.fromEntries(Object.entries(docs).map(([k, v]) => [k, serialize(v)]));
   const summary: string[] = [];
   const warnings: string[] = [];
+  const everyMode: string[] = [];
   for (const e of entries) {
     if (e.to.startsWith('foundation:')) {
       const key = e.to.slice(11);
@@ -535,6 +536,7 @@ export async function planImportApply(root: string, proposalFile: string, { only
     if (e.linked) { warnings.push(`${e.to} follows brand.config (brand-links.json); its imported value comes in through the foundation entries, not written directly.`); continue; }
     const vals = e.values ?? {};
     const names = Object.keys(vals);
+    if (names.length === 1 && modes.length > 1 && modes.every((m) => !(m.name in vals) && !(m.role in vals))) everyMode.push(e.to);
     for (const [file, doc] of Object.entries(docs)) {
       const node = nodeAt(doc, e.to);
       if (!isObj(node) || !('$value' in node)) continue;
@@ -546,6 +548,7 @@ export async function planImportApply(root: string, proposalFile: string, { only
       if (JSON.stringify(node.$value) !== JSON.stringify(v)) { node.$value = v; summary.push(`${e.to} [${file}] = ${JSON.stringify(v)} (${e.from})`); }
     }
   }
+  if (everyMode.length) warnings.push(`${everyMode.join(', ')}: the source gives one value with no mode, so it is written to every mode (${modes.map((m) => m.name).join(', ')}). To keep a mode's own value, add it under "values" in the proposal (for example "${modes.find((m) => m.role === 'dark')?.name ?? modes.at(-1)?.name}": "#..."), or set "apply": false.`);
   try { await validateBrand(root, brand); } catch (e) { throw fail(`The proposal would break brand.config.json: ${errorMessage(e)}`, 'Edit the foundation entries in the proposal (or set "apply": false), then apply again.'); }
   const files: Record<string, string> = {};
   if (serialize(brand) !== serialize(parseJson(brandText))) files['brand.config.json'] = serialize(brand);

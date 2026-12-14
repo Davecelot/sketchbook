@@ -293,6 +293,8 @@
 /lib/interface.d.mts
 /lib/lifecycle-decisions.mjs
 /lib/lifecycle-decisions.d.mts
+/lib/measure.mjs
+/lib/measure.d.mts
 /lib/options-docs.mjs
 /lib/options-docs.d.mts
 /lib/page-outline.mjs
@@ -381,6 +383,8 @@
 /test/lifecycle-helpers.d.mts
 /test/lifecycle.test.mjs
 /test/lifecycle.test.d.mts
+/test/measure.test.mjs
+/test/measure.test.d.mts
 /test/opencode-live.test.mjs
 /test/opencode-live.test.d.mts
 /test/options-docs.test.mjs

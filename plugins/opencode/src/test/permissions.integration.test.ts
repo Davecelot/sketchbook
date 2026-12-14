@@ -637,6 +637,28 @@ test("the same preview applied twice concurrently applies exactly once", async (
   }
 });
 
+test("mutations called together run in the order they were called, over one capabilities load", async () => {
+  resetOperations();
+  const dir = await loggingProject("sketchbook-plugin-order-", [spec({ dryRun: true, risk: "write" })], { delayMs: 50 });
+  try {
+    const call = (value: string) => executeOperation({
+      root: dir,
+      command: "mutate",
+      args: [value],
+      dryRun: false,
+      permission: allowPermission(),
+      sessionID: TEST_SESSION_ID,
+    });
+    await Promise.all([call("first"), call("second"), call("third")]);
+    const lines = await readLog(dir, "runs.log");
+    assert.equal(lines.filter((line) => line.startsWith("start capabilities")).length, 1, JSON.stringify(lines));
+    const starts = lines.filter((line) => line.startsWith("start mutate")).map((line) => line.split(" ")[2]);
+    assert.deepEqual(starts, ["first", "second", "third"]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test("a failed queued mutation does not block the next one or leak rejections", async () => {  resetOperations();
   const dir = await loggingProject("sketchbook-plugin-queue-", [
     spec({ dryRun: true, risk: "write" }),

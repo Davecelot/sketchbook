@@ -436,7 +436,7 @@ export async function installKits(root: string, ids: string[], { dryRun = false,
     writes.push(...stageUnit(root, join(catalogDir(root), 'kits', kit.id), m, kitRoots(kit), ctx));
     installed.push(kit.id);
   }
-  if (!dryRun && writes.length) await commit(root, writes, { rebuild });
+  if (!dryRun && writes.length) { await commit(root, writes, { rebuild }); inheritDecisions(root); }
   return { installed, components: comps.todo, changed: writes.map((w) => w.path) };
 }
 

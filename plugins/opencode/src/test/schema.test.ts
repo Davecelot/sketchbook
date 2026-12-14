@@ -56,7 +56,15 @@ test("commandInputSchema maps boolean and string options", () => {
   );
   assert.equal(props(schema).verbose?.type, "boolean");
   assert.equal(props(schema).format?.type, "string");
-  assert.deepEqual(props(schema).format?.enum, ["json"]);
+  assert.equal(props(schema).format?.enum, undefined, "the value is a help placeholder, not the only allowed value");
+});
+
+test("a string option accepts any value: init --start takes the starter id, not the placeholder", () => {
+  const schema = commandInputSchema(
+    command({ options: { start: { type: "string", description: "Starting point", value: "starter" } } }),
+  );
+  assert.equal(props(schema).start?.enum, undefined);
+  assert.match(String((props(schema).start as { description?: string }).description), /value: starter/);
 });
 
 test("commandInputSchema includes dryRun when supported", () => {

@@ -114,13 +114,15 @@ function serverHandlers(ctx: TuiHostContext): SketchbookRpcHandlers | undefined 
   if (typeof ctx.client?.rpc !== "function") return undefined;
   const server = ctx.client.rpc(SketchbookRpc) as Record<
     string,
-    (input: unknown, options?: { signal?: AbortSignal }) => Promise<unknown>
+    (input: unknown, options?: { signal?: AbortSignal; location?: { directory?: string } }) => Promise<unknown>
   >;
+  // A shared background service hosts many locations; without one the call misses this project's plugin instance.
+  const directory = ctx.location?.directory;
   return Object.fromEntries(
     Object.keys(SketchbookRpc.methods).map((name) => [
       name,
       (input: unknown, context: RpcCallContext) =>
-        server[name]!(input, { signal: context.signal }),
+        server[name]!(input, { signal: context.signal, ...(directory ? { location: { directory } } : {}) }),
     ]),
   ) as unknown as SketchbookRpcHandlers;
 }

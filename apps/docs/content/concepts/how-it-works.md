@@ -32,7 +32,7 @@ sketchbook check
 | `spec/components/<name>/contract.json` and `contract.md` | a component's API, tokens and accessibility | `src/components/*/*.styles.ts`, `src/index.ts` |
 | `spec/decisions/DECISIONS.md` | why things are the way they are | |
 
-> **Note** Rebuild after changing the source. The next rebuild replaces edits to generated files. Sketchbook keeps hand edits to foundation tokens as flagged overrides and reports them with exit code 2. If you enabled the Claude Code edit guard, a blocked edit names the source to change.
+> **Note** Rebuild after changing the source. The next rebuild replaces edits to generated files. A hand edit to a foundation token fails the check until `sketchbook tokens rebuild` records it. Sketchbook then keeps it as a flagged override and reports it with exit code 2. If you enabled the Claude Code edit guard, a blocked edit names the source to change.
 
 ## Outputs
 

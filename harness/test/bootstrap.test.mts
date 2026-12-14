@@ -165,12 +165,24 @@ pkgTest('B2 init refuses a folder that already has files and is not a Sketchbook
   await rm(dir, { recursive: true, force: true });
 });
 
+pkgTest('B2b init sets up a folder that holds only OpenCode config and keeps that config', async () => {
+  const dir = await empty();
+  await writeFile(join(dir, 'opencode.json'), '{ "plugins": [] }\n');
+  await mkdir(join(dir, '.opencode'));
+  const r = run(dir, 'init', '--start', 'blank', '--no-install', '--json');
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.equal(await readFile(join(dir, 'opencode.json'), 'utf8'), '{ "plugins": [] }\n');
+  assert.ok(ls(dir).includes('harness.config.json'));
+  await rm(dir, { recursive: true, force: true });
+});
+
 pkgTest('B3 init --dir creates the project in a new folder inside an existing repository and leaves that repository\'s hooks alone', async () => {
   const app = await empty();
   git(app, 'init', '-q');
   await writeFile(join(app, 'package.json'), '{ "name": "app" }\n');
   const r = run(app, 'init', '--dir', 'design-system', '--start', 'blank', '--agent', 'copilot', '--no-install', '--json');
   assert.equal(r.code, 0, r.out + r.err);
+  assert.match(r.json?.next ?? '', /^cd design-system; npm install; npx playwright install chromium; /, 'next lists the install steps --no-install skipped');
   assert.deepEqual(ls(app), ['.git', 'design-system', 'package.json']);
   assert.equal(await readFile(join(app, 'package.json'), 'utf8'), '{ "name": "app" }\n', '--dir alone never touches the app');
   assert.equal(git(app, 'config', 'core.hooksPath').stdout.trim(), '', 'the app repository keeps its hooks');
@@ -262,7 +274,9 @@ pkgTest('B7c prefix after install keeps shipped evidence recognized: the records
 
 pkgTest('B7d a Figma project gets the doc shell the design-figma skill names, keeps the doc width through swaps, and can sync foundations', async () => {
   const { dir } = await created('pick', '--components', 'button', '--design', 'figma', '--file', 'DUMMYKEY0000000000000');
-  for (const f of ['spec/design-docs.json', 'docs/design-docs/README.md', 'docs/design-docs/tool-mapping.md']) assert.ok(existsSync(join(dir, f)), f);
+  for (const f of ['spec/design-docs.json', 'spec/figma-practices.json', 'docs/design-docs/README.md', 'docs/design-docs/tool-mapping.md']) assert.ok(existsSync(join(dir, f)), f);
+  const practices = run(dir, 'api', 'practices', 'state-model');
+  assert.equal(practices.code, 0, practices.out + practices.err);
   for (const args of [['swap', 'design', 'none'], ['swap', 'design', 'figma', '--file', 'DUMMYKEY0000000000000']]) {
     const r = run(dir, ...args);
     assert.equal(r.code, 0, r.out + r.err);
@@ -843,15 +857,12 @@ pkgTest('a core-only project can install a component, change a foundation, and r
     const component = join(dir, 'spec/components/status-dot');
     const registryFile = 'spec/registry.json';
     const before = await readFile(join(dir, registryFile), 'utf8');
-    const unknown = run(dir, 'add', 'Status Dot', '--blank', '--dry-run', '--json');
-    assert.equal(unknown.code, 1);
-    assert.match(unknown.out, /not in spec\/registry\.json/);
+    const unknown = run(dir, 'add', 'Status Dot', '--json');
+    assert.equal(unknown.code, 1, 'a name outside the catalog and the registry needs --blank');
+    assert.match(must(unknown.json, 'the refusal').errors[0]?.fix ?? '', /--blank/);
+    const preview = cli('add', 'Status Dot', '--blank', '--dry-run');
+    assert.ok(preview.changed.includes(registryFile), 'the preview names the registry entry it adds');
     assert.equal(await readFile(join(dir, registryFile), 'utf8'), before);
-    assert.ok(!existsSync(component));
-    const registry = parseJson<ComponentRegistry>(before);
-    registry.components.push({ name: 'Status Dot', tier: 1, status: 'planned' });
-    await writeFile(join(dir, registryFile), JSON.stringify(registry, null, 2) + '\n');
-    cli('add', 'Status Dot', '--blank', '--dry-run');
     assert.ok(!existsSync(component));
     const scaffold = cli('add', 'Status Dot', '--blank');
     assert.match(scaffold.next ?? '', /planning gate.*stop for approval/);

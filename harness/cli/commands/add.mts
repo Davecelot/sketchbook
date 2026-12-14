@@ -42,10 +42,10 @@ export default {
         data: { installed: r.installed, already: r.already, order },
       };
     }
-    const r = await scaffold(root, display, { dryRun });
+    const r = await scaffold(root, display, { dryRun, register: Boolean(options.blank) });
     const next = 'Draft the contract from the design and accessibility references, then run npm run check. If the planning gate is enabled, fill plan.md and stop for approval before implementation.';
     if (dryRun) out(`Would scaffold spec/components/${r.name}/ (${r.tag}) and write:\n  ${r.files.join('\n  ')}`);
-    else out(`Scaffolded spec/components/${r.name}/ (${r.tag}); registry status -> draft; proposed decision ${r.decision}.\nNext: ${next}`);
+    else out(`Scaffolded spec/components/${r.name}/ (${r.tag}); ${r.registered ? 'registered in spec/registry.json (tier 1, edit it for a composite), ' : ''}registry status -> draft; proposed decision ${r.decision}.\nNext: ${next}`);
     return { changed: r.files, next, data: { name: r.name, component: r.component, tag: r.tag, decision: r.decision, scaffold: true } };
   },
 } satisfies Command<typeof options>;

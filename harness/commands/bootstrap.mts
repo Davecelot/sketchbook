@@ -66,7 +66,8 @@ interface PackageLock { name?: string; version?: string; packages: Record<string
 type ProjectConfig = AdapterConfig & { catalog?: { source?: boolean; note?: string }; lifecycle?: { requireDecisions?: boolean }; harnessVersion?: string; starter?: string; claudeExtras?: string[]; agentProfiles?: AgentProfile[] };
 
 const TEMPLATE = join(HARNESS, 'templates/project');
-const IGNORED = new Set(['.git', '.DS_Store']);
+// The OpenCode plugin needs its config in place before it can run init; no starter or profile writes these.
+const IGNORED = new Set(['.git', '.DS_Store', 'opencode.json', '.opencode']);
 const fail = (msg: string, fix: string): FixError => Object.assign(new Error(msg), { fix });
 const serialize = (j: unknown): string => JSON.stringify(j, null, 2) + '\n';
 const enginePkg = (): EnginePackage => readJson<EnginePackage>(join(ENGINE, 'package.json'));
@@ -483,7 +484,7 @@ export async function bootstrap(cwd: string, { dir, adopt = false, start = DEFAU
     const workspace = g.inside && profiles.length
       ? `open ${dir ?? 'the design-system folder'} as the agent workspace${profiles.includes('copilot') ? '; verify Copilot hook discovery for the workspace; cloud and repository-root sessions need a root hook configuration' : ''}`
       : null;
-    return { changed: files, warnings, data, lines, claudeStep: claude, next: [...(dir ? [`cd ${dir}`] : []), ...(workspace ? [workspace] : []), ...(claude ? [`for Claude Code: ${claude}`] : []), ...r.starter.next].join('; ') };
+    return { changed: files, warnings, data, lines, claudeStep: claude, next: [...(dir ? [`cd ${dir}`] : []), ...(install ? [] : ['npm install', 'npx playwright install chromium']), ...(workspace ? [workspace] : []), ...(claude ? [`for Claude Code: ${claude}`] : []), ...r.starter.next].join('; ') };
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }

@@ -25,14 +25,17 @@ export async function currentValues(root: string): Promise<CurrentValues> {
 }
 
 // Line reader that keeps lines typed (or piped) before a question is asked; null when input ends.
-function lineReader(input: NodeJS.ReadableStream) {
-  const rl = createInterface({ input, terminal: false });
+// In a terminal, readline owns the prompt and the keys: without it the terminal echoes arrow keys as ^[[B.
+function lineReader(input: PickerInput, output: PickerOutput) {
+  const terminal = Boolean((input as { isTTY?: boolean }).isTTY);
+  const rl = createInterface({ input, ...(terminal ? { output: output as NodeJS.WritableStream, terminal: true } : { terminal: false }) });
   const queue: string[] = [];
   const waiting: ((line: string | null) => void)[] = [];
   let closed = false;
   rl.on('line', (l) => (waiting.length ? waiting.shift()?.(l) : queue.push(l)));
   rl.on('close', () => { closed = true; while (waiting.length) waiting.shift()?.(null); });
-  return { next: (): Promise<string | null> => (queue.length ? Promise.resolve(queue.shift() ?? null) : closed ? Promise.resolve(null) : new Promise((r) => waiting.push(r))), close: () => rl.close() };
+  const prompt = (q: string): void => { if (terminal) { rl.setPrompt(q); rl.prompt(); } else output.write(q); };
+  return { prompt, next: (): Promise<string | null> => (queue.length ? Promise.resolve(queue.shift() ?? null) : closed ? Promise.resolve(null) : new Promise((r) => waiting.push(r))), close: () => rl.close() };
 }
 
 export interface InteractiveIO {
@@ -51,7 +54,7 @@ export async function interactive({ root = process.cwd(), input = process.stdin,
   // Load the menu's command metadata before writing the first frame: the picker expects it immediately.
   const allCommands = await commands();
   let lines: ReturnType<typeof lineReader> | undefined;
-  const ask = async (q: string) => { lines ??= lineReader(input); write(q); const a = await lines.next(); if (a === null) throw new Quit(); return a.trim(); };
+  const ask = async (q: string) => { lines ??= lineReader(input, output); lines.prompt(q); const a = await lines.next(); if (a === null) throw new Quit(); return a.trim(); };
   const heading = (title: string) => ui.enabled ? ui.section(title) : title;
   const note = (value: string) => ui.enabled ? ui.dim(value) : value;
   const line = (value: string) => ui.enabled ? ui.line(value) : value;

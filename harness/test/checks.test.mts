@@ -386,7 +386,7 @@ test('sketchbook add scaffolds a contract that passes the checks', async () => {
   const reg = parseJson<ComponentRegistry>(await readFile(join(dir, 'spec/registry.json'), 'utf8'));
   assert.equal(must(reg.components.find((c) => c.name === 'Probe Widget'), 'registry entry Probe Widget').status, 'draft');
   await assert.rejects(add(dir, 'Probe Widget'), /already exists/);
-  await assert.rejects(add(dir, 'Nope'), /not in spec\/registry\.json/);
+  await assert.rejects(add(dir, 'Nope'), /neither in the catalog nor in spec\/registry\.json/);
 });
 
 test('tokens.css starts with a clean :root rule (no comment that closes early)', async () => {

@@ -487,6 +487,12 @@ test('K14 import apply writes brand.config and semantic values, keeps every inte
   const dir = await fixture(PARTS);
   ok(await sb(dir, 'tokens', 'import', join(FIX, 'shadcn-theme.css'), '--from', 'css', '--name', 'shadcn'), 'import');
   const iface = Object.keys((await readJson<InterfaceDoc>(dir, INTERFACE_FILE)).tokens);
+  const byName = await sb(dir, 'tokens', 'import', 'apply', 'shadcn', '--dry-run');
+  ok(byName, 'apply by the proposal name the import step printed');
+  assert.ok(byName.json.changed.includes('brand.config.json'));
+  const missing = await sb(dir, 'tokens', 'import', 'apply', 'nothing-here', '--dry-run');
+  assert.equal(missing.code, 1);
+  assert.match(must(missing.json.errors[0], 'the refusal').msg, /No proposal at nothing-here/);
   const r = await sb(dir, 'tokens', 'import', 'apply', 'generated/import/shadcn.proposal.json', '--no-record');
   ok(r, 'apply');
   const brand = await readJson<{ color: { primary: string }; typography: { family: string }; radius: unknown }>(dir, 'brand.config.json');
@@ -501,6 +507,18 @@ test('K14 import apply writes brand.config and semantic values, keeps every inte
   assert.deepEqual(failing(report), [], errorsOf(report));
   const only = await sb(dir, 'tokens', 'import', 'apply', 'generated/import/shadcn.proposal.json', '--only', 'nope');
   assert.equal(only.code, 1);
+  await rm(dir, { recursive: true });
+});
+
+test('K14b import apply from a source with no modes says the one value goes to every mode', async () => {
+  const dir = await fixture(PARTS);
+  await writeFile(join(dir, 'flat.json'), JSON.stringify({ color: { surface: { $type: 'color', $value: '#ffffff' }, text: { $type: 'color', $value: '#111827' } } }));
+  ok(await sb(dir, 'tokens', 'import', 'flat.json', '--from', 'dtcg', '--name', 'flat'), 'import');
+  const r = await sb(dir, 'tokens', 'import', 'apply', 'flat', '--dry-run');
+  const warning = r.json.warnings.find((w) => typeof w === 'string' && /written to every mode/.test(w));
+  assert.ok(warning, JSON.stringify(r.json.warnings));
+  assert.ok(typeof warning === 'string');
+  assert.match(warning, /color\.card, color\.foreground: .*"dark": "#\.\.\."/);
   await rm(dir, { recursive: true });
 });
 

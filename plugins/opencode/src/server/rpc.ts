@@ -144,6 +144,8 @@ export interface OperationEntry {
   readonly settled: Promise<void>;
   /** @internal resolves `settled`; called by the run/preview handlers. */
   readonly settle: () => void;
+  /** The preview a completed preview operation stored, so apply can take either id. */
+  previewID?: string;
 }
 
 // Bounded registry shared by run/cancel/status. Finished operations stay
@@ -346,6 +348,7 @@ export function createSketchbookRpcHandlers(env: RpcEnvelope): SketchbookRpcHand
     try {
       if (mode === "preview") {
         const record = await previewOperation({ ...operation, signal: entry.controller.signal });
+        entry.previewID = record.id;
         setStatus(entry, "completed");
         const engine = resolveEngine(env.root);
         return {
@@ -416,7 +419,7 @@ export function createSketchbookRpcHandlers(env: RpcEnvelope): SketchbookRpcHand
     apply: async (input, context) => {
       try {
         const result = await applyPreview({
-          operationID: input.operationID,
+          operationID: getOperation(input.operationID)?.previewID ?? input.operationID,
           root: env.root,
           permission: env.permission,
           sessionID: env.sessionID ?? input.sessionID ?? RPC_SESSION_ID,

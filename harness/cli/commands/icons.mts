@@ -11,7 +11,7 @@ export default {
   summary: 'List the icons in your project or add icons from Lucide.',
   subcommands: [
     { name: 'list', usage: 'sketchbook icons list', summary: 'List the icons selected in your project.', mutates: false, risk: 'read', examples: ['sketchbook icons list'] },
-    { name: 'add', usage: 'sketchbook icons add <name...>', summary: 'Add icons from Lucide.', mutates: true, risk: 'write', examples: ['sketchbook icons add chevron-down check --category navigation'] },
+    { name: 'add', usage: 'sketchbook icons add <name...>', summary: 'Add icons from Lucide. Needs the lucide-static package in the project: npm install --save-dev lucide-static.', mutates: true, risk: 'write', examples: ['sketchbook icons add chevron-down check --category navigation'] },
     { name: 'remove', usage: 'sketchbook icons remove <name...>', summary: 'Remove icons from the selected set.', mutates: true, risk: 'delete', examples: ['sketchbook icons remove star'] },
   ],
   args: [
@@ -40,7 +40,9 @@ export default {
       return { changed: [ICONS_FILE], next: 'sketchbook sync icons', data: r };
     }
     const r = await removeIcons(root, names);
-    out(`Icons removed: ${r.removed.join(', ') || 'none'}${r.missing.length ? `; not in the catalog: ${r.missing.join(', ')}` : ''}. ${r.total} left.`);
-    return { changed: [ICONS_FILE], next: 'sketchbook sync icons (a removed icon stays in the design file until deleted there)', data: r };
+    out(`Icons removed: ${r.removed.join(', ') || 'none'}${r.missing.length ? `; not in your icons: ${r.missing.join(', ')}` : ''}. ${r.total} left.`);
+    const warnings = r.missing.length ? [`Not in your icons, so nothing to remove: ${r.missing.join(', ')}. Run sketchbook icons list to see them.`] : [];
+    if (!r.removed.length) return { changed: [], warnings, next: 'sketchbook icons list', data: r };
+    return { changed: [ICONS_FILE], warnings, next: 'sketchbook sync icons (a removed icon stays in the design file until deleted there)', data: r };
   },
 } satisfies Command<typeof options>;

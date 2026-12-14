@@ -20,8 +20,9 @@ export default {
     const prefix = readJsonSync<{ prefix?: string }>(resolve(root, 'harness.config.json'))?.prefix ?? 'sb';
     const checked = isSketchbookPage(html, prefix);
     const misses = pageOutlineMisses(html, prefix);
-    if (!checked) out(`${file}: skipped; expected a complete HTML page containing a <${prefix}-...> element.`);
+    const skipped = `${file}: skipped; expected a complete HTML page containing a <${prefix}-...> element.`;
+    if (!checked) out(skipped);
     else if (!misses.length) out(`${file}: no page-outline issues found. This is not a full accessibility audit.`);
-    return { data: { file, checked, misses }, errors: misses.map((msg) => ({ file, msg, fix: 'Add the missing heading or main landmark, then run a browser accessibility audit.' })) };
+    return { data: { file, checked, misses }, warnings: checked ? [] : [skipped], errors: misses.map((msg) => ({ file, msg, fix: 'Add the missing heading or main landmark, then run a browser accessibility audit.' })) };
   },
 } satisfies Command;

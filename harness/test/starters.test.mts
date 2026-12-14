@@ -155,6 +155,9 @@ test('a starter can change previously propagated inputs and tells the user to pr
 test('S6 pick installs the chosen components and what they need, nothing else', async () => {
   const dir = await fixture();
   assert.equal(cli(dir, 'init', '--start', 'pick', '--yes', '--detach-catalog').code, 1, 'pick without --components fails');
+  const none = cliJson<{ starter: { components: { target: string[] } } }>(dir, 'init', '--start', 'pick', '--components', 'none', '--dry-run', '--json');
+  assert.equal(none.json.ok, true, `pick --components none starts with no components: ${none.out}`);
+  assert.deepEqual(none.json.data.starter.components.target, []);
   const dry = cliJson<{ starter: { components: { target: string[] } } }>(dir, 'init', '--start', 'pick', '--components', 'card,button', '--dry-run', '--json');
   assert.equal(dry.json.ok, true);
   assert.deepEqual(dry.json.data.starter.components.target, ['spinner', 'button', 'card']);
@@ -198,6 +201,20 @@ test('S7 + S9 + S10 add from the catalog into blank, refuse removals with depend
   await rm(dir, { recursive: true });
 });
 
+test('approve on a catalog component installed unchanged explains it needs no plan; --diff reports nothing to classify', async (t) => {
+  const dir = await fixture();
+  t.after(() => rm(dir, { recursive: true }));
+  cli(dir, 'init', '--start', 'blank', '--yes', '--detach-catalog');
+  assert.equal(cliJson(dir, 'add', 'spinner', '--json').json.ok, true);
+  assert.ok(!(await exists(join(dir, 'spec/components/spinner/plan.md'))), 'catalog units ship without a local plan');
+  const diff = cliJson<{ class: string; catalog: boolean }>(dir, 'approve', 'spinner', '--diff', '--json');
+  assert.equal(diff.code, 0, diff.out);
+  assert.deepEqual([diff.json.data.class, diff.json.data.catalog], ['none', true]);
+  const approve = cliJson(dir, 'approve', 'spinner', '--by', 'Ana', '--json');
+  assert.equal(approve.code, 1);
+  assert.match(must(approve.json.errors[0], 'the refusal').fix ?? '', /plan\.md/);
+});
+
 test('S8 add into a project with another prefix rewrites tags, variables and class names', async () => {
   const dir = await fixture();
   cli(dir, 'init', '--start', 'blank', '--yes', '--detach-catalog');
@@ -224,6 +241,13 @@ test('S11 --blank (and registry entries outside the catalog) keep the contract s
   assert.equal((await readJson<{ status: string }>(dir, 'spec/components/badge/contract.json')).status, 'draft');
   await edit<ComponentRegistry>(dir, 'spec/registry.json', (reg) => reg.components.push({ name: 'Probe Widget', tier: 3, status: 'planned' }));
   assert.equal(cliJson<{ scaffold: boolean }>(dir, 'add', 'Probe Widget', '--json').json.data.scaffold, true);
+  // A new name: --blank registers it as planned first (the help example); without --blank it is refused.
+  const unknown = cliJson(dir, 'add', 'Date', 'Picker', '--json');
+  assert.equal(unknown.code, 1);
+  assert.match(must(unknown.json.errors[0], 'the refusal').fix ?? '', /--blank/);
+  assert.equal(cliJson<{ scaffold: boolean }>(dir, 'add', 'Date', 'Picker', '--blank', '--json').json.data.scaffold, true);
+  const registry = await readJson<ComponentRegistry>(dir, 'spec/registry.json');
+  assert.deepEqual(registry.components.find((c) => c.name === 'Date Picker'), { name: 'Date Picker', tier: 1, status: 'draft', path: 'spec/components/date-picker' });
   assert.deepEqual(failing(await runChecks(dir)), []);
   await rm(dir, { recursive: true });
 });
@@ -246,6 +270,8 @@ test('S12 kits list, remove and add against harness/kits/index.json; remove refu
   assert.deepEqual(failing(await runChecks(dir, { only: ['K1'] })), [], 'a catalogued kit may be listed while not installed');
   // A blank project, then the kit: its components come first.
   cli(dir, 'init', '--start', 'blank', '--yes', '--detach-catalog');
+  // An installed project starts from an empty decision log: the kit's components bring the decisions they cite.
+  await writeFile(join(dir, 'spec/decisions/DECISIONS.md'), '# Decisions\n\nThis project\'s decisions.\n\n## Index\n\n---\n\n');
   const add = cliJson(dir, 'kits', 'add', 'sign-in', '--json');
   assert.equal(add.json.ok, true, add.out);
   assert.ok(await exists(join(dir, kit.path, 'pattern.json')));

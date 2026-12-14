@@ -6,7 +6,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
   "envelopeVersion": 1,
   "engine": {
     "name": "@usesketchbook/cli",
-    "version": "0.13.0"
+    "version": "0.14.0"
   },
   "groups": {
     "project": "Project",
@@ -875,14 +875,15 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         },
         {
           "name": "import",
-          "usage": "sketchbook tokens import <file|folder> --from dtcg|css [--name n] | import apply <proposal> [--only semantic|foundation|mapped] [--min-confidence 0.6]",
+          "usage": "sketchbook tokens import <file|folder> --from dtcg|css [--name n] | import apply <name|proposal file> [--only semantic|foundation|mapped] [--min-confidence 0.6]",
           "summary": "Parse existing tokens (DTCG / Tokens Studio, one file or a folder of sets, CSS custom properties) into generated/import/<name>.proposal.json with a proposed mapping; \"import apply\" writes a reviewed proposal into brand.config and the semantic files.",
           "mutates": true,
           "risk": "write",
           "examples": [
             "sketchbook tokens import tokens.json --from dtcg",
             "sketchbook tokens import theme.css --from css --name brand",
-            "sketchbook tokens import apply generated/import/brand.proposal.json --dry-run"
+            "sketchbook tokens import apply brand --dry-run",
+            "sketchbook tokens import apply generated/import/brand.proposal.json"
           ]
         },
         {
@@ -1058,7 +1059,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         {
           "name": "add",
           "usage": "sketchbook icons add <name...>",
-          "summary": "Add icons from Lucide.",
+          "summary": "Add icons from Lucide. Needs the lucide-static package in the project: npm install --save-dev lucide-static.",
           "mutates": true,
           "risk": "write",
           "examples": [
@@ -1622,6 +1623,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
       "options": {},
       "examples": [
         "sketchbook explain color.primary",
+        "sketchbook explain --sb-color-primary",
         "sketchbook explain button",
         "sketchbook explain SB-0024"
       ],

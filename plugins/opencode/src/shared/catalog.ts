@@ -133,5 +133,16 @@ export function renderCommandBody(body: string, arguments_: string): string {
   return body.replaceAll("<input>", args);
 }
 
-export const catalogSkillIDs = (baseline: CatalogBaseline): string[] =>
+// Host built-ins such as OpenCode's /init must keep working, so every
+// Sketchbook slash command is namespaced; the shared catalog texts name the
+// bare command (other clients use it), so their `/<name>` mentions follow.
+export const slashCommandName = (name: string): string => `sketchbook-${name}`;
+
+export function prefixCommandMentions(text: string, names: readonly string[]): string {
+  if (names.length === 0) return text;
+  const alternatives = [...names].sort((a, b) => b.length - a.length).join("|");
+  return text.replace(new RegExp(`(^|[\\s\`("'])/(${alternatives})(?=$|[\\s\`)"'.,:;!?])`, "g"), (_match, lead: string, name: string) => `${lead}/${slashCommandName(name)}`);
+}
+
+export const catalogSkillIDs =(baseline: CatalogBaseline): string[] =>
   baseline.skills.map((skill) => skill.name);

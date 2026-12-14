@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { commands, find } from './registry.mjs';
 import { presentation } from './presentation.mjs';
 import { errorMessage, show } from '../lib/files.mjs';
+import { changedBetween, changedOnCopy, snapshot } from '../lib/measure.mjs';
 import type { CheckIssue } from '../checks/types.mjs';
 import type { ChecksSummary, Command, CommandResult, Envelope, EnvelopeIssue, IssueLike, OptionValues } from './types.mjs';
 
@@ -104,8 +105,31 @@ export async function dispatch(argv: string[], { root = process.cwd(), stdout = 
   const required = cmd.args.filter((a) => a.required).length;
   if (positionals.length < required) return fail(name, `Usage: ${usage(cmd)}`, `Run sketchbook help ${name}.`);
   try {
-    const r = await cmd.run({ root, expectedHarnessPlan, args: positionals, options: values, json, dryRun: Boolean(values['dry-run']), human: ui.enabled, details: Boolean(values.details), out, checks: () => checks(root, json) });
-    return finish(name, r);
+    const dryRun = Boolean(values['dry-run']);
+    // changed[] is measured, not declared, so a preview lists what the real run writes, regeneration included.
+    // init stages its own project; outside a project there is nothing to measure.
+    const measured = cmd.mutates && cmd.name !== 'init' && existsSync(join(root, 'harness.config.json'));
+    const ctx = { root, expectedHarnessPlan, args: positionals, options: values, json, dryRun, human: ui.enabled, details: Boolean(values.details), out, checks: () => checks(root, json) };
+    if (!measured) return finish(name, await cmd.run(ctx));
+    if (!dryRun) {
+      const before = snapshot(root);
+      const r = await cmd.run(ctx);
+      // A refused command wrote nothing; what changed meanwhile was someone else's edit.
+      return finish(name, r.errors?.length ? r : { ...r, changed: changedBetween(before, snapshot(root)) });
+    }
+    const r = await cmd.run(ctx);
+    if (r.errors?.length) return finish(name, r);
+    try {
+      const changed = await changedOnCopy(root, async (copy) => {
+        const real = await cmd.run({ ...ctx, root: copy, json: true, dryRun: false, human: false, details: false, out: () => {}, checks: () => Promise.resolve({ exitCode: 0, errors: [], warnings: [] }) });
+        if (real.errors?.length) throw new Error(real.errors[0]?.msg ?? 'the command reported an error');
+      });
+      const also = changed.filter((file) => !(r.changed ?? []).includes(file));
+      if (also.length) out(`It also rebuilds:\n  ${also.join('\n  ')}`);
+      return finish(name, { ...r, changed });
+    } catch (e) {
+      return finish(name, { ...r, warnings: [...(r.warnings ?? []), { file: null, msg: `The file list is the command's own estimate: a trial run on a copy of the project failed (${errorMessage(e)}).`, fix: null }] });
+    }
   } catch (e) {
     return fail(name, errorMessage(e), fixOf(e) ?? `Run sketchbook help ${name}.`);
   }

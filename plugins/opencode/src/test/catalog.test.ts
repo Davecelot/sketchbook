@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, isAbsolute, join } from "node:path";
 import { cwd } from "node:process";
 import type { Plugin } from "@opencode/plugin";
 import { CATALOG_BASELINE } from "../generated/catalog-baseline.js";
 import {
+  prefixCommandMentions,
   CatalogValidationError,
   loadCatalogBaseline,
   renderCommandBody,
@@ -203,6 +204,15 @@ function makeContext(_baseline: CatalogBaseline): { ctx: Plugin.Context; capture
   return { ctx, captured };
 }
 
+test("embedded skills point at their folder in the engine package, where the files they name ship", async () => {
+  const { ctx, captured } = makeContext(CATALOG_BASELINE);
+  await setupCatalogSurfaces(ctx, CATALOG_BASELINE);
+  for (const skill of captured.skills as { name: string; path: string; content: string }[]) {
+    assert.ok(isAbsolute(skill.path) && existsSync(skill.path), `${skill.name}: ${skill.path}`);
+    assert.ok(skill.content.includes(`are in ${dirname(skill.path)}.`), `${skill.name} says where its files are`);
+  }
+});
+
 test("setupCatalogSurfaces registers every skill, command and subagent from the baseline", async () => {
   const { ctx, captured } = makeContext(CATALOG_BASELINE);
   await setupCatalogSurfaces(ctx, CATALOG_BASELINE);
@@ -214,7 +224,7 @@ test("setupCatalogSurfaces registers every skill, command and subagent from the 
   assert.equal(captured.commands.length, CATALOG_BASELINE.commands.length);
   assert.deepEqual(
     captured.commands.map((command) => command.name).sort(),
-    CATALOG_BASELINE.commands.map((command) => command.name).sort(),
+    CATALOG_BASELINE.commands.map((command) => `sketchbook-${command.name}`).sort(),
   );
 
   const expectedBriefs = CATALOG_BASELINE.skills.flatMap((skill) => skill.briefs);
@@ -254,7 +264,7 @@ test("slash commands execute by prompting the session with the rendered body", a
   const { ctx, captured } = makeContext(CATALOG_BASELINE);
   await setupCatalogSurfaces(ctx, CATALOG_BASELINE);
 
-  const add = captured.commands.find((command) => command.name === "add");
+  const add = captured.commands.find((command) => command.name === "sketchbook-add");
   assert.ok(add, "the add command from the catalog is registered");
   assert.match(add.description, /^Sketchbook: /);
 
@@ -263,6 +273,28 @@ test("slash commands execute by prompting the session with the rendered body", a
   assert.equal(captured.prompted[0]!.sessionID, "ses_test");
   assert.ok(captured.prompted[0]!.text.includes("Card --blank"));
   assert.ok(!captured.prompted[0]!.text.includes("<input>"), "the placeholder is replaced");
+});
+
+test("slash commands never take a host built-in name such as /init", async () => {
+  const { ctx, captured } = makeContext(CATALOG_BASELINE);
+  await setupCatalogSurfaces(ctx, CATALOG_BASELINE);
+  for (const command of captured.commands) assert.match(command.name, /^sketchbook-/);
+  assert.ok(!captured.commands.some((command) => command.name === "init"));
+});
+
+test("embedded texts name the prefixed commands, and leave paths and other words alone", async () => {
+  assert.equal(
+    prefixCommandMentions("Run `/add <Name>`, then /start. Keep src/add and /addition.", ["add", "start"]),
+    "Run `/sketchbook-add <Name>`, then /sketchbook-start. Keep src/add and /addition.",
+  );
+  const { ctx, captured } = makeContext(CATALOG_BASELINE);
+  await setupCatalogSurfaces(ctx, CATALOG_BASELINE);
+  const texts = [
+    ...captured.skills.map((skill) => (skill as { content: string }).content),
+    ...captured.agents.map((agent) => (agent as { system: string }).system),
+  ];
+  const bare = new RegExp(`(^|[\\s\`(])/(${CATALOG_BASELINE.commands.map((command) => command.name).join("|")})(?=[\\s\`).,:])`);
+  for (const text of texts) assert.doesNotMatch(text, bare);
 });
 
 test("registration skips surfaces the location already provides", async () => {

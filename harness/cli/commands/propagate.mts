@@ -16,9 +16,10 @@ const SOURCE_ONLY = 'tokens:generate';
 const STEPS = [SOURCE_ONLY, 'tokens', 'build'];
 const MAINTAINER_STEPS = ['build-storybook', 'docs:build'];
 
-const run = (root: string, args: string[], label: string): void => {
+// With --json, stdout carries only the envelope: step output goes to stderr, still visible for "the failure above".
+const run = (root: string, args: string[], label: string, json: boolean): void => {
   const [bin = '', ...rest] = args;
-  const r = spawnSync(bin, rest, { cwd: root, stdio: 'inherit', shell: false });
+  const r = spawnSync(bin, rest, { cwd: root, stdio: json ? ['inherit', process.stderr, 'inherit'] : 'inherit', shell: false });
   if (r.status !== 0) throw Object.assign(new Error(`${label} failed (exit ${r.status ?? 'signal'})`), { fix: `Fix the failure above, then run sketchbook propagate again.` });
 };
 
@@ -35,25 +36,25 @@ export default {
   examples: ['sketchbook propagate', 'sketchbook propagate --maintainer'],
   mutates: true,
   dryRun: false,
-  async run({ root, options, out }) {
+  async run({ root, options, json, out }) {
     const changed: string[] = [];
     // tokens:generate exists only in the source repo; a project without tokens or build cannot rebuild its outputs.
     const scripts = parseJson<{ scripts?: Record<string, string> }>(await readFile(join(root, 'package.json'), 'utf8')).scripts ?? {};
     const missing = STEPS.filter((step) => step !== SOURCE_ONLY && !(step in scripts));
     if (missing.length) return { exitCode: 1, errors: [{ file: 'package.json', msg: `no npm script ${missing.join(', ')}: propagate cannot rebuild the outputs`, fix: `Add ${missing.map((m) => `"${m}"`).join(' and ')} to package.json scripts (sketchbook init writes them).` }] };
-    for (const s of STEPS.filter((step) => step in scripts)) { out(`npm run ${s}`); run(root, ['npm', 'run', s], `npm run ${s}`); changed.push(`npm run ${s}`); }
+    for (const s of STEPS.filter((step) => step in scripts)) { out(`npm run ${s}`); run(root, ['npm', 'run', s], `npm run ${s}`, json); changed.push(`npm run ${s}`); }
     const design = parseJson<HarnessConfigJson>(await readFile(join(root, 'harness.config.json'), 'utf8')).adapters?.design ?? {};
     const syncDesign = design.tool === 'figma' && Boolean(designFile(design));
     if (design.tool === 'figma' && !syncDesign) out(`sync skipped: ${(noFileError() as Error & { fix: string }).fix}`);
     for (const what of syncDesign ? ['tokens', 'foundations'] : []) {
       out(`sync ${what}`);
-      run(root, ['node', HARNESS_CLI, 'sync', what], `sync ${what}`);
+      run(root, ['node', HARNESS_CLI, 'sync', what], `sync ${what}`, json);
       changed.push(`generated/design/figma (${what} scripts)`);
     }
     const previous = await readRecord(root);
     const record: PropagationRecord = { inputsHash: await inputsHash(root), at: new Date().toISOString(), maintainer: previous?.maintainer ?? null };
     if (options.maintainer) {
-      for (const s of MAINTAINER_STEPS) { out(`npm run ${s}`); run(root, ['npm', 'run', s], `npm run ${s}`); changed.push(`npm run ${s}`); }
+      for (const s of MAINTAINER_STEPS) { out(`npm run ${s}`); run(root, ['npm', 'run', s], `npm run ${s}`, json); changed.push(`npm run ${s}`); }
       const { storybook, docs } = MAINTAINER_OUTPUTS;
       record.maintainer = { storybook: { file: storybook, hash: await hashFile(root, storybook) }, docs: { file: docs, hash: await hashFile(root, docs), inputs: await docsInputsHash(root) } };
     }

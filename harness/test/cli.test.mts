@@ -53,6 +53,18 @@ test('L1 every registered command declares its contract', async () => {
   }
 });
 
+test('icons remove of an icon the project does not have writes nothing and says so', async () => {
+  const dir = await fixture();
+  const file = join(dir, 'spec/icons.json');
+  const before = existsSync(file) ? await readFile(file, 'utf8') : null;
+  const r = cli(dir, 'icons', 'remove', 'not-an-icon', '--json');
+  assert.equal(r.json?.ok, true, r.out + r.err);
+  assert.deepEqual(r.json?.changed, []);
+  assert.match(JSON.stringify(r.json?.warnings), /Not in your icons, so nothing to remove: not-an-icon/);
+  assert.equal(existsSync(file) ? await readFile(file, 'utf8') : null, before);
+  await rm(dir, { recursive: true });
+});
+
 test('L2 + L6 --json envelope on every command; dry runs write nothing', async () => {
   const dir = await fixture();
   await edit<ComponentRegistry>(dir, 'spec/registry.json', (r) => r.components.push({ name: 'Probe Widget', tier: 3, status: 'planned' }));
@@ -74,6 +86,8 @@ test('L2 + L6 --json envelope on every command; dry runs write nothing', async (
   assert.deepEqual(after, before);
   const add = cli(dir, 'add', 'Probe Widget', '--dry-run', '--json').json;
   assert.ok(add?.changed.some((c) => c.includes('spec/components/probe-widget/contract.json')));
+  const byVar = cli(dir, 'explain', '--sb-color-primary', '--json').json;
+  assert.match(String((byVar?.data as { text?: string } | undefined)?.text), /^Token color\.primary/, 'a CSS variable is an argument, not an option');
   const check = cli(dir, 'check', '--json', '--only=T3');
   envelope(check.json, 'check');
   assert.equal(check.code, 0);

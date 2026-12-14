@@ -47,7 +47,7 @@ W1 guards brand and product names that must never appear in components, stories,
 
 ## `init` refuses a folder
 
-`sketchbook init` in a folder that already has files and no `harness.config.json` writes nothing. Use `--dir <folder>` or `--adopt` to build the design system in its own folder (default `design-system/`) inside the repository.
+`sketchbook init` in a folder that already has files and no `harness.config.json` writes nothing. Git files, `opencode.json` and `.opencode/` don't count, so the OpenCode plugin can set up a project in the folder it runs in. Use `--dir <folder>` or `--adopt` to build the design system in its own folder (default `design-system/`) inside the repository.
 
 ## `init` cannot find the package
 

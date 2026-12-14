@@ -14,7 +14,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for the repository map and [docs/README
 - `harness/templates/agent-catalog/`: shared AI workflows, rules, role briefs, commands, settings templates and supporting files. Rebuild client projections with `npm run build:harness` rather than editing the rendered copies.
 
 ## Outputs (never edit by hand; rebuild)
-- `spec/tokens/interface.json`, `spec/tokens/foundation/*`, `generated/**`, `src/components/*/*.styles.ts` — `npm run generate` / `npm run tokens:generate` rebuild them; G1 fails when an output no longer matches a rebuild, and a foundation hand edit becomes a flagged override.
+- `spec/tokens/interface.json`, `spec/tokens/foundation/*`, `generated/**`, `src/components/*/*.styles.ts` — `npm run generate` / `npm run tokens:generate` rebuild them; G1 fails when an output no longer matches a rebuild, and a foundation hand edit fails G1 until `sketchbook tokens rebuild` records it as a flagged override.
 - Generated regions — `contract.md` Props/matrix (C6) and foundations reference Options tables (F2) between `*:generated` markers, docs regions between `GENERATED` markers — and the project decision seed `harness/templates/project/spec/decisions/DECISIONS.md`: `npm run generate` rewrites them.
 - A `.mjs` listed in `harness/.gitignore` or `scripts/.gitignore` is the compiled output of the `.mts` beside it: edit the `.mts`, then `npm run build:harness` (SB-0119; check H2).
 

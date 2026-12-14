@@ -64,12 +64,9 @@ function optionSchema(option: ManifestOption): ToolInputSchema {
       description: option.description,
     };
   }
-  const schema: ToolInputSchema = {
+  // option.value is the help placeholder (`starter`, `file`, `dtcg|css`), not a closed list: the CLI validates values.
+  return {
     type: "string",
-    description: option.description,
+    description: option.value ? `${option.description} (value: ${option.value})` : option.description,
   };
-  if (option.value) {
-    schema.enum = [option.value];
-  }
-  return schema;
 }

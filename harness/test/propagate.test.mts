@@ -54,6 +54,20 @@ test('propagate in a project runs only the npm steps its package.json defines (n
   }
 });
 
+test('propagate --json prints only the envelope on stdout; the npm steps write to stderr', sourceRepoOnly, async () => {
+  const dir = await fixture();
+  try {
+    await edit<HarnessConfigJson>(dir, 'harness.config.json', (j) => { j.adapters.design = { ...j.adapters.design, tool: 'none', file: null }; });
+    await writeJson(dir, 'package.json', { scripts: { tokens: 'node -e "console.log(\'step-output\')"', build: 'node -e ""' } });
+    const r = spawnSync(process.execPath, [join(ROOT, 'harness/cli.mjs'), 'propagate', '--json'], { cwd: dir, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.equal(parseJson<{ ok: boolean }>(r.stdout).ok, true);
+    assert.match(r.stderr, /step-output/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('propagate fails when a project lacks the tokens or build script, instead of recording a rebuild that never ran', sourceRepoOnly, async () => {
   const dir = await fixture();
   try {

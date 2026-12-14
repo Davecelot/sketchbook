@@ -278,6 +278,15 @@ test("preview creates a stable, applyable preview and apply reports the applied 
     );
     assert.equal(applied.ok, true);
     assert.equal(applied.dryRun, undefined);
+
+    // The operationID a preview returns applies its preview too.
+    const third = await handlers.preview(
+      { command: "mutate", args: ["target"], options: { yes: true } },
+      {},
+    );
+    const byOperation = await handlers.apply({ operationID: third.operationID as string }, {});
+    assert.equal(byOperation.ok, true);
+    assert.equal(byOperation.operationID, third.operationID);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

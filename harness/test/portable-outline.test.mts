@@ -26,9 +26,10 @@ test('portable page audit matches the existing Claude hook on complete pages and
       const cli = spawnSync('node', [join(ROOT, 'harness/cli.mjs'), 'audit-page', 'page.html', '--json'], { cwd: dir, encoding: 'utf8' });
       assert.equal(hook.status === 0, expected, hook.stderr);
       assert.equal(cli.status === 0, expected, cli.stdout + cli.stderr);
-      const result = JSON.parse(cli.stdout) as { ok: boolean; data: { checked: boolean; misses: string[] } };
+      const result = JSON.parse(cli.stdout) as { ok: boolean; warnings: unknown[]; data: { checked: boolean; misses: string[] } };
       assert.equal(result.ok, expected);
       assert.equal(result.data.checked, checked);
+      assert.equal(result.warnings.length > 0, !checked, 'a skipped page says so in --json too');
       assert.equal(result.data.misses.length === 0, expected);
     }
     const invalid = spawnSync('node', [join(ROOT, 'harness/cli.mjs'), 'audit-page', 'notes.md', '--json'], { cwd: dir, encoding: 'utf8' });

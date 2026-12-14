@@ -70,7 +70,7 @@ export function planStarter(root: string, id: string, { components }: { componen
   const index = catalogIndex(root);
   const kits = kitIndex(root);
   const wantedComponents = components ? (components === 'all' || components === 'none' ? pickList(components, index.components) : components.split(',').map(kebab).filter(Boolean)) : pickList(starter.components, index.components);
-  if (id === 'pick' && !wantedComponents.length) throw fail('The pick starter needs the components to install.', 'sketchbook init --start pick --components card,button (dependencies come along).');
+  if (id === 'pick' && !wantedComponents.length && components !== 'none') throw fail('The pick starter needs the components to install.', 'sketchbook init --start pick --components card,button (dependencies come along), or --components none to start without any.');
   const wantedKits = pickList(starter.kits, kits.map((k) => k.id));
   const kitComponents = kits.filter((k) => wantedKits.includes(k.id)).flatMap((k) => k.components);
   const target = resolveOrder(root, [...new Set([...wantedComponents, ...kitComponents])]);
@@ -124,7 +124,7 @@ async function starterAction(root: string, id: string, from: string | undefined,
 export const DETACHED_NOTE = 'harness/catalog is the catalog this project installs from (sketchbook add, kits add); it is not rebuilt here (catalog.source false, catalog:build is a no-op) and an upgrade replaces it. The components in src/ are the team\'s own (SB-0061, SB-0071).';
 export function catalogSourceAfter(root: string, { detachCatalog = false }: { detachCatalog?: boolean } = {}): CatalogSource {
   const source = readConfig(root).catalog?.source === true;
-  if (!source) return { source: false, line: null };
+  if (!source) return detachCatalog ? { source: false, line: '--detach-catalog changed nothing: this project already installs from the catalog (catalog.source false) and its components are the team\'s own.' } : { source: false, line: null };
   if (detachCatalog) return { source: false, warning: 'WARNING: this repo was the catalog\'s source (harness.config.json catalog.source: true) and --detach-catalog detached it: G1 no longer checks that harness/catalog matches the components; they are the team\'s own now. If this is the Sketchbook repo itself, set catalog.source back to true (and run npm run catalog:build).' };
   return { source: true, line: 'catalog.source stays true: this repo is the catalog\'s source, so G1 keeps harness/catalog equal to its components. Pass --detach-catalog to make the components the team\'s own (--yes does not).' };
 }

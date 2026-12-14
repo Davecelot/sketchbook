@@ -45,6 +45,8 @@ export class StalePreviewError extends Error {
 // Validated manifests are cached per location and engine identity. Rebuilding the
 // registry is cheap, but spawning a project-local engine is not.
 const capabilityCache = new Map<string, CapabilitiesManifest>();
+// Calls made together share one load, so they reach the per-project mutation queue in the order they were made.
+const capabilityLoads = new Map<string, Promise<CapabilitiesManifest>>();
 const CAPABILITY_CACHE_LIMIT = 32;
 
 const DEFAULT_CAPABILITIES_TIMEOUT_MS = 60_000;
@@ -85,22 +87,32 @@ export async function loadCapabilities(
     });
   }
 
-  // Routed through runSketchbook so the capability load is bounded by the same
-  // timeout and output budgets as every other engine invocation.
-  const { envelope } = await runSketchbook({
-    root,
-    command: "capabilities",
-    timeoutMs: timeoutMs ?? DEFAULT_CAPABILITIES_TIMEOUT_MS,
-    maxOutputBytes: maxOutputBytes ?? DEFAULT_CAPABILITIES_MAX_OUTPUT_BYTES,
-  });
-  const manifest = validateManifest(envelope.data);
+  const pending = capabilityLoads.get(key);
+  if (pending) return pending;
+  const load = (async () => {
+    // Routed through runSketchbook so the capability load is bounded by the same
+    // timeout and output budgets as every other engine invocation.
+    const { envelope } = await runSketchbook({
+      root,
+      command: "capabilities",
+      timeoutMs: timeoutMs ?? DEFAULT_CAPABILITIES_TIMEOUT_MS,
+      maxOutputBytes: maxOutputBytes ?? DEFAULT_CAPABILITIES_MAX_OUTPUT_BYTES,
+    });
+    const manifest = validateManifest(envelope.data);
 
-  if (capabilityCache.size >= CAPABILITY_CACHE_LIMIT) {
-    const oldest = capabilityCache.keys().next().value;
-    if (oldest) capabilityCache.delete(oldest);
+    if (capabilityCache.size >= CAPABILITY_CACHE_LIMIT) {
+      const oldest = capabilityCache.keys().next().value;
+      if (oldest) capabilityCache.delete(oldest);
+    }
+    capabilityCache.set(key, manifest);
+    return manifest;
+  })();
+  capabilityLoads.set(key, load);
+  try {
+    return await load;
+  } finally {
+    if (capabilityLoads.get(key) === load) capabilityLoads.delete(key);
   }
-  capabilityCache.set(key, manifest);
-  return manifest;
 }
 
 export function findCommand(
