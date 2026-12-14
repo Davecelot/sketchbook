@@ -14,6 +14,8 @@ Choose a starter, change the sources your team owns, and use the Sketchbook CLI 
 [![License](https://img.shields.io/badge/License-MIT-6aa84f?style=flat-square&labelColor=555)](./LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-https%3A%2F%2Fsketchbook--docs.vercel.app%2F-8e7cc3?style=flat-square&labelColor=555)](https://sketchbook-docs.vercel.app/)
 
+[Security policy](./SECURITY.md) · [Code of Conduct](./CODE_OF_CONDUCT.md) · [Support](./SUPPORT.md) · [Governance](./GOVERNANCE.md)
+
 [Quick start](#quick-start) · [Contributing](./CONTRIBUTING.md) · [How it works](#how-it-works) · [Evidence](#evidence) · [Use cases](#what-you-can-do-with-it) · [Public docs](https://sketchbook-docs.vercel.app/)
 
 </div>
@@ -189,12 +191,19 @@ Browse [Evidence](https://sketchbook-docs.vercel.app/reference/evidence/) for me
 - [Public documentation](https://sketchbook-docs.vercel.app/) for setup guides, the CLI reference, and interactive component demos.
 - [Repository documentation index](./docs/README.md) for guides, audits, and research.
 - [Security policy](./SECURITY.md) for private vulnerability reporting and supported code.
+- [Support](./SUPPORT.md) for bug reports, questions and feedback.
+- [Code of Conduct](./CODE_OF_CONDUCT.md) for community standards and reporting.
+- [Governance](./GOVERNANCE.md) for project identity, decision principles, component lifecycle, and release governance.
 - [Getting started](./docs/getting-started.md) for your first changes in an initialized project.
 - [CLI reference](./docs/cli.md): every command and option.
 - [Agent compatibility](./docs/agent-compatibility.md): supported instruction entry points, hook coverage and model-family test targets.
 - [Plugins guide](https://sketchbook-docs.vercel.app/plugins/opencode/): using Sketchbook inside OpenCode with the plugin.
 - [Decisions](./spec/decisions/DECISIONS.md): why the system is the way it is.
 - [Research](./docs/research/): standards and starting-point research behind the presets.
+
+## Maintenance
+
+Sketchbook is maintained by a single maintainer. Issues are open for bug reports, questions and feedback. See [Support](./SUPPORT.md). Vulnerabilities are private. See [Security policy](./SECURITY.md). Read [Contributing](./CONTRIBUTING.md) before proposing a change.
 
 ## Credits
 
