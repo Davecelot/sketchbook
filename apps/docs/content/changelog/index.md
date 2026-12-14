@@ -8,6 +8,50 @@ Sketchbook publishes two release timelines, one for the CLI and one for the Open
 
 ## Sketchbook CLI
 
+### v0.14.0
+
+December 14, 2026
+
+[GitHub release v0.14.0](https://github.com/Davecelot/sketchbook/releases/tag/v0.14.0) · [Tagged source v0.14.0](https://github.com/Davecelot/sketchbook/tree/v0.14.0) · [npm package 0.14.0](https://www.npmjs.com/package/@usesketchbook/cli/v/0.14.0)
+
+##### What changed
+
+- **Lifecycle evidence reaches installed projects.** Catalog components ship with their lifecycle verification, and that evidence survives a prefix change or token renames. Evidence now digests only the files that currently exist, and a pre-record plan needs a real basis. Decisions SB-0169 to SB-0171 record lifecycle acceptance, rule claims and current-file evidence.
+- **Rules claim only the checks that enforce them**, and the agent guidance replaces restated prose with generated regions (SB-0168). The docs regions come from one module and one `build:docs` step.
+- **`--dry-run` lists every file the real run changes.** In a project, `changed[]` is now measured: a real run lists the files whose content changed, and a dry run lists what the same command changes in a trial run on a temporary copy, rebuilt outputs included. Before, `prefix`, `add`, `remove`, `kits add` and `sync tokens` left out the files they regenerate, and `swap tokens` listed a file it didn't write.
+- **`propagate --json` prints only the JSON envelope** on stdout. The npm steps it runs write to stderr. `propagate` also fails when a rebuild script is missing, and renames tokens in design docs.
+- **`init` works in a folder that holds only OpenCode config** (`opencode.json`, `.opencode/`), so the OpenCode plugin can set up a project where it runs.
+- **`init --no-install`** lists `npm install` and `npx playwright install chromium` in its next steps. **`init --start pick --components none`** starts with no components instead of refusing.
+- **`add <New Name> --blank`** registers a new component as planned (tier 1) before scaffolding it. Without `--blank`, an unknown name is refused with a pointer to `--blank`.
+- **`kits add`** copies in the decisions its components cite, so `check` passes right after it.
+- **`approve <name>`** on a catalog component installed unchanged says it needs no local plan; `--diff` reports nothing to classify instead of failing on a missing `plan.md`.
+- **`tokens import apply <name>`** accepts the proposal name the import step printed (`brand` for `generated/import/brand.proposal.json`).
+- **`tokens import apply`** warns when the source has no modes: each imported color is written to light and dark, and the warning names the tokens and how to give a mode its own value. Before, a light-only theme was refused with dozens of dark-mode contrast errors and no reason.
+- **`icons remove`** of an icon the project doesn't have writes nothing and warns. Before, it created an empty `spec/icons.json`.
+- **`explain --sb-color-primary`** looks up a CSS variable.
+- **`api practices`** works in a new project: `spec/figma-practices.json` ships with the project template.
+- **`icons add`** says up front, in help and in its error, that it needs `lucide-static` in the project.
+- **`audit-page --json`** warns when it skips a page that has no Sketchbook elements.
+- `--detach-catalog` says when there's nothing to detach.
+- The bare `sketchbook` menu no longer prints `^[[B` when you press an arrow key.
+- The security scan reports an added design file key by path and line.
+
+##### Upgrade
+
+```sh
+npx sketchbook upgrade --dry-run
+npx sketchbook upgrade
+npx sketchbook check
+```
+
+##### Verification
+
+Verified December 13, 2026, on macOS with the packed CLI 0.14.0:
+
+- 256 of 256 CLI cases pass. They cover every starter and init option, agent profiles, existing projects, read-only and mutating commands (each mutating command also as a dry run, checking the plan against the files written), checks and overrides, harness add-ons, upgrades from 0.10.0 to 0.12.2, and environments.
+- `npm run verify` steps: check, 476 harness tests (8 skipped, 0 failed), typecheck, lint, audit (0 vulnerabilities), the Storybook build and 1,017 component tests. Docs tests: 18 passed.
+- Rechecked December 14, 2026, on the release commit: `npm run verify:release` passed, the packed CLI's code matched the tested artifact, and a clean install ran `init --start library` and `check`.
+
 ### v0.13.0
 
 December 10, 2026
@@ -494,19 +538,38 @@ Sketchbook v0.1.2 starts the tagged release history. The npm package, the GitHub
 
 ### opencode-plugin-v0.3.0
 
-December 10, 2026
+December 14, 2026
 
-[Tagged source opencode-plugin-v0.3.0](https://github.com/Davecelot/sketchbook/tree/opencode-plugin-v0.3.0) · [npm package 0.3.0](https://www.npmjs.com/package/@usesketchbook/opencode-plugin/v/0.3.0)
+[GitHub release opencode-plugin-v0.3.0](https://github.com/Davecelot/sketchbook/releases/tag/opencode-plugin-v0.3.0) · [Tagged source opencode-plugin-v0.3.0](https://github.com/Davecelot/sketchbook/tree/opencode-plugin-v0.3.0) · [npm package 0.3.0](https://www.npmjs.com/package/@usesketchbook/opencode-plugin/v/0.3.0)
 
-#### What changed
+Published the plugin stable directly (SB-0128), verified on the packed artifacts against a real OpenCode install. Bundled the tool registry against Sketchbook CLI 0.13.0.
 
-- Published the plugin stable directly (SB-0128): no prerelease round-trip; the packed artifacts were verified against a real OpenCode install before the stable publish.
-- Bundled the plugin's tool registry against Sketchbook CLI 0.13.0.
+### opencode-plugin-v0.4.0
 
-#### Verification
+December 14, 2026
 
-- `npm run check:plugin` on the packed artifacts
-- Package inspection: packed `npm pack` artifact checked before publish
+[GitHub release opencode-plugin-v0.4.0](https://github.com/Davecelot/sketchbook/releases/tag/opencode-plugin-v0.4.0) · [Tagged source opencode-plugin-v0.4.0](https://github.com/Davecelot/sketchbook/tree/opencode-plugin-v0.4.0) · [npm package 0.4.0](https://www.npmjs.com/package/@usesketchbook/opencode-plugin/v/0.4.0)
+
+Requires Sketchbook CLI 0.14.0 or later.
+
+##### What changed
+
+- **Slash commands start with `sketchbook-`** (`/sketchbook-init`, `/sketchbook-add`, `/sketchbook-check`). They no longer replace OpenCode's own `/init`. Embedded skills, commands and subagents name the new commands.
+- **String options accept any value.** Tool schemas used each option's help placeholder as its only allowed value, so `init` accepted `start: "starter"` and nothing else. The CLI validates values.
+- **The TUI status works on OpenCode's shared background service.** TUI calls now name the project folder, so the service routes them to the plugin instance for that project. Before, the status showed "RPC is unavailable".
+- **RPC `apply` takes the `operationID` that `preview` returned**, as well as the preview's own id.
+- **Changes started together run in the order they were called.** Calls made at the same time now share one capabilities load, so a later call can't overtake an earlier one in a project's write queue.
+- **Embedded skills point at their files.** Each skill's path is its folder in the installed CLI package, where its `references/`, `agents/`, `scripts/` and `assets/` ship, and the skill says so.
+- The docs now say which surfaces your project can override: skills and subagents. Commands are namespaced instead.
+
+##### Verification
+
+Verified December 13, 2026, on macOS with the packed plugin 0.4.0 and CLI 0.14.0:
+
+- 173 of 173 plugin unit tests pass.
+- 47 of 47 sandbox scenarios pass. For 20 commands, the preview listed exactly the files the apply wrote. Writes started together ran in call order, five runs out of five. Stale and cross-project previews were refused, and permission asks matched each command's risk.
+- On a real OpenCode 2.4.5 host on its shared background service, in a folder that held only `opencode.json`, an agent previewed and applied `init` with the blank starter through the tools. The palette status showed CLI 0.14.0, and `/sketchbook-*` commands sat beside OpenCode's own `/init`.
+- Rechecked December 14, 2026: 47 of 47 scenarios passed again against artifacts packed from the release commit, with the plugin depending on `^0.14.0`.
 
 ### opencode-plugin-v0.2.2
 
