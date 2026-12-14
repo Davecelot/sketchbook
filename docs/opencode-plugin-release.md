@@ -21,17 +21,20 @@ The plugin depends on CLI features (notably `sketchbook capabilities`), and the 
 
 ## 2. Verify the real OpenCode installation before publishing
 
-Verify the packed artifacts against a real OpenCode install, not the test doubles the unit tests use. There is no prerelease round-trip: the verification happens on the packed artifacts before the stable publish. The sandbox scenarios in the separate `sketchbook-test` checkout do this: they install the packed artifacts into a temp project and run the plugin end to end.
+Verify the packed artifacts against a real OpenCode install, not the test doubles the unit tests use. There is no prerelease round-trip: the verification happens on the packed artifacts before the stable publish. The plugin scenarios do this: they load the installed plugin from the packed artifacts and run it end to end against temporary projects.
 
-- **Opt-in locally.** The sandbox lives outside this repository, so default checks never depend on it. First build the sandbox's installed copy from the packed artifacts, then run the scenarios. With `sketchbook-test` checked out beside this repo:
+- **Opt-in locally.** The scenarios live in the maintainer's sandbox (`~/Desktop/Extras/sketchbook-test`), not in this repository, so default checks never depend on them. The sandbox is a plain folder, not a git checkout. Each run gets its own folder, and the runner is `plugin-scenarios.mjs` in that folder; the newest copy is in `rc-0d2b8f72.JNG4iK/`. To run it on new artifacts:
+  1. Pack both packages into a scratch folder: `npm pack` and `npm pack --workspace @usesketchbook/opencode-plugin`. If the plugin's CLI range still names the published CLI, set it to the new range in an unpacked copy of the plugin and repack, so the run tests what you will publish.
+  2. In a new run folder, copy `plugin-scenarios.mjs`, `fixtures/` and `old/` (the 0.12.2 CLI) from the last run, and unpack the CLI to `unpack/cli/`.
+  3. Install the plugin with the new CLI in `plugin/installed/`: add an npm `overrides` entry that points `@usesketchbook/cli` at the CLI tarball, then `npm i <plugin tarball> @opencode/plugin`. Install the plugin as the repository has it, with no override, in `plugin/unpinned/`. Scenario X13 uses that copy to show which CLI npm resolves.
+  4. Run it from this repository's root:
 
-  ```sh
-  (cd ../sketchbook-test && bash run-artifact-check.sh)
-  npm run sandbox:scenarios
-  ```
+     ```sh
+     SKETCHBOOK_SANDBOX=<run folder> SKB_CLI_TGZ=<cli tarball> npm run sandbox:scenarios
+     ```
 
-  Pass a different location with `SKETCHBOOK_SANDBOX=<path>`.
-- **What to expect.** The November 30, 2026 run covered 7 scenarios, all PASS: engine fallback and project-engine discovery, preview with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping. The report is recorded in that checkout under `reports/scenarios-report.md` alongside the artifacts it tested; date the claims you make and link the run.
+     Add scenario ids to rerun only those (`npm run sandbox:scenarios -- X3 X13`). The older-CLI scenarios also read `usesketchbook-cli-<version>.tgz` from the root of this repository.
+- **What to expect.** On December 14, 2026, 47 of 47 scenarios passed against artifacts packed from `6de49b63`, with the plugin's range set to `^0.14.0`. They cover engine resolution, previews that write nothing, stale and cross-project preview rejection, permission-risk mapping, call order for concurrent writes, timeouts, skills, commands and subagents, and older CLIs. Results are written to `reports/plugin-results.jsonl` in the run folder. Date the claims you make and link the run.
 - **Also verify by hand** in your own OpenCode install: the plugin loads without compatibility errors, `sketchbook capabilities` reports the engine you expect, one mutation previews and applies through `sketchbook apply_preview`, and permission prompts name the `sketchbook.*` actions.
 
 ## 3. Publish the plugin stable

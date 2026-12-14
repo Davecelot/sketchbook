@@ -160,13 +160,7 @@ npm run check:plugin  # regenerate the baselines from the CLI, fail if they drif
 
 ### Sandbox scenarios
 
-End-to-end scenarios against the packed npm artifacts live in a separate `sketchbook-test` checkout. They are opt-in and never part of the default checks. With `sketchbook-test` beside this repository:
-
-```sh
-npm run sandbox:scenarios
-```
-
-The command runs `run-scenarios.sh` there and writes its report to that checkout's `reports/`. Point `SKETCHBOOK_SANDBOX` at a different checkout when needed. See [the release checklist](../../docs/opencode-plugin-release.md) for where this step belongs.
+End-to-end scenarios against the packed npm artifacts live in the maintainer's sandbox, outside this repository. They are opt-in and never part of the default checks: `SKETCHBOOK_SANDBOX=<run folder> npm run sandbox:scenarios` runs them. [The release checklist](../../docs/opencode-plugin-release.md) explains how to set up a run and where this step belongs.
 
 Two generated files in `src/generated/` must stay in sync with the CLI (`npm run sync --workspace @usesketchbook/opencode-plugin` regenerates both; the `check:plugin` script fails when they drift):
 

@@ -46,4 +46,4 @@ Case expectations corrected after behavior changes: D4a, E2s, F11c, G3, F9a/F9b,
 
 ## Known leftovers
 
-`tokens preset` rewrites `brand.config.json` from compact to expanded formatting (kept, consistent with every tokens write), and the TUI status palette reports "RPC is unavailable" when OpenCode runs on its shared background service (works with `--standalone`). Items 22–26 of the original report are recorded as nice-to-haves in the sandbox copy of the report.
+`tokens preset` rewrites `brand.config.json` from compact to expanded formatting (kept, consistent with every tokens write). The TUI status palette's "RPC is unavailable" on OpenCode's shared background service (item 15, the phase 3 TUI row above) was fixed in the same round: TUI calls now name the project folder, and the rerun on a real OpenCode 2.4.5 host showed CLI 0.14.0 in the palette status. Items 22–26 of the original report are recorded as nice-to-haves in the sandbox copy of the report.
