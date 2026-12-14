@@ -24,7 +24,7 @@ export default {
     if (dryRun) {
       out(`Would remove ${name}:\n  ${r.changed.join('\n  ')}`);
       if (risk) out(`Needs --yes: ${name} is ${why(risk)}.`);
-      return { changed: r.changed, data: { removed: [name], atRisk: r.atRisk } };
+      return { changed: r.changed, data: { removed: [name], atRisk: r.atRisk }, next: risk ? `sketchbook remove ${name} --yes` : `sketchbook remove ${name}` };
     }
     out(`Removed ${name}. Rebuilt the token and style outputs and set its registry status to planned.`);
     const c = await componentChecks(root);
@@ -32,7 +32,6 @@ export default {
     const next = !risk ? `sketchbook add ${name} brings it back from the catalog.`
       : risk.reason === 'team-made' ? `${name} was not in the catalog: git is the only way back (git checkout -- the removed files).`
         : `sketchbook add ${name} brings back the catalog version; your edits are only in git.`;
-    if (!c.exitCode) out(`Next: ${next}`);
     return { changed: r.changed, errors: c.errors, warnings: c.warnings, exitCode: c.exitCode, next, data: { removed: [name], atRisk: r.atRisk } };
   },
 } satisfies Command<typeof options>;

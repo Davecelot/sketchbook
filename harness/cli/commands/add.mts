@@ -31,11 +31,10 @@ export default {
       const present = installedComponents(root);
       const r = await installComponents(root, [name], { dryRun });
       if (!r.installed.length) { out(`${name} is already installed (spec/components/${name}/). Nothing to do.`); return { data: { installed: [], already: r.already, order } }; }
-      if (dryRun) { out(`Would install ${r.installed.join(', ')} from the catalog (order: ${order.filter((n) => !present.includes(n)).join(' -> ')}), writing:\n  ${r.changed.join('\n  ')}`); return { changed: r.changed, data: { installed: r.installed, order } }; }
+      if (dryRun) { out(`Would install ${r.installed.join(', ')} from the catalog (order: ${order.filter((n) => !present.includes(n)).join(' -> ')}), writing:\n  ${r.changed.join('\n  ')}`); return { changed: r.changed, data: { installed: r.installed, order }, next: `sketchbook add ${display}` }; }
       out(`Installed from the catalog: ${r.installed.join(', ')}. Rebuilt the token and style outputs and updated the registry.`);
       const c = await componentChecks(root);
       out(`Checks: ${c.summary}`);
-      if (!c.exitCode) out('Next: Run npm run storybook to try the component.');
       return {
         changed: [...r.changed, 'generated/css/tokens.css', 'src/index.ts'], errors: c.errors, warnings: c.warnings, exitCode: c.exitCode,
         next: c.exitCode ? 'Fix the failing checks, then sketchbook check.' : `npm run storybook (Components/${r.installed.at(-1)}), then sketchbook check.`,
@@ -45,7 +44,7 @@ export default {
     const r = await scaffold(root, display, { dryRun, register: Boolean(options.blank) });
     const next = 'Draft the contract from the design and accessibility references, then run npm run check. If the planning gate is enabled, fill plan.md and stop for approval before implementation.';
     if (dryRun) out(`Would scaffold spec/components/${r.name}/ (${r.tag}) and write:\n  ${r.files.join('\n  ')}`);
-    else out(`Scaffolded spec/components/${r.name}/ (${r.tag}); ${r.registered ? 'registered in spec/registry.json (tier 1, edit it for a composite), ' : ''}registry status -> draft; proposed decision ${r.decision}.\nNext: ${next}`);
+    else out(`Scaffolded spec/components/${r.name}/ (${r.tag}); ${r.registered ? 'registered in spec/registry.json (tier 1, edit it for a composite), ' : ''}registry status -> draft; proposed decision ${r.decision}.`);
     return { changed: r.files, next, data: { name: r.name, component: r.component, tag: r.tag, decision: r.decision, scaffold: true } };
   },
 } satisfies Command<typeof options>;

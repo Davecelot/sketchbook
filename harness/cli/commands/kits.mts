@@ -64,7 +64,6 @@ export default {
     const note = restore.length ? `Kept a catalog restore copy for ${restore.join(', ')}. Full G1 still reports the mismatch.` : null;
     if (note) out(`warning: ${note}`);
     const removedNext = restore.length ? `Run sketchbook kits add ${restore.join(' ')} to restore, or npm run catalog:build to drop the catalog ${restore.length === 1 ? 'copy' : 'copies'}.` : 'sketchbook check';
-    if (!errors.length && action === 'add') out('Next: Run npm run storybook and open the kit under Patterns.');
     return { changed: r.changed, errors, warnings: note ? [note] : [], exitCode: errors.length ? 1 : 0, next: action === 'add' ? 'npm run storybook (Patterns/<Kit>), then sketchbook check.' : removedNext, data: r };
   },
 } satisfies Command<typeof options>;

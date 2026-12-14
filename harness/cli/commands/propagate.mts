@@ -64,7 +64,6 @@ export default {
     const next = syncDesign
       ? `Paste the Figma scripts listed under generated/design/figma (in order, one use_figma call each), then run sketchbook sync stamp tokens and ${check}.`
       : `Run ${check}.`;
-    out(`Next: ${next}`);
     return {
       changed,
       next,

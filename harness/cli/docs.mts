@@ -6,6 +6,9 @@ import { usage, GLOBAL_OPTIONS } from './run.mjs';
 import { isMain } from '../lib/files.mjs';
 import { cell, mdTable } from '../lib/doc-regions.mjs';
 
+// Summaries are written plain for the terminal; the Markdown reference code-formats literal flags.
+const codeFlags = (s: string): string => s.replace(/(?<!`)(\--[a-z][a-z-]*)\b/g, '`$1`');
+
 export async function cliDocs(): Promise<string> {
   const all = await commands();
   const lines = [
@@ -35,14 +38,14 @@ export async function cliDocs(): Promise<string> {
     if (!list.length) continue;
     lines.push(`## ${label}`, '');
     for (const c of list) {
-      lines.push(`### ${c.name}`, '', c.summary, '', '```', usage(c), '```', '', `${c.mutates ? 'Changes files' : 'Read-only'}${c.dryRun ? '; supports `--dry-run`' : ''}.`, '');
+      lines.push(`### ${c.name}`, '', codeFlags(c.summary), '', '```', usage(c), '```', '', `${c.mutates ? 'Changes files' : 'Read-only'}${c.dryRun ? '; supports `--dry-run`' : ''}.`, '');
       const args = mdTable(['Argument', 'Meaning'], c.args.map((a) => [`\`${a.name}\`${a.required ? '' : ' (optional)'}`, a.description]));
       if (args) lines.push(args, '');
       const options = mdTable(['Option', 'Meaning'], Object.entries(c.options).map(([k, o]) => [`\`--${k}\``, o.description]));
       if (options) lines.push(options, '');
       if (c.subcommands) {
         const subs = subcommandsOf(c);
-        lines.push('| Subcommand | What it does |', '| --- | --- |', ...subs.map((sc) => `| \`${sc.usage.replace(/\|/g, '\\|')}\` | ${cell(sc.summary)}${sc.mutates ? '' : ' Read-only.'} |`), '');
+        lines.push('| Subcommand | What it does |', '| --- | --- |', ...subs.map((sc) => `| \`${sc.usage.replace(/\|/g, '\\|')}\` | ${cell(codeFlags(sc.summary))}${sc.mutates ? '' : ' Read-only.'} |`), '');
         lines.push('Examples:', '', ...[...c.examples, ...subs.flatMap((sc) => sc.examples)].filter((e, i, a) => a.indexOf(e) === i).map((e) => `- \`${e}\``), '');
         continue;
       }

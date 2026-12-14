@@ -168,7 +168,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         {
           "name": "list",
           "usage": "sketchbook harness list [--details]",
-          "summary": "Find item IDs. Use `--details` to include integration references.",
+          "summary": "Find item IDs. Use --details to include integration references.",
           "mutates": false,
           "risk": "read",
           "examples": [
@@ -189,7 +189,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
         {
           "name": "add",
           "usage": "sketchbook harness add <item...> [--dry-run]",
-          "summary": "Install the items you select and their dependencies without activating hooks. Preview new files, updates, and conflicts with `--dry-run`.",
+          "summary": "Install the items you select and their dependencies without activating hooks. Preview new files, updates, and conflicts with --dry-run.",
           "mutates": true,
           "risk": "install",
           "examples": [

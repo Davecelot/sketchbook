@@ -121,12 +121,9 @@ async function mutate<D extends object>(ctx: TokensContext, prepare: (dir: strin
   const { decision } = prepared;
   if (dryRun) {
     if (decision) out(`Would propose decision ${decision} in ${DECISIONS}.`);
-    if (previewNext) out(`Next: ${previewNext}`);
     return { changed: r.changed, warnings, data: { ...data, dryRun: true, ...(decision ? { decision } : {}) }, next: previewNext ?? 'Run the same command without --dry-run to apply it.' };
   }
   if (decision) out(`Proposed decision ${decision} in ${DECISIONS} (fill the PROPOSAL parts; set accepted when agreed).`);
-  const followUp = next ?? 'Review the change in Storybook under Foundations.';
-  if (r.changed.length) out(`Next: ${followUp}`);
   return {
     changed: r.changed, warnings, errors: [], exitCode: 0,
     data: { ...data, decision },
@@ -274,7 +271,6 @@ const SUBCOMMANDS: TokensSubcommand[] = [
       if (preset === undefined && path === undefined) {
         ctx.out(`Naming presets:\n  ${NAMING_PRESET.id}  ${NAMING_PRESET.label}\n  ${NAMING_PRESET.description}`);
         const next = `Write a list to review:\n  npx ${renamePlanExample}`;
-        ctx.out(`Next: ${next}`);
         return { data: { presets: [NAMING_PRESET] }, next };
       }
       if (preset !== NAMING_PRESET.id) throw fail(preset === undefined ? 'Choose a naming preset with --preset.' : `Unknown naming preset ${JSON.stringify(preset)}.`, 'Run sketchbook tokens rename-plan to list presets.');
@@ -290,7 +286,6 @@ const SUBCOMMANDS: TokensSubcommand[] = [
       const next = ctx.dryRun
         ? `Run the same command without --dry-run to write ${path}.`
         : `Open ${path} and keep only the names you want. Then preview the changes:\n  npx sketchbook tokens rename ${mapFlag(path)} --dry-run`;
-      ctx.out(`Next: ${next}`);
       return { changed: [path], data: { preset, path, ...list, dryRun: ctx.dryRun }, next };
     },
   },
@@ -323,7 +318,6 @@ const SUBCOMMANDS: TokensSubcommand[] = [
       if (p.unmapped.length > 20) ctx.out(`  … ${p.unmapped.length - 20} more unmapped`);
       const next = importReviewNext(r.path);
       if (ctx.dryRun) return { changed: [r.path], data: { ...p, dryRun: true }, next };
-      ctx.out(`Next: ${next}`);
       return { changed: [r.path], data: { path: r.path, mapped: p.mapping.length, confident, unmapped: p.unmapped.length }, next };
     },
   },

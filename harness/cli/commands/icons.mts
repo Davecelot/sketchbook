@@ -33,7 +33,7 @@ export default {
       return { data: { icons: Object.keys(icons).length, byCategory }, next: 'sketchbook icons add <name> --category <group>' };
     }
     if (!names.length) throw Object.assign(new Error(`Usage: sketchbook icons ${action} <names...>`), { fix: 'sketchbook icons list' });
-    if (dryRun) { out(`Would ${action} ${names.join(', ')} in ${ICONS_FILE}.`); return { changed: [ICONS_FILE] }; }
+    if (dryRun) { out(`Would ${action} ${names.join(', ')} in ${ICONS_FILE}.`); return { changed: [ICONS_FILE], next: `sketchbook icons ${action} ${names.join(' ')}${action === 'add' && options.category ? ` --category ${options.category}` : ''}` }; }
     if (action === 'add') {
       const r = await addIcons(root, names, options.category);
       out(`Icons added: ${r.added.join(', ') || 'none (already there)'}. ${r.total} in ${ICONS_FILE}.`);

@@ -80,8 +80,8 @@ export default {
     out(`Overrides: ${data.overrides}`);
     out(`Design: ${data.design.tool ?? 'none'}${data.design.tool ? `, tokens ${data.design.tokens}, ${data.design.components.stale.length} stale component(s)` : ''}`);
     const missingInstructions = Object.entries(data.agentInstructions).filter(([, present]) => !present).map(([file]) => file);
-    if (!profiles.length) out('Agent integrations: core only.');
-    else out(`Agent setup (${profiles.join(', ')}): ${missingInstructions.length ? `missing ${missingInstructions.join(', ')} (sketchbook init can restore missing setup files when paths are available)` : 'all selected files present'}; confirm what your client loaded before relying on these files`);
+    if (!profiles.length) out('Agent profiles: none selected (core only).');
+    else out(`Agent profiles (${profiles.join(', ')}): ${missingInstructions.length ? `missing ${missingInstructions.join(', ')} (sketchbook init can restore missing setup files when paths are available)` : 'all selected files present'}; confirm what your client loaded before relying on these files`);
     if (data.harnessCatalog.length) out(`Catalog files (presence only): ${data.harnessCatalog.map(({ id, complete }) => complete ? id : `${id} (incomplete)`).join(', ')}. Confirm activation in your client.`);
     const reviewInstructions = Object.entries(data.agentInstructionReferences).filter(([, status]) => status === 'not-detected').map(([file]) => file);
     if (reviewInstructions.length) out(`Agent instruction references not detected: ${reviewInstructions.join(', ')}. Review preserved team instructions for the shared workflow; a textual check cannot determine whether equivalent guidance is present or loaded.`);

@@ -64,7 +64,6 @@ export default {
     const data = { version: r.version, commit: r.commit, update: r.update, add: r.add, removedUpstream: r.removedUpstream, teamDiffers: r.teamDiffers, sharedDiffers: r.sharedDiffers, upstreamOnly: r.upstreamOnly, reclassified: r.reclassified, protected: r.protected, manifest: r.manifest };
     if (dryRun) {
       const next = `sketchbook upgrade --from ${options.from}${r.update.length + r.add.length ? ' --yes' : ''}`;
-      out('Next: Review the listed files, then rerun with the same --from value and --yes to apply updates.');
       return { changed: [...r.update, ...r.add], data, next };
     }
     const next = r.sharedDiffers.includes('package.json') ? 'Merge package.json by hand, npm install, then npm run check.' : 'npm run check, then npm run test:harness';

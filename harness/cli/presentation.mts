@@ -17,7 +17,7 @@ export function presentation(enabled: boolean, color = enabled && !('NO_COLOR' i
     const size = (s: string) => [...s.replace(new RegExp('\\x1b\\[[0-9;]*m', 'g'), '')].length;
     return value.split('\n').flatMap((line) => {
       // Let the terminal soft-wrap copyable commands; a hard break can separate a safety flag.
-      if (size(line) <= width || /^\s+(?:npx )?sketchbook /.test(line)) return [line];
+      if (size(line) <= width || /^\s+(?:npx )?sketchbook /.test(line) || /^Next: (?:npx )?sketchbook /.test(line) || /^Next: npm /.test(line)) return [line];
       const indent = line.match(/^\s*/)?.[0] ?? '';
       const parts = line.trim().split(/\s+/);
       const lines: string[] = [];

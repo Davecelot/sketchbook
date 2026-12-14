@@ -69,7 +69,11 @@ export async function dispatch(argv: string[], { root = process.cwd(), stdout = 
     const envelope: Envelope = { ok, command: cmdName, changed: r.changed ?? [], warnings: (r.warnings ?? []).map((w) => (typeof w === 'string' ? w : asError(w))), errors, next: r.next ?? null, ...(r.data !== undefined ? { data: r.data } : {}) };
     result?.(envelope);
     if (json) stdout(JSON.stringify(envelope, null, 2) + '\n');
-    else for (const e of errors) stderr(ui.enabled ? errorUi.error(e.msg, e.fix, e.file) : `${e.msg}${e.fix ? `\n  fix: ${e.fix}` : ''}\n`);
+    else {
+      for (const e of errors) stderr(ui.enabled ? errorUi.error(e.msg, e.fix, e.file) : `${e.msg}${e.fix ? `\n  fix: ${e.fix}` : ''}\n`);
+      // The next step belongs to human output too; commands return it once in the envelope.
+      if (envelope.next) out(`Next: ${envelope.next}`);
+    }
     return exitCode;
   };
   const fail = (cmdName: string, msg: string, fix: string, file: string | null = null) => finish(cmdName, { errors: [{ file, msg, fix }], exitCode: 1 });

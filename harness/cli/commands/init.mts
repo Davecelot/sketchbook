@@ -61,7 +61,6 @@ export default {
       if (!dryRun && r.data && 'target' in r.data) { out(`\nCreated your design system in ${r.data.target}. See docs/harness.md in that folder for the installation details.`); for (const l of installedSummary(r.data.installed)) out(l); }
       for (const w of r.warnings ?? []) out(`warning: ${w.msg}${w.fix ? `\n  fix: ${w.fix}` : ''}`);
       if (r.claudeStep) out(`\nOptional setup for Claude Code: the Claude layer (skills, commands, rules, hooks) is staged in ${STAGED}/.\n  ${r.claudeStep.charAt(0).toUpperCase()}${r.claudeStep.slice(1)}.\n  Claude Code asks for approval to write into .claude/.`);
-      if (r.next) out(`Next: ${r.next}`);
       if (!dryRun) out(NAMING_TIP);
       return r;
     }
@@ -186,7 +185,6 @@ export default {
       if (edited.length) throw Object.assign(new Error(`${edited.length} file(s) changed while the starter ran: ${edited.slice(0, 6).join(', ')}. Nothing was written.`), { fix: 'Save your edits, then rerun the starter.' });
       copyBack(root, stage, before, after, changed);
       for (const line of lines) out(line);
-      if (result.next) out(`Next: ${result.next}`);
       out(NAMING_TIP);
       return { ...result, changed };
     } finally {
