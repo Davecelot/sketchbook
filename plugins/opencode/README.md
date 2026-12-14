@@ -132,7 +132,7 @@ For programmatic clients, the plugin exposes a typed RPC interface (`SketchbookR
 
 ## Status and evidence
 
-The plugin is stable at 0.4.0 and depends on CLI 0.14.0 or later.
+The plugin is stable at 0.4.1 and depends on CLI 0.14.0 or later.
 
 Current verification (December 13, 2026, packed CLI 0.14.0 and plugin 0.4.0, macOS; [RC verification record](../../docs/research/rc-verification-2026-12-13.md)):
 
