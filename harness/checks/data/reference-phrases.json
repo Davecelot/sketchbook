@@ -1,5 +1,5 @@
 {
-  "$description": "Opening lines of the visual reference's own component descriptions. Contracts are written in our own words, so W1 rejects these anywhere in contract prose (case and spacing ignored). Add a phrase when a review finds a copy.",
+  "$description": "phrases: opening lines of the visual reference's own component descriptions; W1 rejects them anywhere in contract prose. skillPhrases: distinctive lines from third-party skills our skills credit but must not copy; W1 rejects them in any skill markdown. Case and spacing ignored. Add a phrase when a review finds a copy.",
   "phrases": [
     "displays a button or a component that looks like a button",
     "displays a button or a link that looks like a button",
@@ -31,5 +31,16 @@
     "an interactive component which expands/collapses a panel",
     "a versatile component that you can use to display any content",
     "an indicator that shows something is loading"
+  ],
+  "skillPhrases": [
+    "looks lighter than 4.5:1 (estimate)",
+    "small enough to try in ten minutes",
+    "small enough to attempt in ten minutes",
+    "state facts, ask about judgement",
+    "monospaced eyebrow text and left borders",
+    "an icon in a circle, a play triangle, text in a button",
+    "agree on one light source from above",
+    "does action weight match consequence",
+    "structural and read-only, or interactive"
   ]
 }

@@ -158,6 +158,8 @@ Validation?                                   → aria-invalid + described error
 Interactive?                                  → native element possible? yes: use it (Pattern 2)
                                                 no: role + tabindex + keys + aria states (2.1.1, 4.1.2)
 Clickable <div>/<span>?                       → <button> (2.1.1)
+tabindex above 0?                             → remove it; DOM order is the focus order (2.4.3)
+Submit disabled until the form is valid?      → say in visible text what is still missing (3.3.2)
 Opens a popup or dialog?                      → aria-expanded + aria-haspopup (4.1.2)
 Host reflects aria-* into a shadow control?   → forward them (Pattern 5)
 CSS removes :focus outline?                   → visible :focus-visible style (2.4.7)
@@ -176,10 +178,12 @@ Moving to stable?                             → launch agents/a11y-auditor.md 
 
 - Contrast lives in tokens: check T6 verifies the semantic pairs in `spec/tokens/contrast.json` in light and dark, so fix contrast there, never in component CSS.
 - Nothing may rely on color alone. Handle `prefers-reduced-motion` (check F1 warns on unguarded transitions) and `forced-colors` (no check: verify it by hand).
+- A positive `tabindex` reorders focus away from reading order (2.4.3): fix the DOM order instead.
 - A dialog traps focus while open and returns it to its trigger on close.
+- A submit that stays disabled until the form is valid needs visible text naming what is still missing (3.3.2); a dimmed button explains nothing.
 - Focus or `change` alone never navigates or changes context (WCAG 3.2.1, 3.2.2): act on an explicit user action.
 - A control wrapping a native input keeps its focus ring on the inner control: `NativeControl` syncs `:state(focus-visible)`; never `outline: none` without that replacement.
-- Roles and states live on the inner control, not the host: verify them in Chromium's accessibility tree across shadow roots (`axNodes()` in `playwright/helpers/a11y.ts`), not by reading the template.
+- Roles and states live on the inner control, not the host: verify them in Chromium's accessibility tree across shadow roots (`ariaSnapshot()`, or `axNodes()` in `playwright/helpers/a11y.ts`), not by reading the template.
 
 ---
 

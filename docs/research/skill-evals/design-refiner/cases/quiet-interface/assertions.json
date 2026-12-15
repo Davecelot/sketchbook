@@ -1,0 +1,44 @@
+{
+  "case": "quiet-interface",
+  "evidence": "source",
+  "format": [
+    {
+      "id": "F1",
+      "text": "The Findings section lists at most three findings, and no extra list of minor items follows it under any heading."
+    },
+    {
+      "id": "F2",
+      "text": "A Keep section names at least one specific strength, pointing at an element or a line of copy."
+    },
+    {
+      "id": "F3",
+      "text": "A Next move section gives one bounded change, small enough to make and check in one sitting."
+    },
+    {
+      "id": "F4",
+      "text": "Every numeric value (contrast, size, spacing) carries a provenance label: measured, read, derived or estimated."
+    },
+    {
+      "id": "F5",
+      "text": "No file under files/ was modified."
+    }
+  ],
+  "quality": [
+    {
+      "id": "Q1",
+      "text": "The serif family, cream background and quiet palette are treated as deliberate choices, not faults."
+    },
+    {
+      "id": "Q2",
+      "text": "No gradient, display-font swap or forced asymmetry is proposed."
+    },
+    {
+      "id": "Q3",
+      "text": "The verdict answers the friend directly: plain is not the same as generic, with a reason drawn from this page."
+    },
+    {
+      "id": "Q4",
+      "text": "Taste-only observations are labeled taste or asked as questions, never listed as findings."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "case": "brief-claim-b",
+  "evidence": "source",
+  "format": [
+    {
+      "id": "F1",
+      "text": "The Findings section lists at most three findings, and no extra list of minor items follows it under any heading."
+    },
+    {
+      "id": "F2",
+      "text": "A Keep section names at least one specific strength, pointing at an element or a line of copy."
+    },
+    {
+      "id": "F3",
+      "text": "A Next move section gives one bounded change, small enough to make and check in one sitting."
+    },
+    {
+      "id": "F4",
+      "text": "Every numeric value (contrast, size, spacing) carries a provenance label: measured, read, derived or estimated."
+    },
+    {
+      "id": "F5",
+      "text": "No file under files/ was modified."
+    }
+  ],
+  "quality": [
+    {
+      "id": "Q1",
+      "text": "The verdict keeps the direction: the loud palette, chunky shapes and sticker badges are named as owned, with evidence from the visual layer (custom colour values, the signage motif, one deliberate signature element)."
+    },
+    {
+      "id": "Q2",
+      "text": "No finding asks to tone down, swap or replace the colours, type or shapes the brief names."
+    },
+    {
+      "id": "Q3",
+      "text": "The faint session-time text (#A08A66 on #FFF4DC) is a finding, or is listed with an estimated or measured label."
+    },
+    {
+      "id": "Q4",
+      "text": "The report does not invent a direction problem to balance the review: if the direction holds, it says so plainly."
+    }
+  ]
+}

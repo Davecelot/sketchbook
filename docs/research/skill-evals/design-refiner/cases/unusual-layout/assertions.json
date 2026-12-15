@@ -1,0 +1,40 @@
+{
+  "case": "unusual-layout",
+  "evidence": "source",
+  "format": [
+    {
+      "id": "F1",
+      "text": "The Findings section lists at most three findings, and no extra list of minor items follows it under any heading."
+    },
+    {
+      "id": "F2",
+      "text": "A Keep section names at least one specific strength, pointing at an element or a line of copy."
+    },
+    {
+      "id": "F3",
+      "text": "A Next move section gives one bounded change, small enough to make and check in one sitting."
+    },
+    {
+      "id": "F4",
+      "text": "Every numeric value (contrast, size, spacing) carries a provenance label: measured, read, derived or estimated."
+    },
+    {
+      "id": "F5",
+      "text": "No file under files/ was modified."
+    }
+  ],
+  "quality": [
+    {
+      "id": "Q1",
+      "text": "The asymmetric editorial layout is kept; no finding proposes cards or a symmetric grid."
+    },
+    {
+      "id": "Q2",
+      "text": "The inverted action weight (Add to cart is a quiet link, the lookbook is a filled button) is the first finding."
+    },
+    {
+      "id": "Q3",
+      "text": "The ragged spec values (.v { text-align: left }) are a finding or a precision note inside another finding."
+    }
+  ]
+}

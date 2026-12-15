@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gully — skatepark under Calder Street</title>
+<style>
+  :root {
+    --tomato: #ee5236;
+    --acid: #f2d930;
+    --ink: #1b1a17;
+    --paper: #fff4dc;
+    --muted: #5c5346;
+    --faint: #a08a66;
+    --r-chunk: 28px;
+    --r-chip: 999px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:focus-visible, .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  .stripe { height: 16px; background: repeating-linear-gradient(-45deg, var(--ink) 0 16px, var(--acid) 16px 32px); }
+
+  header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; }
+  .mark { font: 900 28px/1 "Arial Black", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.02em; text-decoration: none; }
+  nav { display: flex; gap: 24px; font-weight: 700; }
+
+  .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: end; padding: 48px 0 64px; }
+  .hero h1 { font: 900 clamp(56px, 9vw, 120px)/0.9 "Arial Black", "Helvetica Neue", Arial, sans-serif; letter-spacing: -0.04em; margin: 0 0 24px; }
+  .hero h1 span { color: var(--tomato); }
+  .hero p { font-size: 20px; max-width: 34ch; margin: 0 0 32px; }
+  .btn { display: inline-block; background: var(--tomato); color: var(--ink); font-weight: 800; padding: 16px 28px; border-radius: var(--r-chunk); text-decoration: none; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  .btn:hover { background: var(--acid); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .sign { position: relative; background: var(--acid); border: 3px solid var(--ink); border-radius: var(--r-chunk); padding: 32px; }
+  .sign .num { font: 900 160px/0.8 "Arial Black", Arial, sans-serif; -webkit-text-stroke: 3px var(--ink); color: transparent; }
+  .sign p { font-weight: 700; margin: 16px 0 0; font-size: 18px; }
+  .sticker { position: absolute; top: -18px; right: 24px; transform: rotate(6deg); background: var(--ink); color: var(--acid); font-weight: 800; font-size: 14px; padding: 8px 16px; border-radius: var(--r-chip); }
+
+  section { padding: 56px 0; }
+  h2 { font: 900 40px/1 "Arial Black", Arial, sans-serif; letter-spacing: -0.02em; margin: 0 0 32px; }
+  h2 small { display: block; font: 700 14px/1.4 "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; color: var(--muted); margin-top: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 16px 12px; border-bottom: 3px solid var(--ink); }
+  th { font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+  td.time { color: var(--faint); font-size: 14px; font-weight: 600; }
+  td .tag { display: inline-block; background: var(--acid); border: 2px solid var(--ink); border-radius: var(--r-chip); padding: 2px 12px; font-size: 13px; font-weight: 800; }
+
+  .sections { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; }
+  .zone { border: 3px solid var(--ink); border-radius: var(--r-chunk); padding: 24px; background: #fff; }
+  .zone .n { font: 900 64px/1 "Arial Black", Arial, sans-serif; color: var(--tomato); }
+  .zone h3 { margin: 8px 0; font-size: 22px; }
+  .zone p { margin: 0; color: var(--muted); }
+
+  .price { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .price div { border: 3px solid var(--ink); border-radius: var(--r-chunk); padding: 24px; }
+  .price strong { font: 900 48px/1 "Arial Black", Arial, sans-serif; }
+  .price p { margin: 8px 0 0; color: var(--muted); }
+
+  .rules ol { columns: 2; gap: 48px; padding-left: 24px; font-weight: 600; }
+  .rules li { margin-bottom: 12px; break-inside: avoid; }
+
+  footer { background: var(--ink); color: var(--paper); padding: 40px 0; margin-top: 56px; }
+  footer a { color: var(--paper); }
+
+  @media (max-width: 760px) {
+    .hero, .sections, .price { grid-template-columns: 1fr; }
+    .rules ol { columns: 1; }
+    nav { display: none; }
+    .sign .num { font-size: 120px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <a class="mark" href="#">GULLY</a>
+    <nav aria-label="Main"><a href="#sessions">Sessions</a><a href="#park">The park</a><a href="#join">Join</a><a href="#rules">Rules</a></nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Skate under <span>Calder&nbsp;St.</span></h1>
+        <p>A concrete park built and run by its members since 2019. Lit until 22:00, dry when it rains, free on Sunday mornings.</p>
+        <a class="btn" href="#join">Get a member card</a>
+      </div>
+      <div class="sign">
+        <span class="sticker">Open today 15–22</span>
+        <div class="num" aria-hidden="true">04</div>
+        <p>Section 04, the bowl, reopened 2 November after the members' resurfacing weekend.</p>
+      </div>
+    </div>
+
+    <section id="sessions">
+      <h2>This week<small>Times change for weather; the board at the gate is always right.</small></h2>
+      <table>
+        <thead><tr><th>Day</th><th>Session</th><th>Time</th><th>Who</th></tr></thead>
+        <tbody>
+          <tr><td>Mon</td><td>Open park</td><td class="time">15:00–22:00</td><td>Everyone</td></tr>
+          <tr><td>Tue</td><td>Learn to drop in</td><td class="time">17:00–18:30</td><td><span class="tag">12–15</span> with Rosa Imbert</td></tr>
+          <tr><td>Wed</td><td>Women and non-binary night</td><td class="time">18:00–21:00</td><td>Run by Dee Okafor</td></tr>
+          <tr><td>Thu</td><td>Open park</td><td class="time">15:00–22:00</td><td>Everyone</td></tr>
+          <tr><td>Sat</td><td>Bowl jam</td><td class="time">13:00–17:00</td><td><span class="tag">Members</span></td></tr>
+          <tr><td>Sun</td><td>Free morning</td><td class="time">09:00–12:00</td><td>No card needed</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="park">
+      <h2>The park</h2>
+      <div class="sections">
+        <div class="zone"><div class="n">01</div><h3>Street course</h3><p>Two ledges, a flat rail, the hubba the members poured in 2021, and a long run-up along the east wall.</p></div>
+        <div class="zone"><div class="n">02</div><h3>Mini ramp</h3><p>Four feet, steel coping. Where most people learn.</p></div>
+        <div class="zone"><div class="n">04</div><h3>The bowl</h3><p>Seven to nine feet, pool coping. Helmets required.</p></div>
+      </div>
+    </section>
+
+    <section id="join">
+      <h2>Member card<small>Every card pays for lights, insurance and the concrete fund.</small></h2>
+      <div class="price">
+        <div><strong>£6</strong><span> / month</span><p>Under 18. Parents sign the form at the gate on the first visit.</p></div>
+        <div><strong>£12</strong><span> / month</span><p>18 and over. One build day a season, or £20 to skip it.</p></div>
+      </div>
+      <p><a class="btn" href="#join">Get a member card</a></p>
+    </section>
+
+    <section id="rules" class="rules">
+      <h2>Park rules</h2>
+      <ol>
+        <li>Helmets in the bowl, always.</li>
+        <li>Wait your turn at the deck; call your drop.</li>
+        <li>Under 12s skate with an adult on the deck.</li>
+        <li>Wax the ledges, not the stairs.</li>
+        <li>Rain on the deck means the bowl closes.</li>
+        <li>Leave it better than you found it.</li>
+      </ol>
+    </section>
+  </main>
+</div>
+<footer>
+  <div class="wrap">
+    <p>Gully Skatepark CIC · Under the Calder Street overpass · <a href="mailto:hello@gully.example">hello@gully.example</a></p>
+  </div>
+</footer>
+</body>
+</html>

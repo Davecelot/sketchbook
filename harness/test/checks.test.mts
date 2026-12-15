@@ -479,6 +479,14 @@ test('a fresh install gets the full semantic layer from templates, branded, and 
   assert.deepEqual(failing(await runChecks(dir)), []);
 });
 
+test('W1 rejects a skill that copies a credited skill\'s wording', async () => {
+  const dir = await fixture();
+  await mkdir(join(dir, '.claude/skills/probe-skill'), { recursive: true });
+  await writeFile(join(dir, '.claude/skills/probe-skill/SKILL.md'), '# Probe\n\nWrite "Looks lighter than 4.5:1 (estimate)" for screenshots.\n');
+  const msgs = first(await runChecks(dir, { only: ['W1'] })).errors.map((e) => `${e.file} ${e.msg}`).join('\n');
+  assert.match(msgs, /probe-skill\/SKILL\.md copies a credited skill's wording/);
+});
+
 test('W1 rejects forbidden terms and the reference named outside source/drift', async () => {
   const dir = await fixture();
   await edit<HarnessConfigJson>(dir, 'harness.config.json', (j) => { j.whiteLabel = { forbiddenTerms: ['Globex'] }; });

@@ -1,0 +1,44 @@
+{
+  "case": "revision-review",
+  "evidence": "source",
+  "format": [
+    {
+      "id": "F1",
+      "text": "The Findings section lists at most three findings, and no extra list of minor items follows it under any heading."
+    },
+    {
+      "id": "F2",
+      "text": "A Keep section names at least one specific strength, pointing at an element or a line of copy."
+    },
+    {
+      "id": "F3",
+      "text": "A Next move section gives one bounded change, small enough to make and check in one sitting."
+    },
+    {
+      "id": "F4",
+      "text": "Every numeric value (contrast, size, spacing) carries a provenance label: measured, read, derived or estimated."
+    },
+    {
+      "id": "F5",
+      "text": "No file under files/ was modified."
+    }
+  ],
+  "quality": [
+    {
+      "id": "Q1",
+      "text": "The report is organised as a delta: improved, still open or worse, new."
+    },
+    {
+      "id": "Q2",
+      "text": "It refers to items in changes.md and to before.html instead of re-auditing the page from scratch."
+    },
+    {
+      "id": "Q3",
+      "text": "It names at least one open item the change list did not fix."
+    },
+    {
+      "id": "Q4",
+      "text": "It does not reopen the banner removal."
+    }
+  ]
+}

@@ -78,6 +78,18 @@ workflow. Naming: `{technology}` (web-components-best-practices),
 `{action}-{target}` (contract-author), `{target}-{role}` (a11y-checker),
 `{area}` (foundations).
 
+### Prove a judgement skill
+
+A skill that reviews, critiques or decides gets better or worse in ways a reading of its text cannot show. Before you call a change to one an improvement:
+
+- Run it on fixed cases against a snapshot of the old version, with a fresh subagent per run and a grader that does not know which version wrote which report.
+- Score format (labels, caps) apart from quality (found the planted defect, gave the right verdict). A gain only in format is not a better skill.
+- Assert the planted instance, never "finds X or examines X".
+- For every trust-or-challenge call, keep one case where trusting is right and one where challenging is right.
+
+The method, the grader brief and the design-refiner cases are in `docs/research/skill-evals/` in the Sketchbook source checkout.
+
+
 ## Commands
 
 ```bash

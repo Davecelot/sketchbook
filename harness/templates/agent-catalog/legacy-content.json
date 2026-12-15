@@ -90,7 +90,8 @@
   ".claude/rules/tokens-through-the-harness.md": "3ee32433e0737cafd025",
   ".claude/skills/a11y-checker/SKILL.md": [
     "866351fbfb10863edba4",
-    "3fa8b27b94cc3e034459"
+    "3fa8b27b94cc3e034459",
+    "bb49d47bb96ac5987652"
   ],
   ".claude/skills/a11y-checker/agents/a11y-auditor.md": "6c4aa3a8c6829fd73c2e",
   ".claude/skills/a11y-checker/references/self-validation-checklist.md": "938f2883a632685b2194",
@@ -107,18 +108,33 @@
   ],
   ".claude/skills/design-figma/references/screenshots/README.md": "af68721c10025f9c98c0",
   ".claude/skills/design-figma/references/working-method.md": "abd96b3e2886c81c7fd8",
-  ".claude/skills/design-refiner/SKILL.md": "c3a15236955f833f76b8",
-  ".claude/skills/design-refiner/agents/design-critic.md": "67b2a1dd120e107e8af0",
-  ".claude/skills/design-refiner/references/sources.md": "0fcf3b2bf28a0900a3bf",
-  ".claude/skills/design-refiner/references/taste-lenses.md": "910e63e4461fb4d5fb76",
+  ".claude/skills/design-refiner/SKILL.md": [
+    "c3a15236955f833f76b8",
+    "f979776640007d622f0f"
+  ],
+  ".claude/skills/design-refiner/agents/design-critic.md": [
+    "67b2a1dd120e107e8af0",
+    "596e02ffc6e277452fff"
+  ],
+  ".claude/skills/design-refiner/references/sources.md": [
+    "0fcf3b2bf28a0900a3bf",
+    "cd3681c799d0881e778a"
+  ],
+  ".claude/skills/design-refiner/references/taste-lenses.md": [
+    "910e63e4461fb4d5fb76",
+    "1bb95d066bd62f90d884"
+  ],
   ".claude/skills/forge-me-a-skill/SKILL.md": [
     "65f7c334ea35970fca16",
-    "38812f204274ef8fd0d3"
+    "38812f204274ef8fd0d3",
+    "4660010d6319392832cf",
+    "8feee9d01aef4e104d29"
   ],
   ".claude/skills/forge-me-a-skill/assets/SKILL-TEMPLATE.md": "a0f2667c999a0e54888d",
   ".claude/skills/foundations/SKILL.md": [
     "65f009cec7379f0fef6a",
-    "c4aeed624a4a136dab5a"
+    "c4aeed624a4a136dab5a",
+    "349d45488af2214d6cca"
   ],
   ".claude/skills/foundations/agents/foundations-critic.md": "5f90f59e46d9d0aee8c8",
   ".claude/skills/foundations/agents/token-mapper.md": "f7b961e040d0ce630e7d",

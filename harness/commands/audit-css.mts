@@ -67,7 +67,7 @@ const round = (n: number, d = 2): number => Math.round(n * 10 ** d) / 10 ** d;
 const count = <K,>(map: Map<K, Use>, key: K, file: string): void => { const e = map.get(key) ?? { count: 0, files: new Set<string>() }; e.count++; e.files.add(file); map.set(key, e); };
 const byUse = <K,>(a: [K, Use], b: [K, Use]): number => b[1].count - a[1].count || String(a[0]).localeCompare(String(b[0]), 'en', { numeric: true });
 
-function oklabDistance(a: Oklch, b: Oklch): number {
+export function oklabDistance(a: Oklch, b: Oklch): number {
   const ab = (o: Oklch): [number, number, number] => [o.L, o.C * Math.cos((o.H * Math.PI) / 180), o.C * Math.sin((o.H * Math.PI) / 180)];
   const [x, y] = [ab(a), ab(b)];
   return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
@@ -92,7 +92,7 @@ export function clusterColors(colors: Map<string, Use>): ColorCluster[] {
   }));
 }
 
-function spacingBase(values: [number, Use][]): { base: number; fit: number } {
+export function spacingBase(values: [number, Use][]): { base: number; fit: number } {
   const nonzero = values.filter(([v]) => v > 0);
   const total = nonzero.reduce((n, [, u]) => n + u.count, 0) || 1;
   for (const base of [8, 4, 2]) {
@@ -121,6 +121,20 @@ export function auditCss(root: string, args: string[]) {
       if (SPACING_PROPS.test(prop)) for (const n of lengths) count(spaces, Math.abs(n), file);
     });
   }
+  return buildProposal({ colors, sizes, spaces, radii, shadows, props, rootSizes }, files, 'Proposal from sketchbook audit-css: values your CSS repeats, clustered into candidate foundations. Nothing is applied; review it with the foundations skill (import mode).');
+}
+
+export interface ValueUses {
+  colors: Map<string, Use>;
+  sizes: Map<number, Use>;
+  spaces: Map<number, Use>;
+  radii: Map<number, Use>;
+  shadows: Map<string, Use>;
+  props: Map<string, Use>;
+  rootSizes: Map<number, Use>;
+}
+
+export function buildProposal({ colors, sizes, spaces, radii, shadows, props, rootSizes }: ValueUses, files: string[], description: string) {
   const list = <K,>(map: Map<K, Use>): Counted<K>[] => [...map].sort(byUse).map(([value, u]) => ({ value, count: u.count, files: [...u.files].sort() }));
   const colorClusters = clusterColors(colors);
   const hues = colorClusters.filter((c) => c.role === 'hue');
@@ -131,7 +145,7 @@ export function auditCss(root: string, args: string[]) {
   const spacingList = [...spaces].sort((a, b) => a[0] - b[0]);
   const grid = spacingBase(spacingList);
   const proposal = {
-    $description: 'Proposal from sketchbook audit-css: values your CSS repeats, clustered into candidate foundations. Nothing is applied; review it with the foundations skill (import mode).',
+    $description: description,
     sources: files,
     colors: { joinDistance: JOIN_DISTANCE, clusters: colorClusters },
     fontSizes: typeList,
@@ -142,7 +156,8 @@ export function auditCss(root: string, args: string[]) {
     proposedFoundations: {
       color: hues.length ? { primary: hues[0]?.value, accents: Object.fromEntries(hues.slice(1, 4).map((c, i) => [`accent${i + 1}`, c.value])) } : { primary: 'neutral' },
       typography: { baseSize: body?.value ?? 16, sizes: typeList.map((s) => s.value).sort((a, b) => a - b) },
-      spacing: { base: grid.base, steps: [...new Set(spacingList.map(([v]) => round(v / grid.base)))].sort((a, b) => a - b) },
+      // Off-grid values stay in spacing.values for review; a scale step must sit on the grid.
+      spacing: { base: grid.base, steps: [...new Set(spacingList.filter(([v]) => v % grid.base === 0).map(([v]) => v / grid.base))].sort((a, b) => a - b) },
       radius: { values: [...radii.keys()].sort((a, b) => a - b) },
       elevation: { shadows: list(shadows).map((s) => s.value) },
     },
@@ -150,10 +165,10 @@ export function auditCss(root: string, args: string[]) {
   return proposal;
 }
 
-export type CssProposal = ReturnType<typeof auditCss>;
+export type CssProposal = ReturnType<typeof buildProposal>;
 
-export function writeProposal(root: string, proposal: CssProposal): string {
+export function writeProposal(root: string, proposal: CssProposal & Record<string, unknown>, out: string = OUT): string {
   mkdirSync(join(root, 'generated/import'), { recursive: true });
-  writeFileSync(join(root, OUT), JSON.stringify(proposal, null, 2) + '\n');
-  return OUT;
+  writeFileSync(join(root, out), JSON.stringify(proposal, null, 2) + '\n');
+  return out;
 }

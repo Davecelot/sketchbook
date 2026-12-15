@@ -13,12 +13,13 @@ export const title = 'White-label: no brand names, visual reference named only w
 // stories, tests and the rest of each contract are written in our own words.
 const REFERENCE = /shadcn/i;
 // The reference's own description lines: copying them is caught even when the name isn't there.
-const PHRASES = parseJson<{ phrases: string[] }>(readFileSync(new URL('./data/reference-phrases.json', import.meta.url), 'utf8')).phrases;
+const { phrases: PHRASES, skillPhrases: SKILL_PHRASES = [] } = parseJson<{ phrases: string[]; skillPhrases?: string[] }>(readFileSync(new URL('./data/reference-phrases.json', import.meta.url), 'utf8'));
 const normalize = (text: string): string => text.toLowerCase().replace(/[\s*_`>]+/g, ' ');
-const copiedPhrase = (text: string): string | undefined => {
+const copiedPhrase = (text: string, list: string[] = PHRASES): string | undefined => {
   const t = normalize(text);
-  return PHRASES.find((p) => t.includes(p));
+  return list.find((p) => t.includes(p));
 };
+const isSkillDoc = (file: string): boolean => /[/\\](agent-catalog|skills)[/\\]/.test(file) && file.endsWith('.md');
 
 // Brand names to guard come from harness.config.json (shipped), plus a local untracked list
 // (.sketchbook-forbidden-terms, one per line) or SKETCHBOOK_FORBIDDEN_TERMS (comma-separated), so a team can guard
@@ -75,6 +76,8 @@ export function run({ root, config, all }: CheckContext): CheckResult {
     let text: string;
     try { text = readFileSync(f, 'utf8'); } catch { continue; }
     scan(f, text, { reference: false });
+    const copied = isSkillDoc(f) ? copiedPhrase(text, SKILL_PHRASES) : undefined;
+    if (copied) errors.push({ file: relative(root, f), msg: `copies a credited skill's wording: "${copied}"`, fix: 'Keep the idea and write it in our own words; the source stays in references/sources.md as a credit.' });
   }
 
   // Generated outputs ship too (tokens.css, design-tool scripts): no brand names there either.

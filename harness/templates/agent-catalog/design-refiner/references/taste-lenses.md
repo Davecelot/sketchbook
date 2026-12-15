@@ -1,81 +1,96 @@
 # Taste lenses
 
-Read the lens that matches the problem; do not run every lens on every target. These are prompts for judgment, not pass/fail rules.
+Read the lens that matches the problem; do not run every lens on every target. These are prompts for judgment, not pass/fail rules. Tag each finding with its lens name.
 
-## Purpose and specificity
+## The reflex test
+
+Before any lens, ask of the element in question: **what decision produced this?** A gradient, a card grid or a serif headline is fine when something about the product chose it. When nothing did, and it is there because the template or the model's average put it there, the missing decision is the finding, not the style.
+
+## Purpose
 
 The most common form of generic design is not one wrong color: it is content and composition that could belong to any product. Ask:
 
 - Could this page be swapped for a competitor's by changing the logo? What would have to change so it could not?
-- Does the hero say what the product does and for whom, in words someone would actually use?
+- Does the hero say what the product does and for whom, in words someone would actually use? Phrases such as "unlock the power of" or "welcome to our platform" fit every product, so they say nothing about this one.
 - Is every section there because this product needs it, or because the template had it?
+- Is the content in the right container: a list when people scan, cards when items are separate objects, a table when people compare across rows?
 - Is there real evidence: product captures, real photos, real quotes, real numbers with sources? If none exists, honest text is better than invented proof.
 - Is anything invented that must not be: testimonials, customer logos, usage figures, security seals, urgency?
+- Is the polish right for the stage? A concept needs a clear idea, a test needs working flows, a handoff needs every state.
 
-## Composition and hierarchy
+## Composition
 
 - What should be noticed first, second, and where does the eye end?
-- Does size, weight, color, isolation or placement support that order?
+- Does size, weight, color, isolation or placement support that order, or is a minor element simply louder?
 - Are related things grouped more tightly than unrelated things?
 - Is there a container, divider, shadow or nested card that adds no grouping meaning?
 - Is the reading order the order a person would want to act in?
 - Does a compositional break mean something, or is it noise?
+- Across a flow of several screens, do buttons, cards, fields and states keep the same anatomy? A style that holds on screen one and drifts by screen four means no system was carried forward.
+- Fundamentals first: an alignment, spacing or line-height problem outranks any idea for adding interest. Never propose an effect to rescue a layout whose basics are broken.
 
 ## Typography
 
-- Is the scale limited and intentional (roughly three or four sizes per screen)?
+- Is the scale limited and intentional (roughly three sizes per section, four per screen)? Can a change of weight, color or spacing separate two levels before a new size is introduced?
 - Do sizes that differ do so clearly, or do near-equal sizes read as mistakes?
-- Are weights limited? Does bold carry emphasis somewhere meaningful?
+- Are weights limited? Does bold carry emphasis somewhere meaningful? If the project fixes its weights, check them against that policy.
 - Is body text left-aligned in left-to-right reading, with a comfortable measure and line height?
+- Does each text role (headings, running text, field labels, figures, links and buttons, captions) look the same everywhere it appears?
 - Is display type deliberate: an intentional scale choice, not default sizing and not obligatory giant type?
 - Is case used consistently per role, with all caps reserved for short labels?
 
 ## Color
 
 - What does each accent ask the person to do? If the answer is "nothing", remove it or give it a job.
-- Is contrast sufficient for body text, large text, icons, boundaries and states?
-- Does color clarify action and state, or is it decoration repeated on every icon?
-- Is one hue doing two jobs — carrying both structure (surface, text, divider) and interaction (link, button, focus)? A color either signals "this is here" or "act on this"; when one hue does both, people can't tell what is clickable.
-- Are near-duplicate hues doing jobs the same token should do? If two colors differ by a hair and sit in the same role, one of them is a bug or an accident.
+- Give each hue one role. A hue that marks what you can click should not also tint headings, numbers or dividers; once it does both, people lose the cue that tells them where to act.
+- Two colors a hair apart in the same role are almost always one token drifting, not a choice. Neutral ramps hold up best as a few named steps (body text, quiet text, border) rather than many hand-picked greys; route ramp changes to `foundations`.
+- Contrast sets depth. The text that matters most should carry the strongest contrast and supporting text less; check that nothing minor out-shouts something important and nothing important fades. The floors are the project's own pairs in `spec/tokens/contrast.json` (text 4.5:1, large text and UI parts 3:1).
+- Read the screen in greyscale: does any state or meaning depend on hue alone?
 - Is a gradient, tint or glow earning its place, or substituting for a decision?
 - Are the existing brand ramps and semantic tokens being used rather than ad-hoc hex values?
 
-## Components and surface detail
+## Components
 
 - Does each repeated role use one pattern (buttons, cards, fields, links, headings)?
 - Are spacing values from the system scale, or from a small set of justified exceptions?
-- Are radii, borders, shadows and iconography consistent where they should be?
-- Do icons belong to one family: one size, one stroke weight, one style, and highlights and shadows agreeing on a single light source from above?
+- Are radii, borders, shadows and iconography consistent where they should be? Nested corners should step down so inner and outer curves stay parallel.
+- Do the icons look like one set: matching stroke, size and corner style? Is each icon clearer than the word it stands beside, or would the word alone do?
 - Is there an icon in a colored tile, a badge, an eyebrow label or a repeated card grid that no longer communicates anything?
-- Is imagery real, legible, and not hidden behind an overlay or mask that damages it?
+- Is imagery real, legible, and not hidden behind an overlay or mask that damages it? Does a dynamic image still work when it is very light, very dark, or missing?
 
-## Precision and optical alignment
+## Precision
 
-The math can be right and the result still look wrong. Icons in circles, play triangles, text in buttons and centered glyphs often need optical correction. Ask:
+Correct numbers can still look wrong. Ask:
 
-- Are there edges that almost line up — close enough to look like a mistake, not a choice?
-- Was an icon or glyph optically centered, or only mathematically centered?
-- Is a value off by one pixel against the scale where a full step (or exact equality) would read as intended?
-- Are borders, dividers and radii continuous where a shape visually continues, and broken where it ends?
+- Are there two edges, or two gaps, that differ by one or two pixels? A near-match reads as an accident; make them equal, or make the difference a full scale step.
+- Does a glyph or icon that sits inside a shape (a circle, a button, a badge) look centered, not just measure centered? Triangles and asymmetric glyphs usually need a nudge.
+- Do borders, dividers and radii continue where a shape continues and stop where it ends?
+- At high zoom: the gap between an icon and its label, awkward line breaks, hover edges. Are the small decisions made?
 
-## Affordance and consequence
+## Affordance
 
-Action weight should match what the action does:
+- Is moving forward the most prominent action on the screen, and is it obvious what can be pressed and what cannot?
+- How many action levels are there? Two or three distinct ones read clearly; strong styling on everything means nothing stands out.
+- Does an action that deletes, sends or charges look as weighty as it is, kept apart from routine controls and harder to hit by accident?
+- Does disabled look unavailable but stay legible, and does a secondary action still read as pressable?
+- Do hover, focus, pressed and loading stay true to what the control does?
 
-- Is the forward progress the strongest affordance, and is it obvious what is clickable versus what is not?
-- Do destructive actions carry serious, distinct weight — set apart, harder to reach, not styled like the primary button?
-- Does disabled look disabled (and stay readable enough), and does a secondary action still read as actionable?
-- Does the affordance survive the state changes: does hover/focus/pressed still match what the control does?
+## States and stress
 
-## Motion and feedback
+- Are the states the surface can enter designed: default, hover, focus, active, disabled, loading, empty, error, success?
+- What happens with real content: a very long name, an empty optional field, a translated label 40% longer, a dense table, overflow?
+- When something fails, is blocked or is done, does the screen tell the person what to do next?
+- Where the product chose a setting on someone's behalf, is that choice visible and reversible?
+
+## Motion
 
 - Does each animation respond to something the person did, explain a change, or direct attention?
-- Do small transitions sit around 150–300 ms, with easing that suits entering and leaving?
+- Do small transitions stay short (see [constraints.md](constraints.md) for the numbers), with easing that suits entering and leaving?
 - Does large content move slower and softer than small controls?
 - Is there a calm reduced-motion fallback, with no essential information hidden inside motion?
 - Are hover effects limited to things that respond to interaction?
 
-## Finishing and provenance
+## Finishing
 
 - Do the page title, description, favicon and share image reflect the product, not the generator?
 - Are file names, alt text and links clean and meaningful?
@@ -84,21 +99,23 @@ Action weight should match what the action does:
 
 ## Common signals, read in context
 
-One signal means "look here". A cluster means a design was published without decisions. These examples are frequent starting points, not automatic findings:
+One signal means "look here". A cluster means a design was published without decisions. Apply the reflex test to each:
 
 - The template's default type family used everywhere with no second voice, while the product has a brand.
-- One accent color from a framework default, repeated on every icon and heading.
-- Identical card grids repeated section after section, each with the same radius and an icon tile above the heading.
-- Small uppercase labels above every heading, regardless of whether they order anything.
+- Framework default tokens left untouched (color ramp, radius, shadow, type). A match is a question, not a verdict: what did the product decide instead?
+- One accent color from a framework default, repeated on every icon and heading; a purple-to-blue gradient as the house accent.
+- Gradient-filled headline or metric text; emphasis is clearer from size or weight in one solid color.
+- A neon or glowing accent on a near-black page offered as the dark mode.
+- Identical card grids repeated section after section, each with the same radius and an icon tile above the heading; emoji standing in for an icon set.
+- Cards inside cards: containers multiplied until no content sits on the page itself.
+- Small uppercase labels above every heading, regardless of whether they order anything; eyebrows set in a monospace face.
+- A colored stripe down one side of a box whose corners are rounded.
+- Emphasis on emphasis: badges stacked on badges, layered overlays, decoration on every element so none stands out.
 - Centered hero with badge, title, subtitle and two buttons, identical across pages.
 - Copy that works with any product name substituted in.
 - Motion on things that are not interactive, and every block fading in on scroll.
-- Monospaced eyebrow text, and left borders on cards whose corners are rounded.
-- Emphasis stacked on emphasis: badges on badges, overlays on overlays, decoration applied to everything instead of earning its place on something.
-- Emoji used in place of real iconography (an SVG icon set: one family, one stroke), a purple/blue gradient as the default accent, a pill badge above the headline, and content tiled into equal cards — look here, especially in clusters.
-- Everything sits inside a bordered card with a soft background: containers multiplied until nothing touches the page itself.
-- The whole page reads as a template (an old Wordpress theme, a builder default) rather than something made for this product.
-- A brief or claim of "deliberate direction" that leaves no fingerprints: every choice matches the current template reflexes and none shows a decision only this product would make. The claim itself becomes the finding to examine.
+- The page reads as a theme or builder default rather than something made for this product.
+- A brief that claims a deliberate direction while the page shows no choice a template would not also make. The claim itself is what to examine (see the critic brief).
 - Default titles, favicons, image names and builder residue in the markup.
 
 Before acting on a signal, check the design system and decisions. A deliberate system (one type family, one accent, consistent cards) is design, not slop.
@@ -110,12 +127,15 @@ Removing one default costume often produces the opposite costume. Watch for:
 - Replacing the familiar font with a display face that hurts reading.
 - Replacing default spacing with arbitrary values that break the scale without meaning.
 - Obligatory asymmetry, oversized headlines, italic serif display text, cream paper, hard shadows or texture, used because they are "not generic".
-- The cream canvas plus terracotta accent combination as the new reflex "tasteful" default — the substitute for the purple gradient, not a decision.
+- A cream canvas with a burnt-orange accent reached for as the safe "tasteful" look: the reflex that replaced the purple gradient. It is a decision only when the product gives a reason for it.
 - Adding motion, marquee or scroll effects to prove personality.
 - Stripping useful repetition, consistency or density in the name of variety.
 - Fixing a taste signal while leaving a content, hierarchy or accessibility problem.
+- Recommending the same corrective look on every project; our own suggestions become a template if they never vary.
 
-A tasteful result can be quiet, bold, dense, editorial or playful. It is specific to the product, coherent across the surface, and honest about what it shows.
+This list governs what you propose. When the page already uses one of these, check the source first, then judge it like any other choice: by whether the product gives it a reason.
+
+A tasteful result can be quiet, bold, dense, editorial or playful. It is specific to the product, coherent across the surface, and honest about what it shows. When novelty is wanted, spend it on one signature moment and keep the rest familiar.
 
 ## Finding quality
 
@@ -124,4 +144,4 @@ A finding without a consequence for the people using the design is a preference,
 - Weak: "the typography feels off."
 - Strong: "the price and plan description differ by 1 px, so the price reads as a typo; use one size or a full scale step."
 
-Score nothing numerically. Rank by impact: blockers, refinements, then labeled preferences.
+Describe a problem as a missing decision or a craft fault ("this spacing was not chosen for anything; pick a scale step"), never as a lack of "taste". Score nothing numerically. Rank by impact: blockers, refinements, then labeled preferences.

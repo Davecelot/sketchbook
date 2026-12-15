@@ -1228,6 +1228,49 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
       "risk": "read"
     },
     {
+      "name": "measure",
+      "group": "quality",
+      "summary": "Render a page in Chromium and report what it shows: type styles, colors and their roles, contrast against the real background, spacing, near-miss edges, sideways overflow and what causes it, fonts that fail to load, and motion. Writes files only with --shots or --propose.",
+      "usage": "sketchbook measure <target> [--width <<px,...>>] [--theme <<light,dark>>] [--shots <<dir>>] [--propose] [--dry-run] [--json]",
+      "args": [
+        {
+          "name": "target",
+          "required": true,
+          "description": "An http(s) URL or an HTML file, relative to the current folder"
+        }
+      ],
+      "options": {
+        "width": {
+          "type": "string",
+          "description": "Viewport widths to render (default 390,1440)",
+          "value": "<px,...>"
+        },
+        "theme": {
+          "type": "string",
+          "description": "Color schemes to emulate (default light,dark)",
+          "value": "<light,dark>"
+        },
+        "shots": {
+          "type": "string",
+          "description": "Also save a full-page screenshot per width and theme into this folder",
+          "value": "<dir>"
+        },
+        "propose": {
+          "type": "boolean",
+          "description": "Also write generated/import/reference.proposal.json: the reference's values as candidate foundations (nothing is applied)"
+        }
+      },
+      "examples": [
+        "sketchbook measure preview.html",
+        "sketchbook measure https://example.com --width 1440 --theme light --json",
+        "sketchbook measure https://example.com --propose"
+      ],
+      "mutates": true,
+      "risk": "write",
+      "dryRun": true,
+      "project": false
+    },
+    {
       "name": "evidence",
       "group": "quality",
       "summary": "Record a component’s behavior spec failing (red) and passing (green) with the same test setup. Stub reports which tests pass without the element. Ready requires current green evidence and clean component checks. A test setup failure records nothing.",

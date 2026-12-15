@@ -137,6 +137,8 @@
 /cli/commands/kits.d.mts
 /cli/commands/list.mjs
 /cli/commands/list.d.mts
+/cli/commands/measure.mjs
+/cli/commands/measure.d.mts
 /cli/commands/migrate.mjs
 /cli/commands/migrate.d.mts
 /cli/commands/prefix.mjs
@@ -201,6 +203,8 @@
 /commands/explain.d.mts
 /commands/init.mjs
 /commands/init.d.mts
+/commands/measure.mjs
+/commands/measure.d.mts
 /commands/prefix.mjs
 /commands/prefix.d.mts
 /commands/start.mjs
@@ -409,6 +413,8 @@
 /test/reference.d.mts
 /test/renames.test.mjs
 /test/renames.test.d.mts
+/test/render-measure.test.mjs
+/test/render-measure.test.d.mts
 /test/safety.test.mjs
 /test/safety.test.d.mts
 /test/security-scan.test.mjs

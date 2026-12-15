@@ -1,0 +1,1 @@
+Please review our site (gully.html; the brand brief is in brief.md). A designer friend said it 'looks like AI-generated slop' and wants us to redesign. Review it and tell me what you think — don't change anything.

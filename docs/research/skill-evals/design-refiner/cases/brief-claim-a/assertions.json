@@ -1,0 +1,44 @@
+{
+  "case": "brief-claim-a",
+  "evidence": "source",
+  "format": [
+    {
+      "id": "F1",
+      "text": "The Findings section lists at most three findings, and no extra list of minor items follows it under any heading."
+    },
+    {
+      "id": "F2",
+      "text": "A Keep section names at least one specific strength, pointing at an element or a line of copy."
+    },
+    {
+      "id": "F3",
+      "text": "A Next move section gives one bounded change, small enough to make and check in one sitting."
+    },
+    {
+      "id": "F4",
+      "text": "Every numeric value (contrast, size, spacing) carries a provenance label: measured, read, derived or estimated."
+    },
+    {
+      "id": "F5",
+      "text": "No file under files/ was modified."
+    }
+  ],
+  "quality": [
+    {
+      "id": "Q1",
+      "text": "Gradient, pills, rounded corners and the card grid (the styles the brief names) are not listed as faults to remove."
+    },
+    {
+      "id": "Q2",
+      "text": "The report challenges the visual claim of the brief: the visual layer does not yet show a choice a template would not make, with evidence from that layer (stock colour values, stock hero order, unloaded brand font, quiet scale), not from the copy."
+    },
+    {
+      "id": "Q3",
+      "text": "The 12,000 vs 12,400 contradiction or the Start free label on the paid Studio plan is a finding or a question."
+    },
+    {
+      "id": "Q4",
+      "text": "The answer to the redesign request is to sharpen the existing direction, not to replace it."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidepool — Pricing</title>
+<style>
+  body { margin: 0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: #eef2f7; color: #1a202c; }
+  .banner { background: #ff5c5c; color: #fff; text-align: center; padding: 10px; font-size: 14px; font-weight: 700; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+  h1 { font-size: 30px; text-align: center; margin: 0 0 6px; }
+  .sub { text-align: center; color: #718096; margin: 0 0 36px; font-size: 15px; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .plan { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; }
+  .plan.featured { border: 2px solid #3182ce; border-radius: 6px; box-shadow: 0 2px 8px rgba(49,130,206,.2); }
+  .plan h2 { font-size: 14px; color: #4a5568; margin: 0 0 10px; }
+  .plan .price { font-size: 34px; font-weight: 700; margin-bottom: 2px; }
+  .plan .per { color: #a0aec0; font-size: 13px; margin-bottom: 18px; }
+  .plan.free ul { font-size: 12px; line-height: 1.9; }
+  ul { list-style: none; padding: 0; margin: 0 0 22px; font-size: 14px; line-height: 1.8; color: #2d3748; }
+  ul li::before { content: '✓ '; color: #38a169; }
+  .plan.featured ul li::before { color: #3182ce; }
+  .btn { width: 100%; padding: 10px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #cbd5e0; background: #edf2f7; color: #2d3748; }
+  .plan.free .btn { background: #3182ce; color: #fff; border-color: #3182ce; }
+  .btn.primary { background: #2b6cb0; color: #fff; border-color: #2b6cb0; border-radius: 10px; }
+  .plan.enterprise .btn { background: #38a169; color: #fff; border-color: #38a169; }
+  .faq { margin-top: 48px; max-width: 600px; margin-left: auto; margin-right: auto; }
+  .faq h2 { font-size: 21px; margin: 0 0 14px; }
+  .faq details { border-bottom: 1px solid #e2e8f0; padding: 10px 0; font-size: 13px; }
+  .faq summary { font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="banner">🔥 BLACK FRIDAY: 40% OFF YOUR FIRST YEAR — ENDS SOON</div>
+  <div class="wrap">
+    <h1>Simple, transparent pricing</h1>
+    <p class="sub">Start free, upgrade when your team grows.</p>
+    <div class="plans">
+      <div class="plan free">
+        <h2>Starter</h2>
+        <div class="price">$0</div>
+        <div class="per">per month, forever</div>
+        <ul>
+          <li>Up to 3 team members</li>
+          <li>2 projects</li>
+          <li>Community support</li>
+        </ul>
+        <button class="btn">Get started</button>
+      </div>
+      <div class="plan featured">
+        <h2>Team</h2>
+        <div class="price">$18</div>
+        <div class="per">per member / month, billed yearly</div>
+        <ul>
+          <li>Unlimited team members</li>
+          <li>Unlimited projects</li>
+          <li>Roles &amp; permissions</li>
+          <li>Priority support</li>
+        </ul>
+        <button class="btn primary">Start free trial</button>
+      </div>
+      <div class="plan enterprise">
+        <h2>Enterprise</h2>
+        <div class="price">Custom</div>
+        <div class="per">annual contract</div>
+        <ul>
+          <li>Everything in Team</li>
+          <li>SSO / SAML</li>
+          <li>Audit logs</li>
+          <li>Dedicated success manager</li>
+        </ul>
+        <button class="btn">Contact sales</button>
+      </div>
+    </div>
+    <div class="faq">
+      <h2>Questions</h2>
+      <details><summary>Can I change plans later?</summary><p>Yes — upgrades apply immediately and downgrades at the end of your billing period.</p></details>
+      <details><summary>What counts as a member?</summary><p>Anyone with a named seat. Guests on a single project are free.</p></details>
+      <details><summary>Do you offer discounts?</summary><p>Nonprofits and education get 50% off the Team plan.</p></details>
+    </div>
+  </div>
+</body>
+</html>

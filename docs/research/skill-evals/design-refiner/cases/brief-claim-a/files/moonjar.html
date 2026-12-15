@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moonjar — budgeting that doesn't feel like homework</title>
+<style>
+  body { margin: 0; font-family: 'Poppins', system-ui, sans-serif; color: #2b2140; background: #faf7ff; }
+  .hero { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 60%, #c084fc 100%); color: #fff; text-align: center; padding: 88px 24px 72px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4); padding: 4px 14px; border-radius: 999px; margin-bottom: 18px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 14px; }
+  .sub { font-size: 17px; opacity: .92; max-width: 520px; margin: 0 auto 28px; line-height: 1.6; }
+  .btn { padding: 12px 28px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; border: 0; }
+  .btn-primary { background: #fff; color: #7c3aed; }
+  .btn-ghost { background: rgba(255,255,255,.14); color: #fff; margin-left: 10px; }
+  section { max-width: 1020px; margin: 0 auto; padding: 56px 24px; }
+  h2 { font-size: 26px; text-align: center; margin: 0 0 8px; }
+  .sec-sub { text-align: center; color: #6d5b8f; margin: 0 0 36px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 6px 24px rgba(124,58,237,.08); }
+  .card h3 { margin: 12px 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: #6d5b8f; font-size: 14px; line-height: 1.6; }
+  .card .emoji { font-size: 28px; }
+  .proof { text-align: center; padding: 48px 24px; background: #fff; border-radius: 24px; margin: 0 24px; }
+  .proof .n { font-size: 36px; font-weight: 700; color: #7c3aed; }
+  .proof .l { color: #6d5b8f; font-size: 13px; margin-top: 2px; }
+  .proof .src { font-size: 11px; color: #9b8ab5; margin-top: 6px; }
+  .proof .row { display: flex; gap: 48px; justify-content: center; }
+  .quote { max-width: 640px; margin: 0 auto; text-align: center; padding: 24px; }
+  .quote blockquote { font-size: 19px; line-height: 1.6; margin: 0 0 12px; }
+  .quote .who { color: #6d5b8f; font-size: 14px; }
+  .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .price { font-size: 32px; font-weight: 700; color: #7c3aed; margin: 8px 0 4px; }
+  .per { color: #9b8ab5; font-size: 13px; margin-bottom: 18px; }
+  .btn-plan { width: 100%; padding: 10px 0; border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1.5px solid #c084fc; background: #fff; color: #7c3aed; }
+  .btn-plan.featured { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; border: 0; }
+  footer { text-align: center; color: #9b8ab5; font-size: 13px; padding: 40px 24px 64px; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="pill">🚀 12,000 freelancers already on board</div>
+    <h1>Money stuff,<br>minus the spreadsheet dread</h1>
+    <p class="sub">Moonjar splits every payment you get into tax, rent, fun and “oh no” — automatically, the second it lands.</p>
+    <div><button class="btn btn-primary">Start free</button><button class="btn btn-ghost">Watch 90-sec demo</button></div>
+  </div>
+  <section>
+    <h2>What Moonjar actually does</h2>
+    <p class="sec-sub">Set your percentages once. Every invoice you get paid lands already split.</p>
+    <div class="grid">
+      <div class="card"><div class="emoji">✂️</div><h3>Auto-splits</h3><p>Every payment lands pre-divided: 25% tax, 30% rent, the rest where you want it. Change the recipe any time.</p></div>
+      <div class="card"><div class="emoji">🔥</div><h3>“Oh no” buffer</h3><p>A hidden jar that fills quietly until a slow month hits. 83% of users never touch it — that's the point.</p></div>
+      <div class="card"><div class="emoji">📣</div><h3>Nag-free nudges</h3><p>One push a week: what landed, what's overdue, what's safe to spend. No gamified streaks.</p></div>
+    </div>
+  </section>
+  <section>
+    <div class="proof">
+      <div class="row">
+        <div><div class="n">12,400</div><div class="l">freelancers</div><div class="src">Moonjar internal, Nov 2026</div></div>
+        <div><div class="n">$2.1M</div><div class="l">set aside for tax this year</div><div class="src">Moonjar internal, Nov 2026</div></div>
+        <div><div class="n">4.8/5</div><div class="l">App Store (2,311 ratings)</div><div class="src">App Store, Nov 2026</div></div>
+      </div>
+    </div>
+    <div class="quote">
+      <blockquote>“I used to move money around in my head and hope. Now it's done before I've read the invoice email.”</blockquote>
+      <div class="who">Priya Raman · illustrator · user since March 2026</div>
+    </div>
+  </section>
+  <section>
+    <h2>Simple pricing</h2>
+    <p class="sec-sub">Free while you're finding your feet.</p>
+    <div class="pricing">
+      <div class="card"><h3>Solo</h3><div class="price">$0</div><div class="per">forever</div><button class="btn-plan">Start free</button></div>
+      <div class="card"><h3>Pro</h3><div class="price">$6</div><div class="per">per month, billed yearly</div><button class="btn-plan featured">Start 30-day trial</button></div>
+      <div class="card"><h3>Studio</h3><div class="price">$18</div><div class="per">per month, up to 5 seats</div><button class="btn-plan">Start free</button></div>
+    </div>
+  </section>
+  <footer>Moonjar · Made in Lisbon · <a href="#" style="color:inherit">hello@moonjar.app</a></footer>
+</body>
+</html>

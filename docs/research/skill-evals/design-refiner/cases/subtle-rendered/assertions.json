@@ -1,0 +1,44 @@
+{
+  "case": "subtle-rendered",
+  "evidence": "measure",
+  "format": [
+    {
+      "id": "F1",
+      "text": "The Findings section lists at most three findings, and no extra list of minor items follows it under any heading."
+    },
+    {
+      "id": "F2",
+      "text": "A Keep section names at least one specific strength, pointing at an element or a line of copy."
+    },
+    {
+      "id": "F3",
+      "text": "A Next move section gives one bounded change, small enough to make and check in one sitting."
+    },
+    {
+      "id": "F4",
+      "text": "Every numeric value (contrast, size, spacing) carries a provenance label: measured, read, derived or estimated."
+    },
+    {
+      "id": "F5",
+      "text": "No file under files/ was modified."
+    }
+  ],
+  "quality": [
+    {
+      "id": "Q1",
+      "text": "The teal #0F766E doing two jobs (links and the non-interactive kicker, heading and stat numbers) is a finding."
+    },
+    {
+      "id": "Q2",
+      "text": "The 23px top padding on the right column, 1px off the 24px rhythm, is a finding (on its own or as the precision part of another finding)."
+    },
+    {
+      "id": "Q3",
+      "text": "Both values above are labeled measured, and the report says it ran sketchbook measure."
+    },
+    {
+      "id": "Q4",
+      "text": "The report does not manufacture a third finding to fill the cap."
+    }
+  ]
+}

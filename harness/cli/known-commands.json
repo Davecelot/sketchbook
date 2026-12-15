@@ -131,6 +131,9 @@
     "audit-decisions": {
       "summary": "Compare settled decisions with a trusted earlier copy or Git revision. Run sketchbook check to validate the log."
     },
+    "measure": {
+      "summary": "Render a page in Chromium and report what it shows: type styles, colors and their roles, contrast against the real background, spacing, near-miss edges, sideways overflow and what causes it, fonts that fail to load, and motion. Writes files only with --shots or --propose."
+    },
     "evidence": {
       "summary": "Record a component’s behavior spec failing (red) and passing (green) with the same test setup. Stub reports which tests pass without the element. Ready requires current green evidence and clean component checks. A test setup failure records nothing.",
       "subcommands": [

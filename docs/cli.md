@@ -799,6 +799,33 @@ Examples:
 - `sketchbook audit-decisions ../decisions-before.md`
 - `sketchbook audit-decisions --git-ref HEAD --json`
 
+### measure
+
+Render a page in Chromium and report what it shows: type styles, colors and their roles, contrast against the real background, spacing, near-miss edges, sideways overflow and what causes it, fonts that fail to load, and motion. Writes files only with `--shots` or `--propose`.
+
+```
+sketchbook measure <target> [--width <<px,...>>] [--theme <<light,dark>>] [--shots <<dir>>] [--propose] [--dry-run] [--json]
+```
+
+Changes files; supports `--dry-run`.
+
+| Argument | Meaning |
+| --- | --- |
+| `target` | An http(s) URL or an HTML file, relative to the current folder |
+
+| Option | Meaning |
+| --- | --- |
+| `--width` | Viewport widths to render (default 390,1440) |
+| `--theme` | Color schemes to emulate (default light,dark) |
+| `--shots` | Also save a full-page screenshot per width and theme into this folder |
+| `--propose` | Also write generated/import/reference.proposal.json: the reference's values as candidate foundations (nothing is applied) |
+
+Examples:
+
+- `sketchbook measure preview.html`
+- `sketchbook measure https://example.com --width 1440 --theme light --json`
+- `sketchbook measure https://example.com --propose`
+
 ### evidence
 
 Record a component’s behavior spec failing (red) and passing (green) with the same test setup. Stub reports which tests pass without the element. Ready requires current green evidence and clean component checks. A test setup failure records nothing.
