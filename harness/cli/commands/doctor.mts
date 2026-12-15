@@ -79,7 +79,8 @@ export default {
     out(`Brands: ${data.brands.list.length ? `${data.brands.list.join(', ')} (active ${data.brands.active ?? 'none of them'})` : 'single brand'}`);
     out(`Overrides: ${data.overrides}`);
     out(`Design: ${data.design.tool ?? 'none'}${data.design.tool ? `, tokens ${data.design.tokens}, ${data.design.components.stale.length} stale component(s)` : ''}`);
-    const missingInstructions = Object.entries(data.agentInstructions).filter(([, present]) => !present).map(([file]) => file);
+    // The catalog source keeps these files in harness/templates, not as installed copies.
+    const missingInstructions = data.catalogSource ? [] : Object.entries(data.agentInstructions).filter(([, present]) => !present).map(([file]) => file);
     if (!profiles.length) out('Agent profiles: none selected (core only).');
     else out(`Agent profiles (${profiles.join(', ')}): ${missingInstructions.length ? `missing ${missingInstructions.join(', ')} (sketchbook init can restore missing setup files when paths are available)` : 'all selected files present'}; confirm what your client loaded before relying on these files`);
     if (data.harnessCatalog.length) out(`Catalog files (presence only): ${data.harnessCatalog.map(({ id, complete }) => complete ? id : `${id} (incomplete)`).join(', ')}. Confirm activation in your client.`);
@@ -103,7 +104,6 @@ export default {
         : data.claude === 'staged' ? 'For Claude Code, optionally install the layer from move-to-.claude/ (move-to-.claude/INSTALL.md)'
         : data.claude === 'missing' ? 'sketchbook init (restores what is missing)'
           : !data.starter ? 'Run sketchbook help init --details to review the starter options.' : null;
-    if (next) out(`\nNext: ${next}`);
     return { data, next, exitCode: report.exitCode };
   },
 } satisfies Command;

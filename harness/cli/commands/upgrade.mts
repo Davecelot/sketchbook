@@ -44,7 +44,6 @@ export default {
       if (r.preserved.length) out(`Existing agent files kept: ${r.preserved.join(', ')}`);
       if (r.skipped.length) out(`Blocked agent setup paths (kept): ${r.skipped.join(', ')}`);
       if (!r.skipped.length && !r.added.length && !r.updated.length && !hooks.length && stub !== 'added') out('The harness-owned files here already match the installed engine.');
-      out(dryRun ? 'Next: Review these paths, then run sketchbook upgrade to apply the update.' : 'Next: Run sketchbook check to verify the project.');
       return { changed: [...r.added, ...r.updated, ...(stub === 'added' ? [FIXTURES] : []), ...(hooks.length && r.hookSettings ? [r.hookSettings] : []), ...(dryRun ? [] : ['harness.config.json'])], warnings: [...r.skipped.map((file) => ({ file, msg: 'Existing path blocks agent setup.', fix: 'Review the path and run sketchbook init.' })), ...(stub === 'manual' ? [{ file: FIXTURES, msg: 'The evidence stub hook could not be added safely.', fix: STUB_HOOK_FIX }] : [])], data: { version: { before, after: version }, ...r }, next: dryRun ? 'sketchbook upgrade' : 'sketchbook check' };
     }
     if (!options.from) throw Object.assign(new Error('Usage: sketchbook upgrade --from <path|git-url> [--dry-run] [--yes]'), { fix: 'Point --from at a newer Sketchbook (this project has its own harness/).' });
