@@ -49,10 +49,24 @@ sketchbook audit-css "app/**/*.css"
 
 Review the proposal with `/foundations import`, or start with `sketchbook init --start from-codebase --from "<path|glob>"`.
 
+## Start from a live page
+
+To use a site as inspiration, `measure` renders it in Chromium and reports its type, colors, contrast, spacing and motion. With `--propose`, it also writes the values as candidate foundations to `generated/import/reference.proposal.json`. Nothing is applied.
+
+```terminal
+sketchbook measure https://example.com --width 1440 --theme light --propose --dry-run
+sketchbook measure https://example.com --width 1440 --theme light --propose
+```
+
+If Chromium is missing, run `npx playwright install chromium`. Treat the colors as a mood: your brand still chooses its own primary. In Claude Code, `/foundations reference` reviews the proposal with you.
+
+`measure` also accepts a local HTML file, so you can check your own page. Values it can't settle, such as contrast over an image, are labeled estimated.
+
 ## Next steps
 
 - [Change a foundation](/guides/foundations/): refine imported values with presets.
 - [Choosing token names](/guides/choosing-token-names/): rename the interface separately if you want to keep your team's vocabulary.
 - [Foundations CLI](/cli/foundations/): every option of `tokens` and `audit-css`.
+- [Quality CLI](/cli/quality/): every option of `measure`.
 
 Source of truth: `.claude/commands/import-tokens.md`, `.claude/skills/foundations/agents/token-mapper.md`, `harness/starters/from-codebase.json`, `docs/cli.md`

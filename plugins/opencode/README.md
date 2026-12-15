@@ -132,7 +132,12 @@ For programmatic clients, the plugin exposes a typed RPC interface (`SketchbookR
 
 ## Status and evidence
 
-The plugin is stable at 0.4.1 and depends on CLI 0.14.0 or later.
+The plugin is stable at 0.5.0 and bundles CLI 0.15.0 or later. A project can still pin its own CLI from 0.14.0.
+
+Verification for 0.5.0 (December 15, 2026, packed CLI 0.15.0 and plugin 0.5.0, macOS; [release verification record](../../docs/research/release-verification-2026-12-15.md)):
+
+- **173 of 173 plugin unit tests pass**, using a temporary CLI stub.
+- **47 of 47 sandbox scenarios pass** against the packed artifacts. The real-host pass was not rerun for this release.
 
 Verification for 0.4.1 (December 14, 2026, packed CLI 0.14.1 and plugin 0.4.1, macOS; [patch verification record](../../docs/research/patch-verification-2026-12-14.md)):
 
@@ -153,7 +158,7 @@ Earlier verification (superseded):
 - **7 of 7 sandbox scenarios passed** (December 5, 2026) against the packed CLI 0.12.0 and plugin 0.2.0 artifacts: engine fallback and project-engine discovery, preview with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping. [Release checklist](../../docs/opencode-plugin-release.md)
 - **Loaded on a real OpenCode 2.4.4 host** (December 5, 2026) in an isolated session: no compatibility error, no engine execution at setup, and Code Mode's `tools.sketchbook.capabilities({})` returned a valid manifest resolving CLI 0.12.0. Full surface registration still needs a visual check on the published package.
 
-Not yet verified for 0.4.0: Windows and Linux, the Desktop GUI beyond the registration checks, deeper TUI behavior beyond the palette flows and tool invocation, and the minimum OpenCode version the plugin supports. [Agent compatibility map](../../docs/agent-compatibility.md)
+Not yet verified for 0.5.0: Windows and Linux, the Desktop GUI beyond the registration checks, deeper TUI behavior beyond the palette flows and tool invocation, and the minimum OpenCode version the plugin supports. [Agent compatibility map](../../docs/agent-compatibility.md)
 
 ## Development
 

@@ -76,7 +76,8 @@ export function run({ root, config, all }: CheckContext): CheckResult {
     let text: string;
     try { text = readFileSync(f, 'utf8'); } catch { continue; }
     scan(f, text, { reference: false });
-    const copied = isSkillDoc(f) ? copiedPhrase(text, SKILL_PHRASES) : undefined;
+    // Only the catalog source owns the skill wording: an installed project may still hold, or have edited, an older shipped copy.
+    const copied = config.catalog?.source === true && isSkillDoc(f) ? copiedPhrase(text, SKILL_PHRASES) : undefined;
     if (copied) errors.push({ file: relative(root, f), msg: `copies a credited skill's wording: "${copied}"`, fix: 'Keep the idea and write it in our own words; the source stays in references/sources.md as a credit.' });
   }
 

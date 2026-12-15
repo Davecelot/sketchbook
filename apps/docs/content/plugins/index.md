@@ -10,9 +10,9 @@ Use a Sketchbook plugin when you want your coding tool to run Sketchbook tools i
 
 | Plugin | Client | Status | Guide |
 | --- | --- | --- | --- |
-| `@usesketchbook/opencode-plugin` | OpenCode V2 | Stable (`0.4.1`) | [OpenCode plugin](/plugins/opencode/) |
+| `@usesketchbook/opencode-plugin` | OpenCode V2 | Stable (`0.5.0`) | [OpenCode plugin](/plugins/opencode/) |
 
-It depends on `@usesketchbook/cli` `^0.14.0`; see the [OpenCode plugin](/plugins/opencode/) for how it resolves the CLI.
+It depends on `@usesketchbook/cli` `^0.15.0`; see the [OpenCode plugin](/plugins/opencode/) for how it resolves the CLI.
 
 ## Before you start
 

@@ -6,7 +6,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
   "envelopeVersion": 1,
   "engine": {
     "name": "@usesketchbook/cli",
-    "version": "0.14.1"
+    "version": "0.15.0"
   },
   "groups": {
     "project": "Project",

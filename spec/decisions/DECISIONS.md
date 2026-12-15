@@ -14,7 +14,7 @@ Design-system decisions for this installation, newest first (harness format). Ac
 ---
 
 ### SB-0172 · 2026-12-15 · Rendered measurement lives in the engine as `sketchbook measure`
-**Status:** proposed
+**Status:** accepted
 **Context:** Design reviews from source alone missed one-pixel slips and colors doing two jobs (December 2026 skill evals, `docs/research/skill-evals/`), and reviews from screenshots could only estimate contrast. The `design-refiner` skill needed values a browser actually renders, and the reference-to-system path needed a way to read a live page into the same proposal `audit-css` builds from stylesheets.
 **Decision:** Add `sketchbook measure <url|file>`. It renders the target in Chromium through `@playwright/test` (loaded only when the command runs), at 390 and 1440 px in light and dark by default, and reports type styles, text colors and their interactive roles, contrast against the composited background, spacing slips against a 4 px rhythm, near-miss edges, fonts that fail to render, motion over 300 ms or with overshoot, and missing reduced-motion and `:focus-visible` rules. Each value is labeled measured or estimated with the reason. It writes nothing unless asked: `--shots <dir>` saves screenshots, `--propose` writes `generated/import/reference.proposal.json` through the `audit-css` proposal builder. It judges no hierarchy, content or taste.
 **Why:** One engine owns the measurement, so skills, the CLI and the OpenCode plugin (via `capabilities`) get the same numbers, and the color math stays in `harness/lib/color.mts`. Keeping Playwright a lazy import adds no runtime dependency; projects already install Chromium at setup.

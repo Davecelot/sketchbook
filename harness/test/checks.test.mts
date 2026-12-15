@@ -485,6 +485,8 @@ test('W1 rejects a skill that copies a credited skill\'s wording', async () => {
   await writeFile(join(dir, '.claude/skills/probe-skill/SKILL.md'), '# Probe\n\nWrite "Looks lighter than 4.5:1 (estimate)" for screenshots.\n');
   const msgs = first(await runChecks(dir, { only: ['W1'] })).errors.map((e) => `${e.file} ${e.msg}`).join('\n');
   assert.match(msgs, /probe-skill\/SKILL\.md copies a credited skill's wording/);
+  await edit<HarnessConfigJson>(dir, 'harness.config.json', (config) => { config.catalog = { source: false }; });
+  assert.deepEqual(first(await runChecks(dir, { only: ['W1'] })).errors, [], 'an installed project is not judged on skill wording it did not write');
 });
 
 test('W1 rejects forbidden terms and the reference named outside source/drift', async () => {
