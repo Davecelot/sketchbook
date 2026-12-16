@@ -8,6 +8,46 @@ Sketchbook publishes two release timelines, one for the CLI and one for the Open
 
 ## Sketchbook CLI
 
+### v0.15.0
+
+December 15, 2026
+
+[GitHub release v0.15.0](https://github.com/Davecelot/sketchbook/releases/tag/v0.15.0) · [Tagged source v0.15.0](https://github.com/Davecelot/sketchbook/tree/v0.15.0) · [npm package 0.15.0](https://www.npmjs.com/package/@usesketchbook/cli/v/0.15.0)
+
+##### What changed
+
+- **Measure a rendered page.** `sketchbook measure <url|file>` opens a page in Chromium and reports its type styles, colors, contrast against the real background, spacing, near-miss edges, sideways overflow, fonts that fail to load, and motion. Each finding is labeled measured or estimated. It writes files only with `--shots` (screenshots) or `--propose`.
+- **Start foundations from a live page.** `measure --propose` writes the page's values as candidate foundations to `generated/import/reference.proposal.json`. The `foundations` skill has a new `reference` mode to review them with you. Nothing is applied until you choose values. [Guide](https://sketchbook-docs.vercel.app/guides/import-tokens/)
+- **`design-refiner` asks for evidence.** The skill labels what it measured, read, derived or estimated, covers states and affordance, and has new references for constraints and directions. `a11y-checker` gains tabindex and disabled-submit rules.
+- **`audit-css` proposes only on-grid spacing steps.** Off-grid values stay in `spacing.values` for you to review.
+- **Fixes.** `doctor` and `upgrade` print the next step once.
+
+##### Upgrade
+
+```sh
+npm install -D @usesketchbook/cli@^0.15.0
+npx sketchbook upgrade --dry-run
+npx sketchbook upgrade
+npx sketchbook check
+```
+
+`upgrade` refreshes the skills you haven't edited and keeps the ones you have. No project file shapes change. `measure` needs Chromium: if it is missing, run `npx playwright install chromium`.
+
+If you use the OpenCode plugin, plugin 0.5.0 bundles this CLI.
+
+##### Verification
+
+Verified December 15, 2026, on macOS:
+
+- `npm run verify:release` passed: 492 harness tests (484 passed, 8 skipped, 0 failed), typecheck, lint, audit (0 vulnerabilities), Storybook build, 1,017 component tests, 173 plugin tests and 18 docs-site tests.
+- The packed CLI 0.15.0 created a new library project that passed `check`. A 0.14.1 project with the Claude layer installed passed `check` before and after `upgrade`, including with a locally edited skill.
+
+[Release verification](https://github.com/Davecelot/sketchbook/blob/main/docs/research/release-verification-2026-12-15.md)
+
+##### Limits
+
+Verified on macOS only. Contrast over images, gradients or translucent layers is estimated, and stylesheets from other origins can't be read. `measure` doesn't judge hierarchy, content or taste.
+
 ### v0.14.1
 
 December 14, 2026
@@ -571,6 +611,34 @@ Sketchbook v0.1.2 starts the tagged release history. The npm package, the GitHub
 - [Visit the public docs site](https://sketchbook-docs.vercel.app/)
 
 ## OpenCode plugin
+
+### opencode-plugin-v0.5.0
+
+December 16, 2026
+
+[GitHub release opencode-plugin-v0.5.0](https://github.com/Davecelot/sketchbook/releases/tag/opencode-plugin-v0.5.0) · [Tagged source opencode-plugin-v0.5.0](https://github.com/Davecelot/sketchbook/tree/opencode-plugin-v0.5.0) · [npm package 0.5.0](https://www.npmjs.com/package/@usesketchbook/opencode-plugin/v/0.5.0)
+
+Bundles Sketchbook CLI 0.15.0 or later (`^0.15.0`).
+
+##### What changed
+
+- **`measure` is available as a tool.** It comes from the CLI's capabilities manifest. Because it can write screenshots or a proposal, it previews first like other write commands.
+- **Updated skills.** The bundled catalog carries the revised `design-refiner`, `foundations`, `a11y-checker` and `forge-me-a-skill`.
+
+The plugin's own code is unchanged since 0.4.1, and no configuration change is needed. A project can still pin its own CLI from 0.14.0.
+
+##### Verification
+
+Verified December 15, 2026, on macOS with packed plugin 0.5.0 and CLI 0.15.0:
+
+- 173 of 173 plugin unit tests pass (temporary CLI stub).
+- 47 of 47 sandbox scenarios pass against the packed artifacts.
+
+[Release verification](https://github.com/Davecelot/sketchbook/blob/main/docs/research/release-verification-2026-12-15.md)
+
+##### Limits
+
+Verified on macOS. The manual live-host pass was not rerun; the latest real-host evidence is December 13, 2026 on OpenCode 2.4.5 with plugin 0.4.0. Windows, Linux and the minimum OpenCode version remain unverified.
 
 ### opencode-plugin-v0.4.1
 
