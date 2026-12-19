@@ -763,6 +763,8 @@ test('H4 rejects a hosted CI workflow; a repo without one passes', async () => {
   const dir = await fixture();
   assert.deepEqual(failing(await runChecks(dir, { only: ['H4'] })), []);
   await mkdir(join(dir, '.github/workflows'), { recursive: true });
+  await writeFile(join(dir, '.github/workflows/security.yml'), 'on: push\njobs: {}\n');
+  assert.deepEqual(failing(await runChecks(dir, { only: ['H4'] })), [], 'the dependency-audit workflow is allowed');
   await writeFile(join(dir, '.github/workflows/check.yml'), 'on: push\njobs: {}\n');
   const r = await runChecks(dir, { only: ['H4'] });
   assert.deepEqual(failing(r), ['H4']);

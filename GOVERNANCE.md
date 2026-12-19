@@ -50,7 +50,7 @@ Run `npm run verify:release` from a clean tree before you tag or publish. It cov
 
 GitHub Releases is the source of truth for release notes. After the GitHub release and the matching npm package version are both public, sync the changelog snapshot. The next docs deployment picks up the change.
 
-The OpenCode plugin ships on its own schedule after the CLI it was built against. Dependency updates are separate by risk. Local gates stay the norm under SB-0120, and hosted CI needs a new decision that supersedes it.
+The OpenCode plugin ships on its own schedule after the CLI it was built against. Dependency updates are separate by risk. Local gates stay the norm under SB-0120. The dependency-audit workflow is the hosted exception in SB-0173; any other hosted CI needs a new decision.
 
 ## Community conduct
 

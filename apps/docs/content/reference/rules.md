@@ -44,7 +44,7 @@ Storybook is the reference; the design file must look like it. A pattern is not 
 
 ## local-verification
 
-Sketchbook runs on a $0 budget: no GitHub Actions, no hosted runners, no automated CI jobs (decision SB-0120 in `spec/decisions/DECISIONS.md`). Maintainers run every gate locally — `npm run check`, `npm run test:harness`, `npm run typecheck`, `npm run lint`, and `npm run verify` before a merge or release. Never create or enable a GitHub workflow. Applies to the Sketchbook source repository only; projects created by `sketchbook init` choose their own CI.
+Sketchbook keeps verification on a $0 budget: checks, tests, typecheck, lint, Storybook and component specs run locally (decision SB-0120 in `spec/decisions/DECISIONS.md`). The only hosted job allowed in this source repository is the dependency-audit workflow `.github/workflows/security.yml` (SB-0173). Maintainers still run `npm run check`, `npm run test:harness`, `npm run typecheck`, `npm run lint`, and `npm run verify` before a merge or release. Do not add other GitHub workflows. Applies to the Sketchbook source repository only; projects created by `sketchbook init` choose their own CI.
 
 ## no-ai-attribution
 

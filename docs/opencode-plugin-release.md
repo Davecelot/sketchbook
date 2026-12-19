@@ -17,7 +17,7 @@ The plugin depends on CLI features (notably `sketchbook capabilities`), and the 
    npm run check:plugin
    ```
 
-4. Run `npm run verify:release` from a clean tree before publishing (SB-0120 in `spec/decisions/DECISIONS.md`: there is no hosted CI; gates run locally). Then publish and tag the CLI, and follow [the changelog runbook](./releasing.md).
+4. Run `npm run verify:release` from a clean tree before publishing (SB-0120 in `spec/decisions/DECISIONS.md`: release gates run locally; SB-0173 adds only a dependency-audit workflow). Then publish and tag the CLI, and follow [the changelog runbook](./releasing.md).
 
 ## 2. Verify the real OpenCode installation before publishing
 

@@ -4,7 +4,7 @@ Start with the repository map to find the source you need. Before sharing a chan
 
 Use Node.js 26.13.1 LTS and npm 12.2.3 for development and builds. If you use an older LTS line, use Node.js 24.22.3 or 22.23.5, or a newer security patch on that line. [Node.js security releases](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases)
 
-After selecting Node.js with your version manager, run `npm install --global npm@12.2.3`. Check `node -v` and `npm -v`, then run `npm ci` from the repository root.
+After selecting Node.js with your version manager, run `npm install --global npm@12.2.3`. Check `node -v` and `npm -v`, then run `npm ci` from the repository root. The root `.npmrc` sets `ignore-scripts=true`, so install does not run dependency lifecycle scripts. Named `npm run` scripts still run and rebuild the harness themselves; `npm pack` no longer runs `prepack`, so run `npm run build` before packing.
 
 ## Repository map
 
@@ -59,4 +59,4 @@ npm run verify:release
 
 Also review plugin/package version claims, CLI metadata versus generated docs, decision-record ordering and statuses, source/generated drift, and starter references. Add a dedicated secret scanner to the routine when one is available.
 
-Separate dependency updates by risk: a security fix is narrow and urgent; patch and minor updates are grouped after a changelog review; major toolchain upgrades get their own branch and full release gate. Local gates stay the norm under SB-0120; adding hosted CI requires a new decision that supersedes it.
+Separate dependency updates by risk: a security fix is narrow and urgent; patch and minor updates are grouped after a changelog review; major toolchain upgrades get their own branch and full release gate. Local gates stay the norm under SB-0120. The dependency-audit workflow in `.github/workflows/security.yml` is the hosted exception in SB-0173; adding any other hosted CI requires a new decision.

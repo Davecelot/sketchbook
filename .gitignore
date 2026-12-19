@@ -32,7 +32,10 @@ generated/design/compare/**/*.sb.png
 # Env, logs, packs, coverage
 .env
 .env.*
-.npmrc
+# Other .npmrc files stay untracked so registry tokens never land in git.
+# The root .npmrc is the committed install policy and must not contain credentials.
+**/.npmrc
+!/.npmrc
 *.pem
 *.key
 npm-debug.log*

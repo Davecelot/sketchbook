@@ -172,7 +172,7 @@ npm test --workspace @usesketchbook/opencode-plugin
 
 The plugin is built as an npm workspace under `plugins/opencode`. Unit tests use a temporary CLI stub so they do not depend on the published package or the current checkout.
 
-Two npm scripts cover the plugin locally (there is no hosted CI; the Git pre-push hook runs `test:plugin` alongside the other gates):
+Two npm scripts cover the plugin locally (release gates stay on the Git pre-push hook; SB-0173 adds only a dependency-audit workflow):
 
 ```sh
 npm run test:plugin   # build and test the plugin
