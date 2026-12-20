@@ -13,22 +13,6 @@ layout: home
 
 Choose how much to start with, from foundations alone to a working component library. Your team owns the source files. The Sketchbook CLI rebuilds the outputs and checks that they match.
 
-<div class="home-specimen" aria-label="Live Sketchbook specimens">
-  <sb-button>Save</sb-button>
-  <sb-input label="Email" hide-label type="email" placeholder="Email"></sb-input>
-  <sb-switch label="Alerts"></sb-switch>
-  <sb-badge>New</sb-badge>
-  <sb-card>
-    <sb-card-header>
-      <sb-card-title>North region</sb-card-title>
-      <sb-card-description>A pattern kit composed from the same components.</sb-card-description>
-    </sb-card-header>
-    <sb-card-content>
-      <sb-progress label="Quarterly goal" value="68"></sb-progress>
-    </sb-card-content>
-  </sb-card>
-</div>
-
 <video class="intro-video" controls preload="none" playsinline poster="/assets/sketchbook-film-poster.jpg" aria-label="Introduction to Sketchbook">
   <source src="/assets/sketchbook-film.mp4" type="video/mp4">
   Your browser does not support video. <a href="/assets/sketchbook-film.mp4">Download the Sketchbook introduction</a>.
