@@ -6,7 +6,7 @@ layout: home
 ---
 
 <div class="hero-actions">
-<sb-button variant="tertiary" href="/start/quickstart/">Start a design system</sb-button>
+<sb-button href="/start/quickstart/">Start a design system</sb-button>
 <sb-button variant="tertiary" href="/demo/">Open the demo</sb-button>
 <sb-button variant="tertiary" href="/storybook/">Open Storybook</sb-button>
 </div>

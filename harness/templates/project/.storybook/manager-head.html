@@ -5,7 +5,7 @@
 <script>
   const syncPanel = () => {
     const path = new URLSearchParams(location.search).get('path') || '';
-    const hide = /welcome|contracts|foundations/.test(path);
+    const hide = /welcome|contracts|foundations|patterns/.test(path);
     document.documentElement.toggleAttribute('data-hide-panel', hide);
   };
   addEventListener('popstate', syncPanel);

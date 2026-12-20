@@ -1241,7 +1241,7 @@ dialog::backdrop {
   padding: var(--sb-space-4);
   border: 1px solid var(--sb-color-border);
   border-radius: var(--sb-radius-lg);
-  background: var(--sb-color-card);
+  background: var(--sb-color-muted);
 }
 
 .home-specimen sb-card {

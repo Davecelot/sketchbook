@@ -5,6 +5,11 @@ import { version } from '../package.json';
 
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
+const editorialStory = (id: string) => /^(welcome--|contracts--|foundations-|patterns-)/.test(id);
+
+const hideEditorialPanelLayout = (state: { storyId?: string }, defaultValue: boolean) =>
+  editorialStory(state.storyId ?? '') ? false : defaultValue;
+
 const themeFromTokens = (base: 'light' | 'dark') =>
   create({
     base,
@@ -29,7 +34,10 @@ const themeFromTokens = (base: 'light' | 'dark') =>
 const applyMode = (mode: string) => {
   const theme = mode === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', theme);
-  addons.setConfig({ theme: themeFromTokens(theme) });
+  addons.setConfig({
+    theme: themeFromTokens(theme),
+    layoutCustomisations: { showPanel: hideEditorialPanelLayout },
+  });
 };
 
 applyMode('light');
@@ -37,11 +45,13 @@ applyMode('light');
 addons.register('sketchbook-mode', (api) => {
   const hideEditorialPanel = () => {
     const id = api.getUrlState()?.storyId ?? '';
-    const editorial = /^(welcome--|contracts--|foundations-)/.test(id);
+    const editorial = editorialStory(id);
+    document.documentElement.toggleAttribute('data-hide-panel', editorial);
     api.togglePanel(!editorial);
   };
   addons.getChannel().on('globalsUpdated', ({ globals }: { globals?: { theme?: string } }) => {
     applyMode(globals?.theme || 'light');
+    hideEditorialPanel();
   });
   addons.getChannel().on('storyChanged', hideEditorialPanel);
   addons.getChannel().on('currentStoryWasSet', hideEditorialPanel);

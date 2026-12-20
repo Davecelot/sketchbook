@@ -43,7 +43,13 @@ span {
   color: var(--sb-color-primary-foreground) !important;
 }
 
+/* Storybook 10 keeps the split-pane row after panel contents hide. Collapse it so the canvas fills the viewport. */
+html[data-hide-panel] #root > div {
+  grid-template-rows: minmax(0, 1fr) 0px !important;
+}
+
 html[data-hide-panel] #storybook-panel-root,
+html[data-hide-panel] #storybook-panel-region,
 html[data-hide-panel] [data-testid='panel-tab-content'],
 html[data-hide-panel] .css-panel {
   display: none !important;
