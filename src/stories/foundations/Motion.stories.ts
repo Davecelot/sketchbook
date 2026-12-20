@@ -67,7 +67,7 @@ const demo = (t: Token, duration: number, easing: string, extra: unknown) => htm
   <div class="row">${extra}<div class="track" style="flex:1"><div class="marker fill"></div></div></div>
 </li>`;
 
-export const Page: StoryObj = {
+export const Motion: StoryObj = {
   render: () => {
     const tokens = pageTokens('motion');
     const { showcase, easing } = defaults(tokens);

@@ -13,6 +13,7 @@
     "sb-card-description",
     "sb-card-header",
     "sb-card-title",
+    "sb-input",
     "sb-item",
     "sb-item-content",
     "sb-item-description",
@@ -24,6 +25,7 @@
     "sb-separator",
     "sb-skeleton",
     "sb-spinner",
+    "sb-switch",
     "sb-table",
     "sb-table-body",
     "sb-table-cell",
@@ -38,7 +40,8 @@
   ],
   "landmarks": [
     "banner",
-    "main"
+    "main",
+    "navigation"
   ],
   "a11y": [
     "Each card title is an h2, so the overview reads as a list of sections under the h1.",

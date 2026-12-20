@@ -104,3 +104,9 @@
 .data-table > * {
   min-inline-size: 0;
 }
+
+.data-table {
+  background: var(--sb-color-background);
+  color: var(--sb-color-foreground);
+  font-family: var(--sb-font-family-body);
+}

@@ -9,11 +9,13 @@
     "badge",
     "button",
     "card",
+    "input",
     "item",
     "progress",
     "separator",
     "skeleton",
     "spinner",
+    "switch",
     "table",
     "tabs",
     "typography"
@@ -30,11 +32,11 @@
     },
     {
       "path": "playwright/tests/patterns/dashboard.behavior.spec.ts",
-      "hash": "f84f0cf6a41afc21b64f"
+      "hash": "a617fb0374d4477cffa1"
     },
     {
       "path": "src/patterns/dashboard/Dashboard.stories.ts",
-      "hash": "2239c4e4f1d873b03305"
+      "hash": "584a463c350497cda951"
     },
     {
       "path": "src/patterns/dashboard/README.md",
@@ -42,11 +44,11 @@
     },
     {
       "path": "src/patterns/dashboard/dashboard.css",
-      "hash": "1aef0eaaad65d944a99f"
+      "hash": "d1209721085c709179c1"
     },
     {
       "path": "src/patterns/dashboard/pattern.json",
-      "hash": "09d34e607ea6836480d1"
+      "hash": "754711167de64942ff1e"
     }
   ]
 }

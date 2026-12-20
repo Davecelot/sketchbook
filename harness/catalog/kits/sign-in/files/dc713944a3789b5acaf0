@@ -36,3 +36,9 @@
   justify-content: center;
   gap: var(--sb-space-stack-xs);
 }
+
+.sign-in {
+  background: var(--sb-color-background);
+  color: var(--sb-color-foreground);
+  font-family: var(--sb-font-family-body);
+}

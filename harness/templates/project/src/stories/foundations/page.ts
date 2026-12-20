@@ -132,7 +132,7 @@ export function foundationPage({ id, intro, configHint, samples }: PageOptions) 
 }
 
 // Story parameters shared by every page (title and tags stay literal in each file: Storybook indexes them statically).
-export const PAGE_PARAMETERS = { layout: 'fullscreen', controls: { disable: true } };
+export const PAGE_PARAMETERS = { layout: 'fullscreen', controls: { disable: true }, options: { showPanel: false } };
 
 // A wrapping gallery: one sample per token, labelled with its path and resolved value.
 export function gallery(tokens: Token[], sample: (value: string, t: Token) => unknown, title = 'Samples') {

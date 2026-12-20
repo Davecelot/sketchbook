@@ -2,3 +2,17 @@
 <link rel="stylesheet" href="fonts.css" />
 <link rel="stylesheet" href="tokens.css" />
 <link rel="stylesheet" href="manager.css" />
+<script>
+  const syncPanel = () => {
+    const path = new URLSearchParams(location.search).get('path') || '';
+    const hide = /welcome|contracts|foundations/.test(path);
+    document.documentElement.toggleAttribute('data-hide-panel', hide);
+  };
+  addEventListener('popstate', syncPanel);
+  const wrap = history.pushState.bind(history);
+  history.pushState = (...args) => { wrap(...args); syncPanel(); };
+  const replace = history.replaceState.bind(history);
+  history.replaceState = (...args) => { replace(...args); syncPanel(); };
+  addEventListener('DOMContentLoaded', syncPanel);
+  syncPanel();
+</script>

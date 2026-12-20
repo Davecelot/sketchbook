@@ -9,7 +9,7 @@ const themeFromTokens = (base: 'light' | 'dark') =>
   create({
     base,
     brandTitle: `<span class="sketchbook-lockup"><img src="sketchbook-icon.svg" alt="" /><span>Sketchbook</span><span class="sketchbook-version">${version}</span></span>`,
-    brandUrl: './?path=/story/welcome--page',
+    brandUrl: './?path=/story/welcome--welcome',
     brandTarget: '_self',
     colorPrimary: token('--sb-color-primary') || undefined,
     colorSecondary: token('--sb-color-primary') || undefined,
@@ -34,8 +34,16 @@ const applyMode = (mode: string) => {
 
 applyMode('light');
 
-addons.register('sketchbook-mode', () => {
+addons.register('sketchbook-mode', (api) => {
+  const hideEditorialPanel = () => {
+    const id = api.getUrlState()?.storyId ?? '';
+    const editorial = /^(welcome--|contracts--|foundations-)/.test(id);
+    api.togglePanel(!editorial);
+  };
   addons.getChannel().on('globalsUpdated', ({ globals }: { globals?: { theme?: string } }) => {
     applyMode(globals?.theme || 'light');
   });
+  addons.getChannel().on('storyChanged', hideEditorialPanel);
+  addons.getChannel().on('currentStoryWasSet', hideEditorialPanel);
+  hideEditorialPanel();
 });

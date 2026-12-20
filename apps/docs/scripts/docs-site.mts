@@ -327,9 +327,11 @@ async function tokenPanel() {
   const select = (name: string, label: string, presets: Preset[], ids: string[], initial: string) =>
     `<div class="playground-field"><sb-native-select label="${label}" size="small" data-control="${name}" value="${initial}">${presets.filter((p) => ids.includes(p.id)).map((p) => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('')}</sb-native-select></div>`;
   const presets = esc(JSON.stringify({ density: density.presets, spacing: spacing.presets, typeScale: typeScale.presets }));
-  return `<div class="token-panel" data-playground>
+  return `<div class="playground-split">
+<div class="token-panel" data-playground>
 <div class="playground-controls" data-presets="${presets}">
 <div class="playground-controls-heading"><strong>Customize the Demo</strong><span>Saved in this browser</span></div>
+<div class="playground-footer"><span>Changes apply throughout the Demo.</span><sb-button variant="tertiary" size="small" data-reset>Reset</sb-button></div>
 <div class="playground-groups" aria-label="Customization controls">
 <details class="playground-control-group"><summary aria-label="Color and shape" title="Color and shape">${paletteIcon}<span>Color &amp; shape</span></summary><div class="playground-fields"><strong>Color &amp; shape</strong>
 <div class="playground-field"><sb-native-select label="Primary color" size="small" data-control="primary" value="${brandPrimary}">
@@ -351,7 +353,6 @@ ${select('typeScale', 'Type scale', typeScale.presets, ['tailwind', 'minor-third
 </div></details>
 </div>
 <div class="playground-chips" aria-label="Current customization"><span class="playground-chip" data-summary="appearance"></span><span class="playground-chip" data-summary="spacing"></span><span class="playground-chip" data-summary="typography"></span></div>
-<div class="playground-footer"><span>Changes apply throughout the Demo.</span><sb-button variant="tertiary" size="small" data-reset>Reset</sb-button></div>
 </div>
 <details class="preview-tokens"><summary>See affected color and radius tokens</summary>
 <div class="token-groups">
@@ -359,6 +360,19 @@ ${select('typeScale', 'Type scale', typeScale.presets, ['tailwind', 'minor-third
 <section><h3><code>radius.control</code></h3><p>Shared by ${radius.length} component tokens.</p>${list(radius, (n) => `border-radius: var(${n})`)}</section>
 </div>
 </details>
+</div>
+<div class="playground-preview" aria-label="Live components">
+  <sb-button>Save changes</sb-button>
+  <sb-input label="Email" type="email" placeholder="name@example.com"></sb-input>
+  <sb-switch label="Alerts" selected></sb-switch>
+  <sb-badge>New</sb-badge>
+  <sb-card>
+    <sb-card-header>
+      <sb-card-title>Workspace</sb-card-title>
+      <sb-card-description>Tokens update these components as you change the source.</sb-card-description>
+    </sb-card-header>
+  </sb-card>
+</div>
 </div>`;
 }
 

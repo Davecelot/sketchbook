@@ -6,7 +6,7 @@ import { foundationPage, gallery, PAGE_PARAMETERS, pageTokens } from './page';
 const meta: Meta = { title: 'Foundations/Opacity', tags: ['!autodocs'], parameters: PAGE_PARAMETERS };
 export default meta;
 
-export const Page: StoryObj = {
+export const Opacity: StoryObj = {
   render: () =>
     foundationPage({
       id: 'opacity',

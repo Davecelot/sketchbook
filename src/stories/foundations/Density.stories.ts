@@ -11,7 +11,7 @@ const brand = Object.values(import.meta.glob<{ density?: string }>('../../../bra
 const control = (v: string) => html`<div class="box" style="height:${v};width:8rem;border-radius:var(--sb-radius-control)"></div>`;
 const square = (v: string) => html`<div class="box" style="width:${v};max-width:100%;aspect-ratio:1"></div>`;
 
-export const Page: StoryObj = {
+export const Density: StoryObj = {
   render: () => {
     const tokens = pageTokens('density');
     const controls = tokens.filter((t) => t.path.startsWith('size.control.'));

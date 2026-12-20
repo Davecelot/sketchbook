@@ -28,8 +28,11 @@ export function pageOf(path: string): string | undefined {
   return best?.id;
 }
 
-// Storybook story id of a page: title "Foundations/<title>", one story named Page.
-export const storyId = (page: FoundationPage) => `foundations-${page.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}--page`;
+// Storybook story id of a page: title "Foundations/<title>", one story named after the leaf title.
+export const storyId = (page: FoundationPage) => {
+  const leaf = page.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return `foundations-${leaf}--${leaf}`;
+};
 
 // WCAG 2.x thresholds per contrast kind in spec/tokens/contrast.json.
 export const CONTRAST_MIN: Record<string, number> = { text: 4.5, 'large-text': 3, ui: 3 };

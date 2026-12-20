@@ -39,7 +39,7 @@ const filter = (event: Event) => {
   root.querySelector<HTMLElement>('[data-icon-status]')!.textContent = query ? `${shown} of ${Object.keys(catalog.icons).length} icons` : '';
 };
 
-export const Page: StoryObj = {
+export const Icons: StoryObj = {
   render: () => html`${STYLE}
     <style>
       .sbf .search { margin-block: var(--sb-space-stack-md) var(--sb-space-stack-xs); }

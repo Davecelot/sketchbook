@@ -660,6 +660,7 @@ kbd {
 
 .hero-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sb-space-2);
   margin: 0 0 var(--sb-space-4);
@@ -1228,4 +1229,69 @@ dialog::backdrop {
   color: var(--sb-color-muted-foreground);
   font-size: var(--sb-font-size-sm);
   text-align: center;
+}
+
+.home-specimen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sb-space-4);
+  align-items: center;
+  justify-items: center;
+  margin: var(--sb-space-6) 0;
+  padding: var(--sb-space-4);
+  border: 1px solid var(--sb-color-border);
+  border-radius: var(--sb-radius-lg);
+  background: var(--sb-color-card);
+}
+
+.home-specimen sb-card {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+}
+
+.pattern-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sb-space-4);
+  margin: var(--sb-space-6) 0;
+}
+
+.pattern-card {
+  padding: var(--sb-space-4);
+  border: 1px solid var(--sb-color-border);
+  border-radius: var(--sb-radius-lg);
+  background: var(--sb-color-card);
+}
+
+.pattern-card h2 {
+  margin: 0 0 var(--sb-space-2);
+  font-size: var(--sb-font-size-xl);
+}
+
+.pattern-card p {
+  margin: 0 0 var(--sb-space-2);
+}
+
+.playground-split {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  gap: var(--sb-space-4);
+  align-items: start;
+}
+
+.playground-preview {
+  display: grid;
+  gap: var(--sb-space-4);
+  padding: var(--sb-space-4);
+  border: 1px solid var(--sb-color-border);
+  border-radius: var(--sb-radius-lg);
+  background: var(--sb-color-card);
+}
+
+@media (max-width: 800px) {
+  .home-specimen,
+  .pattern-gallery,
+  .playground-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

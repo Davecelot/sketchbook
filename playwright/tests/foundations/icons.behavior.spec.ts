@@ -7,7 +7,7 @@ const { icons } = JSON.parse(readFileSync(`${ROOT}spec/icons.json`, 'utf8')) as 
 
 test.describe('Foundations / Icons', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/iframe.html?id=foundations-icons--page&viewMode=story', { waitUntil: 'load' });
+    await page.goto('/iframe.html?id=foundations-icons--icons&viewMode=story', { waitUntil: 'load' });
     await expect(page.locator('main[data-icon-library]')).toBeVisible();
   });
 

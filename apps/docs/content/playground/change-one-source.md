@@ -4,7 +4,7 @@ description: "See how changing a shared token updates the components that use it
 order: 10
 ---
 
-Change color, radius, density, spacing, or typography, then explore the components in the Demo tab to see the effects. Your choices stay in this browser across Demo pages until you select **Reset**. They don't change your project or the Docs tab.
+Change color, radius, density, spacing, or typography on the left. The components on the right update immediately. Your choices stay in this browser across Demo pages until you select **Reset**. They don't change your project or the Docs tab.
 
 <!-- tokens:preview -->
 

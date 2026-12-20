@@ -6,7 +6,7 @@ import { foundationPage, gallery, PAGE_PARAMETERS, pageTokens } from './page';
 const meta: Meta = { title: 'Foundations/Radius', tags: ['!autodocs'], parameters: PAGE_PARAMETERS };
 export default meta;
 
-export const Page: StoryObj = {
+export const Radius: StoryObj = {
   render: () =>
     foundationPage({
       id: 'radius',

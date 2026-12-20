@@ -33,7 +33,7 @@ function baseUnit(): string {
   return values.length ? `${values.reduce(gcd)}px` : '4px';
 }
 
-export const Page: StoryObj = {
+export const Spacing: StoryObj = {
   render: () => {
     const unit = baseUnit();
     return foundationPage({

@@ -7,7 +7,7 @@ import './docs.css';
 const meta: Meta = {
   title: 'Contracts',
   tags: ['!autodocs'],
-  parameters: { layout: 'fullscreen', controls: { disable: true } },
+  parameters: { layout: 'fullscreen', controls: { disable: true }, options: { showPanel: false } },
 };
 export default meta;
 
@@ -16,7 +16,7 @@ const docsId = (name: string) => {
   return `${special[name] ?? `components-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}--docs`;
 };
 
-export const Page: StoryObj = {
+export const Contracts: StoryObj = {
   render: () => html`<main class="sb-contracts">
     <h1>Contracts</h1>
     <p class="lead">Each component is specified once. Open its docs page for the live preview, then the collapsed contract.</p>

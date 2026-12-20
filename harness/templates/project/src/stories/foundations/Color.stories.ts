@@ -4,6 +4,7 @@ import { html, nothing } from 'lit';
 import { CONTRAST_MIN } from './families';
 import { foundationPage, PAGE_PARAMETERS } from './page';
 import type { Token } from './tokens';
+import { copyChip } from '../contract';
 import { contrastPairs, foundation, modes, resolve, semantic, wcagRatio } from './tokens';
 
 const meta: Meta = { title: 'Foundations/Color', tags: ['!autodocs'], parameters: PAGE_PARAMETERS };
@@ -11,7 +12,8 @@ export default meta;
 
 const STYLE = html`<style>
   .sbf .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); gap: var(--sb-space-stack-md); }
-  .sbf .chip { height: var(--sb-size-control-lg); border-radius: var(--sb-radius-control); border: var(--sb-border-width-default) solid var(--sb-color-border); }
+  .sbf .chip { height: var(--sb-size-control-lg); border-radius: var(--sb-radius-control); border: var(--sb-border-width-default) solid var(--sb-color-border); outline: var(--sb-border-width-default) solid var(--sb-color-border); outline-offset: 0; }
+  .sbf .swatch-copy { display: grid; gap: var(--sb-space-stack-2xs); padding: 0; border: 0; background: transparent; color: inherit; text-align: start; cursor: pointer; }
   .sbf .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: var(--sb-space-stack-lg); }
   .sbf .panel table { overflow-wrap: anywhere; }
   .sbf .panel { min-width: 0; padding: var(--sb-space-inset-md); border-radius: var(--sb-radius-surface); border: var(--sb-border-width-default) solid var(--sb-color-border); background: var(--sb-color-background); color: var(--sb-color-foreground); }
@@ -38,9 +40,12 @@ function ramps() {
         ${tokens.map((t) => {
           const value = String(resolve(t.path, null).value ?? t.value);
           return html`<li data-swatch=${t.path} class="label">
-            <div class="chip" style="background:${value}"></div>
-            <strong>${t.path.split('.').pop()}</strong>
-            <code data-hex>${upper(value)}</code>
+            <button type="button" class="swatch-copy" @click=${() => navigator.clipboard.writeText(t.path)}>
+              <div class="chip" style="background:${value}"></div>
+              <strong>${t.path.split('.').pop()}</strong>
+              <code data-hex>${upper(value)}</code>
+            </button>
+            ${copyChip(t.path, 'Copy')}
           </li>`;
         })}
       </ul>
@@ -102,7 +107,7 @@ const modePanel = (mode: string) => html`<section class="panel" data-mode-panel=
   ${contrastPairs.length ? contrastTable(mode) : html`<p>No contrast pairs declared.</p>`}
 </section>`;
 
-export const Page: StoryObj = {
+export const Color: StoryObj = {
   render: () =>
     foundationPage({
       id: 'color',

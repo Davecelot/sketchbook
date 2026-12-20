@@ -129,6 +129,7 @@
         "contract:typography",
         "contrast",
         "design-docs",
+        "patterns",
         "specs",
         "stories"
       ]
@@ -421,13 +422,15 @@
       "type": "color",
       "in": "modes",
       "usedBy": [
+        ".storybook",
         "brand-links",
         "contract:avatar",
         "contract:badge",
         "contract:button",
         "contract:checkbox",
         "contract:switch",
-        "contrast"
+        "contrast",
+        "patterns"
       ]
     },
     "color.ring": {
@@ -486,7 +489,8 @@
       "in": "modes",
       "usedBy": [
         ".storybook",
-        "contract:sidebar"
+        "contract:sidebar",
+        "patterns"
       ]
     },
     "color.sidebar-border": {
@@ -494,7 +498,8 @@
       "in": "modes",
       "usedBy": [
         ".storybook",
-        "contract:sidebar"
+        "contract:sidebar",
+        "patterns"
       ]
     },
     "color.sidebar-foreground": {
@@ -502,7 +507,8 @@
       "in": "modes",
       "usedBy": [
         ".storybook",
-        "contract:sidebar"
+        "contract:sidebar",
+        "patterns"
       ]
     },
     "color.success": {
@@ -654,6 +660,7 @@
         "contract:toggle",
         "contract:toggle-group",
         "contract:typography",
+        "patterns",
         "stories"
       ]
     },
@@ -1447,8 +1454,7 @@
       "usedBy": [
         ".storybook",
         "brand-links",
-        "contract:avatar",
-        "patterns"
+        "contract:avatar"
       ]
     },
     "size.icon.sm": {
@@ -1523,7 +1529,8 @@
       "type": "dimension",
       "in": "base",
       "usedBy": [
-        "contract:sidebar"
+        "contract:sidebar",
+        "patterns"
       ]
     },
     "size.slider.track": {
@@ -1757,6 +1764,7 @@
         "contract:sidebar",
         "contract:table",
         "design-docs",
+        "patterns",
         "stories"
       ]
     },

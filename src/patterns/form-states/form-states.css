@@ -66,3 +66,9 @@
   outline: var(--sb-focus-ring-width) solid var(--sb-color-ring);
   outline-offset: var(--sb-focus-ring-offset);
 }
+
+.form-states {
+  background: var(--sb-color-background);
+  color: var(--sb-color-foreground);
+  font-family: var(--sb-font-family-body);
+}

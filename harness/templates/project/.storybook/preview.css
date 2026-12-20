@@ -8,14 +8,30 @@
   overflow: hidden;
 }
 
-.sb-specimen-canvas {
+.sb-specimen-canvas,
+.sb-specimen-controls {
   padding: var(--sb-space-inset-md);
 }
 
 .sb-specimen-controls {
   border-top: var(--sb-border-width-default) solid var(--sb-color-border);
-  padding: var(--sb-space-inset-md);
   background: var(--sb-color-background);
+}
+
+.sb-specimen-plate .sbdocs-preview,
+.sb-specimen-plate .docblock-argstable,
+.sb-specimen-plate .docs-story {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.sb-specimen-plate .sbdocs-preview > div,
+.sb-specimen-plate [class*='css-'] {
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 .sb-docs-anatomy,
@@ -83,6 +99,22 @@ body,
 .docblock-argstable select,
 .docblock-argstable textarea {
   background: var(--sb-color-background) !important;
+  color: var(--sb-color-foreground) !important;
+  border-color: var(--sb-color-border) !important;
+}
+
+.docblock-argstable input[type='radio'],
+.docblock-argstable input[type='checkbox'],
+.docblock-argstable input {
+  accent-color: var(--sb-color-primary);
+}
+
+.docblock-argstable button,
+.docblock-argstable [role='switch'],
+.docblock-argstable label,
+.docblock-argstable label > span,
+.docblock-argstable label > div {
+  background: var(--sb-color-card) !important;
   color: var(--sb-color-foreground) !important;
   border-color: var(--sb-color-border) !important;
 }

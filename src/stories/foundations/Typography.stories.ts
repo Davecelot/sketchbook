@@ -78,7 +78,7 @@ const section = (id: string, title: string, body: unknown) => html`<section aria
   ${body}
 </section>`;
 
-export const Page: StoryObj = {
+export const Typography: StoryObj = {
   render: () =>
     foundationPage({
       id: 'typography',

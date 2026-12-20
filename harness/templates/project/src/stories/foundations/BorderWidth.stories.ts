@@ -6,7 +6,8 @@ import { foundationPage, gallery, PAGE_PARAMETERS, pageTokens } from './page';
 const meta: Meta = { title: 'Foundations/Border width', tags: ['!autodocs'], parameters: PAGE_PARAMETERS };
 export default meta;
 
-export const Page: StoryObj = {
+export const BorderWidth: StoryObj = {
+  name: 'Border width',
   render: () =>
     foundationPage({
       id: 'border-width',

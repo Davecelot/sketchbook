@@ -41,3 +41,9 @@
 .settings sb-card-footer {
   justify-content: flex-end;
 }
+
+.settings {
+  background: var(--sb-color-background);
+  color: var(--sb-color-foreground);
+  font-family: var(--sb-font-family-body);
+}

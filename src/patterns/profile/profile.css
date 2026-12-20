@@ -47,3 +47,9 @@
 .profile__actions {
   justify-content: flex-end;
 }
+
+.profile {
+  background: var(--sb-color-background);
+  color: var(--sb-color-foreground);
+  font-family: var(--sb-font-family-body);
+}

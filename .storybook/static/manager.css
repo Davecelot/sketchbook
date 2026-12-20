@@ -37,6 +37,18 @@ span {
   width: var(--sb-size-icon-lg);
 }
 
+#storybook-explorer-menu [data-selected='true'],
+.sidebar-item[data-selected='true'] {
+  background: var(--sb-color-primary) !important;
+  color: var(--sb-color-primary-foreground) !important;
+}
+
+html[data-hide-panel] #storybook-panel-root,
+html[data-hide-panel] [data-testid='panel-tab-content'],
+html[data-hide-panel] .css-panel {
+  display: none !important;
+}
+
 .sketchbook-version {
   padding: var(--sb-space-stack-2xs) var(--sb-space-stack-sm);
   border: var(--sb-border-width-default) solid var(--sb-color-border);

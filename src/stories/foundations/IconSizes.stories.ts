@@ -14,7 +14,8 @@ const icon = (v: string) =>
     />
   </svg>`;
 
-export const Page: StoryObj = {
+export const IconSizes: StoryObj = {
+  name: 'Icon sizes',
   render: () =>
     foundationPage({
       id: 'icon-sizes',

@@ -10,7 +10,8 @@ const STYLE = html`<style>
   .sbf .layers li { display: grid; grid-template-columns: 3rem minmax(0, 16rem) auto; gap: var(--sb-space-stack-md); align-items: center; padding-block: var(--sb-space-stack-xs); border-bottom: var(--sb-border-width-default) solid var(--sb-color-border); }
 </style>`;
 
-export const Page: StoryObj = {
+export const ZIndex: StoryObj = {
+  name: 'Z-index',
   render: () => {
     const layers = pageTokens('z-index')
       .map((t) => ({ t, z: Number(resolvedText(t)) }))

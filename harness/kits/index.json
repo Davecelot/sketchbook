@@ -69,11 +69,13 @@
         "badge",
         "button",
         "card",
+        "input",
         "item",
         "progress",
         "separator",
         "skeleton",
         "spinner",
+        "switch",
         "table",
         "tabs",
         "typography"

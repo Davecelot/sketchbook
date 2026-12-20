@@ -103,3 +103,9 @@
 .onboarding__line--short {
   inline-size: 60%;
 }
+
+.onboarding {
+  background: var(--sb-color-background);
+  color: var(--sb-color-foreground);
+  font-family: var(--sb-font-family-body);
+}

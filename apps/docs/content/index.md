@@ -7,10 +7,27 @@ layout: home
 
 <div class="hero-actions">
 <sb-button variant="tertiary" href="/start/quickstart/">Start a design system</sb-button>
-<sb-button variant="tertiary" href="/concepts/how-it-works/">See how it works</sb-button>
+<sb-button variant="tertiary" href="/demo/">Open the demo</sb-button>
+<sb-button variant="tertiary" href="/storybook/">Open Storybook</sb-button>
 </div>
 
 Choose how much to start with, from foundations alone to a working component library. Your team owns the source files. The Sketchbook CLI rebuilds the outputs and checks that they match.
+
+<div class="home-specimen" aria-label="Live Sketchbook specimens">
+  <sb-button>Save</sb-button>
+  <sb-input label="Email" hide-label type="email" placeholder="Email"></sb-input>
+  <sb-switch label="Alerts"></sb-switch>
+  <sb-badge>New</sb-badge>
+  <sb-card>
+    <sb-card-header>
+      <sb-card-title>North region</sb-card-title>
+      <sb-card-description>A pattern kit composed from the same components.</sb-card-description>
+    </sb-card-header>
+    <sb-card-content>
+      <sb-progress label="Quarterly goal" value="68"></sb-progress>
+    </sb-card-content>
+  </sb-card>
+</div>
 
 <video class="intro-video" controls preload="none" playsinline poster="/assets/sketchbook-film-poster.jpg" aria-label="Introduction to Sketchbook">
   <source src="/assets/sketchbook-film.mp4" type="video/mp4">

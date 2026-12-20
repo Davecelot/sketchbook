@@ -21,7 +21,8 @@ function grid() {
   return { columns: Number(find('columns')), gutter: find('gutter'), margin: find('margin') };
 }
 
-export const Page: StoryObj = {
+export const LayoutGrid: StoryObj = {
+  name: 'Layout grid',
   render: () => {
     const { columns, gutter, margin } = grid();
     const ok = Number.isInteger(columns) && columns > 0;

@@ -116,15 +116,22 @@
 }
 
 .sb-specimen-strip {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
+  justify-items: center;
   gap: var(--sb-space-stack-md);
   margin-bottom: var(--sb-space-stack-lg);
   padding: var(--sb-space-inset-md);
   border: var(--sb-border-width-default) solid var(--sb-color-border);
   border-radius: var(--sb-radius-surface);
   background: var(--sb-color-card);
+}
+
+@media (max-width: 40rem) {
+  .sb-specimen-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .sb-jump {
