@@ -7,72 +7,99 @@ The foundations a renderer can draw are listed in its adapter (`FOUNDATION_PAGES
 ## Color
 
 ```text
-+-- Doc "Color" ---------------------------------------------------------------------------+
-| Header   Name "Color"   Definition {brand.config color summary}                          |
-| Body                                                                                      |
-|  Section  (grid, one SpecimenCard per ramp, row label = ramp name)                        |
-|   +-- SpecimenCard "primary" (stack h, gap=0) ----------------------------------------+  |
-|   | [50][100][200][300][400][500][600][700][800][900][950]   one swatch per ramp step  |  |
-|   |  swatch = rectangle fill=<foundation.color.primary.N>   caption below = token name |  |
-|   +-------------------------------------------------------------------------------------+  |
-|   (same for neutral, danger and any accent in brand.config)                               |
-|  Section  "Semantic roles" (grid; one column per mode, columns = brand.config modes)      |
-|   +-- SpecimenCard "light" --+  +-- SpecimenCard "dark" --+                               |
-|   | background  card  muted  |  | background card muted   |   swatch + role name, in     |
-|   | primary  secondary ...   |  | primary ...             |   the order of interface.json |
-|   | each = fill color.<role>, text color.<role>-foreground, caption {role} . {hex}        |
-|  Section  "Contrast pairs"  from spec/tokens/contrast.json: sample text on fill + ratio   |
-+-------------------------------------------------------------------------------------------+
+┌─ Doc "Color" ──────────────────────────────────────────────────────────────┐
+│ Header   Name "Color"   Definition {brand color summary}                   │
+│ ┌─ Section ramps ────────────────────────────────────────────────────────┐ │
+│ │ ┌─ SpecimenCard "primary" ───────────────────────────────────────────┐ │ │
+│ │ │ [50][100][200][300][400][500][600][700][800][900]                  │ │ │
+│ │ └────────────────────────────────────────────────────────────────────┘ │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│ ┌─ Section "Semantic roles" ─────────────────────────────────────────────┐ │
+│ │ ┌─ SpecimenCard "light" ─────────┐  ┌─ SpecimenCard "dark" ──────────┐ │ │
+│ │ │ background card muted          │  │ background card muted          │ │ │
+│ │ │ primary secondary              │  │ primary                        │ │ │
+│ │ └────────────────────────────────┘  └────────────────────────────────┘ │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│ Section "Contrast pairs"   sample text on fill + ratio                     │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
-- Ramp steps come from the ramp of the brand (`brand.config.json`, color section).
+
+| Key | Value |
+| --- | --- |
+| ramp section | grid, one SpecimenCard per ramp; row label = ramp name |
+| swatch | `[swatch]` fill = foundation color step; caption = token name |
+| roles | one SpecimenCard per mode from `brand.config.json` modes |
+| role sample | fill `color.<role>`, text `color.<role>-foreground`, caption `{role} . {value}` |
+| contrast | `spec/tokens/contrast.json`: sample text on fill + ratio |
+
+- Ramp steps come from the ramp of the brand (`brand.config.json`, color section). The 950 step is drawn when the brand ramp includes it.
 - Roles and modes come from `interface.json` (`in: "modes"`) and `brand.config.json` > `modes`.
 - A swatch shows the role bound to the token for the mode that is active; the caption lists each mode's value (read from the spec per mode, so the page proves light and dark at once).
 
 ## Typography
 
 ```text
-+-- Doc "Typography" ----------------------------------------------------------------------+
-| Header   Name "Typography"   Definition {font family, scale preset}                       |
-| Body                                                                                      |
-|  Section  one SpecimenCard per text group, built from the font.size.* roles               |
-|   +-- SpecimenCard "heading" ---------------------+   +-- SpecimenCard "body" ------+     |
-|   | heading-1   text=heading-1   "{role} . {size}/{line} . {weight}"                |     |
-|   | heading-2 ...                                  |   | lead / body / caption ...   |     |
-|   +------------------------------------------------+   +-----------------------------+     |
-|  Section  InstructionCard "Scale"   {typography preset summary and base size}             |
-+-------------------------------------------------------------------------------------------+
+┌─ Doc "Typography" ─────────────────────────────────────────────────────────┐
+│ Header   Name "Typography"   Definition {family, scale}                    │
+│ ┌─ SpecimenCard "heading" ─────────┐  ┌─ SpecimenCard "body" ────────────┐ │
+│ │ heading-1                        │  │ lead / body / caption             │ │
+│ │ heading-2                        │  │                                  │ │
+│ └──────────────────────────────────┘  └──────────────────────────────────┘ │
+│ Section  InstructionCard "Scale"                                           │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
+
+| Key | Value |
+| --- | --- |
+| groups | one SpecimenCard per text group, built from `font.size.*` roles |
+| sample | `text-style.<role>`; caption `{role} . {size}/{line} . {weight}` |
+| Scale card | typography preset summary and base size |
+
 - Group = role prefix (`heading-*`, `body`, `lead`, `caption`, `control*`, `prose`, `large`), derived from the token names, not listed by hand.
 - Each sample uses `text-style.<role>`; the caption reads size, line height and weight from the resolved tokens.
 
 ## Spacing
 
 ```text
-+-- Doc "Spacing" -------------------------------------------------------------------------+
-| Body  Section  SpecimenCard "space.stack.*" and "space.inset.*"                           |
-|   one row per token:  [bar  w=<token>  h=space.stack.2xs]  caption {token} . {value}      |
-|   bar width = the token itself (bound), so density re-sizes the bars live                 |
-+-------------------------------------------------------------------------------------------+
+┌─ Doc "Spacing" ────────────────────────────────────────────────────────────┐
+│ Section  SpecimenCard "space.stack.*" and "space.inset.*"                  │
+│ [bar]  caption {token} . {value}                                           │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
+
+| Key | Value |
+| --- | --- |
+| row | one per token: `[bar]` width = the token, height `space.stack.2xs` |
+| caption | `{token} . {value}` |
+| live | bar width is bound, so density re-sizes the bars live |
 
 ## Radius
 
 ```text
-+-- Doc "Radius" --------------------------------------------------------------------------+
-| Body  Section  one SpecimenCard per radius.* token (xsmall .. large, control, pill)       |
-|   [square sample  radius=<token>  stroke=color.border]  caption {token} . {value}         |
-|   The samples change with the Shape theme (see themes.md).                                |
-+-------------------------------------------------------------------------------------------+
+┌─ Doc "Radius" ─────────────────────────────────────────────────────────────┐
+│ Section  one SpecimenCard per radius.* token                               │
+│ [sample]  caption {token} . {value}                                        │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
+
+| Key | Value |
+| --- | --- |
+| sample | square, radius = the token, stroke `color.border` |
+| theme | samples change with the Shape theme (`themes.md`) |
 
 ## Elevation
 
 ```text
-+-- Doc "Elevation" -----------------------------------------------------------------------+
-| Body  Section  one SpecimenCard per elevation.* token (xs, sm, md, lg)                    |
-|   [card sample  fill=color.card  shadow=<elevation token>]  caption {token}               |
-+-------------------------------------------------------------------------------------------+
+┌─ Doc "Elevation" ──────────────────────────────────────────────────────────┐
+│ Section  one SpecimenCard per elevation.* token                            │
+│ [card sample]  caption {token}                                             │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
+
+| Key | Value |
+| --- | --- |
+| sample | fill `color.card`, shadow = the elevation token |
+| surface | SpecimenCard sits on `color.muted` so the sample reads |
 
 ## Not shown as a doc yet
 

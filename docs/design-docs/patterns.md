@@ -2,6 +2,23 @@
 
 A pattern kit (`src/patterns/<id>/`) is drawn as one doc with a screen per state. The doc, the layout and the parity report are all derived from files in the repo; the design file is an output.
 
+```text
+┌─ Pattern doc ──────────────────────────────────────────────────────────────┐
+│ Header   kit name, summary                                                 │
+│ ┌─ Screen: default ──────────────────────────────────────────────────────┐ │
+│ │ [inst] composed library instances                                      │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│ Components, landmarks, accessibility                                       │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+| Key | Value |
+| --- | --- |
+| screen | fill `color.background`; pad optional |
+| parts | named trees reused with `{ use }` |
+| states | one tree per state in `states` |
+| nodes | `stack` \| `row` \| `component` \| `text` \| `use` |
+
 ## Order of authority
 
 Source data (`pattern.json`, contracts), then the code (the story and the kit CSS), then Storybook, then the design file. When they differ the design file changes. A layout that contradicts the story or the CSS is a bug in the layout.

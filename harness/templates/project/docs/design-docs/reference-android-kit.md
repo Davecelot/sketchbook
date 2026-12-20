@@ -5,22 +5,21 @@ Studied on 2026-11-09 in Penpot (file "Android UI Kit (Community)", pages Guide,
 ## What it does well
 
 ```text
-Page "Styles"  (a strip of wide Docs, left to right)
-+-- Typography ----------------------+  +-- Icons ----+  +-- Color ------------------------...
-| Header (radius 48, surface token)   |  | Header      |  | Header (full width)
-|   logo, Name (57), Link, Definition |  | ...         |  | Schematic: tonal ramps (rows P S T N NV)
-| scale (flex v, pad 70, gap 40)      |  | rows of     |  |            beside role swatches per mode
-|   Display  card (r 16, 1px stroke)  |  | icon cards  |  |
-|   Headline card ...                 |  +-------------+  +-------------------------------...
-|   Title / Label / Body cards        |
-+-------------------------------------+
+┌─ Page "Styles" ────────────────────────────────────────────────────────────┐
+│ ┌─ Typography ─────────┐ ┌─ Icons ──────────────┐ ┌─ Color ──────────────┐ │
+│ │ Header               │ │ Header               │ │ Header               │ │
+│ │ scale cards          │ │ icon cards           │ │ ramps + roles        │ │
+│ └──────────────────────┘ └──────────────────────┘ └──────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
+```
 
-Page "Navigation & Settings"  (one Doc per feature)
-+-- Shortcut ------------------------------------------------+
-| Header (same shell)                                        |
-| Body (row): InstructionCard (r 24)  |  device frame preview |
-|   title + numbered steps            |  built from components |
-+------------------------------------------------------------+
+```text
+┌─ Shortcut ─────────────────────────────────────────────────────────────────┐
+│ Header (same shell)                                                        │
+│ ┌─ InstructionCard ────────────────┐  ┌─ Preview ────────────────────────┐ │
+│ │ title + numbered steps           │  │ device frame of components       │ │
+│ └──────────────────────────────────┘  └──────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
 
 1. **One shell.** Header, then Body, on every Doc. Learning one teaches all.

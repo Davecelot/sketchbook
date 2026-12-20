@@ -44,15 +44,23 @@ If a tool allows only one switch at a time, build one theme per combination inst
 Every library set under the corner combinations, side by side (SB-0088). In Figma a frame can pin one mode per collection, so each cell pins every theme axis collection to its column's modes; the Live column pins none and follows the page, so flipping the page's modes shows any other combination. `sketchbook sync theme-matrix` writes the pastes (rows split so each stays under the paste limit) and a read-back.
 
 ```text
-+-- Page "Theme matrix" -----------------------------------------------------------------------------+
-|  Doc "Theme matrix"                                                                                 |
-|   Header   Definition: "Every library set under the {N} corner combinations ... Live follows ..."  |
-|   Matrix                                                                                            |
-|    Columns   Set | Live | Light.Sharp.Compact | Light.Sharp.Spacious | ... | Dark.Pill.Spacious      |
-|    {Set}     name + one caption per cell | Cell | Cell (pinned) | ... one row per drawn set          |
-|      Cell    background card, the set's representative variants as instances, stacked               |
-+-----------------------------------------------------------------------------------------------------+
+┌─ Page "Theme matrix" ──────────────────────────────────────────────────────┐
+│ ┌─ Doc "Theme matrix" ───────────────────────────────────────────────────┐ │
+│ │ Header   Definition of corner combinations and Live                    │ │
+│ │ Matrix  Set | Live | corners of Mode, Shape, Density                   │ │
+│ │ Cell     representative variants as instances, stacked                 │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
+
+| Key | Value |
+| --- | --- |
+| columns | Live, then every axis at its first and last value |
+| corners today | Mode Light/Dark, Shape Sharp/Pill controls, Density Compact/Spacious (8) |
+| rows | every drawn library set, including element sets, in library order |
+| cell | background `color.card`; representative variants as instances, stacked |
+| pins | every theme axis collection pinned on the cell, not on the column |
+
 - Columns: Live, then every axis at its first and last value (Mode: Light, Dark; Shape: Sharp, Pill controls; Density: Compact, Spacious), 8 corners today (the first and last preset of each generated axis list). The values come from the theme axes, not from the renderer.
 - Rows: every drawn library set (element sets included), in library order.
 - Representative variants: the set's first non-state axis varied (Variant, Size, Orientation, Selected, Kind...), every other axis at its first value (Rest, False, None), at most 6. A single-variant set shows its one variant.

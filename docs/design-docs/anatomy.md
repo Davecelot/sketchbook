@@ -3,33 +3,47 @@
 Every doc (a foundation, a component, a guide page) is the same shell. This file is the readable view; the machine-readable source is `spec/design-docs.json`, which renderers read (see `README.md`, rule 4). Nothing here is a literal: sizes are tokens, grid spans, or "hug". When the JSON changes, change this file in the same commit (check D3 keeps the token names real).
 
 ```text
-+-- Doc (stack v, gap=none, w=docs.width, h=hug, fill=color.background, radius=radius.large) --+
-|  +-- Top (w=fill, h=hug, pad=space.inset.sm) -- the Header's inset inside the Doc            |
-|  +-- Header (clip, w=fill, h=hug, pad=space.inset.spacious, radius=radius.small, ------------+  |
-|  |           fill=color.muted)                                                             |  |
-|  |                                          . : ,  ,  ( ( (  ((  (((   ((((   (((((        |  |
-|  |  +-- Brand (stack h) ---+                 pattern: rings centered on the right edge,    |  |
-|  |  | [logo: brand.mark]   |                 stroke=color.primary, strong at the right,    |  |
-|  |  +----------------------+                 fading out to the left (absolute, clipped)    |  |
-|  |  +-- Title (stack v, gap=space.stack.lg, w=span 2/3) -----------------------------------+ |  |
-|  |  | Name        text=heading-1  color.foreground                                       | |  |
-|  |  | Link        text=lead       color.primary      header.link.label (fixed line)      | |  |
-|  |  | Definition  text=body       color.muted-foreground   {what it is}                  | |  |
-|  |  +------------------------------------------------------------------------------------+ |  |
-|  +-----------------------------------------------------------------------------------------+  |
-|                                                                                              |
-|  +-- Body (stack v, gap=space.inset.spacious, pad=space.inset.spacious, w=fill, h=hug) -----+  |
-|  |  +-- Section (stack v, gap=space.stack.lg, w=fill, h=hug) -------------------------------+ |  |
-|  |  |  SectionTitle  text=heading-3  color.foreground                                    | |  |
-|  |  |  +-- Cards (row wrap, gap=layout.grid.gutter, w=fill) -----------------------------+ | |  |
-|  |  |  |  +-- InstructionCard ---+  +-- SpecimenCard ----------+  +-- PreviewFrame ----+ | | |  |
-|  |  |  |  | span 1/3             |  | span 1/3                 |  | span 1/3           | | | |  |
-|  |  |  |  +----------------------+  +--------------------------+  +--------------------+ | | |  |
-|  |  |  +---------------------------------------------------------------------------------+ | |  |
-|  |  +------------------------------------------------------------------------------------+ |  |
-|  +-----------------------------------------------------------------------------------------+  |
-+----------------------------------------------------------------------------------------------+
+┌─ Doc ──────────────────────────────────────────────────────────────────────┐
+│ ┌─ Top ──────────────────────────────────────────────────────────────────┐ │
+│ │ ┌─ Header ───────────────────────────────────────────────────────────┐ │ │
+│ │ │ ┌─ Brand ──────────────┐                                           │ │ │
+│ │ │ │ [inst] Brand mark    │                                           │ │ │
+│ │ │ └──────────────────────┘                                           │ │ │
+│ │ │ ┌─ Title ────────────────────────────────────────────────────────┐ │ │ │
+│ │ │ │ Name                                                           │ │ │ │
+│ │ │ │ Link                                                           │ │ │ │
+│ │ │ │ Definition                                                     │ │ │ │
+│ │ │ └────────────────────────────────────────────────────────────────┘ │ │ │
+│ │ │ pattern: rings on the right edge, clipped                          │ │ │
+│ │ └────────────────────────────────────────────────────────────────────┘ │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│ ┌─ Body ─────────────────────────────────────────────────────────────────┐ │
+│ │ ┌─ Section ──────────────────────────────────────────────────────────┐ │ │
+│ │ │ SectionTitle                                                       │ │ │
+│ │ │ ┌─ Cards ────────────────────────────────────────────────────────┐ │ │ │
+│ │ │ │ ┌─ InstructionCard ┐ ┌─ SpecimenCard ───┐ ┌─ PreviewFrame ───┐ │ │ │ │
+│ │ │ │ │ span 1/3         │ │ span 1/3         │ │ span 1/3         │ │ │ │ │
+│ │ │ │ └──────────────────┘ └──────────────────┘ └──────────────────┘ │ │ │ │
+│ │ │ └────────────────────────────────────────────────────────────────┘ │ │ │
+│ │ └────────────────────────────────────────────────────────────────────┘ │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
+
+| Region | Layout |
+| --- | --- |
+| Doc | `stack v`, `gap` none, `w=docs.width`, `h=hug`, fill `color.background`, radius `radius.large` |
+| Top | `w=fill`, `h=hug`, pad `space.inset.sm` |
+| Header | clip, `w=fill`, `h=hug`, pad `space.inset.spacious`, radius `radius.small`, fill `color.muted` |
+| Brand | `stack h`; mark size `size.brand.mark`, fill `color.primary`, radius `radius.small` |
+| Title | `stack v`, gap `space.stack.lg`, `w=span 2/3` |
+| Name | text `heading-1`, `color.foreground` |
+| Link | text `lead`, `color.primary`; fixed `header.link.label` |
+| Definition | text `body`, `color.muted-foreground` |
+| Pattern | rings, stroke `color.primary`, width `border-width.thick`, opacity from `opacity.pulse` |
+| Body | `stack v`, gap `space.inset.spacious`, pad `space.inset.spacious`, `w=fill`, `h=hug` |
+| Section | `stack v`, gap `space.stack.lg`, `w=fill`, `h=hug` |
+| Cards | `stack h wrap`, gap `layout.grid.gutter`, `w=fill` |
 
 ## Where every number comes from
 
@@ -58,7 +72,7 @@ Cover that names the doc. Always the first child of Top.
 - Fill `color.muted`, radius `radius.small`, content clipped to the radius.
 - Pattern: one motif only, concentric rings centered on the right edge of the Header, clipped by it. Stroke color `color.primary`, stroke width `border-width.thick`, and the opacity falls off ring by ring (starting at `opacity.pulse`, ending near 0) so the pattern starts at the right and vanishes toward the left, behind the text. A real gradient is not used because a gradient stop cannot be bound to a token, so it would not re-theme. No raster images, no other decoration.
 - Title stack: Name, then Link, then Definition, in that order. Name is the only large text on the page. The Link line is the fixed `header.link.label` ("Auto-generated from the agnostic framework"): a shared design file names no repo paths. The source path stays in the blueprint (`link`), which `sketchbook docs <component>` prints locally.
-- Brand row: the icon mark (`brand/sketchbook-icon.svg`) as an instance of the `Brand mark` component on the Icon page (`sketchbook sync brand` creates it), at `size.brand.mark` (56). Without the component the renderer falls back to a `color.primary`, `radius.small` square.
+- Brand row: the icon mark (`brand/sketchbook-icon.svg`) as an instance of the `Brand mark` component on the Icon page (`sketchbook sync brand` creates it), at `size.brand.mark`. Without the component the renderer falls back to a `color.primary`, `radius.small` square.
 
 ### Body
 Holds sections. Padding and gap use `space.inset.spacious`. Sections are separated by gap, never by empty frames.
@@ -68,37 +82,55 @@ A stack: an optional SectionTitle (`text=heading-3`, `color.foreground`), then a
 
 ### InstructionCard
 Reads as a short how-to or rule list.
+
 ```text
-+-- InstructionCard (stack v, gap=space.stack.lg, pad=space.inset.surface, span 1/3, h=hug) --+
-| fill=color.card  stroke=color.border border-width.default  radius=radius.surface           |
-|  Title   text=heading-3  color.foreground                                                  |
-|  +-- Lines (stack v, gap=space.stack.sm) ------------------------------------------------+ |
-|  |  Line   text=body   color.foreground   one text per line; links to its target if any  | |
-|  +----------------------------------------------------------------------------------------+ |
-+--------------------------------------------------------------------------------------------+
+┌─ InstructionCard ──────────────────────────────────────────────────────────┐
+│ Title                                                                      │
+│ ┌─ Lines ────────────────────────────────────────────────────────────────┐ │
+│ │ Line                                                                   │ │
+│ │ Line                                                                   │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
+
+| Key | Value |
+| --- | --- |
+| layout | `stack v`, gap `space.stack.lg`, pad `space.inset.surface`, `span 1/3`, `h=hug` |
+| fill / stroke / radius | `color.card`, `color.border` `border-width.default`, `radius.surface` |
+| Title | text `heading-3`, `color.foreground` |
+| Lines | `stack v`, gap `space.stack.sm`; each line text `body`, `color.foreground` |
 
 ### SpecimenCard
 Shows one group of samples (a type group, a color ramp row, a variant row). It can sit on a muted surface when the samples need contrast (elevation).
+
 ```text
-+-- SpecimenCard (stack v, gap=space.stack.lg, pad=space.inset.surface, span 1/1 or 1/3, h=hug) -+
-| fill=none (or color.muted when the doc asks for a surface)                                    |
-| stroke=color.border border-width.default  radius=radius.surface                               |
-|  Title  text=heading-4  color.foreground                                                      |
-|  +-- items (row wrap, gap=space.stack.sm) ---------------------------------------------------+ |
-|  | [sample][sample][sample] ...   N samples per row, each cell = (inner width - gaps) / N     | |
-|  | caption under each sample: token name, then its resolved value or the spec per mode       | |
-|  +---------------------------------------------------------------------------------------------+ |
-+-----------------------------------------------------------------------------------------------+
+┌─ SpecimenCard ─────────────────────────────────────────────────────────────┐
+│ Title                                                                      │
+│ ┌─ items ────────────────────────────────────────────────────────────────┐ │
+│ │ [swatch] [swatch] [swatch]                                             │ │
+│ │ caption under each sample                                              │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
+
+| Key | Value |
+| --- | --- |
+| layout | `stack v`, gap `space.stack.lg`, pad `space.inset.surface`, `span 1/1` or `1/3`, `h=hug` |
+| fill | none, or `color.muted` when the doc asks for a surface |
+| stroke / radius | `color.border` `border-width.default`, `radius.surface` |
+| Title | text `heading-4`, `color.foreground` |
+| items | `stack h wrap`, gap `space.stack.sm` |
+
 Sample kinds, sized by tokens (`sample` in the JSON):
-```text
-swatch   [########]  fill = the color token       height size.media.lg, stroke color.border
-radius   [(      )]  corners = the radius token   height size.media.lg, fill color.card, stroke color.border
-shadow   [        ]  shadow = the elevation token height size.media.lg, fill color.card, on the muted surface
-bar      [####     ] width  = the spacing token   height size.control.xs, fill color.foreground
-text     The quick brown fox ...  takes text-style.<role>
-```
+
+| Kind | Binding |
+| --- | --- |
+| swatch | `[swatch]` fill = the color token; height `size.media.lg`; stroke `color.border` |
+| radius | sample corners = the radius token; height `size.media.lg`; fill `color.card`; stroke `color.border` |
+| shadow | sample shadow = the elevation token; height `size.media.lg`; fill `color.card`; on the muted surface |
+| bar | `[bar]` width = the spacing token; height `size.control.xs`; fill `color.foreground` |
+| text | sample uses `text-style.<role>` |
+
 - Caption: `text=caption`, `color.muted-foreground`, format `{token name} . {resolved value}`, resolved by the harness (`resolve()` in `harness/lib/tokens.mts`), never typed.
 
 ### PreviewFrame
@@ -106,19 +138,26 @@ A real instance or screen, never a drawing of one. Fill `color.card`, stroke `co
 
 ### Matrix
 The variants of a component as a table, so anyone can read which combinations exist.
+
 ```text
-+-- Matrix (stack v, gap=space.stack.2xs, fill=color.border, radius=radius.surface, clip, span 1/1) --+
-| +-- Header row (row, gap=space.stack.2xs) -----------------------------------------------------+ |
-| | [corner]            [column 1]  [column 2]  ...  [column N]                                   | |
-| |  {rows axis} / {columns axis}   one head per value of the LAST dimension, fill=color.muted    | |
-| +-- Row (row, gap=space.stack.2xs) -------------------------------------------------------------+ |
-| | [row head]  [Cell]       [Cell]       [Excluded]     ...                                      | |
-| |  value of    instance of   instance of   "not available"                                     | |
-| |  the FIRST   the library   the library   fill=color.muted, text=caption color.muted-foreground | |
-| |  dimension   component     component                                                          | |
-| +------------------------------------------------------------------------------------------------+ |
-+----------------------------------------------------------------------------------------------------+
+┌─ Matrix ───────────────────────────────────────────────────────────────────┐
+│ ┌─ Header row ───────────────────────────────────────────────────────────┐ │
+│ │ [corner]     [column 1]  [column 2]  [column N]                        │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│ ┌─ Row ──────────────────────────────────────────────────────────────────┐ │
+│ │ [row head]   [inst]      [inst]      n/a                               │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
+
+| Key | Value |
+| --- | --- |
+| Matrix | `stack v`, gap `space.stack.2xs`, fill `color.border`, radius `radius.surface`, clip, `span 1/1` |
+| Header row | `stack h`, gap `space.stack.2xs`; heads fill `color.muted`, pad `space.inset.md`, text `control` `color.foreground` |
+| Corner | text `caption`, `color.muted-foreground`; `{rows axis} / {columns axis}` |
+| Cell | fill `color.card`, pad `space.inset.md`; holds `[inst]`; content sits at the top |
+| Excluded | `n/a`; fill `color.muted`; text `caption` `color.muted-foreground` |
+
 - The thin lines are the gaps (`space.stack.2xs`) showing the Matrix fill (`color.border`), so a cell never needs its own stroke.
 - Head: `fill=color.muted`, `pad=space.inset.md`, text `control` in `color.foreground`. Corner: text `caption` in `color.muted-foreground`.
 - Cell: `fill=color.card`, `pad=space.inset.md`, content centered. It holds a real instance, no caption: the heads say which variant it is.
@@ -131,69 +170,92 @@ The variants of a component as a table, so anyone can read which combinations ex
 
 ### TagGroup and Tag
 A category of tokens (or any short facts) as chips, so a long list reads as a few groups.
-```text
-+-- TagGroup (SpecimenCard, span 1/2) ------------------------------------------+
-|  Title  text=heading-4  color.foreground       e.g. "Color", "Spacing"         |
-|  +-- items (row wrap, gap=space.stack.sm) ----------------------------------+ |
-|  |  (o default.bg  color.primary)  ( default.fg  color.primary-foreground )  | |
-|  |  ( outline.border  color.input )  ...                                     | |
-|  +--------------------------------------------------------------------------+ |
-+--------------------------------------------------------------------------------+
 
-Tag (row, gap=space.stack.xs, pad=space.stack.xs top/bottom and space.stack.md left/right, fill=color.muted, radius=radius.pill, stroke=color.border)
-  [dot]  name                      value
-   |      text=control             text=caption
-   |      color.foreground         color.muted-foreground
-   `-- only for color tokens: a circle of size.icon.sm, filled with that same token
+```text
+┌─ TagGroup ─────────────────────────────────────────────────────────────────┐
+│ Title                                                                      │
+│ (o default.bg  color.primary) ( default.fg  color.primary-foreground )     │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
+
+| Key | Value |
+| --- | --- |
+| TagGroup | SpecimenCard, `span 1/2`; Title text `heading-4` `color.foreground` |
+| items | `stack h wrap`, gap `space.stack.sm` |
+| Tag | `stack h`, gap `space.stack.xs`, pad `space.stack.xs` / `space.stack.md`, fill `color.muted`, radius `radius.pill`, stroke `color.border` |
+| Tag name / value | text `control` `color.foreground`; text `caption` `color.muted-foreground` |
+| Color dot | `size.icon.sm`, filled with that same token |
+
 - Category = the first `shell.tokenGroups` entry whose prefix the token's value starts with (Color, Typography, Spacing, Size, Radius, Border, Focus, Elevation, Motion, Opacity); anything else goes to "Other". Empty categories are not drawn.
 - Name = the token without the component prefix; value = what it points to.
 
 ### Tree and Node
-Where the parts of a component live, as nested boxes: a box contains the parts that live inside it.
-```text
-Tree (stack v, gap=space.stack.md, span 1/1, no fill, no stroke, no padding)
-+-- Node: button  (control) ----------------------------------------------------------------------+
-|   note: Native <button> in the shadow root; receives focus and keyboard input.                  |
-|   +-- Node: icon-start (icon)(optional)(prop: leadingIcon) -----------------------------------+ |
-|   +-- Node: spinner (icon)(optional)(prop: loading) ------------------------------------------+ |
-|   +-- Node: label (text)(prop: label) --------------------------------------------------------+ |
-+--------------------------------------------------------------------------------------------------+
+Where the parts of a component live. The readable tree uses `├── └── │`. The design file draws the same hierarchy as nested nodes.
 
-Node (stack v, gap=space.stack.md, pad=space.inset.md, stroke=color.border,
-      radius by depth: radius.surface, radius.control, radius.small, radius.xsmall (deeper stays xsmall))
-  fill: color.card at even depth, color.muted at odd depth, so each level reads apart
-  Label (row)  Name text=heading-4 color.foreground, then one Tag per fact: role, "optional", "prop: {controlledBy}"
-  Note         text=caption color.muted-foreground (the part's notes)
-  Children     stack v, gap=space.stack.md: the Nodes of the parts whose parent is this part
+```text
+button
+├── icon-start    optional, prop: leadingIcon
+├── spinner       optional, prop: loading
+└── label         prop: label
 ```
+
+```text
+┌─ Node: button ─────────────────────────────────────────────────────────────┐
+│ note: Native button in the shadow root.                                    │
+│ ┌─ Node: icon-start ─────────────────────────────────────────────────────┐ │
+│ │ optional                                                               │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│ ┌─ Node: spinner ────────────────────────────────────────────────────────┐ │
+│ │ optional                                                               │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│ ┌─ Node: label ──────────────────────────────────────────────────────────┐ │
+│ │ label text                                                             │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+| Key | Value |
+| --- | --- |
+| Tree | `stack v`, gap `space.stack.md`, `span 1/1`, no fill, no stroke, no padding |
+| Node | `stack v`, gap `space.stack.md`, pad `space.inset.md`, stroke `color.border` |
+| Node radius | by depth: `radius.surface`, `radius.control`, `radius.small`, `radius.xsmall` (deeper stays xsmall) |
+| Node fill | `color.card` at even depth, `color.muted` at odd depth |
+| Label | Name text `heading-4` `color.foreground`, then one Tag per fact: role, `optional`, `prop: {controlledBy}` |
+| Note | text `caption`, `color.muted-foreground` |
+
 - The Tree has no frame of its own: the outermost Node is the container, so a part is never boxed twice.
 - A component with several top-level parts (no parent) shows them stacked as roots in one Tree.
 - The tree is built from the contract's `anatomy` (`name`, `role`, `parent`, `optional`, `controlledBy`, `notes`).
 
 ### CodeBlock
 Real source code, copied verbatim, never paraphrased. In a component doc there is one block per source file of `src/components/<name>/`, holding every class member that sets a role, `aria-*`, `tabindex` or element internals, so a reader sees how accessibility is actually implemented (a composite sets most of it in its element files). A component that sets none has no block.
+
 ```text
-+-- CodeBlock (stack v, gap=space.stack.sm, pad=space.inset.md, fill=color.muted, stroke=color.border, radius=radius.surface) --+
-|  Title   src/components/button/Button.ts                                                                                |
-|   1  protected override render() {                                                                                        |
-|   2    const aria = (name: string) => this.getAttribute(name) ?? nothing;                                                 |
-|  ...     aria-busy=${this.isBusy ? 'true' : nothing}                                                                      |
-+--------------------------------------------------------------------------------------------------------------------------+
-Source (row, gap=space.stack.sm):  [Numbers] [Code]
-  Numbers  fixed width size.control.xs, color.muted-foreground
-  Code     color.foreground, one line per source line, never wrapped (so numbers stay on their line)
-           every accessibility attribute (role, aria-*, aria* properties, tabindex) in color.info (code.highlight)
-  both use text=control and the design font of font.family.code (monospace)
+┌─ CodeBlock ────────────────────────────────────────────────────────────────┐
+│ Title   src/components/button/Button.ts                                    │
+│ 1  protected override render() {                                           │
+│ 2    const aria = ...                                                      │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
+
+| Key | Value |
+| --- | --- |
+| CodeBlock | `stack v`, gap `space.stack.sm`, pad `space.inset.md`, fill `color.muted`, stroke `color.border`, radius `radius.surface` |
+| Source | `stack h`, gap `space.stack.sm`: numbers + code |
+| Numbers | width `size.control.xs`, `color.muted-foreground` |
+| Code | `color.foreground`, one line per source line, never wrapped; family `font.family.code` |
+| Highlight | accessibility attributes in `color.info` (`code.highlight`) |
+
 - The contract's accessibility rules are not code: they sit before the block as a two-column table (Rule, Contract): `role`, `name-from` (`accessibleNameSource`), `keyboard.<key>` and `aria.<key>` (split at the first colon when the text starts with a short key). The Rule column is in `color.info` too, so rule and implementation read as one thread.
+
 ```text
-+-- Table (InstructionCard, span 1/1) ---------------------------------------------------------+
-|  Rule (1/5, color.info)   Contract (4/5, color.foreground)                                    |
-|  role                     button                                                               |
-|  aria.loading             aria-busy="true" and aria-disabled="true"; stays focusable           |
-+------------------------------------------------------------------------------------------------+
+┌─ Table ────────────────────────────────────────────────────────────────────┐
+│ Rule                 Contract                                              │
+│ role                 button                                                │
+│ aria.loading         aria-busy and aria-disabled; stays focusable          │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
+
 - The highlight is part of the doc, not of a tool: the blueprint carries it (`accent` on a cell, `marks` [line, start, end] on a code card) and every renderer shows it, a design file with `color.info`, the CLI (`sketchbook docs`) with terminal color.
 
 ### Callout (optional)

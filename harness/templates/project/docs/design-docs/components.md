@@ -3,29 +3,37 @@
 One Doc (see `anatomy.md`) per component in `spec/registry.json`, on the Components page of its batch (`spec/design-docs.json` `batches`, `pages.md`). Content is read by the harness from the component's library set (variants), its contract (`spec/components/<name>/contract.json`) and its source (accessibility code); a doc never contains a sentence none of them has. Docs sit side by side, left to right. SB-0089.
 
 ```text
-+-- Doc "<Component>" ------------------------------------------------------------------------+
-| Header   Name {component} . Link header.link.label . Definition {summary}                    |
-| Body                                                                                         |
-|  Section "Variants"   the look axes at rest (see anatomy.md, Matrix)                         |
-|      +------------------+-----------+-----------+-----------+-----------+                     |
-|      | Variant          | Medium    | Tiny      | Small     | Icon      |   <- last look axis |
-|      +------------------+-----------+-----------+-----------+-----------+                     |
-|      | Primary          | [inst]    | [inst]    | [inst]    | [inst]    |                     |
-|      | Link             | [inst]    | [inst]    | [inst]    | n/a       |   <- excluded       |
-|      +------------------+-----------+-----------+-----------+-----------+                     |
-|  Section "States"     one column per state value, only that axis changed from Rest          |
-|      | Variant          | Rest      | Hover     | Focus     | Disabled  |                     |
-|      | Primary          | [inst]    | [inst]    | [inst]    | [inst]    |                     |
-|  Section "Elements"   one PreviewFrame per element set of the component (all its variants)  |
-|  Section "Anatomy"                                                                           |
-|    Tree: each part one framed box, children inside; role / optional / prop tags              |
-|  Section "Accessibility"                                                                     |
-|    Table Rule | Contract: role, name-from, keyboard.*, aria.*                                 |
-|    CodeBlock per source file: the class members that set role, aria-*, tabindex, verbatim    |
-|  Section "Tokens"                                                                            |
-|    TagGroup per category, two per row: Color . Typography . Spacing . Size . Radius ...      |
-|      (o default.bg  color.primary)  ( default.fg  color.primary-foreground ) ...             |
-+----------------------------------------------------------------------------------------------+
+┌─ Doc "<Component>" ────────────────────────────────────────────────────────┐
+│ Header   Name, Link, Definition                                            │
+│ ┌─ Section "Variants" ───────────────────────────────────────────────────┐ │
+│ │ Variant / Size | Medium | Small | Icon                                 │ │
+│ │ Primary        | [inst] | [inst]| [inst]                               │ │
+│ │ Link           | [inst] | [inst]| n/a                                  │ │
+│ └────────────────────────────────────────────────────────────────────────┘ │
+│ Section "States"     Rest | Hover | Focus | Disabled                       │
+│ Section "Elements"   one PreviewFrame per element set                      │
+│ Section "Anatomy"    tree of parts                                         │
+│ Section "Accessibility"  Rule / Contract, then CodeBlock                   │
+│ Section "Tokens"     TagGroup per category                                 │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+| Section | Layout |
+| --- | --- |
+| Variants | look axes at rest; first look axis as rows, last as columns (`anatomy.md`, Matrix) |
+| States | one column per state value; only that axis changed from Rest |
+| Elements | one PreviewFrame per element set of the component |
+| Anatomy | tree of parts; role / optional / prop tags |
+| Accessibility | Rule / Contract table, then CodeBlock per source file |
+| Tokens | TagGroup per category, two per row |
+
+Anatomy tree:
+
+```text
+button
+├── icon-start
+├── spinner
+└── label
 ```
 
 ## Field map
@@ -46,7 +54,7 @@ One Doc (see `anatomy.md`) per component in `spec/registry.json`, on the Compone
 ## Rules
 
 - With fewer than two look axes, only the States grid is drawn: its Rest column already is the variants. No look axis and no state axis: one PreviewFrame with the one instance.
-- A grid keeps its shape: an excluded combination is a visible "not available" cell, never a missing one.
+- A grid keeps its shape: an excluded combination is a visible `n/a` cell, never a missing one.
 - A grid whose widest variant does not fit its cell wraps its columns into bands, each with its own head row (anatomy.md, Matrix); the verify reads the cells band by band.
 - If a field is empty, omit its section or card; never write placeholder text.
 - Accessibility code is copied, never paraphrased; a component that sets none has no CodeBlock.
@@ -58,11 +66,13 @@ The doc is one blueprint (`componentDoc` in `harness/lib/design/docs.mts`, tool-
 
 | Renderer | Command | Output |
 | --- | --- | --- |
-| Text (terminal, any tool) | `sketchbook docs <component>` | the doc in the notation above: grids with `[x]` and `n/a`, the tree, the Rule/Contract table, the numbered source with accessibility attributes highlighted, the tags |
+| Text (terminal, any tool) | `sketchbook docs <component>` | the doc in the CLI wireframe notation: grids with `[x]` and `n/a`, the tree, the Rule/Contract table, the numbered source with accessibility attributes highlighted, the tags |
 | Blueprint (any adapter) | `sketchbook docs <component> --json` | the data every renderer reads: sections, cards, cell variant names, marks |
 | Figma | `sketchbook sync components <batch>` | the pastes and the read-back below |
 
 A new design tool reads the `--json` blueprint and this folder; nothing in the blueprint names a tool.
+
+`sketchbook docs` still prints the CLI notation (`+--`, `[x]`). These markdown files are the readable spec; the CLI renderer is unchanged until a later milestone.
 
 ## As built (Figma)
 
