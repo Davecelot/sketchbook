@@ -3,7 +3,7 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/accordion/contract.json';
 import contractDoc from '../../../spec/components/accordion/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { selection: string; collapsible: boolean; value: string; disabled: boolean };
 
@@ -30,9 +30,10 @@ const accordion = (a: Partial<Args>, extra = html``) => html`<sb-accordion
 </sb-accordion>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Accordion',
+  title: 'Components/Navigation/Accordion',
+  id: 'components-accordion',
   component: 'sb-accordion',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: argsFrom(contract),
   render: (a) => accordion(a),

@@ -3,7 +3,7 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/sidebar/contract.json';
 import contractDoc from '../../../spec/components/sidebar/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { label: string; collapsible: 'offcanvas' | 'none'; expanded: boolean };
 
@@ -65,9 +65,10 @@ const layout = (a: Partial<Args>, t: Text = en) => html`<sb-sidebar-provider .ex
 </sb-sidebar-provider>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Sidebar',
+  title: 'Components/Layout/Sidebar',
+  id: 'components-sidebar',
   component: 'sb-sidebar',
-  parameters: { layout: 'fullscreen', docs: { description: { component: docsFrom(contractDoc) }, story: { inline: false, iframeHeight: 480 } } },
+  parameters: { layout: 'fullscreen', docs: { ...docsMeta(contractDoc, contract), story: { inline: false, iframeHeight: 480 } } },
   argTypes: { ...argTypesFrom(contract), expanded: { control: 'boolean', description: 'Provider: whether the panel is shown on wide viewports.' } },
   args: { ...(argsFrom(contract) as Args), label: 'Documentation', expanded: true },
   render: (a) => layout(a),

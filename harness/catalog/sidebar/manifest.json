@@ -67,7 +67,7 @@
     },
     {
       "path": "spec/components/sidebar/evidence.json",
-      "hash": "b06e22d3f2fbf3e08da4"
+      "hash": "cf8aca7ba5440d10fdf6"
     },
     {
       "path": "src/components/sidebar/Sidebar.scss",
@@ -75,7 +75,7 @@
     },
     {
       "path": "src/components/sidebar/Sidebar.stories.ts",
-      "hash": "c964f937cad048b84944"
+      "hash": "93a994e19a3dae82fb52"
     },
     {
       "path": "src/components/sidebar/Sidebar.ts",

@@ -47,7 +47,7 @@
     },
     {
       "path": "spec/components/separator/evidence.json",
-      "hash": "d85287cd76430ea05c6d"
+      "hash": "a30ac5bf516d6421fc6a"
     },
     {
       "path": "src/components/separator/Separator.scss",
@@ -55,7 +55,7 @@
     },
     {
       "path": "src/components/separator/Separator.stories.ts",
-      "hash": "eb2517d531a9906643d7"
+      "hash": "d06bcefe3849d0f6420c"
     },
     {
       "path": "src/components/separator/Separator.ts",

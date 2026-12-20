@@ -3,7 +3,7 @@ import { html, nothing, svg } from 'lit';
 
 import contract from '../../../spec/components/input-group/contract.json';
 import contractDoc from '../../../spec/components/input-group/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { validation: string };
 
@@ -13,9 +13,10 @@ const search = icon(svg`<circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3"
 const copy = icon(svg`<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />`);
 
 const meta: Meta<Args> = {
-  title: 'Components/Input Group',
+  title: 'Components/Inputs/Input Group',
+  id: 'components-input-group',
   component: 'sb-input-group',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args) },
   render: (a) => html`<sb-input-group validation=${a.validation ?? nothing} style="max-width:24rem">

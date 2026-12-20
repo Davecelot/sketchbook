@@ -3,14 +3,15 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/field/contract.json';
 import contractDoc from '../../../spec/components/field/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { orientation: string; validation: string };
 
 const meta: Meta<Args> = {
-  title: 'Components/Field',
+  title: 'Components/Inputs/Field',
+  id: 'components-field',
   component: 'sb-field',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args) },
   render: (a) => html`<sb-field orientation=${a.orientation ?? nothing} validation=${a.validation ?? nothing}>

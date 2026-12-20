@@ -3,7 +3,7 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/switch/contract.json';
 import contractDoc from '../../../spec/components/switch/contract.md?raw';
-import { argsFrom, argTypesFrom, matrixOf, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, matrixOf, docsMeta } from '../../stories/contract';
 
 type Args = {
   label: string;
@@ -19,9 +19,10 @@ type Args = {
 };
 
 const meta: Meta<Args> = {
-  title: 'Components/Switch',
+  title: 'Components/Inputs/Switch',
+  id: 'components-switch',
   component: 'sb-switch',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args), label: 'Offline mode' },
   render: (a) => html`<div style="max-width:360px"><sb-switch

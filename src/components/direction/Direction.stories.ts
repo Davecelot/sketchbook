@@ -3,7 +3,7 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/direction/contract.json';
 import contractDoc from '../../../spec/components/direction/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { dir: 'ltr' | 'rtl' };
 
@@ -27,9 +27,10 @@ const sample = html`<p style="margin:0 0 12px;font:14px/20px system-ui">First wo
   </sb-pagination>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Direction',
+  title: 'Components/Layout/Direction',
+  id: 'components-direction',
   component: 'sb-direction',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: argsFrom(contract),
   render: (a) => html`<sb-direction dir=${a.dir}>${sample}</sb-direction>`,

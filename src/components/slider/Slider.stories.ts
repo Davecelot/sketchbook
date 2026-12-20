@@ -3,7 +3,7 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/slider/contract.json';
 import contractDoc from '../../../spec/components/slider/contract.md?raw';
-import { argsFrom, argTypesFrom, matrixOf, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, matrixOf, docsMeta } from '../../stories/contract';
 
 type Args = {
   label: string;
@@ -34,9 +34,10 @@ const slider = (a: Partial<Args>) => html`<sb-slider
 ></sb-slider>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Slider',
+  title: 'Components/Inputs/Slider',
+  id: 'components-slider',
   component: 'sb-slider',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args), label: 'Volume', value: '40' },
   render: (a) => html`<div style="max-width:320px">${slider(a)}</div>`,

@@ -3,7 +3,7 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/typography/contract.json';
 import contractDoc from '../../../spec/components/typography/contract.md?raw';
-import { argsFrom, argTypesFrom, matrixOf, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, matrixOf, docsMeta } from '../../stories/contract';
 
 type Args = { kind: string; text: string };
 
@@ -22,9 +22,10 @@ const sample: Record<string, string> = {
 };
 
 const meta: Meta<Args> = {
-  title: 'Components/Typography',
+  title: 'Components/Data Display/Typography',
+  id: 'components-typography',
   component: 'sb-typography',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: { ...argTypesFrom(contract), text: { control: 'text' } },
   args: { ...(argsFrom(contract) as Args), text: sample.p },
   render: ({ kind, text }) => html`<sb-typography kind=${kind}>${text}</sb-typography>`,

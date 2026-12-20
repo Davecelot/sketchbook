@@ -39,7 +39,7 @@
     },
     {
       "path": "spec/components/pagination/evidence.json",
-      "hash": "79677491836fb359a9fd"
+      "hash": "98740a2723d644659b2c"
     },
     {
       "path": "src/components/pagination/Pagination.scss",
@@ -47,7 +47,7 @@
     },
     {
       "path": "src/components/pagination/Pagination.stories.ts",
-      "hash": "a7618526ce3fc0595aa8"
+      "hash": "006d6b35bd1b9307e9b0"
     },
     {
       "path": "src/components/pagination/Pagination.ts",

@@ -79,7 +79,7 @@
     },
     {
       "path": "spec/components/checkbox/evidence.json",
-      "hash": "ccb27bb0e1f992efd1bd"
+      "hash": "028b843b08844fbcb711"
     },
     {
       "path": "src/components/checkbox/Checkbox.scss",
@@ -87,7 +87,7 @@
     },
     {
       "path": "src/components/checkbox/Checkbox.stories.ts",
-      "hash": "b86afb2a41ded28f69cb"
+      "hash": "b9463974b90b7944b257"
     },
     {
       "path": "src/components/checkbox/Checkbox.ts",

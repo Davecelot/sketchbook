@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
+import contract from '../../../spec/components/table/contract.json';
 import contractDoc from '../../../spec/components/table/contract.md?raw';
-import { docsFrom } from '../../stories/contract';
+import { docsMeta } from '../../stories/contract';
 
 type Args = { selectedRow: string };
 
@@ -40,9 +41,10 @@ const table = (selectedRow = '') => html`<sb-table style="width:560px">
 </sb-table>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Table',
+  title: 'Components/Data Display/Table',
+  id: 'components-table',
   component: 'sb-table',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: { selectedRow: { control: 'select', options: ['', ...rows.map((r) => r[0])], description: 'Marks that row as selected (sb-table-row selected).' } },
   args: { selectedRow: '' },
   render: (a) => table(a.selectedRow),

@@ -51,7 +51,7 @@
     },
     {
       "path": "spec/components/kbd/evidence.json",
-      "hash": "ef47bb79d14c14f7a808"
+      "hash": "dc3005b7fd2e42adc064"
     },
     {
       "path": "src/components/kbd/Kbd.scss",
@@ -59,7 +59,7 @@
     },
     {
       "path": "src/components/kbd/Kbd.stories.ts",
-      "hash": "ba6e45ce6b38bf9c70e8"
+      "hash": "4a6e2dc5eb6f0b65d3a0"
     },
     {
       "path": "src/components/kbd/Kbd.ts",

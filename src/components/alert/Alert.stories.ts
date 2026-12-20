@@ -3,7 +3,7 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/alert/contract.json';
 import contractDoc from '../../../spec/components/alert/contract.md?raw';
-import { argsFrom, argTypesFrom, matrixOf, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, matrixOf, docsMeta } from '../../stories/contract';
 
 type Args = { feedback: string };
 
@@ -18,9 +18,10 @@ const alert = (feedback = 'neutral', withIcon = true, withAction = false) => htm
 </sb-alert>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Alert',
+  title: 'Components/Feedback/Alert',
+  id: 'components-alert',
   component: 'sb-alert',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: argsFrom(contract),
   render: ({ feedback }) => alert(feedback),

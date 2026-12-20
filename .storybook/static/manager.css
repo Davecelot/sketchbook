@@ -1,0 +1,48 @@
+/* Manager chrome reads the same semantic tokens as the preview canvas. */
+
+html,
+body,
+#storybook-explorer-menu,
+.sidebar-container,
+.sb-bar {
+  background: var(--sb-color-sidebar) !important;
+  color: var(--sb-color-sidebar-foreground) !important;
+}
+
+#storybook-explorer-menu,
+.sidebar-container {
+  border-color: var(--sb-color-sidebar-border) !important;
+}
+
+.sb-bar {
+  border-bottom: var(--sb-border-width-default) solid var(--sb-color-sidebar-border) !important;
+}
+
+a,
+button,
+span {
+  font-family: var(--sb-font-family-body);
+}
+
+.sketchbook-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sb-space-stack-sm);
+  color: var(--sb-color-sidebar-foreground);
+  text-decoration: none;
+}
+
+.sketchbook-lockup img {
+  height: var(--sb-size-icon-lg);
+  width: var(--sb-size-icon-lg);
+}
+
+.sketchbook-version {
+  padding: var(--sb-space-stack-2xs) var(--sb-space-stack-sm);
+  border: var(--sb-border-width-default) solid var(--sb-color-border);
+  border-radius: var(--sb-radius-pill);
+  background: var(--sb-color-muted);
+  color: var(--sb-color-muted-foreground);
+  font-family: var(--sb-font-family-code);
+  font-size: var(--sb-font-size-caption);
+}

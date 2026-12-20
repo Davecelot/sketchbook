@@ -1,0 +1,51 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:b45d4e5cb309bcc465a5210fab950912b75326114e6fcf712f6b2edf5b01aabc",
+    "failed": 26,
+    "total": 26,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-20",
+    "spec": "sha256:b45d4e5cb309bcc465a5210fab950912b75326114e6fcf712f6b2edf5b01aabc",
+    "impl": {
+      "src/components/slider/Slider.scss": "sha256:055538028b3345e43a110a69b34c46ca45f5233300269a73d8898eacdb3765e5",
+      "src/components/slider/Slider.ts": "sha256:8b0655afa86f8d9dc2bcb9d470cc8376d39b6be3b74781a403a306b2a06a3ea6",
+      "src/components/slider/index.ts": "sha256:0cb5c203dad3b98de5e00353ffe242aa9336e0918e8f7101bcd6544f434b7cb8",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:017609a2dce08dbda3de34d5f2d3f20d2b230e671fd09bc957ff15ae7b38f0aa",
+    "failed": 0,
+    "total": 26,
+    "passing": [
+      "one value is one slider, named by the label; clicking the label focuses it",
+      "a range is two sliders with distinct names",
+      "arrow keys change by step; Home and End jump to the ends",
+      "min, max and step bound the value",
+      "a thumb cannot cross the other",
+      "pressing the track of a range moves the nearest thumb",
+      "pressing a single slider track moves its thumb",
+      "the filled range follows the value; a range fills between the thumbs",
+      "RTL fills from the inline start, on the right",
+      "the unfilled track uses the 3:1 form-field color",
+      "in forced colors the track and the filled range stay visible and distinct",
+      "vertical: ArrowUp increases, aria-orientation is set, the track is tall",
+      "horizontal sliders have no aria-orientation override",
+      "shows a focus ring on keyboard focus of a thumb",
+      "hide-label keeps the accessible name",
+      "description and error are the accessible description; error marks it invalid",
+      "input and change reach the host",
+      "disabled thumbs cannot be focused or changed",
+      "takes part in forms: one entry per thumb, reset, disabled",
+      "a disabled fieldset disables it and re-enabling restores it",
+      "the errorMessage prop makes the field invalid for the form",
+      "a label for= activates the host and focuses the first thumb",
+      "Enter on the control submits its form (implicit submission)",
+      "Enter on a disabled control does not submit its form",
+      "screen-reader view: arrows and End change the announced value",
+      "has no axe violations"
+    ],
+    "scope": "sha256:15fb2d8d8dcaaefd214c20996c2341232140b3a5d2b4c74e36ae22d995da14c0"
+  }
+}

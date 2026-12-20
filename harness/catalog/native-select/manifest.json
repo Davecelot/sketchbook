@@ -79,7 +79,7 @@
     },
     {
       "path": "spec/components/native-select/evidence.json",
-      "hash": "3801601d6e9f2f148e02"
+      "hash": "cc3614f25e2f99b311d0"
     },
     {
       "path": "src/components/native-select/NativeSelect.scss",
@@ -87,7 +87,7 @@
     },
     {
       "path": "src/components/native-select/NativeSelect.stories.ts",
-      "hash": "744dbce3cb9ffb538c60"
+      "hash": "1d6aa4a5b219182f3677"
     },
     {
       "path": "src/components/native-select/NativeSelect.ts",

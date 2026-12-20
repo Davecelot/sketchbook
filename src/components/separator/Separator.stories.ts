@@ -3,14 +3,15 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/separator/contract.json';
 import contractDoc from '../../../spec/components/separator/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { orientation: string; decorative: boolean };
 
 const meta: Meta<Args> = {
-  title: 'Components/Separator',
+  title: 'Components/Layout/Separator',
+  id: 'components-separator',
   component: 'sb-separator',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: argsFrom(contract),
   render: ({ orientation, decorative }) => html`<div style="max-width:20rem">

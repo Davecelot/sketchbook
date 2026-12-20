@@ -55,7 +55,7 @@
     },
     {
       "path": "spec/components/avatar/evidence.json",
-      "hash": "e9c6ab65be1b0b837107"
+      "hash": "3c333c5a07e0569ceb28"
     },
     {
       "path": "src/components/avatar/Avatar.scss",
@@ -63,7 +63,7 @@
     },
     {
       "path": "src/components/avatar/Avatar.stories.ts",
-      "hash": "a9379bafbdd4b5b5d695"
+      "hash": "61113d269290a3b7364d"
     },
     {
       "path": "src/components/avatar/Avatar.ts",

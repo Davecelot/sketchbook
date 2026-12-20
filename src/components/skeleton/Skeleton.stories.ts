@@ -1,13 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
+import contract from '../../../spec/components/skeleton/contract.json';
 import contractDoc from '../../../spec/components/skeleton/contract.md?raw';
-import { docsFrom } from '../../stories/contract';
+import { docsMeta } from '../../stories/contract';
 
 const meta: Meta = {
-  title: 'Components/Skeleton',
+  title: 'Components/Feedback/Skeleton',
+  id: 'components-skeleton',
   component: 'sb-skeleton',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   render: () => html`<sb-skeleton style="width:16rem;height:1rem"></sb-skeleton>`,
 };
 export default meta;

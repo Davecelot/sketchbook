@@ -3,14 +3,15 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/label/contract.json';
 import contractDoc from '../../../spec/components/label/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { htmlFor: string; disabled: boolean; text: string };
 
 const meta: Meta<Args> = {
-  title: 'Components/Label',
+  title: 'Components/Inputs/Label',
+  id: 'components-label',
   component: 'sb-label',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: { ...argTypesFrom(contract), text: { control: 'text' } },
   args: { ...(argsFrom(contract) as Args), text: 'Email' },
   render: ({ htmlFor, disabled, text }) => html`<sb-label for=${htmlFor || ''} ?disabled=${disabled}>${text}</sb-label>`,

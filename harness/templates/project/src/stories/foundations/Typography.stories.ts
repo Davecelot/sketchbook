@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
+import { copyChip } from '../contract';
 import { foundationPage, PAGE_PARAMETERS } from './page';
 import type { Token } from './tokens';
 import { cssValue, foundation, pxRem, resolve } from './tokens';
@@ -16,7 +17,7 @@ const STYLE = html`<style>
   .sbf .specimen p { margin: 0 0 var(--sb-space-stack-md); }
 </style>`;
 
-const PANGRAM = 'Pack my box with five dozen liquor jugs.';
+const PANGRAM = 'Contract-first components built from one source — 0123456789';
 const value = (path: string) => {
   const r = resolve(path, null);
   return r.error ? undefined : cssValue(r.value, r.type);
@@ -26,7 +27,7 @@ const step = (t: Token) => t.path.split('.').pop()!;
 
 const row = (t: Token, sample: unknown, extra = '') => html`<div class="type-row">
   <div class="label">
-    <code>${t.path}</code>
+    <code>${t.path}</code> ${copyChip(t.path, 'Copy')}
     <span class="muted" data-type-size=${t.path}>${extra || cssValue(t.value, t.type)}</span>
   </div>
   ${sample}

@@ -3,6 +3,7 @@ import { html, nothing } from 'lit';
 
 import { pageOf, PAGES } from './families';
 import type { Token } from './tokens';
+import { copyChip } from '../contract';
 import { cssValue, cssVar, foundation, modes, resolve, semantic, usersOf } from './tokens';
 
 // Shared shell of a Foundations page: title, intro, how to change it, samples, then every token of
@@ -82,7 +83,7 @@ export function tokenTable(tokens: Token[], pageId: string, caption: string) {
       ${tokens.map(
         (t) => html`<tr data-token-row data-path=${t.path} data-layer=${t.layer} data-mode=${t.mode ?? ''} id=${anchor(t)}>
           <th scope="row"><code>${t.path}</code>${t.description ? html`<div class="muted">${t.description}</div>` : nothing}</th>
-          <td><code data-css-var>${cssVar(t.path)}</code></td>
+          <td><code data-css-var>${cssVar(t.path)}</code> ${copyChip(cssVar(t.path), 'Copy')}</td>
           <td><code>${cssValue(t.value, t.type)}</code></td>
           <td><code>${resolvedText(t)}</code></td>
           <td>${usedBy(t, pageId)}</td>
@@ -124,8 +125,9 @@ export function foundationPage({ id, intro, configHint, samples }: PageOptions) 
   return html`${STYLE}
     <main class="sbf" data-foundation=${id}>
       <h1>${title}</h1>
+      ${samples ?? nothing}
       <div data-intro>${intro}</div>
-      ${HOW(configHint)} ${samples ?? nothing} ${tokenTables(id)}
+      ${HOW(configHint)} ${tokenTables(id)}
     </main>`;
 }
 

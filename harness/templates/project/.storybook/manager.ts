@@ -1,0 +1,41 @@
+import { addons } from 'storybook/manager-api';
+import { create } from 'storybook/theming';
+
+import { version } from '../package.json';
+
+const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+const themeFromTokens = (base: 'light' | 'dark') =>
+  create({
+    base,
+    brandTitle: `<span class="sketchbook-lockup"><img src="sketchbook-icon.svg" alt="" /><span>Sketchbook</span><span class="sketchbook-version">${version}</span></span>`,
+    brandUrl: './?path=/story/welcome--page',
+    brandTarget: '_self',
+    colorPrimary: token('--sb-color-primary') || undefined,
+    colorSecondary: token('--sb-color-primary') || undefined,
+    appBg: token('--sb-color-sidebar') || undefined,
+    appContentBg: token('--sb-color-background') || undefined,
+    appPreviewBg: token('--sb-color-background') || undefined,
+    appBorderColor: token('--sb-color-sidebar-border') || undefined,
+    textColor: token('--sb-color-sidebar-foreground') || undefined,
+    barTextColor: token('--sb-color-sidebar-foreground') || undefined,
+    barSelectedColor: token('--sb-color-primary') || undefined,
+    barBg: token('--sb-color-sidebar') || undefined,
+    inputBg: token('--sb-color-background') || undefined,
+    inputBorder: token('--sb-color-border') || undefined,
+    inputTextColor: token('--sb-color-foreground') || undefined,
+  });
+
+const applyMode = (mode: string) => {
+  const theme = mode === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  addons.setConfig({ theme: themeFromTokens(theme) });
+};
+
+applyMode('light');
+
+addons.register('sketchbook-mode', () => {
+  addons.getChannel().on('globalsUpdated', ({ globals }: { globals?: { theme?: string } }) => {
+    applyMode(globals?.theme || 'light');
+  });
+});

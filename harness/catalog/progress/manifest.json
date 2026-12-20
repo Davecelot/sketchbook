@@ -55,7 +55,7 @@
     },
     {
       "path": "spec/components/progress/evidence.json",
-      "hash": "c58cb2be0c8399d98881"
+      "hash": "0f8d0b12fe3c337f2120"
     },
     {
       "path": "src/components/progress/Progress.scss",
@@ -63,7 +63,7 @@
     },
     {
       "path": "src/components/progress/Progress.stories.ts",
-      "hash": "52bb3ada2f1d1325d95a"
+      "hash": "b9640d51e8efeb14e1c6"
     },
     {
       "path": "src/components/progress/Progress.ts",

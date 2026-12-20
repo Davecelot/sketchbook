@@ -3,7 +3,7 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/badge/contract.json';
 import contractDoc from '../../../spec/components/badge/contract.md?raw';
-import { argsFrom, argTypesFrom, matrixOf, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, matrixOf, docsMeta } from '../../stories/contract';
 
 type Args = { variant: string; href: string; label: string };
 
@@ -11,9 +11,10 @@ type Args = { variant: string; href: string; label: string };
 const check = html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Badge',
+  title: 'Components/Data Display/Badge',
+  id: 'components-badge',
   component: 'sb-badge',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args), label: 'Badge' },
   render: ({ variant, href, label }) => html`<sb-badge variant=${variant} href=${href || nothing}>${label}</sb-badge>`,

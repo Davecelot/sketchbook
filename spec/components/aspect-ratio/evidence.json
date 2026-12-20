@@ -7,7 +7,7 @@
     "passing": []
   },
   "green": {
-    "on": "2026-12-10",
+    "on": "2026-12-20",
     "spec": "sha256:836f9ffafb34278fe96156aa6886aa855d9a10588be540f4dca6ebb517cce0fa",
     "impl": {
       "src/components/aspect-ratio/AspectRatio.scss": "sha256:fdf6f2d2beefd1d1dbe3202494570e474dbbd76ffd9a4acc8f3d4f2a077c6402",
@@ -15,7 +15,7 @@
       "src/components/aspect-ratio/index.ts": "sha256:4402c050863e9c25c7372f08285ed5c97adc801cb564d55d9c844022a307f0af",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:55f5d220277a757cdae6769d21bed4e6830e773ffd867a6e40e1547d3fcdd928",
+    "context": "sha256:78bcae1d079b529df5db16a64f8547f831f6c3ce5029dd99753b16f485562ed5",
     "failed": 0,
     "total": 12,
     "passing": [

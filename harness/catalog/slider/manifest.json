@@ -83,7 +83,7 @@
     },
     {
       "path": "spec/components/slider/evidence.json",
-      "hash": "f3a49d34b9100248f6bf"
+      "hash": "5cbf4cdb03b3e2e33ba0"
     },
     {
       "path": "src/components/slider/Slider.scss",
@@ -91,7 +91,7 @@
     },
     {
       "path": "src/components/slider/Slider.stories.ts",
-      "hash": "393ec10fdb971be991de"
+      "hash": "375cfc2a769df65da4a7"
     },
     {
       "path": "src/components/slider/Slider.ts",

@@ -51,7 +51,7 @@
     },
     {
       "path": "spec/components/scroll-area/evidence.json",
-      "hash": "1ead8659958422b34fb6"
+      "hash": "2628747250bf70d94537"
     },
     {
       "path": "src/components/scroll-area/ScrollArea.scss",
@@ -59,7 +59,7 @@
     },
     {
       "path": "src/components/scroll-area/ScrollArea.stories.ts",
-      "hash": "0609007de03faf1c3d0f"
+      "hash": "88feae7a2666e08ca9c2"
     },
     {
       "path": "src/components/scroll-area/ScrollArea.ts",

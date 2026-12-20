@@ -3,7 +3,7 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/toggle/contract.json';
 import contractDoc from '../../../spec/components/toggle/contract.md?raw';
-import { argsFrom, argTypesFrom, matrixOf, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, matrixOf, docsMeta } from '../../stories/contract';
 
 type Args = { variant: string; size: string; selected: boolean; disabled: boolean; label: string };
 
@@ -14,9 +14,10 @@ const toggle = (a: Partial<Args>, content: unknown = a.label ?? 'Bold') =>
   html`<sb-toggle variant=${a.variant ?? nothing} size=${a.size ?? nothing} ?selected=${a.selected} ?disabled=${a.disabled}>${content}</sb-toggle>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Toggle',
+  title: 'Components/Actions/Toggle',
+  id: 'components-toggle',
   component: 'sb-toggle',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args), label: 'Bold' },
   render: (a) => toggle(a),

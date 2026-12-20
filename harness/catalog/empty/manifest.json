@@ -49,7 +49,7 @@
     },
     {
       "path": "spec/components/empty/evidence.json",
-      "hash": "6f431429b3a45063f753"
+      "hash": "663e3c389553fd593a82"
     },
     {
       "path": "src/components/empty/Empty.scss",
@@ -57,7 +57,7 @@
     },
     {
       "path": "src/components/empty/Empty.stories.ts",
-      "hash": "f27a2ed4bc56de043dbd"
+      "hash": "9e6dd09cce893e562d24"
     },
     {
       "path": "src/components/empty/Empty.ts",

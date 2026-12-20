@@ -3,7 +3,7 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/radio-group/contract.json';
 import contractDoc from '../../../spec/components/radio-group/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { name: string; value: string; required: boolean; disabled: boolean; orientation: string };
 
@@ -24,9 +24,10 @@ const group = (a: Partial<Args>, content: unknown = items) => html`<sb-radio-gro
 >`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Radio Group',
+  title: 'Components/Inputs/Radio Group',
+  id: 'components-radio-group',
   component: 'sb-radio-group',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args) },
   render: (a) => group(a),

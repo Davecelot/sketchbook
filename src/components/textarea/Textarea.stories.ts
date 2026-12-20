@@ -3,7 +3,7 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/textarea/contract.json';
 import contractDoc from '../../../spec/components/textarea/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = {
   label: string;
@@ -34,9 +34,10 @@ const textarea = (a: Partial<Args>) => html`<sb-textarea
 ></sb-textarea>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Textarea',
+  title: 'Components/Inputs/Textarea',
+  id: 'components-textarea',
   component: 'sb-textarea',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args), label: 'Message', placeholder: 'Write something…' },
   render: (a) => html`<div style="max-width:360px">${textarea(a)}</div>`,

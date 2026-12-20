@@ -51,7 +51,7 @@
     },
     {
       "path": "spec/components/badge/evidence.json",
-      "hash": "5370eca5c92a3ae26bad"
+      "hash": "6303f9884191e5c2ae24"
     },
     {
       "path": "src/components/badge/Badge.scss",
@@ -59,7 +59,7 @@
     },
     {
       "path": "src/components/badge/Badge.stories.ts",
-      "hash": "b4fd13485d1010240f16"
+      "hash": "6395ce47804a3d7949fc"
     },
     {
       "path": "src/components/badge/Badge.ts",

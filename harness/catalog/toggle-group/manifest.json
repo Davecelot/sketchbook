@@ -85,7 +85,7 @@
     },
     {
       "path": "spec/components/toggle-group/evidence.json",
-      "hash": "9069e5d62141e8ddb676"
+      "hash": "d83624b03f833d20b093"
     },
     {
       "path": "src/components/toggle-group/ToggleGroup.scss",
@@ -93,7 +93,7 @@
     },
     {
       "path": "src/components/toggle-group/ToggleGroup.stories.ts",
-      "hash": "19433a77dc520968adc7"
+      "hash": "47a71f1b1096ef0f270b"
     },
     {
       "path": "src/components/toggle-group/ToggleGroup.ts",

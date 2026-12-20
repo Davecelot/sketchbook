@@ -4,7 +4,7 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/dialog/contract.json';
 import contractDoc from '../../../spec/components/dialog/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { open: boolean };
 
@@ -30,9 +30,10 @@ const dialog = (a: Partial<Args>, trigger: string, content: TemplateResult, hide
   </sb-dialog>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Dialog',
+  title: 'Components/Navigation/Dialog',
+  id: 'components-dialog',
   component: 'sb-dialog',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) }, story: { inline: false, iframeHeight: 480 } } },
+  parameters: { docs: { ...docsMeta(contractDoc, contract), story: { inline: false, iframeHeight: 480 } } },
   argTypes: argTypesFrom(contract),
   args: argsFrom(contract),
   render: (a) =>

@@ -3,7 +3,7 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/avatar/contract.json';
 import contractDoc from '../../../spec/components/avatar/contract.md?raw';
-import { argsFrom, argTypesFrom, matrixOf, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, matrixOf, docsMeta } from '../../stories/contract';
 
 type Args = { size: string };
 
@@ -18,9 +18,10 @@ const avatar = (size = 'medium', badge = false) => html`<sb-avatar size=${size}>
 </sb-avatar>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Avatar',
+  title: 'Components/Data Display/Avatar',
+  id: 'components-avatar',
   component: 'sb-avatar',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: argsFrom(contract),
   render: ({ size }) => avatar(size),

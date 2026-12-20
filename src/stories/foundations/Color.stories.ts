@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 
 import { CONTRAST_MIN } from './families';
 import { foundationPage, PAGE_PARAMETERS } from './page';
@@ -92,6 +92,9 @@ const modePanel = (mode: string) => html`<section class="panel" data-mode-panel=
           <div class="label">
             <strong>${t.path.replace(/^color\./, '')}</strong>
             <code data-chain=${t.path}>${r.chain.join(' → ')} → ${r.error ? `(${r.error})` : upper(r.value)}</code>
+            ${typeof r.value === 'string' && typeof resolve('color.background', mode).value === 'string'
+              ? html`<span class="muted" data-contrast=${t.path}>${(wcagRatio(String(r.value), String(resolve('color.background', mode).value)) ?? 0).toFixed(2)}:1 on background</span>`
+              : nothing}
           </div>
         </li>`;
       })}

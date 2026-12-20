@@ -3,7 +3,7 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/checkbox/contract.json';
 import contractDoc from '../../../spec/components/checkbox/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = {
   label: string;
@@ -19,9 +19,10 @@ type Args = {
 };
 
 const meta: Meta<Args> = {
-  title: 'Components/Checkbox',
+  title: 'Components/Inputs/Checkbox',
+  id: 'components-checkbox',
   component: 'sb-checkbox',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args), label: 'Send me product updates' },
   render: (a) => html`<div style="max-width:360px"><sb-checkbox

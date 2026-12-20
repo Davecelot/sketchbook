@@ -3,14 +3,15 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/spinner/contract.json';
 import contractDoc from '../../../spec/components/spinner/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { label: string; decorative: boolean };
 
 const meta: Meta<Args> = {
-  title: 'Components/Spinner',
+  title: 'Components/Feedback/Spinner',
+  id: 'components-spinner',
   component: 'sb-spinner',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: argsFrom(contract),
   render: ({ label, decorative }) => html`<sb-spinner label=${label} ?decorative=${decorative}></sb-spinner>`,

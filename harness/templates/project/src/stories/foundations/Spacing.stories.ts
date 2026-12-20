@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
+import { copyChip } from '../contract';
 import { foundationPage, PAGE_PARAMETERS, resolvedText } from './page';
 import { foundation, pxRem, resolve } from './tokens';
 
@@ -54,7 +55,7 @@ export const Page: StoryObj = {
           <div class="samples">
             ${steps().map(
               ({ t, v }) => html`<div class="bar-row">
-                <code>${t.path}</code>
+                <code>${t.path}</code> ${copyChip(t.path, 'Copy')}
                 <span class="muted">${pxRem(v)}</span>
                 <div class="bar fill" data-bar=${t.path} style="width:${v}"></div>
               </div>`,

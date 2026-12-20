@@ -64,6 +64,7 @@ Components
 ├── Feedback
 └── Data Display
 Patterns
+Contracts
 ```
 
 | Group | Components |
@@ -71,7 +72,7 @@ Patterns
 | Actions | Button, Button Group, Toggle, Toggle Group |
 | Inputs | Checkbox, Radio Group, Switch, Input, Textarea, Native Select, Field, Input Group, Label, Slider |
 | Layout | Card, Aspect Ratio, Separator, Scroll Area, Direction, Sidebar |
-| Navigation | Tabs, Accordion, Collapsible, Breadcrumb, Pagination, Command |
+| Navigation | Tabs, Accordion, Collapsible, Breadcrumb, Pagination, Command, Dialog |
 | Feedback | Alert, Empty, Spinner, Progress, Skeleton |
 | Data Display | Badge, Kbd, Avatar, Item, Table, Typography |
 | Patterns | Dashboard, Data Table, Docs Article, Form States, Onboarding, Profile, Settings, Sign In |
@@ -84,7 +85,7 @@ The entry route is Welcome. Storybook does not cold-open on Accordion.
 
 ```text
 ┌─ Welcome ──────────────────────────────────────────────────────────────────┐
-│ [inst] Brand mark   Sketchbook   0.15.0                                    │
+│ Sketchbook                                                                 │
 │ Contract-first design system engine.                                       │
 │ ┌─ Specimen strip ───────────────────────────────────────────────────────┐ │
 │ │ [inst] Button [inst] Input [inst] Switch [inst] Badge                  │ │
@@ -93,7 +94,7 @@ The entry route is Welcome. Storybook does not cold-open on Accordion.
 │ │ tokens, type, space              │  │ live previews                    │ │
 │ └──────────────────────────────────┘  └──────────────────────────────────┘ │
 │ ┌─ Patterns ───────────────────────┐  ┌─ Contracts ──────────────────────┐ │
-│ │ eight kits                       │  │ spec sources                     │ │
+│ │ eight kits                       │  │ spec overview                    │ │
 │ └──────────────────────────────────┘  └──────────────────────────────────┘ │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -101,12 +102,19 @@ The entry route is Welcome. Storybook does not cold-open on Accordion.
 | Region | Layout |
 | --- | --- |
 | page | `stack v`, gap `space.stack.lg`, pad `space.inset.spacious`, fill `color.background` |
-| lockup | `stack h`, gap `space.stack.md` |
+| title | display title only; the brand mark and version chip stay in the toolbar |
 | thesis | one line, text `lead`, `color.muted-foreground` |
 | specimen strip | `stack h wrap`, gap `space.stack.md`; real Lit instances, not images |
 | jump grid | 2×2, gap `layout.grid.gutter`; each cell is a link, not a nested card stack |
 
-The specimen strip renders live `sb-button`, `sb-input`, `sb-switch` and `sb-badge`. Jump targets: Foundations, Components, Patterns, Contracts.
+The specimen strip renders live `sb-button`, `sb-input`, `sb-switch` and `sb-badge`. Jump targets:
+
+| Card | Destination |
+| --- | --- |
+| Foundations | Foundations / Color |
+| Components | Components / Actions / Button docs |
+| Patterns | Patterns / Dashboard |
+| Contracts | Contracts overview page, listing every component contract |
 
 ## Preview-first component docs
 
@@ -115,10 +123,11 @@ The specimen strip renders live `sb-button`, `sb-input`, `sb-switch` and `sb-bad
 │ Button                                                                     │
 │ Triggers an action.                                                        │
 │ stable    contract.md                                                      │
-│ ┌─ Live canvas ──────────────────────────────────────────────────────────┐ │
+│ ┌─ Specimen plate ───────────────────────────────────────────────────────┐ │
+│ │ Live canvas                                                            │ │
 │ │ [inst] Button   interactive preview                                    │ │
-│ └────────────────────────────────────────────────────────────────────────┘ │
-│ ┌─ Controls ─────────────────────────────────────────────────────────────┐ │
+│ │ ────────────────────────────────────────────────────────────────────── │ │
+│ │ Controls                                                               │ │
 │ │ variant   size   disabled   loading                                    │ │
 │ └────────────────────────────────────────────────────────────────────────┘ │
 │ ┌─ Variants ─────────────────────────────────────────────────────────────┐ │
@@ -141,11 +150,10 @@ The specimen strip renders live `sb-button`, `sb-input`, `sb-switch` and `sb-bad
 | --- | --- |
 | 1 | Title, one-line summary from the contract |
 | 2 | Quiet lifecycle status and a contract link |
-| 3 | Framed live canvas, above the fold |
-| 4 | Interactive controls |
-| 5 | Labeled `matrixOf` variants grid |
-| 6 | Anatomy tree and concise usage |
-| 7 | Collapsed disclosure, or a link, to full `contract.md` |
+| 3 | One specimen plate: framed live canvas, then a `border-width.default` hairline, then controls |
+| 4 | Labeled `matrixOf` variants grid |
+| 5 | Anatomy tree and concise usage |
+| 6 | Collapsed disclosure, or a link, to full `contract.md` |
 
 | Canvas | Tokens |
 | --- | --- |
@@ -158,7 +166,7 @@ The variants grid has explicit row and column headers. Excluded combinations sta
 
 ## Foundations gallery
 
-Swatches, type scale and spacing rulers sit above the fold. Explanatory prose sits below. Each token name and CSS variable has a one-click `CopyChip`. Color swatches show a live contrast readout against the paired surface.
+Swatches, type scale and spacing rulers sit above the fold. Explanatory prose sits below. Each token name and CSS variable has a one-click `CopyChip`. Color swatches show a live contrast readout against the paired surface. Typography specimens use the sentence `Contract-first components built from one source — 0123456789`.
 
 ```text
 ┌─ Foundations: Color ───────────────────────────────────────────────────────┐
@@ -174,8 +182,8 @@ Swatches, type scale and spacing rulers sit above the fold. Explanatory prose si
 ```text
 ┌─ Foundations: Typography ──────────────────────────────────────────────────┐
 │ ┌─ Type scale ───────────────────────────────────────────────────────────┐ │
-│ │ heading-1   The quick brown fox                                        │ │
-│ │ body        The quick brown fox                                        │ │
+│ │ heading-1  Contract-first components — 0123456789                      │ │
+│ │ body       Contract-first components — 0123456789                      │ │
 │ │ CopyChip  font.size.heading-1                                          │ │
 │ └────────────────────────────────────────────────────────────────────────┘ │
 │ Explanatory prose sits below the scale.                                    │
@@ -201,6 +209,7 @@ Swatches, type scale and spacing rulers sit above the fold. Explanatory prose si
 | type row | `text-style.<role>` sample; caption names `font.size.<role>` |
 | ruler | `[bar]` width = the spacing token; height `size.control.xs` |
 | CopyChip | copies the token path or `var(--sb-…)`; family `font.family.code` |
+| CopyChip feedback | label swaps to `Copied` for 1200ms; `150ms ease-out`; `prefers-reduced-motion` skips the transition; `aria-live="polite"` announces the copy |
 
 ## Patterns and the flagship Dashboard
 
@@ -221,19 +230,19 @@ The eight kits share one shell: `dashboard`, `data-table`, `docs-article`, `form
 | gap | `space.stack.lg` |
 | pad | `space.inset.surface` |
 
-Dashboard structure: left sidebar nav, top bar, strict 4-up KPI grid, then Overview / Customers / Reports. Customers uses the real interactive data-table kit. Reports is a real tab, not a placeholder sentence.
+Dashboard structure: left sidebar nav for top-level workspace sections (`Dashboard`, `Customers`, `Orders`, `Settings`), top bar, strict 4-up KPI grid, then `sb-tabs` for sub-views inside the active screen. Sidebar and tabs do not repeat the same items. Customers uses the real interactive data-table kit.
 
 ```text
 ┌─ Patterns / Dashboard ─────────────────────────────────────────────────────┐
 │ ┌─ Nav ────────────┐  ┌─ Main ───────────────────────────────────────────┐ │
-│ │ Overview         │  │ ┌─ Top bar ────────────────────────────────────┐ │ │
+│ │ Dashboard        │  │ ┌─ Top bar ────────────────────────────────────┐ │ │
 │ │ Customers        │  │ │ Workspace        [inst] Avatar               │ │ │
-│ │ Reports          │  │ └──────────────────────────────────────────────┘ │ │
-│ └──────────────────┘  │ ┌─ KPI ───┐ ┌─ KPI ───┐ ┌─ KPI ───┐ ┌─ KPI ───┐  │ │
-│                       │ │ Revenue │ │ Users   │ │ Orders  │ │ Refunds │  │ │
+│ │ Orders           │  │ └──────────────────────────────────────────────┘ │ │
+│ │ Settings         │  │ ┌─ KPI ───┐ ┌─ KPI ───┐ ┌─ KPI ───┐ ┌─ KPI ───┐  │ │
+│ └──────────────────┘  │ │ Revenue │ │ Users   │ │ Orders  │ │ Refunds │  │ │
 │                       │ └─────────┘ └─────────┘ └─────────┘ └─────────┘  │ │
 │                       │ ┌─ Tabs ───────────────────────────────────────┐ │ │
-│                       │ │ Overview | Customers | Reports               │ │ │
+│                       │ │ Overview | Activity                          │ │ │
 │                       │ │ [inst] data-table on Customers               │ │ │
 │                       │ └──────────────────────────────────────────────┘ │ │
 │                       └──────────────────────────────────────────────────┘ │
@@ -279,7 +288,8 @@ Dashboard structure: left sidebar nav, top bar, strict 4-up KPI grid, then Overv
 | nav | `stack v`, fill `color.sidebar` |
 | top bar | `stack h`, gap `space.stack.md`, pad `space.inset.md`, hairline `color.border` |
 | KPI grid | gap `space.stack.lg`; each KPI is one `sb-card` |
-| tabs | `sb-tabs`; Customers hosts the data-table pattern |
+| tabs | `sb-tabs` switches sub-views of the active screen; it does not repeat the sidebar items |
+| Customers screen | hosts the data-table pattern |
 
 ## Publishing and ownership
 
@@ -289,11 +299,11 @@ The reference Storybook publishes at `/storybook/` on the docs site.
 | --- | --- | --- |
 | `docs/design-docs/storybook.md` | team (`docs/**`) | this spec |
 | `.storybook/preview.ts`, `.storybook/main.ts` | shared | seeded by `sketchbook init` from `harness/templates/project/.storybook/` |
-| `.storybook/manager.ts`, `.storybook/manager-head.html` | reference repo today | present in this checkout; the project template does not seed them yet |
+| `.storybook/manager.ts`, `.storybook/manager-head.html` | shared | seeded from `harness/templates/project/.storybook/` so downstream projects inherit the token-mapped light/dark manager chrome |
 | `src/components/`, `src/patterns/`, `src/stories/` | team | stories and kits |
 | `harness/**`, checks, CLI | harness | `sketchbook upgrade` replaces these |
 | `apps/docs/` | reference docs site | publishes `/storybook/` for the reference library |
 
-An installed project such as `civic-ds` receives the template `.storybook/main.ts` and `preview.ts`, its own stories, and team-owned docs. It does not receive this repo's `apps/docs/` site. After init, `.storybook/**` is shared: upgrade reports drift and does not overwrite local edits. Harness-owned files refresh on upgrade. Team-owned files stay put.
+An installed project such as `civic-ds` receives the template `.storybook/` files, including manager chrome, its own stories, and team-owned docs. It does not receive this repo's `apps/docs/` site. After init, `.storybook/**` is shared: upgrade reports drift and does not overwrite local edits. Harness-owned files refresh on upgrade. Team-owned files stay put.
 
-Milestone 2 implements this chrome and these pages. Milestone 3 publishes the reference Storybook at `/storybook/`. This file is the spec those milestones follow.
+Milestone 2 implements this chrome, these pages, and publishes the reference Storybook at `/storybook/`. Milestone 3 upgrades the docs site and the flagship Dashboard screen.

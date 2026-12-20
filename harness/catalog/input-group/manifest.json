@@ -79,7 +79,7 @@
     },
     {
       "path": "spec/components/input-group/evidence.json",
-      "hash": "ba02408061abb3c0fefa"
+      "hash": "c5496630da39efcefd06"
     },
     {
       "path": "src/components/input-group/InputGroup.scss",
@@ -87,7 +87,7 @@
     },
     {
       "path": "src/components/input-group/InputGroup.stories.ts",
-      "hash": "41ec212906edd2e8e5f6"
+      "hash": "48be1d402c8368f268cc"
     },
     {
       "path": "src/components/input-group/InputGroup.ts",

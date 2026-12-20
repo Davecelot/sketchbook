@@ -71,7 +71,7 @@
     },
     {
       "path": "spec/components/command/evidence.json",
-      "hash": "d62c5134f2672f402d3e"
+      "hash": "6917068d99a953213c5b"
     },
     {
       "path": "src/components/command/Command.scss",
@@ -79,7 +79,7 @@
     },
     {
       "path": "src/components/command/Command.stories.ts",
-      "hash": "0045480291f5bcda1ed0"
+      "hash": "0b8fe10a2e90250f9fa7"
     },
     {
       "path": "src/components/command/Command.ts",

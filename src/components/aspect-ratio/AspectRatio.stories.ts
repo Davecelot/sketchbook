@@ -3,7 +3,7 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/aspect-ratio/contract.json';
 import contractDoc from '../../../spec/components/aspect-ratio/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { ratio: number };
 
@@ -14,9 +14,10 @@ const picture = html`<img
 />`;
 
 const meta: Meta<Args> = {
-  title: 'Components/AspectRatio',
+  title: 'Components/Layout/AspectRatio',
+  id: 'components-aspectratio',
   component: 'sb-aspect-ratio',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args), ratio: 1.7778 },
   render: ({ ratio }) => html`<div style="width:20rem"><sb-aspect-ratio ratio=${ratio}>${picture}</sb-aspect-ratio></div>`,

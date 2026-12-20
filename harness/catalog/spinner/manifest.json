@@ -47,7 +47,7 @@
     },
     {
       "path": "spec/components/spinner/evidence.json",
-      "hash": "e8a2fae222462e2eb860"
+      "hash": "0f62df92ce93a8dc9802"
     },
     {
       "path": "src/components/spinner/Spinner.scss",
@@ -55,7 +55,7 @@
     },
     {
       "path": "src/components/spinner/Spinner.stories.ts",
-      "hash": "6f49277820d19b30bf3e"
+      "hash": "450e82cfabe5defc022d"
     },
     {
       "path": "src/components/spinner/Spinner.ts",

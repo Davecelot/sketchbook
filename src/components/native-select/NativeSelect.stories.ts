@@ -3,7 +3,7 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/native-select/contract.json';
 import contractDoc from '../../../spec/components/native-select/contract.md?raw';
-import { argsFrom, argTypesFrom, matrixOf, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, matrixOf, docsMeta } from '../../stories/contract';
 
 type Args = {
   label: string;
@@ -40,9 +40,10 @@ const select = (a: Partial<Args>) => html`<sb-native-select
 >`;
 
 const meta: Meta<Args> = {
-  title: 'Components/NativeSelect',
+  title: 'Components/Inputs/NativeSelect',
+  id: 'components-nativeselect',
   component: 'sb-native-select',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args), label: 'Region' },
   render: (a) => html`<div style="max-width:320px">${select(a)}</div>`,

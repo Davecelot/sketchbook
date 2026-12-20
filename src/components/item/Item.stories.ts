@@ -3,7 +3,7 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/item/contract.json';
 import contractDoc from '../../../spec/components/item/contract.md?raw';
-import { argsFrom, argTypesFrom, matrixOf, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, matrixOf, docsMeta } from '../../stories/contract';
 
 type Args = { variant: string; size: string; href: string };
 
@@ -22,9 +22,10 @@ const item = (a: Partial<Args>, withActions = false) => html`<sb-item variant=${
 </sb-item>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Item',
+  title: 'Components/Data Display/Item',
+  id: 'components-item',
   component: 'sb-item',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args), href: '' },
   render: (a) => item(a),

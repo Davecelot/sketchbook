@@ -39,7 +39,7 @@
     },
     {
       "path": "spec/components/skeleton/evidence.json",
-      "hash": "b5bffa8320b043cb3393"
+      "hash": "caa17f7b4f65b7acbd05"
     },
     {
       "path": "src/components/skeleton/Skeleton.scss",
@@ -47,7 +47,7 @@
     },
     {
       "path": "src/components/skeleton/Skeleton.stories.ts",
-      "hash": "cbccb00a131579632ae9"
+      "hash": "28a18b7142b0d4c1ffc7"
     },
     {
       "path": "src/components/skeleton/Skeleton.ts",

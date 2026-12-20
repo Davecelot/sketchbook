@@ -3,14 +3,15 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/breadcrumb/contract.json';
 import contractDoc from '../../../spec/components/breadcrumb/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { label: string };
 
 const meta: Meta<Args> = {
-  title: 'Components/Breadcrumb',
+  title: 'Components/Navigation/Breadcrumb',
+  id: 'components-breadcrumb',
   component: 'sb-breadcrumb',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: argsFrom(contract),
   render: ({ label }) => html`<sb-breadcrumb label=${label}>

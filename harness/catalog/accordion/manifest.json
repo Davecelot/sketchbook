@@ -59,7 +59,7 @@
     },
     {
       "path": "spec/components/accordion/evidence.json",
-      "hash": "005434df68ad0b263589"
+      "hash": "6bd40e23f93b51a3e0fa"
     },
     {
       "path": "src/components/accordion/Accordion.scss",
@@ -67,7 +67,7 @@
     },
     {
       "path": "src/components/accordion/Accordion.stories.ts",
-      "hash": "76b5f3980a78fedb3311"
+      "hash": "524d70e1a0a656be7ab7"
     },
     {
       "path": "src/components/accordion/Accordion.ts",

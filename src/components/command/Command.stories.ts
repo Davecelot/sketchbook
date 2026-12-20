@@ -5,7 +5,7 @@ import { ref } from 'lit/directives/ref.js';
 
 import contract from '../../../spec/components/command/contract.json';
 import contractDoc from '../../../spec/components/command/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { label: string; filter: string; loop: boolean; resultsLabel: string };
 
@@ -48,9 +48,10 @@ const groups = ({ withIcons = false, withShortcuts = false, disabled = false } =
 `;
 
 const meta: Meta<Args> = {
-  title: 'Components/Command',
+  title: 'Components/Navigation/Command',
+  id: 'components-command',
   component: 'sb-command',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args), label: 'Search commands' },
   render: (a) => command(a, groups()),

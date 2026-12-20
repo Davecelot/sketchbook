@@ -75,7 +75,7 @@
     },
     {
       "path": "spec/components/radio-group/evidence.json",
-      "hash": "45e0d47ef6142801a9ab"
+      "hash": "3cebcbbf443451cd19c2"
     },
     {
       "path": "src/components/radio-group/RadioGroup.scss",
@@ -83,7 +83,7 @@
     },
     {
       "path": "src/components/radio-group/RadioGroup.stories.ts",
-      "hash": "924c3130eda5e6a89b8c"
+      "hash": "1bf380b4ef01e1c735d6"
     },
     {
       "path": "src/components/radio-group/RadioGroup.ts",

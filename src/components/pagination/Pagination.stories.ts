@@ -3,7 +3,7 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/pagination/contract.json';
 import contractDoc from '../../../spec/components/pagination/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { label: string };
 
@@ -19,9 +19,10 @@ const pagination = (label?: string) => html`<sb-pagination label=${label || 'pag
 </sb-pagination>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Pagination',
+  title: 'Components/Navigation/Pagination',
+  id: 'components-pagination',
   component: 'sb-pagination',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: argsFrom(contract),
   render: (a) => pagination(a.label),

@@ -1,0 +1,177 @@
+/* Storybook docs and specimen chrome. Values come from semantic tokens. */
+
+.sb-matrix {
+  display: grid;
+  gap: var(--sb-border-width-default);
+  background: var(--sb-color-border);
+  border: var(--sb-border-width-default) solid var(--sb-color-border);
+  border-radius: var(--sb-radius-surface);
+  overflow: auto;
+}
+
+.sb-matrix-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  gap: var(--sb-border-width-default);
+}
+
+.sb-matrix-head,
+.sb-matrix-corner,
+.sb-matrix-colhead,
+.sb-matrix-rowhead {
+  background: var(--sb-color-muted);
+  color: var(--sb-color-foreground);
+  font-size: var(--sb-font-size-control);
+  padding: var(--sb-space-inset-md);
+}
+
+.sb-matrix-corner,
+.sb-matrix-rowhead {
+  color: var(--sb-color-muted-foreground);
+  font-size: var(--sb-font-size-caption);
+}
+
+.sb-matrix-cell {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: var(--sb-size-control-lg);
+  padding: var(--sb-space-inset-md);
+  background: var(--sb-color-card);
+}
+
+.sb-matrix-na {
+  color: var(--sb-color-muted-foreground);
+  font-size: var(--sb-font-size-caption);
+}
+
+.sb-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sb-space-stack-xs);
+}
+
+.sb-copy-chip {
+  margin: 0;
+  padding: var(--sb-space-stack-2xs) var(--sb-space-stack-sm);
+  border: var(--sb-border-width-default) solid var(--sb-color-border);
+  border-radius: var(--sb-radius-pill);
+  background: var(--sb-color-muted);
+  color: var(--sb-color-foreground);
+  font-family: var(--sb-font-family-code);
+  font-size: var(--sb-font-size-caption);
+  cursor: pointer;
+  transition: background-color var(--sb-motion-duration-fast) ease-out, color var(--sb-motion-duration-fast) ease-out;
+}
+
+.sb-copy-chip:focus-visible {
+  outline: var(--sb-focus-ring-width) solid var(--sb-color-ring);
+  outline-offset: var(--sb-focus-ring-offset);
+}
+
+.sb-copy-chip[data-copied='true'] {
+  background: var(--sb-color-accent);
+  color: var(--sb-color-accent-foreground);
+}
+
+.sb-copy-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-copy-chip {
+    transition: none;
+  }
+}
+
+.sb-welcome,
+.sb-contracts {
+  max-width: 72rem;
+  padding: var(--sb-space-inset-spacious);
+  color: var(--sb-color-foreground);
+  background: var(--sb-color-background);
+  font-family: var(--sb-font-family-body);
+}
+
+.sb-welcome h1,
+.sb-contracts h1 {
+  margin: 0 0 var(--sb-space-stack-md);
+  font-size: var(--sb-font-size-heading-1);
+  line-height: var(--sb-font-line-height-heading-1);
+  font-weight: var(--sb-font-weight-display);
+}
+
+.sb-welcome .lead,
+.sb-contracts .lead {
+  margin: 0 0 var(--sb-space-stack-lg);
+  max-width: 40rem;
+  color: var(--sb-color-muted-foreground);
+  font-size: var(--sb-font-size-lead);
+  line-height: var(--sb-font-line-height-lead);
+}
+
+.sb-specimen-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sb-space-stack-md);
+  margin-bottom: var(--sb-space-stack-lg);
+  padding: var(--sb-space-inset-md);
+  border: var(--sb-border-width-default) solid var(--sb-color-border);
+  border-radius: var(--sb-radius-surface);
+  background: var(--sb-color-card);
+}
+
+.sb-jump {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sb-layout-grid-gutter, var(--sb-space-stack-lg));
+}
+
+.sb-jump a {
+  display: block;
+  padding: var(--sb-space-inset-surface);
+  border: var(--sb-border-width-default) solid var(--sb-color-border);
+  border-radius: var(--sb-radius-surface);
+  color: inherit;
+  text-decoration: none;
+  background: var(--sb-color-card);
+}
+
+.sb-jump a:focus-visible {
+  outline: var(--sb-focus-ring-width) solid var(--sb-color-ring);
+  outline-offset: var(--sb-focus-ring-offset);
+}
+
+.sb-jump strong {
+  display: block;
+  margin-bottom: var(--sb-space-stack-xs);
+  font-size: var(--sb-font-size-heading-4);
+}
+
+.sb-jump span {
+  color: var(--sb-color-muted-foreground);
+  font-size: var(--sb-font-size-body);
+}
+
+.sb-contracts table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sb-contracts th,
+.sb-contracts td {
+  text-align: start;
+  padding: var(--sb-space-inset-sm);
+  border-bottom: var(--sb-border-width-default) solid var(--sb-color-border);
+}
+
+.sb-contracts code {
+  font-family: var(--sb-font-family-code);
+  font-size: var(--sb-font-size-caption);
+}

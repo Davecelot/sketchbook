@@ -1,15 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
+import contract from '../../../spec/components/kbd/contract.json';
 import contractDoc from '../../../spec/components/kbd/contract.md?raw';
-import { docsFrom } from '../../stories/contract';
+import { docsMeta } from '../../stories/contract';
 
 type Args = { label: string };
 
 const meta: Meta<Args> = {
-  title: 'Components/Kbd',
+  title: 'Components/Data Display/Kbd',
+  id: 'components-kbd',
   component: 'sb-kbd',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: { label: { control: 'text' } },
   args: { label: 'Esc' },
   render: ({ label }) => html`<sb-kbd>${label}</sb-kbd>`,

@@ -3,7 +3,7 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/collapsible/contract.json';
 import contractDoc from '../../../spec/components/collapsible/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { expanded: boolean; disabled: boolean };
 
@@ -24,9 +24,10 @@ const collapsible = (a: Partial<Args>) => html`<sb-collapsible ?expanded=${a.exp
 </sb-collapsible>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Collapsible',
+  title: 'Components/Navigation/Collapsible',
+  id: 'components-collapsible',
   component: 'sb-collapsible',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: argsFrom(contract),
   render: (a) => collapsible(a),

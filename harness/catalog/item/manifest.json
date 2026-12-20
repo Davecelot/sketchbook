@@ -65,7 +65,7 @@
     },
     {
       "path": "spec/components/item/evidence.json",
-      "hash": "92b76b0acf1d1b56b7f4"
+      "hash": "c05fd24c1baee294a784"
     },
     {
       "path": "src/components/item/Item.scss",
@@ -73,7 +73,7 @@
     },
     {
       "path": "src/components/item/Item.stories.ts",
-      "hash": "f5a8ad3f67b72a12fc48"
+      "hash": "2b4925ad7a14c7991835"
     },
     {
       "path": "src/components/item/Item.ts",

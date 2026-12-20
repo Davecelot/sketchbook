@@ -55,7 +55,7 @@
     },
     {
       "path": "spec/components/typography/evidence.json",
-      "hash": "d432de75b64f72166b4c"
+      "hash": "b2225a671da1d0dbe3fa"
     },
     {
       "path": "src/components/typography/Typography.scss",
@@ -63,7 +63,7 @@
     },
     {
       "path": "src/components/typography/Typography.stories.ts",
-      "hash": "ebb2f1791031cad5c2fc"
+      "hash": "568bb461645923edb085"
     },
     {
       "path": "src/components/typography/Typography.ts",

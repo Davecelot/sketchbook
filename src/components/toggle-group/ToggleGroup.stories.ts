@@ -3,7 +3,7 @@ import { html, nothing, svg } from 'lit';
 
 import contract from '../../../spec/components/toggle-group/contract.json';
 import contractDoc from '../../../spec/components/toggle-group/contract.md?raw';
-import { argsFrom, argTypesFrom, matrixOf, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, matrixOf, docsMeta } from '../../stories/contract';
 
 type Args = { selection: string; variant: string; size: string; spacing: number; orientation: string; value: string; disabled: boolean };
 
@@ -29,9 +29,10 @@ const group = (a: Partial<Args>) => html`<sb-toggle-group
 </sb-toggle-group>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Toggle Group',
+  title: 'Components/Actions/Toggle Group',
+  id: 'components-toggle-group',
   component: 'sb-toggle-group',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args) },
   render: (a) => group(a),

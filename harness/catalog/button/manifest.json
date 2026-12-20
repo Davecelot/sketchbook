@@ -75,7 +75,7 @@
     },
     {
       "path": "spec/components/button/evidence.json",
-      "hash": "06a9b48667dff9fe66c6"
+      "hash": "4ab84aa06f161812ccf5"
     },
     {
       "path": "src/components/button/Button.scss",
@@ -83,7 +83,7 @@
     },
     {
       "path": "src/components/button/Button.stories.ts",
-      "hash": "0d1f72f94e7ce318e921"
+      "hash": "4854c2628efff03931cb"
     },
     {
       "path": "src/components/button/Button.ts",

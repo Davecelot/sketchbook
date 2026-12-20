@@ -1,0 +1,43 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:2460af04d1ef41c2315403f45637e65e02742a331d8a00f5c10ff01e7dd3d9b1",
+    "failed": 18,
+    "total": 18,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-20",
+    "spec": "sha256:2460af04d1ef41c2315403f45637e65e02742a331d8a00f5c10ff01e7dd3d9b1",
+    "impl": {
+      "src/components/button/Button.scss": "sha256:f328806fe07f25cdd07ad084f94d7eba2921d1332c286bc6013211bd8a6f8ec1",
+      "src/components/button/Button.ts": "sha256:962687149a672a9203834d826aa086d0bf9e31e499fac42a4e1550e17e25bf6a",
+      "src/components/button/index.ts": "sha256:1a21ad2c3bcaad6b41146f642fa96741f9d732643c7a33c8d21b0d596e7bdbd9",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:eacbdc24eb89eea2cafb2114b8cbd45216749ce9ecdbc8685bb96f1bce9c3de5",
+    "failed": 0,
+    "total": 18,
+    "passing": [
+      "href: javascript:, vbscript: and data: URLs are not rendered, other URLs are (SB-0115)",
+      "renders a native button named by its label",
+      "variant and size reflect, and colors come from component tokens",
+      "sizes match the contract heights; icon sizes are square",
+      "Enter and Space activate it; the focus ring shows for keyboard focus only",
+      "disabled: no clicks, out of the tab order, dimmed",
+      "loading: ignores clicks, stays focusable, announces busy, shows spinner and label",
+      "every variant shows the focus ring on keyboard focus",
+      "Enter in a native field submits through the first submit button, once, with its name and value",
+      "type=submit submits name and value; type=reset resets; default does not submit",
+      "href renders a link; disabled keeps it a link without href, marked disabled",
+      "host.click() is ignored while disabled or loading",
+      "disabled wins over loading: no spinner, not busy",
+      "as a link: disabled and loading are exposed and block navigation",
+      "icon size is named by the forwarded aria-label",
+      "warns once in the console when it has no accessible name",
+      "screen-reader view: a focused button is a named button, and loading is busy",
+      "has no axe violations across variants and sizes"
+    ],
+    "scope": "sha256:f6f4a75c8c6e8f1be63d0b0044770150445d68ad92cf809df1a7b9de540d3b15"
+  }
+}

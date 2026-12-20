@@ -3,7 +3,7 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/input/contract.json';
 import contractDoc from '../../../spec/components/input/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = {
   label: string;
@@ -36,9 +36,10 @@ const input = (a: Partial<Args>) => html`<sb-input
 ></sb-input>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Input',
+  title: 'Components/Inputs/Input',
+  id: 'components-input',
   component: 'sb-input',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args), label: 'Email', type: 'email', placeholder: 'name@example.com', autocomplete: 'email' },
   render: (a) => html`<div style="max-width:320px">${input(a)}</div>`,

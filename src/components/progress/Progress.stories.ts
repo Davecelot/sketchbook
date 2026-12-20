@@ -3,7 +3,7 @@ import { html, nothing } from 'lit';
 
 import contract from '../../../spec/components/progress/contract.json';
 import contractDoc from '../../../spec/components/progress/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { value: number | null; max: number; label: string };
 
@@ -11,9 +11,10 @@ const progress = (a: Partial<Args>) =>
   html`<sb-progress value=${a.value ?? nothing} max=${a.max ?? nothing} label=${a.label || nothing} style="display:block;width:320px"></sb-progress>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Progress',
+  title: 'Components/Feedback/Progress',
+  id: 'components-progress',
   component: 'sb-progress',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args), value: 60, label: 'Upload progress' },
   render: (a) => progress(a),

@@ -1,0 +1,88 @@
+/* Preview and docs chrome. Token-mapped; Mode sets data-theme on the canvas. */
+
+.sb-specimen-plate {
+  margin: var(--sb-space-stack-lg) 0;
+  border: var(--sb-border-width-default) solid var(--sb-color-border);
+  border-radius: var(--sb-radius-surface);
+  background: var(--sb-color-card);
+  overflow: hidden;
+}
+
+.sb-specimen-canvas {
+  padding: var(--sb-space-inset-md);
+}
+
+.sb-specimen-controls {
+  border-top: var(--sb-border-width-default) solid var(--sb-color-border);
+  padding: var(--sb-space-inset-md);
+  background: var(--sb-color-background);
+}
+
+.sb-docs-anatomy,
+.sb-docs-contract {
+  margin-top: var(--sb-space-stack-lg);
+}
+
+.sb-docs-anatomy pre,
+.sb-docs-contract pre {
+  margin: 0;
+  padding: var(--sb-space-inset-md);
+  overflow: auto;
+  border: var(--sb-border-width-default) solid var(--sb-color-border);
+  border-radius: var(--sb-radius-surface);
+  background: var(--sb-color-muted);
+  color: var(--sb-color-foreground);
+  font-family: var(--sb-font-family-code);
+  font-size: var(--sb-font-size-caption);
+}
+
+.sb-docs-contract summary {
+  cursor: pointer;
+  font-weight: var(--sb-font-weight-heading);
+}
+
+.sbdocs-preview,
+.docs-story {
+  background: var(--sb-color-card);
+}
+
+html,
+body,
+.sbdocs-wrapper,
+.sbdocs {
+  background: var(--sb-color-background) !important;
+  color: var(--sb-color-foreground) !important;
+}
+
+.sbdocs h1,
+.sbdocs h2,
+.sbdocs h3,
+.sbdocs p,
+.sbdocs li,
+.sbdocs td,
+.sbdocs th,
+.sbdocs span,
+.sbdocs label {
+  color: var(--sb-color-foreground);
+}
+
+.sbdocs table,
+.sbdocs-preview,
+.docblock-argstable,
+.docblock-argstable-head th,
+.docblock-argstable-body td,
+.docblock-argstable-body tr {
+  background: var(--sb-color-card) !important;
+  color: var(--sb-color-foreground) !important;
+  border-color: var(--sb-color-border) !important;
+}
+
+.sbdocs-preview [class*='css-'],
+.sb-specimen-canvas button,
+.docblock-argstable input,
+.docblock-argstable select,
+.docblock-argstable textarea {
+  background: var(--sb-color-background) !important;
+  color: var(--sb-color-foreground) !important;
+  border-color: var(--sb-color-border) !important;
+}

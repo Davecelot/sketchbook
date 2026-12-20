@@ -3,7 +3,7 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/tabs/contract.json';
 import contractDoc from '../../../spec/components/tabs/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { value: string; orientation: string; activation: string; variant: string };
 
@@ -26,9 +26,10 @@ const tabs = (a: Partial<Args>, disabledTab = false) => html`<sb-tabs
 const listVariant = { variant: { control: 'inline-radio' as const, options: ['primary', 'line'], description: 'sb-tabs-list variant.' } };
 
 const meta: Meta<Args> = {
-  title: 'Components/Tabs',
+  title: 'Components/Navigation/Tabs',
+  id: 'components-tabs',
   component: 'sb-tabs',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: { ...argTypesFrom(contract), ...listVariant },
   args: { ...(argsFrom(contract) as Args), variant: 'primary' },
   render: (a) => tabs(a),

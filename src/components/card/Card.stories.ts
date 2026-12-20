@@ -3,7 +3,7 @@ import { html } from 'lit';
 
 import contract from '../../../spec/components/card/contract.json';
 import contractDoc from '../../../spec/components/card/contract.md?raw';
-import { argsFrom, argTypesFrom, matrixOf, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, matrixOf, docsMeta } from '../../stories/contract';
 
 type Args = { size: string };
 
@@ -18,9 +18,10 @@ const card = (size?: string, withAction = false, withFooter = true) => html`<sb-
 </sb-card>`;
 
 const meta: Meta<Args> = {
-  title: 'Components/Card',
+  title: 'Components/Layout/Card',
+  id: 'components-card',
   component: 'sb-card',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: argsFrom(contract),
   render: ({ size }) => card(size),

@@ -1,14 +1,19 @@
 import type { TemplateResult } from 'lit';
 import { html } from 'lit';
 
+import './docs.css';
+
 // Builds Storybook controls and the variant-matrix story from a component's contract.json,
 // so stories can't drift from the contract (generated instead of hand-kept).
 
 type Prop = { type: string; values?: string[]; default?: unknown; note?: string };
+type AnatomyPart = { name: string; role?: string; parent?: string | null; optional?: boolean; controlledBy?: string; notes?: string };
 type Contract = {
   component: string;
   summary: string;
+  status?: string;
   props?: Record<string, Prop>;
+  anatomy?: AnatomyPart[];
   variantMatrix?: { dimensions: Record<string, string[]>; excludedCombinations?: Record<string, string>[] };
 };
 
@@ -31,34 +36,124 @@ export function argsFrom(contract: Contract) {
   return out;
 }
 
-// Every combination of the matrix dimensions, minus excluded ones, rendered in a wrapping grid.
+const isExcluded = (combo: Record<string, string>, excluded: Record<string, string>[]) =>
+  excluded.some((x) => Object.entries(x).every(([k, v]) => k === 'reason' || combo[k] === v));
+
+const cartesian = (dims: [string, string[]][]) => {
+  let combos: Record<string, string>[] = [{}];
+  for (const [dim, values] of dims) combos = combos.flatMap((c) => values.map((v) => ({ ...c, [dim]: v })));
+  return combos;
+};
+
+// Every combination of the matrix dimensions, with excluded cells left visible as n/a.
 export function matrixOf(contract: Contract, render: (combo: Record<string, string>) => TemplateResult) {
   const dims = Object.entries(contract.variantMatrix?.dimensions ?? {});
   const excluded = contract.variantMatrix?.excludedCombinations ?? [];
-  let combos: Record<string, string>[] = [{}];
-  for (const [dim, values] of dims) combos = combos.flatMap((c) => values.map((v) => ({ ...c, [dim]: v })));
-  combos = combos.filter((c) => !excluded.some((x) => Object.entries(x).every(([k, v]) => k === 'reason' || c[k] === v)));
-  const [rowDim] = dims[0] ?? [];
-  const rows = rowDim ? [...new Set(combos.map((c) => c[rowDim]))] : [''];
-  return html`<div style="display:grid;gap:16px">
-    ${rows.map(
-      (row) => html`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
-        ${combos.filter((c) => !rowDim || c[rowDim] === row).map(render)}
-      </div>`,
-   )}
+  if (!dims.length) return html`<div class="sb-matrix">${render({})}</div>`;
+
+  const rowDim = dims[0]![0];
+  const colDim = dims.length > 1 ? dims[dims.length - 1]![0] : '';
+  const midDims = dims.slice(1, -1);
+  const rowValues = dims[0]![1];
+  const colValues = colDim ? dims[dims.length - 1]![1] : [''];
+  const midCombos = cartesian(midDims);
+
+  const header = html`<div class="sb-matrix-row sb-matrix-head">
+    <div class="sb-matrix-corner">${rowDim}${colDim ? ` / ${colDim}` : ''}</div>
+    ${colValues.map((col) => html`<div class="sb-matrix-colhead">${col || contract.component}</div>`)}
   </div>`;
+
+  const body = rowValues.flatMap((row) =>
+    midCombos.map((mid) => {
+      const rowLabel = [row, ...midDims.map(([name]) => mid[name])].filter(Boolean).join(' · ');
+      return html`<div class="sb-matrix-row">
+        <div class="sb-matrix-rowhead">${rowLabel}</div>
+        ${colValues.map((col) => {
+          const combo = { [rowDim]: row, ...mid, ...(colDim ? { [colDim]: col } : {}) };
+          return html`<div class="sb-matrix-cell">${isExcluded(combo, excluded) ? html`<span class="sb-matrix-na">n/a</span>` : render(combo)}</div>`;
+        })}
+      </div>`;
+    }),
+  );
+
+  return html`<div class="sb-matrix" style=${`grid-template-columns:minmax(8rem,12rem) repeat(${colValues.length}, minmax(6rem, 1fr))`}>${header}${body}</div>`;
 }
 
-// The component's contract.md as its docs page: front matter, the typed-spec link and the
-// agents-only section are dropped. The page updates whenever the contract changes.
-export function docsFrom(markdown: string) {
-  const contract = markdown
+const stripContract = (markdown: string) =>
+  markdown
     .replace(/^---[\s\S]*?---\s*/, '')
     .replace(/^# .*\n+/, '')
     .replace(/ ?Typed spec: \[contract\.json\]\(\.\/contract\.json\)\.?/, '')
     .replace(/\n## Spec for agents[\s\S]*$/, '\n')
     .trim();
-  return `Open a story to try the component, then use its contract below to look up behavior and accessibility.
 
-${contract}`;
+const frontMatter = (markdown: string, key: string) => markdown.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'))?.[1]?.trim() ?? '';
+
+const summaryOf = (markdown: string, contract?: Contract) => {
+  if (contract?.summary) return contract.summary;
+  const quote = markdown.match(/^> (.+)$/m)?.[1];
+  return (quote ?? '').replace(/\s*Typed spec:.*$/, '').trim();
+};
+
+export function anatomyTree(contract?: Contract): string {
+  const parts = contract?.anatomy ?? [];
+  if (!parts.length) return '';
+  const kids = (parent: string | null) => parts.filter((p) => (p.parent ?? null) === parent);
+  const walk = (part: AnatomyPart, prefix: string, last: boolean, root: boolean): string[] => {
+    const branch = root ? '' : `${prefix}${last ? '└── ' : '├── '}`;
+    const next = root ? '' : `${prefix}${last ? '    ' : '│   '}`;
+    const line = `${branch}${part.name}${part.optional ? ' (optional)' : ''}`;
+    const children = kids(part.name);
+    return [line, ...children.flatMap((child, i) => walk(child, next, i === children.length - 1, false))];
+  };
+  return kids(null)
+    .flatMap((root, i, all) => walk(root, '', i === all.length - 1, true))
+    .join('\n');
+}
+
+// Short docs header: summary, quiet status, contract link. Full contract stays collapsed on the docs page.
+export function docsFrom(markdown: string, contract?: Contract) {
+  const status = contract?.status || frontMatter(markdown, 'status') || 'stable';
+  const summary = summaryOf(markdown, contract);
+  return `${summary}
+
+${status} · contract.md`;
+}
+
+export function docsContract(markdown: string) {
+  return stripContract(markdown);
+}
+
+export function docsMeta(markdown: string, contract?: Contract) {
+  return {
+    description: { component: docsFrom(markdown, contract) },
+    sketchbookAnatomy: anatomyTree(contract),
+    sketchbookContract: docsContract(markdown),
+    sketchbookStatus: contract?.status || frontMatter(markdown, 'status') || 'stable',
+  };
+}
+
+export function copyChip(value: string, label = value) {
+  const copy = async (event: Event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const live = button.parentElement?.querySelector('[data-copy-live]');
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      /* Clipboard can be blocked; still show the label swap so the control stays honest. */
+    }
+    const previous = button.textContent;
+    button.textContent = 'Copied';
+    button.dataset.copied = 'true';
+    if (live) live.textContent = `Copied ${value}`;
+    window.setTimeout(() => {
+      button.textContent = previous;
+      delete button.dataset.copied;
+      if (live) live.textContent = '';
+    }, 1200);
+  };
+  return html`<span class="sb-copy">
+    <button type="button" class="sb-copy-chip" @click=${copy}>${label}</button>
+    <span class="sb-copy-live" data-copy-live aria-live="polite"></span>
+  </span>`;
 }

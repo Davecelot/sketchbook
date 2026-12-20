@@ -47,7 +47,7 @@
     },
     {
       "path": "spec/components/aspect-ratio/evidence.json",
-      "hash": "f68dec02f9b850d20a33"
+      "hash": "33a889dcd55a49b97150"
     },
     {
       "path": "src/components/aspect-ratio/AspectRatio.scss",
@@ -55,7 +55,7 @@
     },
     {
       "path": "src/components/aspect-ratio/AspectRatio.stories.ts",
-      "hash": "209c5411dde91bdcc849"
+      "hash": "081e3d33d8ab1782a9c7"
     },
     {
       "path": "src/components/aspect-ratio/AspectRatio.ts",

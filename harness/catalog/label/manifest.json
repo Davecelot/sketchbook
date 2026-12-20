@@ -61,7 +61,7 @@
     },
     {
       "path": "spec/components/label/evidence.json",
-      "hash": "bba6e94f664b06cea096"
+      "hash": "d4c84c88a27562ab76f9"
     },
     {
       "path": "src/components/label/Label.scss",
@@ -69,7 +69,7 @@
     },
     {
       "path": "src/components/label/Label.stories.ts",
-      "hash": "92ba7e766a8e1b5a3cf0"
+      "hash": "f84e1c3b3b2ca880c274"
     },
     {
       "path": "src/components/label/Label.ts",

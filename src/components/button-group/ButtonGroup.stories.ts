@@ -3,7 +3,7 @@ import { html, nothing, svg } from 'lit';
 
 import contract from '../../../spec/components/button-group/contract.json';
 import contractDoc from '../../../spec/components/button-group/contract.md?raw';
-import { argsFrom, argTypesFrom, docsFrom } from '../../stories/contract';
+import { argsFrom, argTypesFrom, docsMeta } from '../../stories/contract';
 
 type Args = { orientation: string };
 
@@ -19,9 +19,10 @@ const outlineButtons = html`
 `;
 
 const meta: Meta<Args> = {
-  title: 'Components/Button Group',
+  title: 'Components/Actions/Button Group',
+  id: 'components-button-group',
   component: 'sb-button-group',
-  parameters: { docs: { description: { component: docsFrom(contractDoc) } } },
+  parameters: { docs: docsMeta(contractDoc, contract) },
   argTypes: argTypesFrom(contract),
   args: { ...(argsFrom(contract) as Args) },
   render: (a) => group(a, outlineButtons),

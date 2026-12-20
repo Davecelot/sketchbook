@@ -71,7 +71,7 @@
     },
     {
       "path": "spec/components/toggle/evidence.json",
-      "hash": "9e11328a0601c91235f1"
+      "hash": "b300dca136245ed91056"
     },
     {
       "path": "src/components/toggle/Toggle.scss",
@@ -79,7 +79,7 @@
     },
     {
       "path": "src/components/toggle/Toggle.stories.ts",
-      "hash": "e5de72e6307749961d2b"
+      "hash": "be9770391cce589f3efd"
     },
     {
       "path": "src/components/toggle/Toggle.ts",

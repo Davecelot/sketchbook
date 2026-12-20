@@ -59,7 +59,7 @@
     },
     {
       "path": "spec/components/button-group/evidence.json",
-      "hash": "fa1f8e768c928967c284"
+      "hash": "4313afcb6d0d413c0bf1"
     },
     {
       "path": "src/components/button-group/ButtonGroup.scss",
@@ -67,7 +67,7 @@
     },
     {
       "path": "src/components/button-group/ButtonGroup.stories.ts",
-      "hash": "f01251791f5d7d6c788f"
+      "hash": "5036bcf62eb0de500166"
     },
     {
       "path": "src/components/button-group/ButtonGroup.ts",
