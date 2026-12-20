@@ -1,7 +1,7 @@
 import { addons } from 'storybook/manager-api';
 import { create } from 'storybook/theming';
 
-import { version } from '../package.json';
+import pkg from '../package.json';
 
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -10,10 +10,12 @@ const editorialStory = (id: string) => /^(welcome--|contracts--|foundations-|pat
 const hideEditorialPanelLayout = (state: { storyId?: string }, defaultValue: boolean) =>
   editorialStory(state.storyId ?? '') ? false : defaultValue;
 
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] ?? ch);
+
 const themeFromTokens = (base: 'light' | 'dark') =>
   create({
     base,
-    brandTitle: `<span class="sketchbook-lockup"><img src="sketchbook-icon.svg" alt="" /><span>Sketchbook</span><span class="sketchbook-version">${version}</span></span>`,
+    brandTitle: `<span class="sketchbook-lockup"><span>${escapeHtml(pkg.name)}</span><span class="sketchbook-version">${escapeHtml(pkg.version)}</span></span>`,
     brandUrl: './?path=/story/welcome--welcome',
     brandTarget: '_self',
     colorPrimary: token('--sb-color-primary') || undefined,
