@@ -21,7 +21,7 @@
       "src/components/pagination/index.ts": "sha256:393ce6151781df4f73b1268165b57dd96de002b4701964a0593243080289f88a",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:aad57789562355bb87054a3bdd7682a22a98b572fb8bbb47599a72c094e3ed19",
+    "context": "sha256:80fe134592baf2b60b489e5e575d1b2554fabcb87351647aeee2975342cc1a0b",
     "failed": 0,
     "total": 18,
     "passing": [

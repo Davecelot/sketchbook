@@ -13,12 +13,15 @@ const STYLE = html`<style>
   .sbf .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); gap: var(--sb-space-stack-md); }
   .sbf .chip { height: var(--sb-size-control-lg); border-radius: var(--sb-radius-control); border: var(--sb-border-width-default) solid var(--sb-color-border); outline: var(--sb-border-width-default) solid var(--sb-color-border); outline-offset: 0; }
   .sbf .swatch-copy { display: grid; gap: var(--sb-space-stack-2xs); padding: 0; border: 0; background: transparent; color: inherit; text-align: start; cursor: pointer; }
-  .sbf .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: var(--sb-space-stack-lg); }
+  .sbf .modes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sb-space-stack-lg); }
   .sbf .panel table { overflow-wrap: anywhere; }
   .sbf [data-verdict],
-  .sbf [data-ratio-text] { white-space: nowrap; }
+  .sbf [data-ratio-text],
+  .sbf [data-contrast-row] th,
+  .sbf table th[scope='col'],
+  .sbf [data-min] { white-space: nowrap; }
   .sbf .swatch-copy[data-copied]::after { content: 'Copied ' attr(data-copied); font-family: var(--sb-font-family-code); font-size: var(--sb-font-size-caption); }
-  .sbf .panel { min-width: 0; padding: var(--sb-space-inset-md); border-radius: var(--sb-radius-surface); border: var(--sb-border-width-default) solid var(--sb-color-border); background: var(--sb-color-background); color: var(--sb-color-foreground); }
+  .sbf .panel { min-width: 0; overflow-x: auto; padding: var(--sb-space-inset-md); border-radius: var(--sb-radius-surface); border: var(--sb-border-width-default) solid var(--sb-color-border); background: var(--sb-color-background); color: var(--sb-color-foreground); }
   .sbf .panel code { overflow-wrap: anywhere; }
   .sbf .roles { display: grid; gap: var(--sb-space-stack-sm); margin-bottom: var(--sb-space-stack-lg); }
   .sbf .roles li { display: grid; grid-template-columns: var(--sb-size-control-lg) 1fr; gap: var(--sb-space-stack-sm); align-items: center; }
@@ -67,7 +70,7 @@ function contrastTable(mode: string) {
       <tr>
         <th scope="col">Pair</th>
         <th scope="col">Sample</th>
-        <th scope="col">Kind (minimum)</th>
+        <th scope="col">Min.</th>
         <th scope="col">Ratio</th>
         <th scope="col">AA</th>
       </tr>
@@ -83,7 +86,7 @@ function contrastTable(mode: string) {
         return html`<tr data-contrast-row data-mode=${mode} data-fg=${fg} data-bg=${bg} data-ratio=${ratio ?? ''} data-pass=${String(pass)}>
           <th scope="row"><code>${fg}</code> on <code>${bg}</code></th>
           <td><div class="pair" aria-hidden="true"><span style="background:${String(f)}; color:${String(f)}">Aa</span><span style="background:${String(b)}"></span></div></td>
-          <td>${kind} (${min}:1)</td>
+          <td data-min>${min}:1</td>
           <td data-ratio-text>${ratio === undefined ? 'n/a' : `${ratio.toFixed(2)}:1`}</td>
           <td data-verdict><strong>${pass ? (aaa ? 'AAA' : 'AA') : 'Fail'}</strong></td>
         </tr>`;

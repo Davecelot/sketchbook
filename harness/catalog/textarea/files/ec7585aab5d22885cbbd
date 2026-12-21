@@ -1,0 +1,43 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:ece8fd9c92b58896f533c7af0f4d03738b50aa77593f6173c993ae8ebbeb9838",
+    "failed": 17,
+    "total": 17,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-21",
+    "spec": "sha256:ae69fd8cede43e1266d536fbb62413542f77e03db68c15f470baa46e6fab1553",
+    "impl": {
+      "src/components/textarea/Textarea.scss": "sha256:7077fee35ef05f1bbe4aee41b4645fed1e5168b82cec2b37902e68dc94d1cd43",
+      "src/components/textarea/Textarea.ts": "sha256:fa6d6b7547b43d802c91b87a724b3afa1ff0fb5ee9dc2f929c6871eddfa22d96",
+      "src/components/textarea/index.ts": "sha256:3a82f5bd2f742c0e128c1dc3d0c0b48890ca47298a4604294f78aa653dead394",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:83101ffe3057ed8baccf7787cc898de935609bdd18ff5cfbee3fea284b27fcc9",
+    "failed": 0,
+    "total": 18,
+    "passing": [
+      "the label names the field, clicking it focuses the textarea, min height follows the token",
+      "hide-label keeps the accessible name but hides the text",
+      "description and error are the accessible description; error marks it invalid",
+      "native validity shows after blur, not while typing the first time",
+      "a submit attempt reveals the native error; programmatic values and reset update it",
+      "required: native required, asterisk hidden from assistive tech",
+      "input fires on every edit and change on commit, both reaching the host",
+      "Enter inserts a newline and does not submit the form",
+      "shows a focus ring on keyboard focus",
+      "takes part in forms: value, validity, reset and disabled",
+      "minlength makes a short value invalid",
+      "a disabled fieldset disables it and re-enabling restores it",
+      "aria-invalid on the host marks the inner textarea invalid",
+      "the errorMessage prop makes the field invalid for the form",
+      "a label for= activates the host and focuses the textarea",
+      "screen-reader view: typing a value, then the error is described and invalid",
+      "has no axe violations",
+      "keyboard focus on an invalid control shows a solid ring in the invalid color"
+    ],
+    "scope": "sha256:dc9c94d319ff56192c4393bbb003d3d4e5bb7da8dc6e54bc36c93cfca9160b63"
+  }
+}

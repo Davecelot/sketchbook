@@ -18,7 +18,7 @@
       "src/components/collapsible/index.ts": "sha256:a38a70b8f5bd307fb7ec30fa44eb5f2bcfbb6861fe0e25f81708b36a0e5c9e99",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:80c1cc6141d5760ed2acf7d1a8968c6fd0b927e6c22fa610e15222e8f3905258",
+    "context": "sha256:a223d586696a5c49b12a5a1a35bd187c996236e40c6aef75e1473f48d0239cd6",
     "failed": 0,
     "total": 14,
     "passing": [

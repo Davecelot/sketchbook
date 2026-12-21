@@ -15,7 +15,7 @@
       "src/components/skeleton/index.ts": "sha256:a634338190d8728efc1cd33cc10f6dfb2915f2038a7feeddf59c00ca6521744d",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:035056e0f70b8f8989e49285cab3c6459cd90e45732088666f657e1a9196af46",
+    "context": "sha256:6f77f490408dd8b45fa92b9cceb7390151ecbac937c142c696f2656b9d460b47",
     "failed": 0,
     "total": 10,
     "passing": [

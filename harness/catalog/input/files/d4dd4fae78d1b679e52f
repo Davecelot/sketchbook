@@ -1,0 +1,40 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:bfe480c8577cbf45dd5e7ea550838cd8419809417de4808610766eb5f76ce64f",
+    "failed": 14,
+    "total": 14,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-21",
+    "spec": "sha256:2e14d57c7eceb9a8037d56444361126947d1f9797671d2941879734edd71914a",
+    "impl": {
+      "src/components/input/Input.scss": "sha256:2e4f4f932ac53b3ed0f808901f19b2ed90c55df8309d57446531eafc10100543",
+      "src/components/input/Input.ts": "sha256:01c8e9c337c9d9ec3b5602fe85d2d058fbd0f0a70b05600d4b17671fc2e5ecf0",
+      "src/components/input/index.ts": "sha256:b8f3934a052b4cb749dac02a566e5525e88b48435d8822d74379c6ce280a7c1b",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:c18e28357a9b5cb355ee906dfa684ea0f9fc6359348bc1929801abe1864bac5c",
+    "failed": 0,
+    "total": 15,
+    "passing": [
+      "the label names the field and clicking it focuses the input",
+      "hide-label keeps the accessible name but hides the text",
+      "description and error are the accessible description; error marks it invalid",
+      "native validity shows after blur, not while typing the first time",
+      "a submit attempt reveals the native error; programmatic values and reset update it",
+      "required: native required on the input, asterisk hidden from assistive tech",
+      "input fires on every edit and change on commit, both reaching the host",
+      "shows a focus ring on keyboard focus",
+      "takes part in forms: value, validity, reset and disabled",
+      "Enter in the field submits its form (implicit submission)",
+      "aria-invalid on the host marks the inner input invalid",
+      "the errorMessage prop makes the field invalid for the form",
+      "screen-reader view: typing a value, then the error is described and invalid",
+      "has no axe violations",
+      "keyboard focus on an invalid control shows a solid ring in the invalid color"
+    ],
+    "scope": "sha256:52918af23abeb901348fc4cfab542028b25351b8b4e5e660335278333641306a"
+  }
+}

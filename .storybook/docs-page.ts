@@ -1,5 +1,5 @@
 import React from 'react';
-import { Controls, Description, Primary, Source, Title, useOf } from '@storybook/addon-docs/blocks';
+import { Controls, Description, Primary, Title, useOf } from '@storybook/addon-docs/blocks';
 
 type Sheet = {
   tag: string;
@@ -103,7 +103,6 @@ export function SketchbookDocsPage() {
   const meta = useOf('meta') as { preparedMeta?: { parameters?: { docs?: SketchbookDocs } } };
   const docs = meta.preparedMeta?.parameters?.docs ?? {};
   const sheet = docs.sketchbookSheet;
-  const [codeOpen, setCodeOpen] = React.useState(false);
   return React.createElement(
     React.Fragment,
     null,
@@ -113,12 +112,6 @@ export function SketchbookDocsPage() {
       'div',
       { className: 'sb-specimen-plate', id: 'specimen' },
       React.createElement('div', { className: 'sb-specimen-canvas' }, React.createElement(Primary)),
-      React.createElement(
-        'div',
-        { className: 'sb-specimen-code' },
-        React.createElement('button', { type: 'button', className: 'sb-code-toggle', onClick: () => setCodeOpen((open) => !open) }, codeOpen ? 'Hide code' : 'Show code'),
-        codeOpen ? React.createElement(Source) : null,
-      ),
     ),
     sheet ? React.createElement(Matrix, { sheet }) : null,
     sheet && Object.keys(sheet.tokens).length

@@ -15,7 +15,7 @@
       "src/components/aspect-ratio/index.ts": "sha256:4402c050863e9c25c7372f08285ed5c97adc801cb564d55d9c844022a307f0af",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:4a58128a51dbd76dc77a6146e04d67f418e3f6c2c29f7156b72f790a89f5b503",
+    "context": "sha256:41b2e7d6b3dc3123b251eebcc0d4eff0d41eafbdbcf9044514464ccb1a17b800",
     "failed": 0,
     "total": 12,
     "passing": [

@@ -1,0 +1,33 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:0fee74c552acfcd09b796cf639e0458c56fbf0eb15bb0f0628de4e2b79adecdf",
+    "failed": 8,
+    "total": 8,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-21",
+    "spec": "sha256:0fee74c552acfcd09b796cf639e0458c56fbf0eb15bb0f0628de4e2b79adecdf",
+    "impl": {
+      "src/components/spinner/Spinner.scss": "sha256:38ff39afe202b65ee51b24650606f1526f95718cc7cb1552ec1ab32dcd646c0c",
+      "src/components/spinner/Spinner.ts": "sha256:bf8438f942deebfd1eb142bc87314b19a6b83f1d55b4ba9db0abe4a1b68cd8fd",
+      "src/components/spinner/index.ts": "sha256:a21c624000065c68760ae1707a0c1507b7315c8bd53e6dbcbcaa81c51c4286c6",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:d280517c98bd40eedb019282e2ad75daad867d55d8ece2a86c8840456df92f00",
+    "failed": 0,
+    "total": 8,
+    "passing": [
+      "announces \"Loading\" as a status by default",
+      "label changes the accessible name",
+      "decorative hides it from assistive technology",
+      "takes the spinner size token by default and follows --sb-spinner-size",
+      "spins, and spins slower with reduced motion",
+      "takes its color from the surrounding text",
+      "the status carries its label as text, and decorative never exposes a status",
+      "has no axe violations"
+    ],
+    "scope": "sha256:10b7c9f1256145df030d8797930508328ad47d6bbf5dca51a8a1a82a15b14141"
+  }
+}

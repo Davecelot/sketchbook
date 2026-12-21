@@ -1305,7 +1305,8 @@
         "contract:item",
         "contract:kbd",
         "contract:typography",
-        "design-docs"
+        "design-docs",
+        "stories"
       ]
     },
     "radius.surface": {

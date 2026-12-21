@@ -15,7 +15,7 @@
       "src/components/typography/index.ts": "sha256:1004765ed611a2862d322c76552accd4fc862ede97b8bb08ca7798b6ada69d55",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:d77eba48e5fc6d92427a69718a5507485ec70dcb732e080eaf8d383fe3a9b95a",
+    "context": "sha256:221a2b864a67e617968c574c3df5dc605e24376d34981cb4bbfd993d34385dcc",
     "failed": 0,
     "total": 24,
     "passing": [

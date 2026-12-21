@@ -15,7 +15,7 @@
       "src/components/button/index.ts": "sha256:1a21ad2c3bcaad6b41146f642fa96741f9d732643c7a33c8d21b0d596e7bdbd9",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:ce2b26f5a68b55c5a1981cfe0331e2316509d1861994f12e73a787bca88fa8ce",
+    "context": "sha256:7776ac783d0a0d28e5b5a86c041abea6e556f40890109703f3165d7b501ab2ad",
     "failed": 0,
     "total": 18,
     "passing": [

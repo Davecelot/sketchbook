@@ -53,7 +53,7 @@
       "src/components/sidebar/index.ts": "sha256:bcbd1ae5b1fd97c72c537ec2f0d085b15eafb08d2c4798b55ca76931e05b7404",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:65241abd7c0c9e98b33e5a2b945e9240fb59254a25b8c8e01ed0edffc1f00d03",
+    "context": "sha256:6f3765b8d231629930fd56e848c218beb541edede4c782e4340fb9315733f78d",
     "failed": 0,
     "total": 59,
     "passing": [

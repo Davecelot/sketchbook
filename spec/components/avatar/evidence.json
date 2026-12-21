@@ -26,7 +26,7 @@
       "src/components/avatar/index.ts": "sha256:9f6b4305e38cec8b8e14fa4b07275896393423cc4b00270cb03438854a0909a8",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:b780e45007099b625ea79b611e7df025bc2c66bea26ea41dc25326cd33ec02c4",
+    "context": "sha256:2ef27bcd3ec784678767e96f9631100bcb572fc4377ac80cccac48b6fb5dcb50",
     "failed": 0,
     "total": 19,
     "passing": [

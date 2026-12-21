@@ -19,7 +19,7 @@
       "src/components/accordion/index.ts": "sha256:5ae431f76cae09a91d253433215626b118adfbf8811a29d43138d1bf2f139315",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:28bd8243b1ed4cb6a56eff4972bdd1f71eea4596c1127ba78f803612c0af05c6",
+    "context": "sha256:5019b02d3136c7c13785fb5505a7e1c354ce7396ea03513297b291524a37b427",
     "failed": 0,
     "total": 22,
     "passing": [

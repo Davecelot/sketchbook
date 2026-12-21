@@ -80,20 +80,35 @@ html[data-preview-radius='12'] { --sb-radius-control: 12px; --sb-button-radius: 
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   min-height: var(--sb-size-control-lg);
 }
 
-.sb-specimen-code {
-  border-top: var(--sb-border-width-default) solid var(--sb-color-border);
+.sb-specimen-canvas .sb-anchor,
+.sb-specimen-plate .sbdocs-preview,
+.sb-specimen-plate .docs-story,
+.sb-specimen-plate .sbdocs-preview > div,
+.sb-specimen-plate .docs-story > div,
+.sb-specimen-plate .sbdocs-preview-actions {
+  width: 100% !important;
+  max-width: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
-.sb-code-toggle {
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
+.sb-specimen-plate .docs-story,
+.sb-specimen-plate .innerZoomElementWrapper,
+.sb-specimen-plate .sb-story {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sb-specimen-plate .sbdocs-preview-actions,
+.sb-specimen-plate .docblock-code-toggle,
+.sb-specimen-plate .sbdocs-preview-actions button {
+  background: transparent !important;
 }
 
 .sb-docs-block {

@@ -1,0 +1,54 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:d0677f0dfb61de88dd9e60309d56fb1f5d6976aa79205147377f64fc6d9bec95",
+    "failed": 27,
+    "total": 27,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-21",
+    "spec": "sha256:d0677f0dfb61de88dd9e60309d56fb1f5d6976aa79205147377f64fc6d9bec95",
+    "impl": {
+      "src/components/toggle-group/ToggleGroup.scss": "sha256:838108eb3fe1ef7caf979f13efd473d39cb27a215288e73fb0299bbf0fd94fd3",
+      "src/components/toggle-group/ToggleGroup.ts": "sha256:e1c72518f6c3a4cb47f64f0383d915f265856be089636f780c20d17a8410c237",
+      "src/components/toggle-group/ToggleGroupItem.ts": "sha256:9871546bf65ecfd8194e0555333c879be726261f6dc1fff33ac084f7a611f67d",
+      "src/components/toggle-group/context.ts": "sha256:c6d49c47cbca3721c6e05e8a936dbd9c44b75f765a4ca8fb304c61c3feb7aca7",
+      "src/components/toggle-group/index.ts": "sha256:2962515e0df1a6578234aefc680b1fb4fa341bd58ecc3117b22152259c2ee734",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:2b42cc365e716c227cd6154ece106a3097c620fcab97c861760a108277226ef2",
+    "failed": 0,
+    "total": 27,
+    "passing": [
+      "group is a named role=group of buttons with aria-pressed",
+      "single: pressing moves the selection and pressing again clears it",
+      "multiple: items toggle independently",
+      "value property and space-separated attribute set the pressed items without a change event",
+      "roving focus: one tab stop, arrows wrap and never press, Home and End jump",
+      "Enter and Space press the focused item; Tab enters on the pressed item",
+      "vertical orientation moves with Up and Down only",
+      "RTL reverses the arrow keys",
+      "disabled item is skipped by arrows and cannot be pressed",
+      "disabled group disables every item and leaves the tab order",
+      "a <fieldset disabled> disables the group without touching the attribute",
+      "joined group: data-position, shared borders, only outer corners rounded",
+      "spacing separates the items and rounds each",
+      "item colors come from component tokens: pressed, tertiary border, hover",
+      "sizes match the control heights",
+      "a pressed item has a 3:1 border, not only a fill",
+      "a tertiary item with spacing shows the focus ring",
+      "in forced colors a pressed item is filled with the system highlight",
+      "the focus ring shows for keyboard focus only",
+      "screen-reader view: arrows move focus without pressing, space presses the focused item",
+      "axe clean: variants",
+      "axe clean: multiple",
+      "axe clean: outline",
+      "axe clean: vertical",
+      "axe clean: disabled-item",
+      "axe clean: with-text",
+      "warns once when the group has no accessible name, and not when aria-label is set"
+    ],
+    "scope": "sha256:4a7605b8df2e0609dfaf7f80b3e75e7f179727ab1c483ab1482dbeee2841faae"
+  }
+}

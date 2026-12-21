@@ -15,7 +15,7 @@
       "src/components/slider/index.ts": "sha256:0cb5c203dad3b98de5e00353ffe242aa9336e0918e8f7101bcd6544f434b7cb8",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:cf46f1b670bc82fe11e6a167c22c5b656df885bfc85a3147bd1de9c789a0d23b",
+    "context": "sha256:172188f05849fd954ffd4e263047744959c6b9cb500988e5b0f89f58e6f48ed7",
     "failed": 0,
     "total": 26,
     "passing": [

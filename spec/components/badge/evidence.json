@@ -15,7 +15,7 @@
       "src/components/badge/index.ts": "sha256:36c7e1d9da83aff588013b021eeeec499b7f0eb988422daf9bad56ac4f1b4e22",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:d64cb92aae1d024815e2449054e00a58ef4a59eaa58e0d500a06bcbfe977e3e2",
+    "context": "sha256:3b75a5004953b66631e49dd4065f157b3f84b1160841a59d9eabd9ab8498c26a",
     "failed": 0,
     "total": 19,
     "passing": [

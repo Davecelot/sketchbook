@@ -15,7 +15,7 @@
       "src/components/spinner/index.ts": "sha256:a21c624000065c68760ae1707a0c1507b7315c8bd53e6dbcbcaa81c51c4286c6",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:e74f1f0f0adcbaac015e3b4779f6d936e1bfe104d8739eb0e4538724bc6c13be",
+    "context": "sha256:d280517c98bd40eedb019282e2ad75daad867d55d8ece2a86c8840456df92f00",
     "failed": 0,
     "total": 8,
     "passing": [

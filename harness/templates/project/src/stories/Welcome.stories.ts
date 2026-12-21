@@ -45,8 +45,24 @@ const liveReadout = () => {
     .join('   ');
 };
 
+const activePreset = () => document.documentElement.getAttribute('data-brand-preset') || 'atelier-sienna';
+
+const syncWorkbench = () => {
+  const preset = activePreset();
+  document.querySelectorAll<HTMLSelectElement>('[data-brand-select]').forEach((select) => {
+    select.value = preset;
+  });
+  document.querySelectorAll('[data-token-readout]').forEach((readout) => {
+    readout.textContent = liveReadout();
+  });
+};
+
 const tile = (href: string, title: string, specimen: unknown) =>
   html`<a class="sb-artifact" href=${href}><strong>${title}</strong>${specimen}</a>`;
+
+if (typeof MutationObserver !== 'undefined') {
+  new MutationObserver(syncWorkbench).observe(document.documentElement, { attributes: true, attributeFilter: ['data-brand-preset', 'data-theme'] });
+}
 
 export const Welcome: StoryObj = {
   render: () => html`<main class="sb-welcome">
@@ -80,8 +96,8 @@ export const Welcome: StoryObj = {
       <div class="sb-workbench-bar">
         <label>
           Brand preset
-          <select @change=${(event: Event) => applyPreset((event.target as HTMLSelectElement).value)}>
-            ${presets.map(([value, title]) => html`<option value=${value}>${title}</option>`)}
+          <select data-brand-select @change=${(event: Event) => applyPreset((event.target as HTMLSelectElement).value)}>
+            ${presets.map(([value, title]) => html`<option value=${value} ?selected=${activePreset() === value}>${title}</option>`)}
           </select>
         </label>
         <div class="sb-radius" role="group" aria-label="Radius">

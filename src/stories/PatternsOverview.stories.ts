@@ -18,7 +18,20 @@ const storyId = (title: string) => `patterns-${title.toLowerCase().replace(/[^a-
 
 const thumb = (id: string) => {
   if (id === 'dashboard') {
-    return html`<span class="sb-mini-kpis"><span>$48,200</span><span>1,284</span><span>36</span><span>1.8%</span></span>`;
+    return html`<span class="sb-mini-kpi-strip">
+      ${[
+        ['Revenue', '$48,200', '72%'],
+        ['Customers', '1,284', '54%'],
+        ['Orders', '36', '38%'],
+        ['Refunds', '1.8%', '18%'],
+      ].map(
+        ([label, value, width]) => html`<span class="sb-mini-kpi">
+          <span>${label}</span>
+          <strong>${value}</strong>
+          <span class="sb-mini-kpi-bar" style=${`inline-size:${width}`}></span>
+        </span>`,
+      )}
+    </span>`;
   }
   if (id === 'sign-in') {
     return html`<span class="sb-mini-controls"><sb-input label="Email" hide-label placeholder="Email"></sb-input><sb-button size="small">Sign in</sb-button></span>`;
