@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
-import { copyChip } from '../contract';
 import { foundationPage, PAGE_PARAMETERS, resolvedText } from './page';
 import { foundation, pxRem, resolve } from './tokens';
 
@@ -55,7 +54,7 @@ export const Spacing: StoryObj = {
           <div class="samples">
             ${steps().map(
               ({ t, v }) => html`<div class="bar-row">
-                <code>${t.path}</code> ${copyChip(t.path, 'Copy')}
+                <button type="button" class="sb-copy-tile" @click=${() => navigator.clipboard.writeText(t.path)}><code>${t.path}</code></button>
                 <span class="muted">${pxRem(v)}</span>
                 <div class="bar fill" data-bar=${t.path} style="width:${v}"></div>
               </div>`,

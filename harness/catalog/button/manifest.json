@@ -75,11 +75,11 @@
     },
     {
       "path": "spec/components/button/evidence.json",
-      "hash": "4ab84aa06f161812ccf5"
+      "hash": "d5619822f171fc2b49e4"
     },
     {
       "path": "src/components/button/Button.scss",
-      "hash": "f328806fe07f25cdd07a"
+      "hash": "6495950c58a45e41af00"
     },
     {
       "path": "src/components/button/Button.stories.ts",

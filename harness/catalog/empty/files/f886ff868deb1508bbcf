@@ -1,0 +1,41 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:93bd9aa2a51cd2be900a7943a63cb882461043d4b59a6fa13c35393e98329877",
+    "failed": 11,
+    "total": 11,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-21",
+    "spec": "sha256:93bd9aa2a51cd2be900a7943a63cb882461043d4b59a6fa13c35393e98329877",
+    "impl": {
+      "src/components/empty/Empty.scss": "sha256:cc3b7ef917a187686d2369639b0c263d7ad4a4ccf039529aa85b43e499f020f5",
+      "src/components/empty/Empty.ts": "sha256:26c34047865703e941ae0c83ecaeb82198c7298f9d01f24212026e6a1221e6f7",
+      "src/components/empty/EmptyContent.ts": "sha256:6adc280f5247c6c59c041bcd947fd5a9fbf862af30f7fad4eb068199c5bf98c9",
+      "src/components/empty/EmptyDescription.ts": "sha256:12d5b75e9a7e69f7ebf36ff4a1706d9b1984fa5f1345e5ea49189aca17a9d8bb",
+      "src/components/empty/EmptyHeader.ts": "sha256:b26b9b829d659c172afa699b5951faeb7c671298631aeef5d25ddbc7f57c792f",
+      "src/components/empty/EmptyMedia.ts": "sha256:bf9f7c6d54893538934de7e351792f08b4d1eb9668f4007299fef83301f76626",
+      "src/components/empty/EmptyTitle.ts": "sha256:ad3c27417ff9f17d29c59afa310a8480b9c0484a600093db8330fa8083e62e18",
+      "src/components/empty/index.ts": "sha256:97c8f20352efd114453f4fd88cbe5ea0027e4ea8c97056e3abe7d45e63b77efc",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:38e15be077ca0fb3b8c53bb0680334d689f371e116db6428269c282cf432c830",
+    "failed": 0,
+    "total": 11,
+    "passing": [
+      "registers every element of the family",
+      "is a centered column with the large padding from 768px wide and the regular padding below",
+      "balances text wrapping",
+      "header and content are at most 48ch wide and centered",
+      "icon media is a muted rounded square with the media size and an svg at the icon size",
+      "primary media has no box and variant reflects",
+      "title and description typography and color in light mode",
+      "title and description typography and color in dark mode",
+      "links in the description are underlined and turn primary on hover",
+      "adds no roles or ARIA to any element",
+      "has no axe violations"
+    ],
+    "scope": "sha256:0bb0e71d1b77f6cfcff70299dba2dd1d4f8747666a83b1a5ebd69c9e15f3ff45"
+  }
+}

@@ -7,15 +7,15 @@
     "passing": []
   },
   "green": {
-    "on": "2026-12-20",
+    "on": "2026-12-21",
     "spec": "sha256:2460af04d1ef41c2315403f45637e65e02742a331d8a00f5c10ff01e7dd3d9b1",
     "impl": {
-      "src/components/button/Button.scss": "sha256:f328806fe07f25cdd07ad084f94d7eba2921d1332c286bc6013211bd8a6f8ec1",
+      "src/components/button/Button.scss": "sha256:6495950c58a45e41af005509f9daa417a1b4e9d9411d2a0bbd5df2d8b70fc5f1",
       "src/components/button/Button.ts": "sha256:962687149a672a9203834d826aa086d0bf9e31e499fac42a4e1550e17e25bf6a",
       "src/components/button/index.ts": "sha256:1a21ad2c3bcaad6b41146f642fa96741f9d732643c7a33c8d21b0d596e7bdbd9",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:eacbdc24eb89eea2cafb2114b8cbd45216749ce9ecdbc8685bb96f1bce9c3de5",
+    "context": "sha256:ce2b26f5a68b55c5a1981cfe0331e2316509d1861994f12e73a787bca88fa8ce",
     "failed": 0,
     "total": 18,
     "passing": [

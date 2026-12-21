@@ -113,6 +113,31 @@ sb-spinner {
   text-decoration-line: underline;
 }
 
+// Docs matrix previews. These mirror :hover and :focus-visible without a pointer or keyboard.
+:host([data-preview='hover'][variant='primary']) [part='button']:not(:disabled, [aria-disabled='true']) {
+  background: color-mix(in oklab, var(--sb-button-default-bg) 90%, transparent);
+}
+:host([data-preview='hover'][variant='destructive']) [part='button']:not(:disabled, [aria-disabled='true']) {
+  background: color-mix(in oklab, var(--sb-button-destructive-bg) 90%, transparent);
+}
+:host([data-preview='hover'][variant='secondary']) [part='button']:not(:disabled, [aria-disabled='true']) {
+  background: color-mix(in oklab, var(--sb-button-secondary-bg) 80%, transparent);
+}
+:host([data-preview='hover'][variant='tertiary']) [part='button']:not(:disabled, [aria-disabled='true']) {
+  background: var(--sb-button-outline-bg-hover);
+  color: var(--sb-button-outline-fg-hover);
+}
+:host([data-preview='hover'][variant='ghost']) [part='button']:not(:disabled, [aria-disabled='true']) {
+  background: var(--sb-button-ghost-bg-hover);
+  color: var(--sb-button-ghost-fg-hover);
+}
+:host([data-preview='hover'][variant='link']) [part='button']:not(:disabled, [aria-disabled='true']) {
+  text-decoration-line: underline;
+}
+:host([data-preview='focus']) [part='button'] {
+  @include a11y.focus-ring(var(--sb-button-focus-ring-color), var(--sb-button-focus-ring-width));
+}
+
 // Sizes. With an icon, horizontal padding shrinks.
 :host([size='tiny']) [part='button'] {
   gap: var(--sb-button-gap-xs);

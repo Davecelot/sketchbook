@@ -187,6 +187,7 @@
       "type": "color",
       "in": "modes",
       "usedBy": [
+        ".storybook",
         "brand-links",
         "contract:alert",
         "contract:badge",
@@ -1104,8 +1105,7 @@
       "type": "dimension",
       "in": "base",
       "usedBy": [
-        "design-docs",
-        "stories"
+        "design-docs"
       ]
     },
     "motion.duration.fast": {
@@ -1298,6 +1298,7 @@
       "type": "dimension",
       "in": "base",
       "usedBy": [
+        ".storybook",
         "brand-links",
         "contract:breadcrumb",
         "contract:command",
@@ -1370,6 +1371,7 @@
       "type": "dimension",
       "in": "base",
       "usedBy": [
+        ".storybook",
         "brand-links",
         "contract:button",
         "contract:table",
@@ -1445,7 +1447,8 @@
         "contract:tabs",
         "contract:toggle",
         "contract:toggle-group",
-        "patterns"
+        "patterns",
+        "stories"
       ]
     },
     "size.icon.lg": {
@@ -1454,7 +1457,8 @@
       "usedBy": [
         ".storybook",
         "brand-links",
-        "contract:avatar"
+        "contract:avatar",
+        "stories"
       ]
     },
     "size.icon.sm": {
@@ -1760,6 +1764,7 @@
       "type": "dimension",
       "in": "base",
       "usedBy": [
+        ".storybook",
         "contract:command",
         "contract:sidebar",
         "contract:table",
@@ -1911,6 +1916,7 @@
       "type": "dimension",
       "in": "base",
       "usedBy": [
+        ".storybook",
         "contract:alert",
         "contract:field",
         "contract:input-group",
@@ -1966,6 +1972,7 @@
       "type": "dimension",
       "in": "base",
       "usedBy": [
+        ".storybook",
         "contract:command",
         "contract:field",
         "contract:input-group",

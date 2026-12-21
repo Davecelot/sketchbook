@@ -10,6 +10,7 @@ export default meta;
 
 const STYLE = html`<style>
   .sbf .demo { display: grid; grid-template-columns: minmax(0, 14rem) auto minmax(var(--sb-size-control-lg), 1fr); gap: var(--sb-space-stack-md); align-items: center; padding-block: var(--sb-space-stack-sm); border-bottom: var(--sb-border-width-default) solid var(--sb-color-border); }
+  .sbf [data-motion-grid] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sb-space-stack-md); }
   .sbf .track { position: relative; height: var(--sb-size-control-sm); border: var(--sb-border-width-default) solid var(--sb-color-border); border-radius: var(--sb-radius-pill); background: var(--sb-color-muted); }
   .sbf .marker { position: absolute; inset-block: var(--sb-space-inset-track); inset-inline-start: var(--sb-space-inset-track); aspect-ratio: 1; border-radius: var(--sb-radius-pill); }
   .sbf .play { font: inherit; font-weight: var(--sb-font-weight-control); color: var(--sb-color-secondary-foreground); background: var(--sb-color-secondary); border: var(--sb-border-width-default) solid var(--sb-color-border); border-radius: var(--sb-radius-control); padding: var(--sb-space-stack-xs) var(--sb-space-control-padding-x-sm); cursor: pointer; }
@@ -88,14 +89,14 @@ export const Motion: StoryObj = {
         <section aria-labelledby="sbf-durations">
           <h2 id="sbf-durations">Durations</h2>
           <p class="muted">Each runs with <code>${easing}</code>.</p>
-          <ul class="plain">
+          <ul class="plain" data-motion-grid>
             ${durations.map((t) => demo(t, durationOf(t)!, easing, ''))}
           </ul>
         </section>
         <section aria-labelledby="sbf-easings">
           <h2 id="sbf-easings">Easings</h2>
           <p class="muted">Each runs for ${showcase}ms.</p>
-          <ul class="plain">
+          <ul class="plain" data-motion-grid>
             ${easings.map((t) => demo(t, showcase, easingOf(t), curve(easingOf(t))))}
           </ul>
         </section>`,

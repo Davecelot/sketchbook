@@ -4,8 +4,7 @@ import { html, nothing } from 'lit';
 import { CONTRAST_MIN } from './families';
 import { foundationPage, PAGE_PARAMETERS } from './page';
 import type { Token } from './tokens';
-import { copyChip } from '../contract';
-import { contrastPairs, foundation, modes, resolve, semantic, wcagRatio } from './tokens';
+import { contrastPairs, cssVar, foundation, modes, resolve, semantic, wcagRatio } from './tokens';
 
 const meta: Meta = { title: 'Foundations/Color', tags: ['!autodocs'], parameters: PAGE_PARAMETERS };
 export default meta;
@@ -16,6 +15,9 @@ const STYLE = html`<style>
   .sbf .swatch-copy { display: grid; gap: var(--sb-space-stack-2xs); padding: 0; border: 0; background: transparent; color: inherit; text-align: start; cursor: pointer; }
   .sbf .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: var(--sb-space-stack-lg); }
   .sbf .panel table { overflow-wrap: anywhere; }
+  .sbf [data-verdict],
+  .sbf [data-ratio-text] { white-space: nowrap; }
+  .sbf .swatch-copy[data-copied]::after { content: 'Copied ' attr(data-copied); font-family: var(--sb-font-family-code); font-size: var(--sb-font-size-caption); }
   .sbf .panel { min-width: 0; padding: var(--sb-space-inset-md); border-radius: var(--sb-radius-surface); border: var(--sb-border-width-default) solid var(--sb-color-border); background: var(--sb-color-background); color: var(--sb-color-foreground); }
   .sbf .panel code { overflow-wrap: anywhere; }
   .sbf .roles { display: grid; gap: var(--sb-space-stack-sm); margin-bottom: var(--sb-space-stack-lg); }
@@ -40,12 +42,17 @@ function ramps() {
         ${tokens.map((t) => {
           const value = String(resolve(t.path, null).value ?? t.value);
           return html`<li data-swatch=${t.path} class="label">
-            <button type="button" class="swatch-copy" @click=${() => navigator.clipboard.writeText(t.path)}>
+            <button type="button" class="swatch-copy" @click=${async (event: Event) => {
+              const valueToCopy = cssVar(t.path);
+              await navigator.clipboard.writeText(valueToCopy).catch(() => undefined);
+              const button = event.currentTarget as HTMLButtonElement;
+              button.dataset.copied = valueToCopy;
+              window.setTimeout(() => delete button.dataset.copied, 1200);
+            }}>
               <div class="chip" style="background:${value}"></div>
               <strong>${t.path.split('.').pop()}</strong>
               <code data-hex>${upper(value)}</code>
             </button>
-            ${copyChip(t.path, 'Copy')}
           </li>`;
         })}
       </ul>
@@ -72,12 +79,13 @@ function contrastTable(mode: string) {
         const ratio = typeof f === 'string' && typeof b === 'string' ? wcagRatio(f, b) : undefined;
         const min = CONTRAST_MIN[kind] ?? 4.5;
         const pass = ratio !== undefined && ratio >= min;
+        const aaa = ratio !== undefined && ratio >= (kind === 'text' ? 7 : 4.5);
         return html`<tr data-contrast-row data-mode=${mode} data-fg=${fg} data-bg=${bg} data-ratio=${ratio ?? ''} data-pass=${String(pass)}>
           <th scope="row"><code>${fg}</code> on <code>${bg}</code></th>
-          <td><div class="pair" aria-hidden="true"><span style="background:${String(f)}"></span><span style="background:${String(b)}"></span></div></td>
+          <td><div class="pair" aria-hidden="true"><span style="background:${String(f)}; color:${String(f)}">Aa</span><span style="background:${String(b)}"></span></div></td>
           <td>${kind} (${min}:1)</td>
           <td data-ratio-text>${ratio === undefined ? 'n/a' : `${ratio.toFixed(2)}:1`}</td>
-          <td data-verdict><strong>${pass ? 'Pass' : 'Fail'}</strong></td>
+          <td data-verdict><strong>${pass ? (aaa ? 'AAA' : 'AA') : 'Fail'}</strong></td>
         </tr>`;
       })}
     </tbody>
@@ -87,6 +95,7 @@ function contrastTable(mode: string) {
 // One panel per mode, themed with data-theme so its chrome shows that mode whatever the toolbar says.
 const modePanel = (mode: string) => html`<section class="panel" data-mode-panel=${mode} data-theme=${mode} aria-labelledby="sbf-mode-${mode}">
   <h3 id="sbf-mode-${mode}">${mode.charAt(0).toUpperCase() + mode.slice(1)} mode</h3>
+  ${contrastPairs.length ? contrastTable(mode) : html`<p>No contrast pairs declared.</p>`}
   <ul class="plain roles">
     ${semantic
       .filter((t) => t.mode === mode && t.path.startsWith('color.'))
@@ -104,7 +113,6 @@ const modePanel = (mode: string) => html`<section class="panel" data-mode-panel=
         </li>`;
       })}
   </ul>
-  ${contrastPairs.length ? contrastTable(mode) : html`<p>No contrast pairs declared.</p>`}
 </section>`;
 
 export const Color: StoryObj = {
@@ -122,13 +130,13 @@ export const Color: StoryObj = {
           text and for interface parts such as borders and focus rings. The same pairs are enforced by <code>npm run check</code>.
         </p>`,
       samples: html`${STYLE}
+        <section aria-labelledby="sbf-semantic">
+          <h2 id="sbf-semantic">Semantic roles and contrast</h2>
+          <div class="modes">${modes.map(modePanel)}</div>
+        </section>
         <section aria-labelledby="sbf-ramps">
           <h2 id="sbf-ramps">Ramps</h2>
           ${ramps()}
-        </section>
-        <section aria-labelledby="sbf-semantic">
-          <h2 id="sbf-semantic">Semantic colors by mode</h2>
-          <div class="modes">${modes.map(modePanel)}</div>
         </section>`,
     }),
 };

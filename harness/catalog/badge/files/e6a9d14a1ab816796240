@@ -1,0 +1,44 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:58f7c66681cbe255fe9f6bba867ebd5ffa4c863e6bd0a10eb91ff78445b75e5d",
+    "failed": 19,
+    "total": 19,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-21",
+    "spec": "sha256:58f7c66681cbe255fe9f6bba867ebd5ffa4c863e6bd0a10eb91ff78445b75e5d",
+    "impl": {
+      "src/components/badge/Badge.scss": "sha256:28005cb14bde099080dba327eb7513929a9bef5f07b9aa0745c2df16b432ff80",
+      "src/components/badge/Badge.ts": "sha256:cf52421cee4f018981d3b863563e94653e8dd0a1ee62e3702fd02c061c39f478",
+      "src/components/badge/index.ts": "sha256:36c7e1d9da83aff588013b021eeeec499b7f0eb988422daf9bad56ac4f1b4e22",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:d64cb92aae1d024815e2449054e00a58ef4a59eaa58e0d500a06bcbfe977e3e2",
+    "failed": 0,
+    "total": 19,
+    "passing": [
+      "href: javascript:, vbscript: and data: URLs are not rendered, other URLs are (SB-0115)",
+      "is a span by default with the text as content",
+      "href renders a native link named by its text, and swaps back without it",
+      "primary is filled from its tokens",
+      "secondary is filled from its tokens",
+      "destructive is filled from its tokens",
+      "tertiary has a border color and no fill",
+      "ghost and link have no fill; link text is primary",
+      "is a pill with the token size, padding, gap and icon size",
+      "every variant is the same size",
+      "a link badge reacts to hover; a plain badge does not",
+      "a link badge is at least the minimum target height, a plain one is not enlarged",
+      "keyboard: Tab focuses a link badge with a ring, Enter follows it",
+      "host focus() reaches the link, and a plain badge is not focusable",
+      "has no axe violations (default)",
+      "has no axe violations (variants)",
+      "has no axe violations (as-link)",
+      "has no axe violations (with-icon)",
+      "has no axe violations (count)"
+    ],
+    "scope": "sha256:d768ef75fb28322951733ca6869894e0cbbf6b5df02f313d89b1dd2e7fd8c634"
+  }
+}

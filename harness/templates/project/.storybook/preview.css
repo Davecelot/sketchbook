@@ -1,5 +1,67 @@
 /* Preview and docs chrome. Token-mapped; Mode sets data-theme on the canvas. */
 
+/* Brand presets remap primary and the brand ramp onto existing foundation tokens. */
+html[data-brand-preset='civic-slate'] {
+  --sb-color-brand-50: var(--sb-color-neutral-50);
+  --sb-color-brand-100: var(--sb-color-neutral-100);
+  --sb-color-brand-200: var(--sb-color-neutral-200);
+  --sb-color-brand-300: var(--sb-color-neutral-300);
+  --sb-color-brand-400: var(--sb-color-neutral-400);
+  --sb-color-brand-500: var(--sb-color-neutral-500);
+  --sb-color-brand-600: var(--sb-color-neutral-700);
+  --sb-color-brand-700: var(--sb-color-neutral-800);
+  --sb-color-brand-800: var(--sb-color-neutral-900);
+  --sb-color-brand-900: var(--sb-color-neutral-950);
+  --sb-color-brand-950: var(--sb-color-black);
+  --sb-color-primary: var(--sb-color-neutral-700);
+  --sb-color-primary-foreground: var(--sb-color-white);
+}
+html[data-brand-preset='forest-ink'] {
+  --sb-color-brand-50: var(--sb-color-green-50);
+  --sb-color-brand-100: var(--sb-color-green-100);
+  --sb-color-brand-200: var(--sb-color-green-200);
+  --sb-color-brand-300: var(--sb-color-green-300);
+  --sb-color-brand-400: var(--sb-color-green-400);
+  --sb-color-brand-500: var(--sb-color-green-500);
+  --sb-color-brand-600: var(--sb-color-green-600);
+  --sb-color-brand-700: var(--sb-color-green-700);
+  --sb-color-brand-800: var(--sb-color-green-800);
+  --sb-color-brand-900: var(--sb-color-green-900);
+  --sb-color-brand-950: var(--sb-color-green-950);
+  --sb-color-primary: var(--sb-color-green-600);
+  --sb-color-primary-foreground: var(--sb-color-white);
+}
+html[data-brand-preset='signal-cobalt'] {
+  --sb-color-brand-50: var(--sb-color-blue-50);
+  --sb-color-brand-100: var(--sb-color-blue-100);
+  --sb-color-brand-200: var(--sb-color-blue-200);
+  --sb-color-brand-300: var(--sb-color-blue-300);
+  --sb-color-brand-400: var(--sb-color-blue-400);
+  --sb-color-brand-500: var(--sb-color-blue-500);
+  --sb-color-brand-600: var(--sb-color-blue-600);
+  --sb-color-brand-700: var(--sb-color-blue-700);
+  --sb-color-brand-800: var(--sb-color-blue-800);
+  --sb-color-brand-900: var(--sb-color-blue-900);
+  --sb-color-brand-950: var(--sb-color-blue-950);
+  --sb-color-primary: var(--sb-color-blue-600);
+  --sb-color-primary-foreground: var(--sb-color-white);
+}
+html[data-theme='dark'][data-brand-preset='civic-slate'] {
+  --sb-color-primary: var(--sb-color-neutral-400);
+  --sb-color-primary-foreground: var(--sb-color-neutral-950);
+}
+html[data-theme='dark'][data-brand-preset='forest-ink'] {
+  --sb-color-primary: var(--sb-color-green-400);
+  --sb-color-primary-foreground: var(--sb-color-neutral-950);
+}
+html[data-theme='dark'][data-brand-preset='signal-cobalt'] {
+  --sb-color-primary: var(--sb-color-blue-400);
+  --sb-color-primary-foreground: var(--sb-color-neutral-950);
+}
+html[data-preview-radius='0'] { --sb-radius-control: var(--sb-radius-none); --sb-button-radius: var(--sb-radius-none); }
+html[data-preview-radius='6'] { --sb-radius-control: var(--sb-radius-sm); --sb-button-radius: var(--sb-radius-sm); }
+html[data-preview-radius='12'] { --sb-radius-control: 12px; --sb-button-radius: 12px; }
+
 .sb-specimen-plate {
   margin: var(--sb-space-stack-lg) 0;
   border: var(--sb-border-width-default) solid var(--sb-color-border);
@@ -9,8 +71,117 @@
 }
 
 .sb-specimen-canvas,
-.sb-specimen-controls {
+.sb-specimen-controls,
+.sb-specimen-code {
   padding: var(--sb-space-inset-md);
+}
+
+.sb-specimen-canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--sb-size-control-lg);
+}
+
+.sb-specimen-code {
+  border-top: var(--sb-border-width-default) solid var(--sb-color-border);
+}
+
+.sb-code-toggle {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.sb-docs-block {
+  margin-top: var(--sb-space-stack-lg);
+}
+
+.sb-docs-note {
+  color: var(--sb-color-muted-foreground);
+  font-size: var(--sb-font-size-caption);
+}
+
+.sb-token-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sb-token-table th,
+.sb-token-table td {
+  text-align: start;
+  vertical-align: top;
+  padding: var(--sb-space-inset-sm);
+  border-bottom: var(--sb-border-width-default) solid var(--sb-color-border);
+}
+
+.sb-token-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sb-space-stack-sm);
+}
+
+.sb-token-swatch {
+  width: var(--sb-size-icon-lg);
+  height: var(--sb-size-icon-lg);
+  border: var(--sb-border-width-default) solid var(--sb-color-border);
+  border-radius: var(--sb-radius-small);
+}
+
+.sb-usage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sb-space-stack-md);
+}
+
+.sb-usage article {
+  padding: var(--sb-space-inset-md);
+  border-top: var(--sb-border-width-2) solid var(--sb-color-primary);
+  background: var(--sb-color-card);
+}
+
+.sb-usage-dont {
+  border-top-color: var(--sb-color-destructive);
+}
+
+.sb-usage p {
+  margin: 0;
+}
+
+.sb-usage-label {
+  margin-bottom: var(--sb-space-stack-xs);
+  font-weight: var(--sb-font-weight-heading);
+}
+
+.sb-keyboard {
+  display: grid;
+  gap: var(--sb-space-stack-sm);
+  padding: 0;
+  list-style: none;
+}
+
+.sb-keyboard li {
+  display: flex;
+  align-items: center;
+  gap: var(--sb-space-stack-sm);
+}
+
+.sb-composed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sb-space-stack-sm);
+  padding: var(--sb-space-inset-sm) var(--sb-space-inset-md);
+  border-bottom: var(--sb-border-width-default) solid var(--sb-color-border);
+  color: var(--sb-color-muted-foreground);
+  font-size: var(--sb-font-size-caption);
+}
+
+.sb-composed a {
+  color: var(--sb-color-foreground);
 }
 
 .sb-specimen-controls {

@@ -1,0 +1,64 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:d55783ea6832f7a484042855ab55ede6342aae92ac509db4e4e85ab6249c9569",
+    "failed": 18,
+    "total": 24,
+    "passing": [
+      "field set is a native group named by its legend",
+      "group stacks fields with the group gap",
+      "DS controls keep their own names inside a group",
+      "a description directly in a field set describes the group",
+      "warns once when a field set has no legend, and not when it has one",
+      "axe clean: with-ds-controls"
+    ]
+  },
+  "green": {
+    "on": "2026-12-21",
+    "spec": "sha256:d55783ea6832f7a484042855ab55ede6342aae92ac509db4e4e85ab6249c9569",
+    "impl": {
+      "src/components/field/Field.scss": "sha256:f386f1400a0c1d04e219fbd7b222af4625138efb790f7ef09b8439d3fb49bc1f",
+      "src/components/field/Field.ts": "sha256:6adeae4eb58d78ea9f305ba9113f5a4f0292a19aebc6cb1cdea6c4cbfda8bf0c",
+      "src/components/field/FieldContent.ts": "sha256:652049b91be028101cf9b48b8c689dc89394a54a20fdfe9349c4aee502e0d963",
+      "src/components/field/FieldDescription.ts": "sha256:b17a1e6ee355f3a6196ff8e74e1fd86b8098f25378bc7d9cdece95f4c3df858e",
+      "src/components/field/FieldError.ts": "sha256:ab27c00164159d57b0dd54616efb27fe82e4a6535ce19d89ed3ba682cee0c763",
+      "src/components/field/FieldGroup.ts": "sha256:afa021fa0a297ad1fe23923a3f5efa2cce8742176ac002f165c1915eba549ea7",
+      "src/components/field/FieldLabel.ts": "sha256:35b3f29fc98483b4c80fe6dd6c89084dd8b3874234e67dd91945636ce67cc58b",
+      "src/components/field/FieldSeparator.ts": "sha256:14f219e6b80e72e5c3bbaa4ee23aee7b3aa744b279b5616ba1d47e6c1919f5b9",
+      "src/components/field/FieldSet.ts": "sha256:b4cce9970056872f98aa4cd80fbb17f11c90eeb9d7bc2b655867e18da65a3774",
+      "src/components/field/FieldTitle.ts": "sha256:4a38ec4400cf7d298644141291e7f5eee2ae6d30656d8502ea89bd2e02a2cb80",
+      "src/components/field/index.ts": "sha256:4ff10d27a916182c1738635e702b68af8d0aa480cb8668f82097964dd60adc6c",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:e85bf11b29313ba6f109cbae8965338bebf17026340d3cf9cb253abc8d45f6c1",
+    "failed": 0,
+    "total": 24,
+    "passing": [
+      "field set is a native group named by its legend",
+      "a native input is named by the label and described by description",
+      "error text joins the description only while it has text",
+      "validation error sets aria-invalid, the label color, and shows the error",
+      "wiring follows later DOM changes",
+      "clicking the label focuses the input, or toggles a checkbox",
+      "error is a live region and hidden while empty",
+      "separator keeps its text readable and hides its lines",
+      "separator lines stay visible in forced colors",
+      "separator without text shows a single line and no text box",
+      "vertical field stacks with the token gap; horizontal puts the control beside its text",
+      "group stacks fields with the group gap",
+      "description and title use their token colors",
+      "DS controls keep their own names inside a group",
+      "keeps the author ARIA on the control and merges only its own ids",
+      "a description directly in a field set describes the group",
+      "warns once when a field set has no legend, and not when it has one",
+      "axe clean: default",
+      "axe clean: invalid",
+      "axe clean: horizontal",
+      "axe clean: field-set",
+      "axe clean: with-separator",
+      "axe clean: choice-title",
+      "axe clean: with-ds-controls"
+    ],
+    "scope": "sha256:156962dc3829eea125cc6bdff357086192911a367c061b461bd052fa6c558091"
+  }
+}

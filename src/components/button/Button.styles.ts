@@ -135,6 +135,42 @@ sb-spinner {
   text-decoration-line: underline;
 }
 
+:host([data-preview=hover][variant=primary]) [part=button]:not(:disabled, [aria-disabled=true]) {
+  background: color-mix(in oklab, var(--sb-button-default-bg) 90%, transparent);
+}
+
+:host([data-preview=hover][variant=destructive]) [part=button]:not(:disabled, [aria-disabled=true]) {
+  background: color-mix(in oklab, var(--sb-button-destructive-bg) 90%, transparent);
+}
+
+:host([data-preview=hover][variant=secondary]) [part=button]:not(:disabled, [aria-disabled=true]) {
+  background: color-mix(in oklab, var(--sb-button-secondary-bg) 80%, transparent);
+}
+
+:host([data-preview=hover][variant=tertiary]) [part=button]:not(:disabled, [aria-disabled=true]) {
+  background: var(--sb-button-outline-bg-hover);
+  color: var(--sb-button-outline-fg-hover);
+}
+
+:host([data-preview=hover][variant=ghost]) [part=button]:not(:disabled, [aria-disabled=true]) {
+  background: var(--sb-button-ghost-bg-hover);
+  color: var(--sb-button-ghost-fg-hover);
+}
+
+:host([data-preview=hover][variant=link]) [part=button]:not(:disabled, [aria-disabled=true]) {
+  text-decoration-line: underline;
+}
+
+:host([data-preview=focus]) [part=button] {
+  outline: none;
+  box-shadow: 0 0 0 var(--sb-button-focus-ring-width) var(--sb-button-focus-ring-color);
+}
+@media (forced-colors: active) {
+  :host([data-preview=focus]) [part=button] {
+    outline: var(--sb-button-focus-ring-width) solid CanvasText;
+  }
+}
+
 :host([size=tiny]) [part=button] {
   gap: var(--sb-button-gap-xs);
   height: var(--sb-button-height-xs);

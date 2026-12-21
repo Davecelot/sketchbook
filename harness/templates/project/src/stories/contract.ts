@@ -10,12 +10,31 @@ type Prop = { type: string; values?: string[]; default?: unknown; note?: string 
 type AnatomyPart = { name: string; role?: string; parent?: string | null; optional?: boolean; controlledBy?: string; notes?: string };
 type Contract = {
   component: string;
+  tag?: string;
   summary: string;
   status?: string;
   props?: Record<string, Prop>;
   anatomy?: AnatomyPart[];
   variantMatrix?: { dimensions: Record<string, string[]>; excludedCombinations?: Record<string, string>[] };
+  states?: Record<string, unknown>;
+  tokens?: Record<string, string>;
+  accessibility?: { keyboard?: Record<string, string>; aria?: string[] };
 };
+
+export type UsagePair = { do: string; dont: string };
+
+export function usagePairs(markdown: string): UsagePair[] {
+  const block = markdown.split('### Do / Don\'t')[1]?.split('\n## ')[0] ?? '';
+  return block
+    .split('\n')
+    .map((line) => line.replace(/^- /, '').trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [left, right] = line.split(/\s+Don't /);
+      return { do: (left ?? '').replace(/^Do /, ''), dont: right ?? '' };
+    })
+    .filter((pair) => pair.do);
+}
 
 const defaultText = (value: unknown) => (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? String(value) : '');
 
@@ -130,6 +149,17 @@ export function docsMeta(markdown: string, contract?: Contract) {
     sketchbookAnatomy: anatomyTree(contract),
     sketchbookContract: docsContract(markdown),
     sketchbookStatus: contract?.status || frontMatter(markdown, 'status') || 'stable',
+    sketchbookSheet: {
+      tag: contract?.tag ?? '',
+      component: contract?.component ?? '',
+      tokens: contract?.tokens ?? {},
+      states: Object.keys(contract?.states ?? {}),
+      keyboard: contract?.accessibility?.keyboard ?? {},
+      aria: contract?.accessibility?.aria ?? [],
+      dimensions: contract?.variantMatrix?.dimensions ?? {},
+      excluded: contract?.variantMatrix?.excludedCombinations ?? [],
+      usage: usagePairs(markdown),
+    },
   };
 }
 

@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 
-import { copyChip } from '../contract';
 import { foundationPage, PAGE_PARAMETERS } from './page';
 import type { Token } from './tokens';
 import { cssValue, foundation, pxRem, resolve } from './tokens';
@@ -27,7 +26,7 @@ const step = (t: Token) => t.path.split('.').pop()!;
 
 const row = (t: Token, sample: unknown, extra = '') => html`<div class="type-row">
   <div class="label">
-    <code>${t.path}</code> ${copyChip(t.path, 'Copy')}
+    <button type="button" class="sb-copy-tile" @click=${() => navigator.clipboard.writeText(t.path)}><code>${t.path}</code></button>
     <span class="muted" data-type-size=${t.path}>${extra || cssValue(t.value, t.type)}</span>
   </div>
   ${sample}
@@ -61,7 +60,28 @@ const role = (size: string, weight?: string, lh?: string, tracking?: string, fam
     .map(([k, v]) => `${k}:${v}`)
     .join(';');
 
+const editSpecimen = (event: Event) => {
+  const text = (event.target as HTMLInputElement).value;
+  (event.target as HTMLElement).closest('main')?.querySelectorAll('[data-type-sample]').forEach((node) => {
+    node.textContent = text;
+  });
+};
+
+const ledger = () => html`<table>
+  <caption>Size ledger</caption>
+  <thead><tr><th scope="col">Step</th><th scope="col">px / rem</th><th scope="col">Weight</th><th scope="col">Line height</th></tr></thead>
+  <tbody>
+    ${group('size').map((t) => html`<tr>
+      <th scope="row"><code>${t.path}</code></th>
+      <td>${pxRem(String(t.value))}</td>
+      <td>${value('font.weight.body') ?? ''}</td>
+      <td>${value(`font.line-height.${step(t)}`) ?? ''}</td>
+    </tr>`)}
+  </tbody>
+</table>`;
+
 const specimen = html`<div class="specimen">
+  <label>Specimen <input value=${PANGRAM} @input=${editSpecimen} /></label>
   <p style=${role('heading-1', 'display', 'heading-1', 'heading')}>A first draft of a system</p>
   <p style=${role('lead', 'body', 'lead')} class="muted">Every value on this page comes from the token files, so the specimen changes as soon as they do.</p>
   <p style=${role('heading-3', 'heading', 'heading-3', 'heading')}>Reading comfort</p>
@@ -88,8 +108,8 @@ export const Typography: StoryObj = {
         scale; the semantic layer gives sizes jobs (body, control, heading-1 to heading-4, caption) so a component asks for "a heading" rather than
         "24px". Sizes are shown in px and in rem against the 16px browser default.
       </p>`,
-      samples: html`${STYLE} ${section('families', 'Families', sample('family', 'font-family'))} ${section('sizes', 'Size scale', sizes())}
+      samples: html`${STYLE} ${section('specimen', 'Specimen', specimen)} ${ledger()} ${section('families', 'Families', sample('family', 'font-family'))} ${section('sizes', 'Size scale', sizes())}
       ${section('weights', 'Weights', sample('weight', 'font-weight'))} ${section('line-heights', 'Line heights', lineHeights())}
-      ${section('tracking', 'Letter spacing', sample('letter-spacing', 'letter-spacing'))} ${section('specimen', 'Specimen', specimen)}`,
+      ${section('tracking', 'Letter spacing', sample('letter-spacing', 'letter-spacing'))}`,
     }),
 };

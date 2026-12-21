@@ -55,6 +55,22 @@ html[data-hide-panel] .css-panel {
   display: none !important;
 }
 
+.sketchbook-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sb-space-stack-sm);
+}
+
+.sketchbook-status-pill {
+  padding: var(--sb-space-stack-2xs) var(--sb-space-stack-sm);
+  border: var(--sb-border-width-default) solid var(--sb-color-border);
+  border-radius: var(--sb-radius-pill);
+  background: var(--sb-color-muted);
+  color: var(--sb-color-muted-foreground);
+  font-family: var(--sb-font-family-code);
+  font-size: var(--sb-font-size-caption);
+}
+
 .sketchbook-version {
   padding: var(--sb-space-stack-2xs) var(--sb-space-stack-sm);
   border: var(--sb-border-width-default) solid var(--sb-color-border);

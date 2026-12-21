@@ -7,7 +7,7 @@
     "passing": []
   },
   "green": {
-    "on": "2026-12-20",
+    "on": "2026-12-21",
     "spec": "sha256:d99f61d638ee954643940ad85be7c5ffe5896bf2a3be48a4210287d1bc66c807",
     "impl": {
       "src/components/input-group/InputGroup.scss": "sha256:dbcb5f1aaac679c86a533f0a768c06fa85a108497852c79f17ce2a46234b01c4",
@@ -18,7 +18,7 @@
       "src/components/input-group/index.ts": "sha256:ee589db1ea581d588e6347f9fba21653b25d2905985fd5bef659f54c85717042",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:8a41ab06d15c7961fc6665007f51fb1027adfdd68b2da6000e99cc908aa2c4b8",
+    "context": "sha256:f5d051f6f99a2657ff9ba952a7a3a20847fcc5d084152a34f4baa351c044579a",
     "failed": 0,
     "total": 26,
     "passing": [

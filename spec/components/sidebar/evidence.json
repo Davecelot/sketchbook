@@ -34,7 +34,7 @@
     ]
   },
   "green": {
-    "on": "2026-12-20",
+    "on": "2026-12-21",
     "spec": "sha256:1703dc3e2ad661ccbf6420318b79f1c796932d21155693a39e9b25425e1b3aa8",
     "impl": {
       "src/components/sidebar/Sidebar.scss": "sha256:4e5ba4ef0af42f6a7adb2ac5b1c5f0585cc455f40ea9def6eb6e833edc383b62",
@@ -53,7 +53,7 @@
       "src/components/sidebar/index.ts": "sha256:bcbd1ae5b1fd97c72c537ec2f0d085b15eafb08d2c4798b55ca76931e05b7404",
       "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
     },
-    "context": "sha256:54f4e95441bda0d35245912002c5f65e41c669f1ddaa1f453905e9ca1397ce5f",
+    "context": "sha256:65241abd7c0c9e98b33e5a2b945e9240fb59254a25b8c8e01ed0edffc1f00d03",
     "failed": 0,
     "total": 59,
     "passing": [

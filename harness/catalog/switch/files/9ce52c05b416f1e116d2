@@ -1,0 +1,46 @@
+{
+  "stub": {
+    "on": "2026-11-23",
+    "spec": "sha256:8733d3a60ffcb6ade494af1cb2c35f550e6ddf916de60fe05d99230b679bc5c7",
+    "failed": 21,
+    "total": 21,
+    "passing": []
+  },
+  "green": {
+    "on": "2026-12-21",
+    "spec": "sha256:8733d3a60ffcb6ade494af1cb2c35f550e6ddf916de60fe05d99230b679bc5c7",
+    "impl": {
+      "src/components/switch/Switch.scss": "sha256:e65b2ec11fa9a263d7271c5313437146ebe9e5f06495b4fe1cde40bc6767e492",
+      "src/components/switch/Switch.ts": "sha256:92d0e744cb47aecc36bceaa6d4ea59d39675e3bdc1e820908d4752709d1fc457",
+      "src/components/switch/index.ts": "sha256:df46601cb34ccf35b90845b591eaeeed72d810d8d0c22683f22cbc45b4be7c44",
+      "src/styles/_a11y.scss": "sha256:d3e9a89ad9d778c2f1695c74a295c473001f2d4e626280a8f7f6852b6d74720b"
+    },
+    "context": "sha256:c0ab8d3a590ac43fc8b0699c3206ca703233b2a67112869d749c42df9eff992c",
+    "failed": 0,
+    "total": 21,
+    "passing": [
+      "is a switch named by its label, and clicking the label toggles it",
+      "wraps a native checkbox with role=switch and no aria-checked",
+      "Space toggles it and the thumb moves to the end",
+      "default and sm take their track and thumb size tokens",
+      "on uses the primary track",
+      "in forced colors the thumb stays visible and on differs from off",
+      "shows a focus ring on keyboard focus",
+      "description and error are the accessible description; error marks it invalid",
+      "required: native required, asterisk hidden; off shows the native message after blur",
+      "hide-label keeps the accessible name",
+      "input and change reach the host once per toggle",
+      "disabled cannot be toggled",
+      "takes part in forms: value only while on, custom value, reset, validity",
+      "a disabled fieldset disables it and re-enabling restores it",
+      "the errorMessage prop makes the field invalid for the form",
+      "a label for= activates the host",
+      "Enter on the control submits its form (implicit submission)",
+      "Enter on a disabled control does not submit its form",
+      "screen-reader view: Space turns it on and off",
+      "has no axe violations",
+      "keyboard focus on an invalid control shows a solid ring in the invalid color"
+    ],
+    "scope": "sha256:20493d1cc0737c331342b51d34513a264d006132fd9f9325a226ebcd98a56c6d"
+  }
+}

@@ -47,10 +47,16 @@ export const Icons: StoryObj = {
       .sbf .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--sb-space-stack-sm); }
       .sbf .icons li { display: flex; flex-direction: column; align-items: center; gap: var(--sb-space-stack-xs); padding: var(--sb-space-inset-md); text-align: center; }
       .sbf .icons li[hidden] { display: none; }
-      .sbf .icons svg { width: var(--sb-size-icon-xl); height: var(--sb-size-icon-xl); }
+      .sbf .icons svg { width: var(--sb-size-icon-lg); height: var(--sb-size-icon-lg); }
+      .sbf[data-icon-size='16'] .icons svg { width: var(--sb-size-icon-default); height: var(--sb-size-icon-default); }
+      .sbf[data-icon-size='20'] .icons svg { width: var(--sb-size-icon-lg); height: var(--sb-size-icon-lg); }
+      .sbf[data-icon-size='24'] .icons svg { width: var(--sb-size-icon-xl); height: var(--sb-size-icon-xl); }
+      .sbf[data-icon-color='primary'] .icons svg { color: var(--sb-color-primary); }
+      .sbf[data-icon-color='muted'] .icons svg { color: var(--sb-color-muted-foreground); }
+      .sbf .icon-tools { display: flex; flex-wrap: wrap; gap: var(--sb-space-stack-sm); align-items: center; margin-bottom: var(--sb-space-stack-md); }
       .sbf .icons code { overflow-wrap: anywhere; }
     </style>
-    <main class="sbf" data-icon-library>
+    <main class="sbf" data-icon-library data-icon-size="20" data-icon-color="foreground">
       <h1>Icons</h1>
       <div data-intro>
         <p>
@@ -62,6 +68,22 @@ export const Icons: StoryObj = {
           Add or remove icons with <code>sketchbook icons add|remove</code>, then draw them in the design file with
           <code>sketchbook sync icons</code>. This page reads <code>spec/icons.json</code> directly.
         </p>
+      </div>
+      <div class="icon-tools">
+        <label>Size
+          <select @change=${(event: Event) => { const root = (event.target as HTMLElement).closest('main'); if (root) root.dataset.iconSize = (event.target as HTMLSelectElement).value; }}>
+            <option value="16">16</option>
+            <option value="20" selected>20</option>
+            <option value="24">24</option>
+          </select>
+        </label>
+        <label>Color
+          <select @change=${(event: Event) => { const root = (event.target as HTMLElement).closest('main'); if (root) root.dataset.iconColor = (event.target as HTMLSelectElement).value; }}>
+            <option value="foreground">Foreground</option>
+            <option value="primary">Primary</option>
+            <option value="muted">Muted</option>
+          </select>
+        </label>
       </div>
       <sb-input-group class="search" style="max-width: 24rem">
         <sb-input type="search" hide-label label="Search icons" placeholder="Search by name or alias" data-icon-search @input=${filter}></sb-input>
@@ -78,10 +100,15 @@ export const Icons: StoryObj = {
             <ul class="plain icons">
               ${list.map(
                 ([name, nodes, aliases]) => html`<li class="box" data-icon=${name} data-keywords=${[name, ...aliases].join(' ').toLowerCase()}>
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    ${unsafeSVG(markup(nodes))}
-                  </svg>
-                  <code>${name}</code>
+                  <button type="button" class="sb-copy-tile" @click=${async (event: MouseEvent) => {
+                    const svg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${markup(nodes)}</svg>`;
+                    await navigator.clipboard.writeText(event.shiftKey ? svg : name).catch(() => undefined);
+                  }}>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      ${unsafeSVG(markup(nodes))}
+                    </svg>
+                    <code>${name}</code>
+                  </button>
                 </li>`,
               )}
             </ul>

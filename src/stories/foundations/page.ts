@@ -3,7 +3,15 @@ import { html, nothing } from 'lit';
 
 import { pageOf, PAGES } from './families';
 import type { Token } from './tokens';
-import { copyChip } from '../contract';
+const copyToken = async (value: string) => {
+  await navigator.clipboard.writeText(value).catch(() => undefined);
+  const pill = document.createElement('span');
+  pill.className = 'sb-copied-pill';
+  pill.setAttribute('aria-live', 'polite');
+  pill.textContent = `Copied ${value}`;
+  document.body.append(pill);
+  window.setTimeout(() => pill.remove(), 1200);
+};
 import { cssValue, cssVar, foundation, modes, resolve, semantic, usersOf } from './tokens';
 
 // Shared shell of a Foundations page: title, intro, how to change it, samples, then every token of
@@ -83,7 +91,7 @@ export function tokenTable(tokens: Token[], pageId: string, caption: string) {
       ${tokens.map(
         (t) => html`<tr data-token-row data-path=${t.path} data-layer=${t.layer} data-mode=${t.mode ?? ''} id=${anchor(t)}>
           <th scope="row"><code>${t.path}</code>${t.description ? html`<div class="muted">${t.description}</div>` : nothing}</th>
-          <td><code data-css-var>${cssVar(t.path)}</code> ${copyChip(cssVar(t.path), 'Copy')}</td>
+          <td><button type="button" class="sb-copy-tile" data-css-var @click=${() => copyToken(cssVar(t.path))}><code>${cssVar(t.path)}</code></button></td>
           <td><code>${cssValue(t.value, t.type)}</code></td>
           <td><code>${resolvedText(t)}</code></td>
           <td>${usedBy(t, pageId)}</td>

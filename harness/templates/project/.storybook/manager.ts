@@ -1,7 +1,11 @@
+import React from 'react';
 import { addons } from 'storybook/manager-api';
 import { create } from 'storybook/theming';
 
 import pkg from '../package.json';
+import registry from '../spec/registry.json';
+
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] ?? ch);
 
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -10,7 +14,7 @@ const editorialStory = (id: string) => /^(welcome--|contracts--|foundations-|pat
 const hideEditorialPanelLayout = (state: { storyId?: string }, defaultValue: boolean) =>
   editorialStory(state.storyId ?? '') ? false : defaultValue;
 
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] ?? ch);
+const statusByName = Object.fromEntries(registry.components.map((item) => [item.name, item.status]));
 
 const themeFromTokens = (base: 'light' | 'dark') =>
   create({
@@ -39,6 +43,13 @@ const applyMode = (mode: string) => {
   addons.setConfig({
     theme: themeFromTokens(theme),
     layoutCustomisations: { showPanel: hideEditorialPanelLayout },
+    sidebar: {
+      renderLabel: (item) => {
+        const status = statusByName[item.name];
+        if (!status || status === 'stable' || item.type !== 'component') return item.name;
+        return React.createElement('span', { className: 'sketchbook-nav-label' }, item.name, React.createElement('span', { className: 'sketchbook-status-pill' }, status));
+      },
+    },
   });
 };
 
