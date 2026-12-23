@@ -117,6 +117,30 @@ Examples:
 
 - `sketchbook workspace`
 
+### studio
+
+Open Sketchbook Studio, a local dashboard for this workspace, on 127.0.0.1.
+
+```
+sketchbook studio [--port <n>] [--root <dir>] [--host <addr>] [--open] [--no-open] [--json]
+```
+
+Read-only.
+
+| Option | Meaning |
+| --- | --- |
+| `--port` | Port to bind on 127.0.0.1 (default 4317; 0 picks a free port) |
+| `--root` | Project root (default: current folder) |
+| `--host` | Bind address. Only 127.0.0.1 is allowed |
+| `--open` | Open the dashboard in a browser (default) |
+| `--no-open` | Start the server without opening a browser |
+
+Examples:
+
+- `sketchbook studio`
+- `sketchbook studio --port 4317 --no-open`
+- `sketchbook studio --root .`
+
 ### status
 
 See your active brand, component counts, token overrides, and design sync status.

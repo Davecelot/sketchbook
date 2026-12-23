@@ -155,6 +155,8 @@
 /cli/commands/selftest.d.mts
 /cli/commands/status.mjs
 /cli/commands/status.d.mts
+/cli/commands/studio.mjs
+/cli/commands/studio.d.mts
 /cli/commands/swap.mjs
 /cli/commands/swap.d.mts
 /cli/commands/sync.mjs

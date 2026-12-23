@@ -1,0 +1,341 @@
+import { randomBytes } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { dirname, extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { canonicalRoot, isWithin, resolveInside } from '../../../../harness/plugin-core/paths.mjs';
+import { CommandRejectedError, parseStudioCommand } from './allowlist.js';
+import { escapeHtml, escapeJson } from './escape.js';
+import { confirmPreview, createPreview, finishPreview, StalePreviewError } from './preview.js';
+import { CommandQueue } from './queue.js';
+import {
+  applySecurityHeaders,
+  csrfMatches,
+  hostAllowed,
+  isMutating,
+  LOOPBACK,
+  mutatingOriginAllowed,
+  readJsonBody,
+} from './security.js';
+import { EventHub } from './sse.js';
+import { componentDetail, listDecisionHeadings, listTokenFiles, loadWorkspace, type Finding } from './workspace.js';
+
+export interface StudioOptions {
+  root: string;
+  port?: number;
+  host?: string;
+  open?: boolean;
+}
+
+export interface StudioHandle {
+  port: number;
+  host: string;
+  csrf: string;
+  url: string;
+  close(): Promise<void>;
+}
+
+const UI_ROOT = join(dirname(fileURLToPath(import.meta.url)), 'ui');
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.map': 'application/json',
+};
+
+export function parseStudioArgs(argv: string[]): StudioOptions & { help: boolean } {
+  const options: StudioOptions & { help: boolean } = { root: process.cwd(), port: 4317, host: LOOPBACK, open: true, help: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i] ?? '';
+    if (arg === '--help' || arg === '-h') options.help = true;
+    else if (arg === '--no-open') options.open = false;
+    else if (arg === '--port') options.port = parsePortArg(argv[++i]);
+    else if (arg.startsWith('--port=')) options.port = parsePortArg(arg.slice(7));
+    else if (arg === '--root') options.root = argv[++i] ?? options.root;
+    else if (arg.startsWith('--root=')) options.root = arg.slice(7);
+    else if (arg === '--host') options.host = argv[++i] ?? options.host;
+    else if (arg.startsWith('--host=')) options.host = arg.slice(7);
+    else throw new Error(`Unknown option ${arg}`);
+  }
+  return options;
+}
+
+export function parsePortArg(raw: string | undefined): number {
+  if (raw === undefined || !/^\d+$/.test(raw)) throw new Error('Port must be an integer from 0 to 65535.');
+  const port = Number(raw);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Port must be an integer from 0 to 65535.');
+  return port;
+}
+
+function send(res: ServerResponse, status: number, body: unknown, kind: 'html' | 'api' | 'asset' = 'api'): void {
+  applySecurityHeaders(res, kind);
+  const payload = typeof body === 'string' ? body : JSON.stringify(body);
+  res.writeHead(status, { 'Content-Type': kind === 'html' ? 'text/html; charset=utf-8' : 'application/json; charset=utf-8' });
+  res.end(payload);
+}
+
+function htmlPage(csrf: string, port: number, workspace: string): string {
+  const boot = escapeJson({ csrf, port, host: LOOPBACK, workspace });
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="studio-csrf" content="${escapeHtml(csrf)}">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <title>Sketchbook Studio</title>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/studio.css">
+  <script type="application/json" id="studio-boot">${boot}</script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/studio.js"></script>
+</body>
+</html>`;
+}
+
+function openBrowser(url: string): void {
+  const command = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer' : 'xdg-open';
+  spawn(command, [url], { shell: false, stdio: 'ignore', detached: true }).unref();
+}
+
+export async function startStudio(options: StudioOptions): Promise<StudioHandle> {
+  const host = options.host ?? LOOPBACK;
+  if (host !== LOOPBACK) {
+    throw new Error(`Studio binds ${LOOPBACK} only. Refusing host "${host}".`);
+  }
+  const root = canonicalRoot(options.root);
+  resolveInside(root, 'harness.config.json');
+  const csrf = randomBytes(32).toString('base64url');
+  const hub = new EventHub();
+  const queue = new CommandQueue(root, hub);
+  let lastCheck: { errors: Finding[]; warnings: Finding[]; at: string | null; exitCode: number | null } = {
+    errors: [],
+    warnings: [],
+    at: null,
+    exitCode: null,
+  };
+
+  const server = createServer(async (req, res) => {
+    try {
+      await handle(req, res);
+    } catch (error) {
+      const status = typeof error === 'object' && error && 'status' in error ? Number((error as { status: number }).status) : 500;
+      send(res, status || 500, { error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  const portWanted = options.port ?? 4317;
+
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(portWanted, LOOPBACK, () => resolve());
+  });
+
+  const address = server.address();
+  const port = typeof address === 'object' && address ? address.port : portWanted;
+  const url = `http://${LOOPBACK}:${port}`;
+
+  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (!hostAllowed(req, port)) {
+      applySecurityHeaders(res, 'api');
+      res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'Host is not allowed.' }));
+      return;
+    }
+    const method = req.method ?? 'GET';
+    const urlObj = new URL(req.url ?? '/', url);
+    if (isMutating(method)) {
+      if (!mutatingOriginAllowed(req, port) || !csrfMatches(csrf, header(req, 'x-studio-csrf'))) {
+        send(res, 403, { error: 'Forbidden.' });
+        return;
+      }
+    }
+
+    if (method === 'GET' && (urlObj.pathname === '/' || urlObj.pathname === '/index.html')) {
+      applySecurityHeaders(res, 'html');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(htmlPage(csrf, port, root));
+      return;
+    }
+
+    if (method === 'GET' && urlObj.pathname === '/api/events') {
+      applySecurityHeaders(res, 'api');
+      hub.attach(res, header(req, 'last-event-id'));
+      return;
+    }
+
+    if (method === 'GET' && urlObj.pathname === '/api/workspace') {
+      send(res, 200, {
+        ...loadWorkspace(root, lastCheck),
+        queue: queue.state(),
+        history: queue.history().map(safeHistory),
+        decisions: listDecisionHeadings(root),
+        tokens: listTokenFiles(root),
+        port,
+      });
+      return;
+    }
+
+    if (method === 'GET' && urlObj.pathname.startsWith('/api/components/')) {
+      const name = decodeURIComponent(urlObj.pathname.slice('/api/components/'.length));
+      if (!/^[A-Za-z0-9 _-]+$/.test(name)) {
+        send(res, 400, { error: 'Invalid component name.' });
+        return;
+      }
+      const detail = componentDetail(root, name);
+      if (!detail) {
+        send(res, 404, { error: 'Unknown component.' });
+        return;
+      }
+      send(res, 200, detail);
+      return;
+    }
+
+    if (method === 'GET' && urlObj.pathname === '/api/queue') {
+      send(res, 200, queue.state());
+      return;
+    }
+
+    if (method === 'POST' && urlObj.pathname === '/api/commands') {
+      const body = (await readJsonBody(req)) as { command?: unknown; args?: unknown; options?: unknown };
+      const parsed = parseStudioCommand(root, body);
+      if (parsed.write) {
+        send(res, 400, { error: 'Write commands need a dry-run preview and confirm.' });
+        return;
+      }
+      const item = queue.enqueue(parsed, false);
+      send(res, 202, { id: item.id, queue: queue.state() });
+      if (parsed.command === 'check' || parsed.command === 'doctor') {
+        queue.onComplete(item.id, (_ok, done) => applyCheckResult(parsed.command, done.result));
+      }
+      return;
+    }
+
+    if (method === 'POST' && urlObj.pathname === '/api/preview') {
+      const body = (await readJsonBody(req)) as { command?: unknown; args?: unknown; options?: unknown };
+      const preview = await createPreview(root, body);
+      send(res, 200, preview);
+      return;
+    }
+
+    if (method === 'POST' && urlObj.pathname === '/api/apply') {
+      const body = (await readJsonBody(req)) as { operationId?: unknown; fingerprint?: unknown; confirm?: unknown };
+      try {
+        const { parsed, record } = await confirmPreview(root, body);
+        const item = queue.enqueue(parsed, false);
+        queue.onComplete(item.id, (ok) => finishPreview(record, ok));
+        send(res, 202, { id: item.id, queue: queue.state() });
+      } catch (error) {
+        if (error instanceof StalePreviewError) {
+          send(res, 409, { error: error.message, code: error.code });
+          return;
+        }
+        const status = typeof error === 'object' && error && 'status' in error ? Number((error as { status: number }).status) : 0;
+        if (status === 409) {
+          send(res, 409, { error: error instanceof Error ? error.message : String(error) });
+          return;
+        }
+        throw error;
+      }
+      return;
+    }
+
+    if (method === 'POST' && urlObj.pathname === '/api/queue/clear') {
+      queue.clear();
+      send(res, 200, queue.state());
+      return;
+    }
+
+    if (method === 'POST' && urlObj.pathname === '/api/queue/resume') {
+      queue.resume();
+      send(res, 200, queue.state());
+      return;
+    }
+
+    const cancel = urlObj.pathname.match(/^\/api\/runs\/([^/]+)\/cancel$/);
+    if (method === 'POST' && cancel) {
+      const ok = queue.cancel(cancel[1] ?? '');
+      send(res, ok ? 200 : 404, { ok });
+      return;
+    }
+
+    if (method === 'GET') {
+      const file = urlObj.pathname === '/studio.css' ? 'studio.css' : urlObj.pathname.replace(/^\//, '');
+      if (file.includes('..') || file.includes('\\')) {
+        send(res, 400, { error: 'Invalid path.' });
+        return;
+      }
+      const disk = join(UI_ROOT, file);
+      if (existsSync(disk)) {
+        const realUi = canonicalRoot(UI_ROOT);
+        const realTarget = realpathSync(disk);
+        if (!isWithin(realUi, realTarget)) {
+          send(res, 400, { error: 'Invalid path.' });
+          return;
+        }
+        const type = MIME[extname(realTarget)];
+        if (type) {
+          applySecurityHeaders(res, 'asset');
+          res.writeHead(200, { 'Content-Type': type });
+          res.end(readFileSync(realTarget));
+          return;
+        }
+      }
+    }
+
+    send(res, 404, { error: 'Not found.' });
+  }
+
+  function applyCheckResult(command: string, result: { exitCode: number | null; envelope: { errors?: Array<{ file: string | null; msg: string; fix: string | null; token?: string; check?: string }>; warnings?: Array<string | { file: string | null; msg: string; fix: string | null; token?: string; check?: string }>; data?: unknown } | null } | undefined): void {
+    if (!result) return;
+    const envelope = result.envelope;
+    const data = envelope?.data as { results?: Array<{ id: string; errors: Finding[]; warnings: Finding[] }> } | undefined;
+    const errors: Finding[] = [];
+    const warnings: Finding[] = [];
+    if (data?.results) {
+      for (const item of data.results) {
+        for (const issue of item.errors ?? []) errors.push({ ...issue, severity: 'error', check: item.id, message: (issue as Finding).message ?? (issue as { msg?: string }).msg ?? '' });
+        for (const issue of item.warnings ?? []) warnings.push({ ...issue, severity: 'warning', check: item.id, message: (issue as Finding).message ?? (issue as { msg?: string }).msg ?? '' });
+      }
+    } else {
+      for (const issue of envelope?.errors ?? []) errors.push({ severity: 'error', check: issue.check ?? command, file: issue.file, message: issue.msg, token: issue.token, fix: issue.fix });
+      for (const issue of envelope?.warnings ?? []) {
+        if (typeof issue === 'string') warnings.push({ severity: 'warning', check: command, file: null, message: issue, fix: null });
+        else warnings.push({ severity: 'warning', check: issue.check ?? command, file: issue.file, message: issue.msg, token: issue.token, fix: issue.fix });
+      }
+    }
+    lastCheck = { errors, warnings, at: new Date().toISOString(), exitCode: result.exitCode };
+  }
+
+  if (options.open !== false) openBrowser(url);
+
+  return {
+    port,
+    host: LOOPBACK,
+    csrf,
+    url,
+    close: () =>
+      new Promise((resolve, reject) => {
+        queue.close();
+        hub.close();
+        server.closeAllConnections?.();
+        server.close((error) => (error ? reject(error) : resolve()));
+      }),
+  };
+}
+
+function header(req: IncomingMessage, name: string): string | undefined {
+  const value = req.headers[name];
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function safeHistory(item: { id: string; command: { command: string }; status: string; result?: { exitCode: number | null }; durationMs?: number }) {
+  return { id: item.id, command: item.command.command, status: item.status, exitCode: item.result?.exitCode ?? null, durationMs: item.durationMs ?? null };
+}
+
+export { CommandRejectedError };

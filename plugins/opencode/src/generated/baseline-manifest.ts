@@ -214,6 +214,45 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
       "interactiveOnly": true
     },
     {
+      "name": "studio",
+      "group": "project",
+      "summary": "Open Sketchbook Studio, a local dashboard for this workspace, on 127.0.0.1.",
+      "usage": "sketchbook studio [--port <n>] [--root <dir>] [--host <addr>] [--open] [--no-open] [--json]",
+      "args": [],
+      "options": {
+        "port": {
+          "type": "string",
+          "description": "Port to bind on 127.0.0.1 (default 4317; 0 picks a free port)",
+          "value": "n"
+        },
+        "root": {
+          "type": "string",
+          "description": "Project root (default: current folder)",
+          "value": "dir"
+        },
+        "host": {
+          "type": "string",
+          "description": "Bind address. Only 127.0.0.1 is allowed",
+          "value": "addr"
+        },
+        "open": {
+          "type": "boolean",
+          "description": "Open the dashboard in a browser (default)"
+        },
+        "no-open": {
+          "type": "boolean",
+          "description": "Start the server without opening a browser"
+        }
+      },
+      "examples": [
+        "sketchbook studio",
+        "sketchbook studio --port 4317 --no-open",
+        "sketchbook studio --root ."
+      ],
+      "mutates": false,
+      "risk": "read"
+    },
+    {
       "name": "status",
       "group": "project",
       "summary": "See your active brand, component counts, token overrides, and design sync status.",
