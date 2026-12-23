@@ -1,7 +1,10 @@
 import type { Plugin } from "@opencode/plugin";
 import type { ManifestCommand } from "../shared/manifest.js";
 import { operationMutates } from "../shared/manifest.js";
-import { isAbsolute, relative, resolve } from "node:path";
+import { isAbsolute, resolve } from "node:path";
+import { isWithin } from "../core/paths.js";
+
+export { isWithin };
 
 export const ACTIONS = {
   run: "sketchbook.run",
@@ -26,11 +29,6 @@ export interface CommandPermissions {
   resources: string[];
   checks: PermissionCheck[];
   metadata: Record<string, unknown>;
-}
-
-export function isWithin(root: string, target: string): boolean {
-  const rel = relative(resolve(root), resolve(target));
-  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
 }
 
 /**

@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { resolveEngine } from "./engine.js";
 import { runSketchbook } from "./runner.js";
@@ -11,7 +11,17 @@ import {
 } from "../shared/manifest.js";
 import type { Envelope } from "../shared/envelope.js";
 import { assertPermission, commandPermissions, directoryInputFrom } from "./permissions.js";
+import {
+  fingerprintOperation,
+  operationIdentity,
+  stableStringify,
+  StalePreviewError,
+} from "../core/preview.js";
+import type { OperationIdentity, PreviewStatus } from "../core/preview.js";
 import type { Plugin } from "@opencode/plugin";
+
+export { fingerprintOperation, operationIdentity, stableStringify, StalePreviewError };
+export type { OperationIdentity, PreviewStatus };
 
 export class OperationError extends Error {
   readonly code = "SKETCHBOOK_OPERATION_ERROR";
@@ -30,13 +40,6 @@ export class OperationError extends Error {
  */
 export class PermissionRequiredError extends Error {
   readonly code = "SKETCHBOOK_PERMISSION_DENIED";
-  constructor(message: string) {
-    super(message);
-  }
-}
-
-export class StalePreviewError extends Error {
-  readonly code = "SKETCHBOOK_STALE_PREVIEW";
   constructor(message: string) {
     super(message);
   }
@@ -286,18 +289,6 @@ export async function executeOperation(input: OperationInput): Promise<Operation
   return current;
 }
 
-export interface OperationIdentity {
-  root: string;
-  engine: { path: string; version: string };
-  command: string;
-  subcommand?: string;
-  args: string[];
-  options: Record<string, string | boolean>;
-  dryRun: boolean;
-}
-
-export type PreviewStatus = "pending" | "applied" | "stale";
-
 export interface PreviewRecord {
   readonly id: string;
   readonly createdAt: string;
@@ -307,61 +298,6 @@ export interface PreviewRecord {
   readonly plan: Envelope;
   readonly manifest?: CapabilitiesManifest;
   lock?: Promise<unknown>;
-}
-
-const stableValue = (value: unknown): unknown => {
-  if (value === undefined) return null;
-  if (Array.isArray(value)) return value.map(stableValue);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>)
-        .filter(([, item]) => item !== undefined)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([key, item]) => [key, stableValue(item)]),
-    );
-  }
-  return value;
-};
-
-export function stableStringify(value: unknown): string {
-  return JSON.stringify(stableValue(value));
-}
-
-export function operationIdentity(
-  input: Pick<OperationInput, "root" | "command" | "subcommand" | "args" | "options">,
-  engine: ReturnType<typeof resolveEngine>,
-  dryRun: boolean,
-): OperationIdentity {
-  return {
-    root: resolve(input.root),
-    engine: { path: engine.path, version: engine.version },
-    command: input.command,
-    ...(input.subcommand ? { subcommand: input.subcommand } : {}),
-    args: [...(input.args ?? [])],
-    options: Object.fromEntries(
-      Object.entries(input.options ?? {})
-        .filter(([, value]) => value !== undefined)
-        .sort(([a], [b]) => a.localeCompare(b)),
-    ) as Record<string, string | boolean>,
-    dryRun,
-  };
-}
-
-export function fingerprintOperation(
-  identity: OperationIdentity,
-  plan: Envelope,
-): string {
-  const canonical = stableStringify({
-    identity,
-    plan: {
-      changed: plan.changed,
-      warnings: plan.warnings,
-      errors: plan.errors,
-      next: plan.next,
-      data: plan.data,
-    },
-  });
-  return createHash("sha256").update(canonical).digest("hex");
 }
 
 // A bounded preview cache shared by all surfaces. Entries are isolated by

@@ -1,0 +1,16 @@
+{
+  "name": "sketchbook",
+  "owner": {
+    "name": "Davecelot"
+  },
+  "metadata": {
+    "description": "Sketchbook plugins"
+  },
+  "plugins": [
+    {
+      "name": "sketchbook",
+      "source": "./plugins/agent",
+      "description": "Sketchbook design-system skills, rules, commands, hooks, and MCP tools."
+    }
+  ]
+}

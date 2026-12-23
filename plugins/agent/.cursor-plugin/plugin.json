@@ -1,0 +1,12 @@
+{
+  "name": "sketchbook",
+  "version": "0.1.0",
+  "description": "Sketchbook design-system skills, rules, commands, hooks, and MCP tools.",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "skills": "skills/",
+  "rules": "rules/",
+  "commands": "commands/",
+  "hooks": "hooks/hooks.json",
+  "mcpServers": "mcp.json"
+}

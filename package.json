@@ -16,7 +16,8 @@
   },
   "homepage": "https://sketchbook-docs.vercel.app",
   "workspaces": [
-    "plugins/opencode"
+    "plugins/opencode",
+    "plugins/agent"
   ],
   "engines": {
     "node": "^22.18 || >=24"
@@ -94,8 +95,8 @@
     "test:wall": "node --test harness/test/wall.mjs",
     "pretest:reference-sync": "npm run -s build:harness",
     "test:reference-sync": "node harness/test/sync-reference.mjs",
-    "test:plugin": "npm run build --workspace @usesketchbook/opencode-plugin && npm test --workspace @usesketchbook/opencode-plugin",
-    "check:plugin": "npm run -s build:harness && npm run sync --workspace @usesketchbook/opencode-plugin && git diff --exit-code -- plugins/opencode/src/generated && npm run -s test:plugin",
+    "test:plugin": "npm run build --workspace @usesketchbook/opencode-plugin && npm test --workspace @usesketchbook/opencode-plugin && npm run build --workspace @usesketchbook/agent-plugin && npm test --workspace @usesketchbook/agent-plugin && npm run validate --workspace @usesketchbook/agent-plugin",
+    "check:plugin": "npm run -s build:harness && npm run sync --workspace @usesketchbook/opencode-plugin && git diff --exit-code -- plugins/opencode/src/generated && npm run sync:catalog --workspace @usesketchbook/agent-plugin && git diff --exit-code -- plugins/agent/skills plugins/agent/rules && npm run -s test:plugin",
     "audit": "npm audit --omit=dev --audit-level=high && npm audit --audit-level=high",
     "test:docs": "npm run docs:build && playwright test -c apps/docs/playwright.config.ts",
     "verify:release": "npm run typecheck:harness && npm run test:reference-sync && npm run verify && npm run check:plugin && npm run test:docs",

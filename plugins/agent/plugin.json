@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sketchbook",
+  "version": "0.1.0",
+  "description": "Sketchbook design-system skills and MCP tools.",
+  "license": "MIT",
+  "homepage": "https://sketchbook-docs.vercel.app",
+  "repository": "https://github.com/Davecelot/sketchbook",
+  "keywords": ["sketchbook", "design-system", "tokens"]
+}

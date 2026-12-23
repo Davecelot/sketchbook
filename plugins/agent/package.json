@@ -1,0 +1,46 @@
+{
+  "name": "@usesketchbook/agent-plugin",
+  "version": "0.1.0",
+  "description": "Agent plugin for Sketchbook: MCP tools, skills, rules, commands, and hooks.",
+  "type": "module",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Davecelot/sketchbook.git",
+    "directory": "plugins/agent"
+  },
+  "bin": {
+    "sketchbook-mcp": "./bin/sketchbook-mcp.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "skills",
+    "rules",
+    "commands",
+    "hooks",
+    "assets",
+    "plugin.json",
+    "mcp.json",
+    ".cursor-plugin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/sync-plugin-core.mjs && tsc -p tsconfig.json && node scripts/write-bin.mjs",
+    "sync:catalog": "node scripts/sync-catalog.mjs",
+    "validate": "node scripts/validate-manifests.mjs",
+    "test": "node --test lib/test/*.test.js",
+    "prepack": "npm run build && npm run sync:catalog && npm run validate && node scripts/prune-pack.mjs"
+  },
+  "dependencies": {
+    "@usesketchbook/cli": "^0.15.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^6.0.0"
+  }
+}
