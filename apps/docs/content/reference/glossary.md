@@ -17,7 +17,7 @@ For design token roles and naming alternatives, see the [token naming glossary](
 | Component token | A token a single component owns (`--sb-<component>-*`); component CSS may use only these and private `--_*` properties ([foundations and tokens](/concepts/foundations-and-tokens/)). |
 | Contract | A component's spec: `contract.json` (structured) and `contract.md` (prose). The source of truth for its API, tokens and accessibility ([contracts](/concepts/contracts/)). |
 | Design file | The Figma file the design adapter writes variables, styles, docs and library components to ([design file](/concepts/design-file/)). |
-| Engine | The Sketchbook CLI copy the OpenCode plugin resolves and runs for a project (project-pinned or bundled). Elsewhere, the name is Sketchbook CLI. |
+| Engine | The Sketchbook CLI copy a plugin resolves and runs for a project (project-pinned or the CLI the plugin depends on). Elsewhere, the name is Sketchbook CLI. |
 | Foundation | A base layer of values, such as color, type, spacing, radius, elevation or motion, set in `brand.config.json` as a preset or custom values. |
 | Generated output | A file Sketchbook rebuilds from a source you own (`generated/**`, foundation tokens, component styles). Edit the source, then rebuild; check G1 flags hand edits. |
 | Harness | The tools that read your sources, generate outputs, and run checks. The component library is one output of it. |

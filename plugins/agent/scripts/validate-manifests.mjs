@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, realpathSync } from "node:fs";
+import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -59,7 +59,37 @@ if (agent.name !== "sketchbook") issues.push("plugin.json name must be sketchboo
 const cursor = JSON.parse(readFileSync(join(pluginRoot, ".cursor-plugin", "plugin.json"), "utf8"));
 if (cursor.name !== "sketchbook") issues.push(".cursor-plugin/plugin.json name must be sketchbook");
 for (const key of ["skills", "rules", "commands", "hooks", "mcpServers", "logo"]) {
-  if (!(key in cursor) && key !== "mcpServers") issues.push(`cursor manifest missing ${key}`);
+  if (!(key in cursor)) issues.push(`cursor manifest missing ${key}`);
+}
+if (cursor.mcpServers !== "mcp.json") {
+  issues.push('.cursor-plugin/plugin.json mcpServers must be "mcp.json"');
+} else {
+  const mcpPath = join(pluginRoot, cursor.mcpServers);
+  try {
+    const realPlugin = realpathSync(pluginRoot);
+    const realMcp = realpathSync(mcpPath);
+    const rel = relative(realPlugin, realMcp);
+    if (rel.startsWith("..") || isAbsolute(rel)) {
+      issues.push(".cursor-plugin/plugin.json mcpServers escapes the plugin root");
+    } else {
+      const cursorMcp = JSON.parse(readFileSync(realMcp, "utf8"));
+      walk(cursorMcp, realMcp, issues);
+      const cursorServer = cursorMcp.mcpServers?.sketchbook;
+      if (!cursorServer) issues.push(`${cursor.mcpServers} missing sketchbook server`);
+      if (cursorServer && cursorServer.command !== "node") {
+        issues.push(`${cursor.mcpServers} sketchbook server must launch node`);
+      }
+      const cursorBlob = JSON.stringify(cursorMcp);
+      if (!cursorBlob.includes("${CURSOR_PLUGIN_ROOT}")) {
+        issues.push(`${cursor.mcpServers} must use \${CURSOR_PLUGIN_ROOT}`);
+      }
+      if (!cursorBlob.includes("bin/sketchbook-mcp.mjs")) {
+        issues.push(`${cursor.mcpServers} must launch bin/sketchbook-mcp.mjs`);
+      }
+    }
+  } catch {
+    issues.push(`.cursor-plugin/plugin.json mcpServers is not readable JSON: ${cursor.mcpServers}`);
+  }
 }
 
 const marketplace = JSON.parse(readFileSync(join(repoRoot, ".cursor-plugin", "marketplace.json"), "utf8"));

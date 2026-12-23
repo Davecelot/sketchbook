@@ -11,6 +11,7 @@ Choose a starter, change the sources your team owns, and use the Sketchbook CLI 
 
 [![CLI](https://img.shields.io/npm/v/@usesketchbook/cli?style=flat-square&labelColor=555&label=CLI&color=e07a3f)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
 [![OpenCode Plugin](https://img.shields.io/npm/v/@usesketchbook/opencode-plugin?style=flat-square&labelColor=555&label=OpenCode%20Plugin&color=3d85c6)](https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=readme)
+[![Agent Plugin](https://img.shields.io/npm/v/@usesketchbook/agent-plugin?style=flat-square&labelColor=555&label=Agent%20Plugin&color=6aa84f)](https://www.npmjs.com/package/@usesketchbook/agent-plugin?activeTab=readme)
 [![License](https://img.shields.io/badge/License-MIT-6aa84f?style=flat-square&labelColor=555)](./LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-https%3A%2F%2Fsketchbook--docs.vercel.app%2F-8e7cc3?style=flat-square&labelColor=555)](https://sketchbook-docs.vercel.app/)
 
@@ -32,7 +33,7 @@ Sketchbook gives your team a workflow for building and maintaining a design syst
 | **Generators** | Rebuild foundation tokens, CSS, component styles, Storybook and the Figma file from the sources. |
 | **Checks** | 33 checks in this repository (M1 runs only with `--maintainer`; H2–H5 check Sketchbook's own sources and find nothing in an installed project): tokens, contrast, contracts, drift, white-label, decisions and more. |
 | **Gates** | When the gates are enabled, a new component stops at a planning gate and is built test-first; checks verify the approval (C4) and recorded evidence (C5), and a person or agent reviews it before beta. |
-| **Agent guidance** | Portable project instructions and task workflows for any client, plus the Claude Code layer (14 skills, 11 rules, 12 commands and hooks) and an [OpenCode plugin](#use-sketchbook-in-opencode) that registers tools, skills, slash commands and subagents. |
+| **Agent guidance** | Portable project instructions and task workflows for any client, plus the Claude Code layer (14 skills, 11 rules, 12 commands and hooks), an [OpenCode plugin](#use-sketchbook-in-opencode) that registers tools, skills, slash commands and subagents, and an [agent plugin](#use-sketchbook-in-cursor-and-other-agent-plugins-clients) that ships MCP tools, skills, rules, commands and edit-guard hooks. |
 | **Outputs** | Tokens, a Web Components library (the default output), 8 page templates, Storybook, a Figma file and docs. The default library follows [shadcn/ui](https://ui.shadcn.com) and is a starting point you can edit or replace. |
 
 Bring your tokens or an existing app, or start with the library and change it as you go.
@@ -65,7 +66,32 @@ Add the plugin to your OpenCode configuration and restart OpenCode:
 { "plugin": ["@usesketchbook/opencode-plugin"] }
 ```
 
-Then call the `sketchbook capabilities` tool in a session to see which Sketchbook CLI and version the plugin resolved. Full walkthrough: [the Plugins guide](https://sketchbook-docs.vercel.app/plugins/opencode/). For the lighter-weight path — project guidance for your client (`AGENTS.md` for most profiles, `CLAUDE.md` for `claude`) and shared skills without the plugin — see the [agent profiles](#quick-start) in the quick start.
+Then call the `sketchbook capabilities` tool in a session to see which Sketchbook CLI and version the plugin resolved. Full walkthrough: [the OpenCode plugin guide](https://sketchbook-docs.vercel.app/plugins/opencode/). For the lighter-weight path — project guidance for your client (`AGENTS.md` for most profiles, `CLAUDE.md` for `claude`) and shared skills without the plugin — see the [agent profiles](#quick-start) in the quick start.
+
+## Use Sketchbook in Cursor and other Agent Plugins clients
+
+The `@usesketchbook/agent-plugin` package brings Sketchbook into Cursor, Grok Build, and other Agent Plugins-compatible MCP hosts: nine allowlisted MCP tools (seven read-only, two preview-and-confirm writes), 14 skills, 11 rules, 4 slash commands, and edit-guard hooks. It needs Sketchbook CLI `^0.15.0` and Node `^22.18 || >=24`. Verified on December 23, 2026 on Linux with plugin 0.1.0: 19 of 19 plugin tests, NDJSON MCP smoke checks, and hook exit `2` on a protected generated path ([plugin README](./plugins/agent/README.md)). Interactive Cursor and Grok Build GUI loading, macOS, and Windows remain unverified.
+
+Install the npm package, or add this repository as a plugin marketplace:
+
+```sh
+npm i @usesketchbook/agent-plugin
+```
+
+Configure the client to launch the stdio server:
+
+```json
+{
+  "mcpServers": {
+    "sketchbook": {
+      "command": "npx",
+      "args": ["sketchbook-mcp"]
+    }
+  }
+}
+```
+
+Then call the `sketchbook_status` tool to confirm the MCP server loaded. Full walkthrough: [the agent plugin guide](https://sketchbook-docs.vercel.app/plugins/agent/).
 
 ## Work on this repository
 
@@ -199,7 +225,9 @@ Browse [Evidence](https://sketchbook-docs.vercel.app/reference/evidence/) for me
 - [Getting started](./docs/getting-started.md) for your first changes in an initialized project.
 - [CLI reference](./docs/cli.md): every command and option.
 - [Agent compatibility](./docs/agent-compatibility.md): supported instruction entry points, hook coverage and model-family test targets.
-- [Plugins guide](https://sketchbook-docs.vercel.app/plugins/opencode/): using Sketchbook inside OpenCode with the plugin.
+- [Plugins guide](https://sketchbook-docs.vercel.app/plugins/): using Sketchbook inside OpenCode, Cursor, Grok Build, and other Agent Plugins clients.
+- [OpenCode plugin](https://sketchbook-docs.vercel.app/plugins/opencode/): using Sketchbook inside OpenCode with the plugin.
+- [Agent plugin](https://sketchbook-docs.vercel.app/plugins/agent/): using Sketchbook from Cursor, Grok Build, and other Agent Plugins clients.
 - [Decisions](./spec/decisions/DECISIONS.md): why the system is the way it is.
 - [Research](./docs/research/): standards and starting-point research behind the presets.
 

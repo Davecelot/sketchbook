@@ -467,8 +467,8 @@ async function load() {
       toc: (env.toc ?? []).filter(
         (entry) =>
           dir !== 'changelog' ||
-          (entry.level === 2 && (entry.text === 'Sketchbook CLI' || entry.text === 'OpenCode plugin')) ||
-          (entry.level === 3 && /^(?:v|opencode-plugin-v)\d+\.\d+\.\d+/.test(entry.text))
+          (entry.level === 2 && (entry.text === 'Sketchbook CLI' || entry.text === 'OpenCode plugin' || entry.text === 'Agent plugin')) ||
+          (entry.level === 3 && /^(?:v|opencode-plugin-v|agent-plugin-v)\d+\.\d+\.\d+/.test(entry.text))
       ),
       text: html.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim()
     };
@@ -524,6 +524,7 @@ function nav(pages: Page[], page: Page) {
       <ul>
         <li><a href="/changelog/#sketchbook-cli">Sketchbook CLI</a></li>
         <li><a href="/changelog/#opencode-plugin">OpenCode plugin</a></li>
+        <li><a href="/changelog/#agent-plugin">Agent plugin</a></li>
       </ul>
     </div>
     <div class="nav-group" role="group" aria-labelledby="nav-release-resources">
@@ -532,6 +533,7 @@ function nav(pages: Page[], page: Page) {
         <li>${externalLink('https://github.com/Davecelot/sketchbook/releases', 'All GitHub releases')}</li>
         <li>${externalLink('https://www.npmjs.com/package/@usesketchbook/cli?activeTab=versions', 'CLI npm versions')}</li>
         <li>${externalLink('https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=versions', 'OpenCode plugin npm versions')}</li>
+        <li>${externalLink('https://www.npmjs.com/package/@usesketchbook/agent-plugin?activeTab=versions', 'Agent plugin npm versions')}</li>
       </ul>
     </div>`;
   }

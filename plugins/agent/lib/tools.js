@@ -238,12 +238,13 @@ async function applyLocked(root, manifest, name, input, confirm, record) {
 }
 export function sourceFingerprint(root) {
     const parts = [];
+    const visited = new Set();
     for (const rel of SOURCE_ROOTS) {
-        collect(root, join(root, rel), parts);
+        collect(root, join(root, rel), parts, visited);
     }
     return parts.sort().join("\n");
 }
-function collect(root, path, parts) {
+function collect(root, path, parts, visited) {
     let stat;
     try {
         stat = lstatSync(path);
@@ -271,6 +272,9 @@ function collect(root, path, parts) {
     }
     if (!stat.isDirectory() && !(stat.isSymbolicLink() && lstatSync(physical).isDirectory()))
         return;
+    if (visited.has(physical))
+        return;
+    visited.add(physical);
     let entries;
     try {
         entries = readdirSync(physical);
@@ -281,7 +285,7 @@ function collect(root, path, parts) {
     for (const entry of entries) {
         if (entry === "node_modules" || entry.startsWith("."))
             continue;
-        collect(root, join(path, entry), parts);
+        collect(root, join(path, entry), parts, visited);
     }
 }
 export { AllowlistError };

@@ -304,13 +304,14 @@ async function applyLocked(
 
 export function sourceFingerprint(root: string): string {
   const parts: string[] = [];
+  const visited = new Set<string>();
   for (const rel of SOURCE_ROOTS) {
-    collect(root, join(root, rel), parts);
+    collect(root, join(root, rel), parts, visited);
   }
   return parts.sort().join("\n");
 }
 
-function collect(root: string, path: string, parts: string[]): void {
+function collect(root: string, path: string, parts: string[], visited: Set<string>): void {
   let stat;
   try {
     stat = lstatSync(path);
@@ -333,6 +334,8 @@ function collect(root: string, path: string, parts: string[]): void {
     return;
   }
   if (!stat.isDirectory() && !(stat.isSymbolicLink() && lstatSync(physical).isDirectory())) return;
+  if (visited.has(physical)) return;
+  visited.add(physical);
   let entries: string[];
   try {
     entries = readdirSync(physical);
@@ -341,7 +344,7 @@ function collect(root: string, path: string, parts: string[]): void {
   }
   for (const entry of entries) {
     if (entry === "node_modules" || entry.startsWith(".")) continue;
-    collect(root, join(path, entry), parts);
+    collect(root, join(path, entry), parts, visited);
   }
 }
 
