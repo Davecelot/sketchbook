@@ -4,7 +4,7 @@ export function isWithin(root, target) {
     const rel = relative(resolve(root), resolve(target));
     return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
 }
-function existingRealpath(path) {
+export function existingRealpath(path) {
     try {
         return realpathSync(path);
     }

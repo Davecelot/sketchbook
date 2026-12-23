@@ -1,10 +1,7 @@
 ---
 description: content guidelines
 alwaysApply: false
----
-
----
-paths:
+globs:
   - "README.md"
   - "apps/docs/content/**/*.md"
   - "docs/**/*.md"

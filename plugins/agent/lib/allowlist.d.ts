@@ -4,6 +4,7 @@ export declare const WRITE_COMMANDS: readonly ["generate", "add"];
 export declare const TOOL_NAMES: readonly ["sketchbook_status", "sketchbook_doctor", "sketchbook_check", "sketchbook_list", "sketchbook_measure", "sketchbook_audit_css", "sketchbook_audit_page", "sketchbook_generate", "sketchbook_add"];
 export type ToolName = (typeof TOOL_NAMES)[number];
 export declare const EXCLUDED_COMMANDS: readonly ["approve", "remove", "upgrade", "publish", "git", "shell"];
+export declare const READ_BLOCKED_OPTIONS: Record<string, readonly string[]>;
 export declare class AllowlistError extends Error {
     readonly code = "SKETCHBOOK_COMMAND_REJECTED";
     constructor(message: string);

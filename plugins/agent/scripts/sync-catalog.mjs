@@ -19,11 +19,45 @@ for (const entry of readdirSync(catalog, { withFileTypes: true })) {
   cpSync(join(catalog, entry.name), join(skillsOut, entry.name), { recursive: true });
 }
 
+const splitFrontmatter = (text) => {
+  const match = /^---\n([\s\S]*?)\n---\n\n?/.exec(text);
+  return { header: match?.[1] ?? "", body: match ? text.slice(match[0].length) : text };
+};
+
+const pathGlobs = (header) => {
+  const lines = header.split("\n");
+  const globs = [];
+  let inPaths = false;
+  for (const line of lines) {
+    if (/^paths:\s*$/.test(line)) {
+      inPaths = true;
+      continue;
+    }
+    if (inPaths) {
+      const item = /^\s+-\s+"?([^"]+)"?\s*$/.exec(line);
+      if (item) {
+        globs.push(item[1]);
+        continue;
+      }
+      if (/^\S/.test(line)) inPaths = false;
+    }
+  }
+  return globs;
+};
+
 for (const file of readdirSync(join(catalog, "rules"))) {
   if (!file.endsWith(".md")) continue;
-  const body = readFileSync(join(catalog, "rules", file), "utf8");
+  const raw = readFileSync(join(catalog, "rules", file), "utf8");
+  const { header, body } = splitFrontmatter(raw);
   const title = /^# Rule: (.+)$/m.exec(body)?.[1] ?? file.replace(/\.md$/, "");
-  const alwaysApply = !body.includes("paths:");
-  const rendered = `---\ndescription: ${title}\nalwaysApply: ${alwaysApply}\n---\n\n${body}`;
-  writeFileSync(join(rulesOut, file.replace(/\.md$/, ".mdc")), rendered);
+  const globs = pathGlobs(header);
+  const alwaysApply = globs.length === 0;
+  const frontmatter = [
+    "---",
+    `description: ${title}`,
+    `alwaysApply: ${alwaysApply}`,
+    ...(globs.length ? ["globs:", ...globs.map((glob) => `  - "${glob}"`)] : []),
+    "---",
+  ].join("\n");
+  writeFileSync(join(rulesOut, file.replace(/\.md$/, ".mdc")), `${frontmatter}\n\n${body}`);
 }

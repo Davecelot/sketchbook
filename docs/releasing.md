@@ -29,3 +29,7 @@ Run the same sync after editing published release notes. Regular docs builds rea
 ## Releasing the OpenCode plugin
 
 `@usesketchbook/opencode-plugin` ships on its own schedule after the CLI it was built against. See the [OpenCode plugin release checklist](./opencode-plugin-release.md).
+
+## Releasing the agent plugin
+
+`@usesketchbook/agent-plugin` ships on its own schedule after the CLI it was built against. Tag those releases `agent-plugin-v<version>`.

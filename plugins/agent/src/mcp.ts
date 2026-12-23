@@ -7,13 +7,18 @@ interface JsonRpc {
   params?: Record<string, unknown>;
 }
 
-function workspaceRoot(): string {
-  return process.env.SKETCHBOOK_ROOT || process.cwd();
+export const MCP_MAX_BYTES = 4 * 1024 * 1024;
+
+export function workspaceRoot(): string {
+  return process.env.SKETCHBOOK_ROOT || process.env.CURSOR_PROJECT_DIR || process.cwd();
 }
 
 function writeMessage(message: unknown): void {
-  const body = JSON.stringify(message);
-  process.stdout.write(`Content-Length: ${Buffer.byteLength(body, "utf8")}\r\n\r\n${body}`);
+  process.stdout.write(`${JSON.stringify(message)}\n`);
+}
+
+function parseError(id: string | number | null = null): void {
+  writeMessage({ jsonrpc: "2.0", id, error: { code: -32700, message: "Parse error" } });
 }
 
 async function handle(message: JsonRpc): Promise<void> {
@@ -66,34 +71,40 @@ async function handle(message: JsonRpc): Promise<void> {
   }
 }
 
+function handleLine(line: string): void {
+  if (!line) return;
+  if (Buffer.byteLength(line, "utf8") > MCP_MAX_BYTES) {
+    parseError();
+    return;
+  }
+  try {
+    void handle(JSON.parse(line) as JsonRpc);
+  } catch {
+    parseError();
+  }
+}
+
 export async function start(): Promise<void> {
   let buffer = Buffer.alloc(0);
   process.stdin.on("data", (chunk: Buffer) => {
     buffer = Buffer.concat([buffer, chunk]);
+    if (buffer.length > MCP_MAX_BYTES) {
+      parseError();
+      buffer = Buffer.alloc(0);
+      return;
+    }
     while (true) {
-      const headerEnd = buffer.indexOf("\r\n\r\n");
-      if (headerEnd === -1) {
-        const newline = buffer.indexOf("\n");
-        if (newline !== -1 && !buffer.subarray(0, newline).includes(Buffer.from("Content-Length"))) {
-          const line = buffer.subarray(0, newline).toString("utf8").trim();
-          buffer = buffer.subarray(newline + 1);
-          if (line) void handle(JSON.parse(line) as JsonRpc);
-          continue;
+      const newline = buffer.indexOf("\n");
+      if (newline === -1) {
+        if (buffer.length > MCP_MAX_BYTES) {
+          parseError();
+          buffer = Buffer.alloc(0);
         }
         return;
       }
-      const header = buffer.subarray(0, headerEnd).toString("utf8");
-      const match = /Content-Length:\s*(\d+)/i.exec(header);
-      if (!match) {
-        buffer = buffer.subarray(headerEnd + 4);
-        continue;
-      }
-      const length = Number(match[1]);
-      const start = headerEnd + 4;
-      if (buffer.length < start + length) return;
-      const body = buffer.subarray(start, start + length).toString("utf8");
-      buffer = buffer.subarray(start + length);
-      void handle(JSON.parse(body) as JsonRpc);
+      const line = buffer.subarray(0, newline).toString("utf8").replace(/\r$/, "").trim();
+      buffer = buffer.subarray(newline + 1);
+      handleLine(line);
     }
   });
 }

@@ -12,7 +12,7 @@ export interface OperationIdentity {
     options: Record<string, string | boolean>;
     dryRun: boolean;
 }
-export type PreviewStatus = 'pending' | 'applied' | 'stale';
+export type PreviewStatus = 'pending' | 'applying' | 'applied' | 'stale' | 'failed';
 export interface PreviewRecord {
     readonly id: string;
     readonly createdAt: string;

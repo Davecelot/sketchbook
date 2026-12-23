@@ -61,9 +61,9 @@ export function buildArgv(
       argv.push(flag, String(value));
     }
   }
-  argv.push(...args);
   if (dryRun) argv.push('--dry-run');
   argv.push('--json');
+  if (args.length > 0) argv.push('--', ...args);
   return argv;
 }
 

@@ -32,10 +32,11 @@ export function buildArgv(command, subcommand, args = [], options = {}, dryRun) 
             argv.push(flag, String(value));
         }
     }
-    argv.push(...args);
     if (dryRun)
         argv.push('--dry-run');
     argv.push('--json');
+    if (args.length > 0)
+        argv.push('--', ...args);
     return argv;
 }
 export async function runSketchbook(options) {

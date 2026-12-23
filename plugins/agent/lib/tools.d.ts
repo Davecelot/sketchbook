@@ -1,5 +1,6 @@
 import { type CapabilitiesManifest } from "./core/manifest.js";
 import { AllowlistError } from "./allowlist.js";
+export declare const SOURCE_ROOTS: string[];
 export interface ToolResult {
     content: string;
     isError?: boolean;
@@ -11,4 +12,5 @@ export declare function listTools(manifest: CapabilitiesManifest): {
     inputSchema: import("./core/schema.js").ToolInputSchema;
 }[];
 export declare function callTool(rootInput: string, name: string, rawInput: unknown): Promise<ToolResult>;
+export declare function sourceFingerprint(root: string): string;
 export { AllowlistError };

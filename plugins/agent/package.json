@@ -12,12 +12,25 @@
     "url": "git+https://github.com/Davecelot/sketchbook.git",
     "directory": "plugins/agent"
   },
+  "engines": {
+    "node": "^22.18 || >=24"
+  },
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    }
+  },
   "bin": {
     "sketchbook-mcp": "./bin/sketchbook-mcp.mjs"
   },
   "files": [
     "bin",
     "lib",
+    "!lib/test",
+    "!lib/test/**",
     "skills",
     "rules",
     "commands",
@@ -30,11 +43,11 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "node ../../scripts/sync-plugin-core.mjs && tsc -p tsconfig.json && node scripts/write-bin.mjs",
+    "build": "node ../../scripts/build-harness.mjs && node ../../scripts/sync-plugin-core.mjs && tsc -p tsconfig.json && node scripts/write-bin.mjs",
     "sync:catalog": "node scripts/sync-catalog.mjs",
     "validate": "node scripts/validate-manifests.mjs",
     "test": "node --test lib/test/*.test.js",
-    "prepack": "npm run build && npm run sync:catalog && npm run validate && node scripts/prune-pack.mjs"
+    "prepack": "npm run build && npm run sync:catalog && npm run validate"
   },
   "dependencies": {
     "@usesketchbook/cli": "^0.15.0"

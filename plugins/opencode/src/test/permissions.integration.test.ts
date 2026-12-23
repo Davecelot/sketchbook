@@ -652,7 +652,11 @@ test("mutations called together run in the order they were called, over one capa
     await Promise.all([call("first"), call("second"), call("third")]);
     const lines = await readLog(dir, "runs.log");
     assert.equal(lines.filter((line) => line.startsWith("start capabilities")).length, 1, JSON.stringify(lines));
-    const starts = lines.filter((line) => line.startsWith("start mutate")).map((line) => line.split(" ")[2]);
+    const starts = lines.filter((line) => line.startsWith("start mutate")).map((line) => {
+      const parts = line.split(" ");
+      const dash = parts.indexOf("--");
+      return dash === -1 ? parts[2] : parts[dash + 1];
+    });
     assert.deepEqual(starts, ["first", "second", "third"]);
   } finally {
     await rm(dir, { recursive: true, force: true });

@@ -1,10 +1,7 @@
 ---
 description: local verification (maintainer-only)
 alwaysApply: false
----
-
----
-paths:
+globs:
   - "package.json"
   - "package-lock.json"
   - ".github/**"

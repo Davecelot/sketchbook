@@ -4,8 +4,7 @@
     "sketchbook": {
       "type": "stdio",
       "command": "node",
-      "args": ["${CURSOR_PLUGIN_ROOT}/bin/sketchbook-mcp.mjs"],
-      "cwd": "${CURSOR_PLUGIN_ROOT}"
+      "args": ["${CURSOR_PLUGIN_ROOT}/bin/sketchbook-mcp.mjs"]
     }
   }
 }

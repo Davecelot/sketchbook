@@ -1,16 +1,43 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { inspectDecisionEdits, inspectDecisionWrite } from "../lib/core/decisions.js";
+import { existingRealpath, isWithin } from "../lib/core/paths.js";
 
-const input = JSON.parse(await new Promise((resolve) => {
+const raw = await new Promise((resolveStdin) => {
   let data = "";
   process.stdin.on("data", (chunk) => { data += String(chunk); });
-  process.stdin.on("end", () => resolve(data || "{}"));
-}));
+  process.stdin.on("end", () => resolveStdin(data));
+});
+let input;
+try {
+  input = JSON.parse(raw || "{}");
+} catch {
+  process.stderr.write("Blocked: hook input is not valid JSON.\n");
+  process.exit(2);
+}
 const file = String(input.tool_input?.file_path ?? input.file_path ?? input.path ?? "").replace(/\\/g, "/");
-if (!file.toLowerCase().endsWith("spec/decisions/decisions.md")) process.exit(0);
+const root = process.env.CURSOR_PROJECT_DIR || process.env.SKETCHBOOK_ROOT || process.cwd();
+if (!file) process.exit(0);
+const target = resolve(root, file);
+let physical = target;
+try {
+  physical = existingRealpath(target);
+} catch (error) {
+  const code = error && typeof error === "object" && "code" in error ? error.code : "";
+  if (code === "ENOENT" || code === "ENOTDIR") process.exit(0);
+  process.stderr.write(`Blocked: ${file} could not be resolved.\n`);
+  process.exit(2);
+}
+if (!isWithin(root, physical)) process.exit(0);
+if (!physical.replace(/\\/g, "/").toLowerCase().endsWith("spec/decisions/decisions.md")) process.exit(0);
 let current = "";
-try { current = readFileSync(file, "utf8"); } catch { process.exit(0); }
+try { current = readFileSync(physical, "utf8"); } catch (error) {
+  const code = error && typeof error === "object" && "code" in error ? error.code : "";
+  if (code === "ENOENT" || code === "ENOTDIR") process.exit(0);
+  process.stderr.write(`Blocked: ${file} could not be read.\n`);
+  process.exit(2);
+}
 const tool = input.tool_input ?? input;
 const block = (reason) => {
   process.stderr.write(`Blocked: ${reason} Settled decisions stay settled: add a new SB entry that supersedes it instead.\n`);

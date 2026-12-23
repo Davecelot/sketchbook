@@ -219,7 +219,7 @@ test("run executes an operation and reports the envelope", async () => {
       {},
     );
     assert.equal(applied.dryRun, false);
-    assert.equal((applied.envelope as { data: string[] }).data[0], "target");
+    assert.equal((applied.envelope as { data: string[] }).data.includes("target"), true);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

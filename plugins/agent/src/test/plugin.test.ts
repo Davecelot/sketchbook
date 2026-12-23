@@ -1,16 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { TOOL_NAMES, EXCLUDED_COMMANDS } from "../allowlist.js";
-import { callTool, listTools, loadManifest } from "../tools.js";
-import { SPAWN_OPTIONS } from "../core/runner.js";
+import { callTool, listTools, loadManifest, SOURCE_ROOTS } from "../tools.js";
+import { SPAWN_OPTIONS, buildArgv } from "../core/runner.js";
 import { resetPreviewStore } from "../core/preview.js";
 import { resolveInside } from "../core/paths.js";
+import { MCP_MAX_BYTES, workspaceRoot } from "../mcp.js";
 
 const pluginRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const repoRoot = join(pluginRoot, "..", "..");
@@ -154,4 +155,191 @@ test("CLI spawn uses shell false", () => {
   assert.equal(SPAWN_OPTIONS.shell, false);
   const runner = spawnSync(process.execPath, ["-e", "process.stdout.write('ok')"], { shell: false, encoding: "utf8" });
   assert.equal(runner.status, 0);
+});
+
+test("MCP stdio uses NDJSON, rejects malformed JSON, and caps oversized input", async () => {
+  const child = spawnSync(process.execPath, ["--input-type=module", "-e", `
+    import { start } from ${JSON.stringify(join(pluginRoot, "lib", "mcp.js"))};
+    await start();
+  `], {
+    input: '{"jsonrpc":"2.0","id":1,"method":"ping"}\nnot-json\n',
+    encoding: "utf8",
+    shell: false,
+    timeout: 5000,
+  });
+  const lines = child.stdout.trim().split("\n").filter(Boolean).map((line) => JSON.parse(line) as { result?: unknown; error?: { code: number } });
+  assert.equal(typeof lines[0]?.result, "object");
+  assert.equal(lines[1]?.error?.code, -32700);
+  assert.equal(child.stdout.includes("Content-Length"), false);
+
+  const oversized = spawnSync(process.execPath, ["--input-type=module", "-e", `
+    import { start } from ${JSON.stringify(join(pluginRoot, "lib", "mcp.js"))};
+    await start();
+  `], {
+    input: `${"x".repeat(MCP_MAX_BYTES + 1)}\n`,
+    encoding: "utf8",
+    shell: false,
+    timeout: 5000,
+  });
+  const oversizedLine = JSON.parse(oversized.stdout.trim().split("\n")[0] ?? "{}") as { error?: { code: number } };
+  assert.equal(oversizedLine.error?.code, -32700);
+});
+
+test("workspace root prefers SKETCHBOOK_ROOT then CURSOR_PROJECT_DIR", () => {
+  const previousSketchbook = process.env.SKETCHBOOK_ROOT;
+  const previousCursor = process.env.CURSOR_PROJECT_DIR;
+  try {
+    delete process.env.SKETCHBOOK_ROOT;
+    process.env.CURSOR_PROJECT_DIR = "/tmp/cursor-project";
+    assert.equal(workspaceRoot(), "/tmp/cursor-project");
+    process.env.SKETCHBOOK_ROOT = "/tmp/sketchbook-root";
+    assert.equal(workspaceRoot(), "/tmp/sketchbook-root");
+  } finally {
+    if (previousSketchbook === undefined) delete process.env.SKETCHBOOK_ROOT;
+    else process.env.SKETCHBOOK_ROOT = previousSketchbook;
+    if (previousCursor === undefined) delete process.env.CURSOR_PROJECT_DIR;
+    else process.env.CURSOR_PROJECT_DIR = previousCursor;
+  }
+});
+
+test("add confirm rejects identity mismatch and concurrent double-apply", async () => {
+  resetPreviewStore();
+  const dir = await stubProject();
+  try {
+    await writeFile(join(dir, "plan.txt"), "plan-a\n");
+    const preview = await callTool(dir, "sketchbook_add", { name: "button" });
+    const payload = JSON.parse(preview.content) as { previewId: string };
+    const mismatch = await callTool(dir, "sketchbook_add", { name: "card", confirm: payload.previewId });
+    assert.equal(mismatch.isError, true);
+    assert.match(mismatch.content, /does not match|stale/i);
+    assert.equal(existsSync(join(dir, "applied.txt")), false);
+
+    resetPreviewStore();
+    const fresh = await callTool(dir, "sketchbook_add", { name: "button" });
+    const freshPayload = JSON.parse(fresh.content) as { previewId: string };
+    const first = callTool(dir, "sketchbook_add", { name: "button", confirm: freshPayload.previewId });
+    const second = callTool(dir, "sketchbook_add", { name: "button", confirm: freshPayload.previewId });
+    const results = await Promise.all([first, second]);
+    const applied = results.filter((result) => result.isError !== true);
+    const rejected = results.filter((result) => result.isError === true);
+    assert.equal(applied.length, 1);
+    assert.equal(rejected.length, 1);
+    assert.match(rejected[0]?.content ?? "", /applying|applied|stale/i);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("generate fingerprint covers expanded sources and skips escaped symlinks", async () => {
+  resetPreviewStore();
+  const dir = await stubProject();
+  const outside = await mkdtemp(join(tmpdir(), "sketchbook-outside-"));
+  try {
+    assert.ok(SOURCE_ROOTS.includes("brands"));
+    assert.ok(SOURCE_ROOTS.includes("spec/registry.json"));
+    assert.ok(SOURCE_ROOTS.includes("spec/tokens/foundation"));
+    await mkdir(join(dir, "brands"), { recursive: true });
+    await writeFile(join(dir, "brands", "ocean.brand.json"), "{}\n");
+    await writeFile(join(outside, "secret.json"), "{\"leak\":true}\n");
+    await symlink(join(outside, "secret.json"), join(dir, "brands", "escape.json"));
+    const preview = await callTool(dir, "sketchbook_generate", {});
+    assert.equal(preview.isError, undefined);
+    const payload = JSON.parse(preview.content) as { previewId: string };
+    await writeFile(join(dir, "brands", "ocean.brand.json"), "{ \"changed\": true }\n");
+    const stale = await callTool(dir, "sketchbook_generate", { confirm: payload.previewId });
+    assert.equal(stale.isError, true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+    await rm(outside, { recursive: true, force: true });
+  }
+});
+
+test("leading-dash positionals are rejected and argv uses a -- delimiter", async () => {
+  const dir = await stubProject();
+  try {
+    const rejected = await callTool(dir, "sketchbook_add", { name: "--yes" });
+    assert.equal(rejected.isError, true);
+    assert.match(rejected.content, /rejects positional/);
+    assert.deepEqual(
+      buildArgv("add", undefined, ["button"], {}, true),
+      ["add", "--dry-run", "--json", "--", "button"],
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("hooks resolve relative paths, follow project root, and reject malformed stdin", () => {
+  const dir = spawnSync(process.execPath, ["-e", "process.stdout.write('ok')"], { encoding: "utf8" });
+  assert.equal(dir.status, 0);
+  const generated = join(pluginRoot, "hooks", "guard-generated.mjs");
+  const decisions = join(pluginRoot, "hooks", "guard-decisions.mjs");
+  const project = repoRoot;
+  const blocked = spawnSync(process.execPath, [generated], {
+    cwd: tmpdir(),
+    env: { ...process.env, CURSOR_PROJECT_DIR: project },
+    input: JSON.stringify({ tool_input: { file_path: "generated/css/tokens.css" } }),
+    encoding: "utf8",
+    shell: false,
+  });
+  assert.equal(blocked.status, 2);
+  const malformed = spawnSync(process.execPath, [generated], {
+    cwd: tmpdir(),
+    env: { ...process.env, CURSOR_PROJECT_DIR: project },
+    input: "{",
+    encoding: "utf8",
+    shell: false,
+  });
+  assert.equal(malformed.status, 2);
+  const relativeOk = spawnSync(process.execPath, [decisions], {
+    cwd: tmpdir(),
+    env: { ...process.env, CURSOR_PROJECT_DIR: project },
+    input: JSON.stringify({ tool_input: { file_path: "README.md", content: "x" } }),
+    encoding: "utf8",
+    shell: false,
+  });
+  assert.equal(relativeOk.status, 0);
+});
+
+test("hooks canonicalize a symlink that targets a protected output", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "sketchbook-hook-"));
+  try {
+    await mkdir(join(dir, "generated", "css"), { recursive: true });
+    await writeFile(join(dir, "generated", "css", "tokens.css"), "/* generated */\n");
+    await symlink(join(dir, "generated", "css", "tokens.css"), join(dir, "alias.css"));
+    const blocked = spawnSync(process.execPath, [join(pluginRoot, "hooks", "guard-generated.mjs")], {
+      cwd: tmpdir(),
+      env: { ...process.env, CURSOR_PROJECT_DIR: dir },
+      input: JSON.stringify({ tool_input: { file_path: "alias.css" } }),
+      encoding: "utf8",
+      shell: false,
+    });
+    assert.equal(blocked.status, 2);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("read tool schemas hide blocked write options", async () => {
+  const dir = await stubProject();
+  try {
+    const manifest = await loadManifest(dir);
+    const tools = listTools(manifest);
+    const check = tools.find((tool) => tool.name === "sketchbook_check");
+    const measure = tools.find((tool) => tool.name === "sketchbook_measure");
+    assert.equal("fix" in ((check?.inputSchema as { properties?: Record<string, unknown> }).properties ?? {}), false);
+    assert.equal("shots" in ((measure?.inputSchema as { properties?: Record<string, unknown> }).properties ?? {}), false);
+    assert.equal("propose" in ((measure?.inputSchema as { properties?: Record<string, unknown> }).properties ?? {}), false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("synced rules each have a single YAML frontmatter block", () => {
+  const rulesDir = join(pluginRoot, "rules");
+  for (const file of readdirSync(rulesDir)) {
+    const text = readFileSync(join(rulesDir, file), "utf8");
+    const matches = text.match(/^---$/gm) ?? [];
+    assert.equal(matches.length, 2, `${file} should contain one frontmatter block`);
+  }
 });

@@ -6,6 +6,13 @@ Use Sketchbook from Cursor, Grok Build, and other Agent Plugins clients. The plu
 
 Add this repository as a plugin marketplace, or point the client at `plugins/agent`. The MCP server starts `bin/sketchbook-mcp.mjs` over stdio.
 
+You can also install the npm package:
+
+```sh
+npm i @usesketchbook/agent-plugin
+npx sketchbook-mcp
+```
+
 The plugin depends on `@usesketchbook/cli` `^0.15.0`. A project should still pin its own CLI.
 
 ## Tools
@@ -23,10 +30,12 @@ Writes: `sketchbook_generate` and `sketchbook_add` preview first. Call the tool 
 From the repository root:
 
 ```sh
-npm install
+npm ci
 npm run build --workspace @usesketchbook/agent-plugin
 npm test --workspace @usesketchbook/agent-plugin
 npm run validate --workspace @usesketchbook/agent-plugin
 ```
+
+The plugin build compiles the harness first, so a fresh clone does not need a separate `npm run build:harness` before building either plugin.
 
 Skills and rules are copied from `harness/templates/agent-catalog` by `npm run sync:catalog --workspace @usesketchbook/agent-plugin`.

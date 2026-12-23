@@ -1,12 +1,12 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, relative } from "node:path";
 import { validateManifest } from "./core/manifest.js";
 import { resolveEngine } from "./core/engine.js";
 import { runSketchbook } from "./core/runner.js";
-import { canonicalRoot } from "./core/paths.js";
-import { createPreviewRecord, fingerprintOperation, fingerprintText, getPreview, operationIdentity, StalePreviewError, } from "./core/preview.js";
+import { canonicalRoot, isWithin } from "./core/paths.js";
+import { createPreviewRecord, fingerprintOperation, fingerprintText, getPreview, operationIdentity, stableStringify, StalePreviewError, } from "./core/preview.js";
 import { commandInputSchema } from "./core/schema.js";
-import { AllowlistError, commandForTool, isWriteTool, normalizeCall, TOOL_NAMES, } from "./allowlist.js";
+import { AllowlistError, commandForTool, isWriteTool, normalizeCall, READ_BLOCKED_OPTIONS, TOOL_NAMES, } from "./allowlist.js";
 const GENERATE_OUTPUTS = [
     "generated/css/tokens.css",
     "generated/css/fonts.css",
@@ -15,11 +15,16 @@ const GENERATE_OUTPUTS = [
     "src/index.ts",
     "spec/tokens/interface.json",
 ];
-const SOURCE_ROOTS = [
+export const SOURCE_ROOTS = [
     "brand.config.json",
     "harness.config.json",
+    "brands",
+    "spec/registry.json",
     "spec/tokens/semantic",
+    "spec/tokens/foundation",
     "spec/tokens/brand-links.json",
+    "spec/tokens/overrides.json",
+    "spec/tokens/contrast.json",
     "spec/components",
     "src/components",
 ];
@@ -43,6 +48,11 @@ export function listTools(manifest) {
     return TOOL_NAMES.map((name) => {
         const command = manifest.commands.find((item) => item.name === commandForTool(name));
         const schema = command ? commandInputSchema(command) : { type: "object", properties: {}, additionalProperties: false };
+        const blocked = READ_BLOCKED_OPTIONS[commandForTool(name)] ?? [];
+        if (schema.properties) {
+            for (const option of blocked)
+                delete schema.properties[option];
+        }
         if (isWriteTool(name)) {
             schema.properties = {
                 ...(schema.properties ?? {}),
@@ -102,7 +112,7 @@ async function previewWrite(root, manifest, name, input) {
             next: "Call sketchbook_generate again with confirm set to the preview id.",
             data: { dryRun: true, outputs: GENERATE_OUTPUTS },
         };
-        const identity = operationIdentity({ root, command: "generate", args: [], options: {} }, resolveEngine(root), true);
+        const identity = operationIdentity({ root, command: "generate", args: call.args, options: call.options }, resolveEngine(root), true);
         const record = createPreviewRecord(identity, plan, fingerprint);
         return {
             content: JSON.stringify({
@@ -133,6 +143,9 @@ async function previewWrite(root, manifest, name, input) {
         }, null, 2),
     };
 }
+function identitiesMatch(left, right) {
+    return stableStringify(left) === stableStringify(right);
+}
 async function applyWrite(root, manifest, name, input, confirm) {
     const record = getPreview(confirm);
     if (!record)
@@ -143,26 +156,49 @@ async function applyWrite(root, manifest, name, input, confirm) {
     if (record.status !== "pending") {
         throw new StalePreviewError(`Sketchbook preview ${confirm} is ${record.status}.`);
     }
+    record.status = "applying";
+    try {
+        return await applyLocked(root, manifest, name, input, confirm, record);
+    }
+    catch (error) {
+        if (record.status === "applying")
+            record.status = "failed";
+        throw error;
+    }
+}
+async function applyLocked(root, manifest, name, input, confirm, record) {
     const command = commandForTool(name);
     if (record.identity.command !== command) {
+        record.status = "stale";
         throw new StalePreviewError(`Sketchbook preview ${confirm} is for ${record.identity.command}.`);
     }
+    const call = normalizeCall(root, manifest, name, input);
     if (command === "generate") {
+        const currentIdentity = operationIdentity({ root, command: call.command.name, args: call.args, options: call.options }, resolveEngine(root), true);
+        if (!identitiesMatch(currentIdentity, record.identity)) {
+            record.status = "stale";
+            throw new StalePreviewError(`Sketchbook preview ${confirm} does not match this confirm call.`);
+        }
         const current = fingerprintText(sourceFingerprint(root));
         if (current !== record.fingerprint) {
             record.status = "stale";
             throw new StalePreviewError(`Sketchbook preview ${confirm} is stale: the project changed since it was made.`);
         }
-        const result = await runSketchbook({
-            root,
-            command: "generate",
-            timeoutMs: 300_000,
-            maxOutputBytes: 4 * 1024 * 1024,
-        });
-        record.status = "applied";
-        return { content: JSON.stringify(result.envelope, null, 2) };
+        try {
+            const result = await runSketchbook({
+                root,
+                command: "generate",
+                timeoutMs: 300_000,
+                maxOutputBytes: 4 * 1024 * 1024,
+            });
+            record.status = "applied";
+            return { content: JSON.stringify(result.envelope, null, 2) };
+        }
+        catch (error) {
+            record.status = "failed";
+            throw error;
+        }
     }
-    const call = normalizeCall(root, manifest, name, input);
     const current = await runSketchbook({
         root,
         command: call.command.name,
@@ -172,24 +208,35 @@ async function applyWrite(root, manifest, name, input, confirm) {
         timeoutMs: 300_000,
         maxOutputBytes: 4 * 1024 * 1024,
     });
+    const currentIdentity = operationIdentity({ root, command: call.command.name, args: call.args, options: call.options }, current.engine, true);
+    if (!identitiesMatch(currentIdentity, record.identity)) {
+        record.status = "stale";
+        throw new StalePreviewError(`Sketchbook preview ${confirm} does not match this confirm call.`);
+    }
     const fingerprint = fingerprintOperation(record.identity, current.envelope);
     if (fingerprint !== record.fingerprint) {
         record.status = "stale";
         throw new StalePreviewError(`Sketchbook preview ${confirm} is stale: the project or command result changed since it was made.`);
     }
-    const applied = await runSketchbook({
-        root,
-        command: call.command.name,
-        args: call.args,
-        options: call.options,
-        dryRun: false,
-        timeoutMs: 300_000,
-        maxOutputBytes: 4 * 1024 * 1024,
-    });
-    record.status = "applied";
-    return { content: JSON.stringify(applied.envelope, null, 2) };
+    try {
+        const applied = await runSketchbook({
+            root,
+            command: call.command.name,
+            args: call.args,
+            options: call.options,
+            dryRun: false,
+            timeoutMs: 300_000,
+            maxOutputBytes: 4 * 1024 * 1024,
+        });
+        record.status = "applied";
+        return { content: JSON.stringify(applied.envelope, null, 2) };
+    }
+    catch (error) {
+        record.status = "failed";
+        throw error;
+    }
 }
-function sourceFingerprint(root) {
+export function sourceFingerprint(root) {
     const parts = [];
     for (const rel of SOURCE_ROOTS) {
         collect(root, join(root, rel), parts);
@@ -199,18 +246,39 @@ function sourceFingerprint(root) {
 function collect(root, path, parts) {
     let stat;
     try {
-        stat = statSync(path);
+        stat = lstatSync(path);
     }
     catch {
         return;
     }
-    if (stat.isFile()) {
-        parts.push(`${relative(root, path)}:${fingerprintText(readFileSync(path, "utf8"))}`);
+    let physical;
+    try {
+        physical = realpathSync(path);
+    }
+    catch {
         return;
     }
-    if (!stat.isDirectory())
+    if (!isWithin(root, physical))
         return;
-    for (const entry of readdirSync(path)) {
+    if (stat.isFile() || (stat.isSymbolicLink() && lstatSync(physical).isFile())) {
+        try {
+            parts.push(`${relative(root, path)}:${fingerprintText(readFileSync(physical, "utf8"))}`);
+        }
+        catch {
+            return;
+        }
+        return;
+    }
+    if (!stat.isDirectory() && !(stat.isSymbolicLink() && lstatSync(physical).isDirectory()))
+        return;
+    let entries;
+    try {
+        entries = readdirSync(physical);
+    }
+    catch {
+        return;
+    }
+    for (const entry of entries) {
         if (entry === "node_modules" || entry.startsWith("."))
             continue;
         collect(root, join(path, entry), parts);

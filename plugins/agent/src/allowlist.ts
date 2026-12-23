@@ -48,7 +48,7 @@ const TOOL_TO_COMMAND: Record<ToolName, string> = {
   sketchbook_add: "add",
 };
 
-const READ_BLOCKED_OPTIONS: Record<string, readonly string[]> = {
+export const READ_BLOCKED_OPTIONS: Record<string, readonly string[]> = {
   check: ["fix"],
   measure: ["shots", "propose"],
 };
@@ -111,7 +111,11 @@ export function normalizeCall(
     }
     const values = Array.isArray(value) ? value.map(String) : [String(value)];
     for (const item of values) {
-      args.push(PATH_KEYS.has(arg.name) || looksLikePath(item) ? resolveInside(root, item) : item);
+      const pathArg = PATH_KEYS.has(arg.name) || looksLikePath(item);
+      if (!pathArg && item.startsWith("-")) {
+        throw new AllowlistError(`${tool} rejects positional argument ${item}`);
+      }
+      args.push(pathArg ? resolveInside(root, item) : item);
     }
   }
 

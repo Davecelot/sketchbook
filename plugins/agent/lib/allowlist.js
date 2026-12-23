@@ -40,7 +40,7 @@ const TOOL_TO_COMMAND = {
     sketchbook_generate: "generate",
     sketchbook_add: "add",
 };
-const READ_BLOCKED_OPTIONS = {
+export const READ_BLOCKED_OPTIONS = {
     check: ["fix"],
     measure: ["shots", "propose"],
 };
@@ -85,7 +85,11 @@ export function normalizeCall(root, manifest, tool, input) {
         }
         const values = Array.isArray(value) ? value.map(String) : [String(value)];
         for (const item of values) {
-            args.push(PATH_KEYS.has(arg.name) || looksLikePath(item) ? resolveInside(root, item) : item);
+            const pathArg = PATH_KEYS.has(arg.name) || looksLikePath(item);
+            if (!pathArg && item.startsWith("-")) {
+                throw new AllowlistError(`${tool} rejects positional argument ${item}`);
+            }
+            args.push(pathArg ? resolveInside(root, item) : item);
         }
     }
     for (const [key, value] of Object.entries(input)) {

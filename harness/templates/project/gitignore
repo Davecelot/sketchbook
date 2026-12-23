@@ -5,6 +5,7 @@ node_modules/
 dist/
 plugins/opencode/src/core/
 plugins/agent/src/core/
+plugins/agent/lib/test/
 storybook-static/
 generated/css/.tmp/
 

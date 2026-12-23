@@ -6,7 +6,7 @@ export function isWithin(root: string, target: string): boolean {
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
 }
 
-function existingRealpath(path: string): string {
+export function existingRealpath(path: string): string {
   try {
     return realpathSync(path);
   } catch (error) {
