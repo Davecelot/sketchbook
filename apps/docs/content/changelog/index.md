@@ -922,7 +922,7 @@ Full `npm audit --audit-level=high` exits `1` on the pre-existing dev-only `pars
 
 - **Not run for this patch**: full `npm run verify:release` (`build-storybook`, `test:docs`, and related suites).
 - **Not yet verified**: interactive Cursor GUI loading, interactive Grok Build GUI loading, macOS, and Windows. See the [agent compatibility map](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md).
-- **Release ordering**: this tag and GitHub Release were created right after PR #6 merged ahead of `npm publish --workspace @usesketchbook/agent-plugin`; wait until `npm view @usesketchbook/agent-plugin version` returns `0.1.1` before running `npm run build:harness && node apps/docs/scripts/sync-changelog.mjs`.
+- **Release ordering**: this tag and GitHub Release were created right after PR #6 merged ahead of `npm publish --workspace @usesketchbook/agent-plugin`. `@usesketchbook/agent-plugin@0.1.1` went live on npm on December 23, 2026 (5:59 PM ART), and PR #7 synced the changelog (`apps/docs/content/changelog/index.md`).
 
 ### agent-plugin-v0.1.0
 
