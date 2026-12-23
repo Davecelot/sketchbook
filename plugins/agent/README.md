@@ -115,7 +115,7 @@ Verified December 23, 2026, on Linux against merged `main` commit `9ca8650ef7dd7
 - NDJSON MCP checks cover `initialize`, `tools/list`, `sketchbook_status`, and generate preview/confirm.
 - Hook smoke checks exit `2` on a protected generated path.
 
-Not yet verified for 0.1.0: interactive Cursor GUI loading, interactive Grok Build GUI loading, macOS, and Windows. [Agent compatibility map](../../docs/agent-compatibility.md)
+Not yet verified for 0.1.0: interactive Cursor GUI loading, interactive Grok Build GUI loading, macOS, and Windows. [Agent compatibility map](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md)
 
 ## Development
 
@@ -142,5 +142,5 @@ Skills and rules are copied from `harness/templates/agent-catalog` by `npm run s
 ## Docs
 
 - [Agent plugin guide on Sketchbook Docs](https://sketchbook-docs.vercel.app/plugins/agent/) for a walkthrough of installing, verifying, and using the plugin.
-- [Release checklist](../../docs/agent-plugin-release.md) for how the CLI and agent plugin ship.
-- [Agent compatibility](../../docs/agent-compatibility.md) for what is verified per client.
+- [Release checklist](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-plugin-release.md) for how the CLI and agent plugin ship.
+- [Agent compatibility](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md) for what is verified per client.

@@ -1,6 +1,6 @@
 {
   "name": "@usesketchbook/agent-plugin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Agent plugin for Sketchbook: MCP tools, skills, rules, commands, and hooks.",
   "type": "module",
   "license": "MIT",
