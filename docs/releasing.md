@@ -10,7 +10,7 @@ Run the complete release gate from a clean tree before you tag or publish:
 npm run verify:release
 ```
 
-That gate covers the normal `verify` checks plus the harness typecheck, the starter reference sync, the OpenCode plugin baselines and tests, and the docs-site browser tests. For a component-only change, `npm run verify` is the faster pre-merge gate.
+That gate covers the normal `verify` checks plus the harness typecheck, the starter reference sync, the OpenCode plugin baselines, the agent plugin catalog and tests, and the docs-site browser tests. For a component-only change, `npm run verify` is the faster pre-merge gate.
 
 ## Update the public changelog
 
@@ -32,4 +32,4 @@ Run the same sync after editing published release notes. Regular docs builds rea
 
 ## Releasing the agent plugin
 
-`@usesketchbook/agent-plugin` ships on its own schedule after the CLI it was built against. Tag those releases `agent-plugin-v<version>`.
+`@usesketchbook/agent-plugin` ships on its own schedule after the CLI it was built against. See the [agent plugin release checklist](./agent-plugin-release.md). Tag those releases `agent-plugin-v<version>`.

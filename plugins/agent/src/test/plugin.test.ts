@@ -230,6 +230,37 @@ test("add confirm rejects identity mismatch and concurrent double-apply", async 
   }
 });
 
+test("generate fingerprint stops on cyclic directory symlinks", async () => {
+  resetPreviewStore();
+  const dir = await stubProject();
+  try {
+    await mkdir(join(dir, "brands", "a"), { recursive: true });
+    await mkdir(join(dir, "brands", "b"), { recursive: true });
+    await writeFile(join(dir, "brands", "a", "ocean.brand.json"), "{}\n");
+    await symlink(join(dir, "brands", "b"), join(dir, "brands", "a", "to-b"));
+    await symlink(join(dir, "brands", "a"), join(dir, "brands", "b", "to-a"));
+    const preview = await callTool(dir, "sketchbook_generate", {});
+    assert.equal(preview.isError, undefined);
+    const payload = JSON.parse(preview.content) as { previewId: string; dryRun: boolean };
+    assert.equal(payload.dryRun, true);
+    assert.equal(typeof payload.previewId, "string");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("cursor manifest mcpServers points at a valid sketchbook MCP config", () => {
+  const cursor = JSON.parse(readFileSync(join(pluginRoot, ".cursor-plugin", "plugin.json"), "utf8")) as {
+    mcpServers?: string;
+  };
+  assert.equal(cursor.mcpServers, "mcp.json");
+  const mcp = JSON.parse(readFileSync(join(pluginRoot, cursor.mcpServers ?? ""), "utf8")) as {
+    mcpServers?: { sketchbook?: { command?: string; args?: string[] } };
+  };
+  assert.equal(mcp.mcpServers?.sketchbook?.command, "node");
+  assert.equal(mcp.mcpServers?.sketchbook?.args?.[0], "${CURSOR_PLUGIN_ROOT}/bin/sketchbook-mcp.mjs");
+});
+
 test("generate fingerprint covers expanded sources and skips escaped symlinks", async () => {
   resetPreviewStore();
   const dir = await stubProject();

@@ -2,6 +2,19 @@
 
 Use this map to check how your coding tool finds project guidance, which edit hooks it can run, and what has been verified. The CLI, contracts, generators, Git hooks, and checks run without an AI provider. Compatibility depends on the client’s tools and instruction interfaces as well as the model you choose.
 
+## Agent plugin
+
+`@usesketchbook/agent-plugin@0.1.0` ships MCP tools, skills, rules, commands, and edit-guard hooks for Cursor, Grok Build, and other Agent Plugins-compatible MCP hosts. Install and verify it with the [agent plugin README](../plugins/agent/README.md).
+
+Verified December 23, 2026, on Linux against merged `main` commit `9ca8650ef7dd78cf0a6f44068285d11a5a96a8e3`:
+
+- 19 of 19 plugin tests passed.
+- Manifest validation reported `manifests ok`.
+- NDJSON MCP smoke checks covered `initialize`, `tools/list`, `sketchbook_status`, and generate preview/confirm.
+- Hook smoke checks exited `2` on a protected generated path.
+
+Not verified: interactive Cursor GUI loading, interactive Grok Build GUI loading, macOS, and Windows.
+
 ## Install a profile
 
 Plain `sketchbook init` creates a core-only project. Pass `--agent claude`, or a comma-separated list such as `--agent codex,trae`, during setup. Use the same flag from an existing Sketchbook project to add an integration. Use `--dry-run` to preview paths and `sketchbook doctor` to see the current setup. `--with forge` selects Claude and includes the optional forge skill.
@@ -31,7 +44,7 @@ For an existing setup, update the CLI and run `sketchbook init --dry-run` to pre
 | Antigravity IDE | `AGENTS.md` | Shared instructions and CLI; open the design-system folder as a workspace and verify discovery |
 | Claude Code | `CLAUDE.md`, `.claude/` | Native wrappers use the same shared component skills; commands, rules and hooks remain separate |
 | OpenCode | `AGENTS.md`, `.agents/skills/` | Shared instructions and native skill activation tested in standalone and adopted scopes; project configuration can be disabled |
-| Cursor | `AGENTS.md` | Shared instructions and CLI; selected Claude-format hooks can be imported when enabled; verify version and behavior |
+| Cursor | `AGENTS.md` | Shared instructions and CLI; selected Claude-format hooks can be imported when enabled; `@usesketchbook/agent-plugin@0.1.0` package checks passed on Linux on December 23, 2026; interactive Cursor GUI loading is unverified |
 | GitHub Copilot | `.github/copilot-instructions.md`, `.agents/skills/`; `AGENTS.md` in supported features | Create/edit guard tested in CLI; cloud discovery and enforcement not verified |
 | Gemini CLI | `GEMINI.md` | Shared instructions and BeforeTool adapter for supported edits; verify hook trust and activation |
 | Codex | `AGENTS.md`, `.agents/skills/` | Shared instructions, task-routing skill and native patch guard for generated files; verify skill and hook discovery |

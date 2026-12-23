@@ -12,6 +12,18 @@
     "url": "git+https://github.com/Davecelot/sketchbook.git",
     "directory": "plugins/agent"
   },
+  "bugs": {
+    "url": "https://github.com/Davecelot/sketchbook/issues"
+  },
+  "homepage": "https://sketchbook-docs.vercel.app/plugins/agent/",
+  "keywords": [
+    "sketchbook",
+    "design-system",
+    "tokens",
+    "mcp",
+    "cursor",
+    "agent-plugin"
+  ],
   "engines": {
     "node": "^22.18 || >=24"
   },

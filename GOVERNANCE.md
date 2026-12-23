@@ -46,11 +46,11 @@ New component work follows the contract, plan, approval, tests-first, and eviden
 
 ## Release governance
 
-Run `npm run verify:release` from a clean tree before you tag or publish. It covers `npm run verify`, the harness typecheck, starter reference sync, OpenCode plugin baselines and tests, and docs-site browser tests.
+Run `npm run verify:release` from a clean tree before you tag or publish. It covers `npm run verify`, the harness typecheck, starter reference sync, OpenCode plugin baselines, agent plugin catalog and tests, and docs-site browser tests.
 
 GitHub Releases is the source of truth for release notes. After the GitHub release and the matching npm package version are both public, sync the changelog snapshot. The next docs deployment picks up the change.
 
-The OpenCode plugin ships on its own schedule after the CLI it was built against. Dependency updates are separate by risk. Local gates stay the norm under SB-0120, and hosted CI needs a new decision that supersedes it.
+The OpenCode plugin and the agent plugin ship on their own schedules after the CLI they were built against. Dependency updates are separate by risk. Local gates stay the norm under SB-0120, and hosted CI needs a new decision that supersedes it.
 
 ## Community conduct
 

@@ -59,7 +59,29 @@ if (agent.name !== "sketchbook") issues.push("plugin.json name must be sketchboo
 const cursor = JSON.parse(readFileSync(join(pluginRoot, ".cursor-plugin", "plugin.json"), "utf8"));
 if (cursor.name !== "sketchbook") issues.push(".cursor-plugin/plugin.json name must be sketchbook");
 for (const key of ["skills", "rules", "commands", "hooks", "mcpServers", "logo"]) {
-  if (!(key in cursor) && key !== "mcpServers") issues.push(`cursor manifest missing ${key}`);
+  if (!(key in cursor)) issues.push(`cursor manifest missing ${key}`);
+}
+if (typeof cursor.mcpServers !== "string" || !cursor.mcpServers) {
+  issues.push(".cursor-plugin/plugin.json mcpServers must be a relative path");
+} else {
+  const mcpPath = join(pluginRoot, cursor.mcpServers);
+  try {
+    const cursorMcp = JSON.parse(readFileSync(mcpPath, "utf8"));
+    const cursorServer = cursorMcp.mcpServers?.sketchbook;
+    if (!cursorServer) issues.push(`${cursor.mcpServers} missing sketchbook server`);
+    if (cursorServer && cursorServer.command !== "node") {
+      issues.push(`${cursor.mcpServers} sketchbook server must launch node`);
+    }
+    const cursorBlob = JSON.stringify(cursorMcp);
+    if (!cursorBlob.includes("${CURSOR_PLUGIN_ROOT}")) {
+      issues.push(`${cursor.mcpServers} must use \${CURSOR_PLUGIN_ROOT}`);
+    }
+    if (!cursorBlob.includes("bin/sketchbook-mcp.mjs") && !cursorBlob.includes("sketchbook-mcp.mjs")) {
+      issues.push(`${cursor.mcpServers} must launch bin/sketchbook-mcp.mjs`);
+    }
+  } catch {
+    issues.push(`.cursor-plugin/plugin.json mcpServers is not readable JSON: ${cursor.mcpServers}`);
+  }
 }
 
 const marketplace = JSON.parse(readFileSync(join(repoRoot, ".cursor-plugin", "marketplace.json"), "utf8"));

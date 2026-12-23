@@ -110,11 +110,16 @@ test('Release resources open in a new tab with a visible and accessible cue', as
     'href',
     '/changelog/#opencode-plugin'
   );
+  await expect(timelines.getByRole('link', { name: 'Agent plugin', exact: true })).toHaveAttribute(
+    'href',
+    '/changelog/#agent-plugin'
+  );
   const resources = page.getByRole('group', { name: 'Release resources' });
   for (const [name, destination] of [
     ['All GitHub releases', 'https://github.com/Davecelot/sketchbook/releases'],
     ['CLI npm versions', 'https://www.npmjs.com/package/@usesketchbook/cli?activeTab=versions'],
     ['OpenCode plugin npm versions', 'https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=versions'],
+    ['Agent plugin npm versions', 'https://www.npmjs.com/package/@usesketchbook/agent-plugin?activeTab=versions'],
   ] as const) {
     await context.route((url) => url.href === destination, (route) => route.fulfill({ body: 'Release resource' }));
     const link = resources.getByRole('link', { name, exact: true });
@@ -159,6 +164,31 @@ for (const width of [1280, 375]) {
       ['Harness catalog', '/harness/'],
       ['Skills', '/harness/skills/'],
       ['Harness reference', '/harness/reference/'],
+    ] as const) {
+      if (mobile) await trigger.click();
+      const link = section.getByRole('link', { name, exact: true });
+      await expect(link).toHaveAttribute('href', path);
+      await link.click();
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+      await expect(page.getByRole('heading', { name, level: 1, exact: true })).toBeVisible();
+      if (mobile) await trigger.click();
+      await expect(link).toHaveAttribute('aria-current', 'page');
+      if (mobile) await page.keyboard.press('Escape');
+    }
+  });
+}
+
+for (const width of [1280, 375]) {
+  test(`Plugin pages are discoverable at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const trigger = page.getByRole('button', { name: 'Open navigation' });
+    const mobile = width < 768;
+    const section = page.getByRole('group', { name: 'Plugins', exact: true });
+    for (const [name, path] of [
+      ['Plugins', '/plugins/'],
+      ['OpenCode plugin', '/plugins/opencode/'],
+      ['Agent plugin', '/plugins/agent/'],
     ] as const) {
       if (mobile) await trigger.click();
       const link = section.getByRole('link', { name, exact: true });
