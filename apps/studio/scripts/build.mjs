@@ -44,6 +44,9 @@ export interface StudioHandle {
 
 export declare function startStudio(options: StudioOptions): Promise<StudioHandle>;
 export declare function parseStudioArgs(argv: string[]): StudioOptions & { help: boolean };
+export declare function buildTokenGraph(root: string): unknown;
+export declare function loadDecisions(root: string, lastCheck?: unknown): unknown;
+export declare function assertSafeSymlinks(root: string, dir?: string): void;
 `,
 );
 

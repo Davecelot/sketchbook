@@ -12,7 +12,7 @@ import {
   symlinkSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { resolveEngine } from '../../../../harness/plugin-core/engine.mjs';
 import { isProtectedPath } from '../../../../harness/plugin-core/guards.mjs';
 import { canonicalRoot, existingRealpath, isWithin, resolveInside } from '../../../../harness/plugin-core/paths.mjs';
@@ -65,6 +65,9 @@ export function assertSafeSymlinks(root: string, dir = root): void {
     const stat = lstatSync(full);
     if (stat.isSymbolicLink()) {
       const raw = readlinkSync(full);
+      if (isAbsolute(raw)) {
+        throw Object.assign(new Error(`Absolute symlink is not allowed: ${relative(realRoot, full) || entry}`), { status: 400 });
+      }
       const resolved = resolve(dirname(full), raw);
       let physical: string;
       try {

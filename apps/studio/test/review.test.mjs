@@ -14,6 +14,23 @@ function tempProject() {
   return dir;
 }
 
+test('preview rejects an in-workspace absolute symlink and leaves the target untouched', async () => {
+  const dir = tempProject();
+  try {
+    writeFileSync(join(dir, 'secret.txt'), 'keep-me');
+    symlinkSync(join(dir, 'secret.txt'), join(dir, 'abs-inside'));
+    await withStudio(async (handle) => {
+      const res = await mutate(handle, '/api/preview', { command: 'generate' });
+      assert.equal(res.status, 400);
+      const body = await res.json();
+      assert.match(String(body.error), /Absolute symlink/);
+    }, { root: dir });
+    assert.equal(readFileSync(join(dir, 'secret.txt'), 'utf8'), 'keep-me');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('preview rejects file, dangling, and directory symlink escapes', async () => {
   const dir = tempProject();
   try {

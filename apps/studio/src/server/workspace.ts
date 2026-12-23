@@ -1,5 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { canonicalRoot, resolveInside } from '../../../../harness/plugin-core/paths.mjs';
+import { containedRealpath, readContainedFile } from './safe-fs.js';
 
 export interface ComponentRow {
   name: string;
@@ -26,9 +27,9 @@ export interface Finding {
 }
 
 function readJson<T>(root: string, rel: string): T | null {
-  const path = resolveInside(root, rel);
-  if (!existsSync(path)) return null;
-  return JSON.parse(readFileSync(path, 'utf8')) as T;
+  const text = readContainedFile(root, rel);
+  if (!text) return null;
+  return JSON.parse(text) as T;
 }
 
 export function loadWorkspace(root: string, lastCheck: { errors: Finding[]; warnings: Finding[]; at: string | null; exitCode: number | null }) {
@@ -113,17 +114,11 @@ export function componentDetail(root: string, name: string) {
   return { entry, contract, evidence };
 }
 
-export function listDecisionHeadings(root: string): string[] {
-  const path = resolveInside(root, 'spec/decisions/DECISIONS.md');
-  if (!existsSync(path)) return [];
-  return readFileSync(path, 'utf8')
-    .split('\n')
-    .filter((line) => line.startsWith('### SB-'))
-    .slice(-12);
-}
-
 export function listTokenFiles(root: string): string[] {
-  const dir = resolveInside(root, 'spec/tokens/semantic');
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((name) => name.endsWith('.tokens.json'));
+  const dir = containedRealpath(root, 'spec/tokens/semantic') ?? resolveInside(root, 'spec/tokens/semantic');
+  try {
+    return readdirSync(dir).filter((name) => name.endsWith('.tokens.json')).sort((a, b) => a.localeCompare(b));
+  } catch {
+    return [];
+  }
 }

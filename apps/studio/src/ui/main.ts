@@ -1,6 +1,10 @@
 import '../../../../src/index.ts';
 import './styles.css';
+import type { DecisionRecord } from '../shared/decisions.js';
+import type { TokenGraph } from '../shared/token-graph.js';
+import { emptyDecisionsState, mountDecisions, renderDecisionInspector, type DecisionsState } from './decisions-view.js';
 import { escapeHtml } from './escape.js';
+import { emptyTokenMapState, focusToken, mountTokenMap, renderTokenInspector, type TokenMapState } from './token-map.js';
 
 interface Boot {
   csrf: string;
@@ -42,7 +46,7 @@ interface Workspace {
   queue: { state: string; queued: number; items: Array<{ id: string; command: { command: string }; status: string }>; paused: boolean };
   history: Array<{ id: string; command: string; status: string; exitCode: number | null; durationMs: number | null }>;
   tokens: string[];
-  decisions: string[];
+  decisions: DecisionRecord[];
   port: number;
 }
 
@@ -93,6 +97,8 @@ const state = {
   expandedFinding: null as number | null,
   expandedRow: null as string | null,
   gPending: false,
+  tokens: emptyTokenMapState() as TokenMapState,
+  decisions: emptyDecisionsState() as DecisionsState,
 };
 
 const app = document.getElementById('app');
@@ -122,7 +128,21 @@ async function api(path: string, init: RequestInit = {}): Promise<Response> {
 async function refresh(): Promise<void> {
   const res = await api('/api/workspace');
   state.workspace = (await res.json()) as Workspace;
+  state.decisions.records = state.workspace.decisions ?? [];
   render();
+}
+
+async function loadTokenGraph(): Promise<void> {
+  try {
+    const res = await api('/api/tokens/graph');
+    if (!res.ok) throw new Error('graph');
+    state.tokens.graph = (await res.json()) as TokenGraph;
+    state.tokens.error = null;
+  } catch {
+    state.tokens.graph = null;
+    state.tokens.error = 'failed';
+    state.tokens.tab = 'files';
+  }
 }
 
 function timeLabel(iso: string | null): string {
@@ -181,7 +201,7 @@ function shell(): string {
             <div class="theme-switch">
               <sb-toggle-group id="theme-toggle" aria-label="Color theme" size="small" value="${document.documentElement.getAttribute('data-theme') ?? 'light'}">
                 <sb-toggle-group-item value="light" aria-label="Light">☀</sb-toggle-group-item>
-                <sb-toggle-group-item value="dark" aria-label="Dark">☾</sb-toggle-group-item>
+                <sb-toggle-group-item value="dark" aria-label="Dark"><svg class="theme-moon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 9.4A5.4 5.4 0 0 1 6.6 2.8 5.5 5.5 0 1 0 13.2 9.4z"/></svg></sb-toggle-group-item>
               </sb-toggle-group>
             </div>
           </div>
@@ -364,23 +384,11 @@ function logsView(): string {
 }
 
 function tokensView(): string {
-  const tokens = state.workspace?.tokens ?? [];
-  return `
-    <section class="view page ${state.view === 'tokens' ? 'active' : ''}">
-      <div class="page-head"><div><h1>Tokens</h1><p class="lede">Semantic token files in this workspace.</p></div></div>
-      ${tokens.length ? `<ul class="plain-list">${tokens.map((name) => `<li><code>${escapeHtml(name)}</code></li>`).join('')}</ul>` : `<sb-empty class="empty-card"><sb-empty-header><sb-empty-title>No token files</sb-empty-title><sb-empty-description>Add semantic tokens under spec/tokens/semantic.</sb-empty-description></sb-empty-header></sb-empty>`}
-    </section>
-  `;
+  return `<section class="view page wide tokens-page ${state.view === 'tokens' ? 'active' : ''}" id="tokens-page"></section>`;
 }
 
 function decisionsView(): string {
-  const decisions = state.workspace?.decisions ?? [];
-  return `
-    <section class="view page ${state.view === 'decisions' ? 'active' : ''}">
-      <div class="page-head"><div><h1>Decisions</h1><p class="lede">Recent entries from spec/decisions/DECISIONS.md.</p></div></div>
-      ${decisions.length ? `<ul class="plain-list">${decisions.map((name) => `<li>${escapeHtml(name.replace(/^###\s*/, ''))}</li>`).join('')}</ul>` : `<sb-empty class="empty-card"><sb-empty-header><sb-empty-title>No decisions yet</sb-empty-title><sb-empty-description>Record decisions in spec/decisions/DECISIONS.md.</sb-empty-description></sb-empty-header></sb-empty>`}
-    </section>
-  `;
+  return `<section class="view page wide decisions-page ${state.view === 'decisions' ? 'active' : ''}" id="decisions-page"></section>`;
 }
 
 function dock(): string {
@@ -417,7 +425,7 @@ function palette(): string {
   const components = state.workspace?.components ?? [];
   return `
     <sb-dialog id="palette">
-      <sb-dialog-content>
+      <sb-dialog-content hide-close-button>
         <sb-command label="Studio commands">
           <sb-command-input placeholder="Search Studio"></sb-command-input>
           <sb-command-list>
@@ -430,11 +438,11 @@ function palette(): string {
               <sb-command-item value="view:tokens">Tokens</sb-command-item>
               <sb-command-item value="view:decisions">Decisions</sb-command-item>
             </sb-command-group>
-            <sb-command-group label="Components">
-              ${components.map((row) => `<sb-command-item value="component:${escapeHtml(row.name)}">${escapeHtml(row.name)}</sb-command-item>`).join('')}
-            </sb-command-group>
             <sb-command-group label="Commands">
               ${['check', 'doctor', 'generate', 'status', 'list', 'add'].map((cmd) => `<sb-command-item value="cmd:${cmd}">sketchbook ${cmd}</sb-command-item>`).join('')}
+            </sb-command-group>
+            <sb-command-group label="Components">
+              ${components.map((row) => `<sb-command-item value="component:${escapeHtml(row.name)}">${escapeHtml(row.name)}</sb-command-item>`).join('')}
             </sb-command-group>
           </sb-command-list>
         </sb-command>
@@ -464,6 +472,8 @@ function dryrun(): string {
 }
 
 function inspector(): string {
+  if (state.view === 'tokens' && state.tokens.selected) return `<aside class="drawer open token-drawer" id="drawer"></aside>`;
+  if (state.view === 'decisions' && state.decisions.selected) return `<aside class="drawer open token-drawer" id="drawer"></aside>`;
   const row = state.workspace?.components.find((item) => item.name === state.selected);
   if (!row) return `<aside class="drawer" id="drawer"></aside>`;
   const props = row.props;
@@ -495,14 +505,85 @@ function inspector(): string {
 
 let previewState: { operationId: string; fingerprint: string } | null = null;
 
+function scrollLogTail(): void {
+  const pane = document.getElementById('log-pane');
+  if (!pane) return;
+  pane.scrollTop = pane.scrollHeight;
+  requestAnimationFrame(() => {
+    pane.scrollTop = pane.scrollHeight;
+  });
+}
+
 function render(): void {
   const scroll = document.querySelector('.main')?.scrollTop ?? 0;
+  const active = document.activeElement as HTMLElement | null;
+  const searchFocus = active?.classList.contains('token-search') ? active.getAttribute('placeholder') : null;
+  const searchPos = active instanceof HTMLInputElement ? active.selectionStart : null;
+  const paletteOpen = Boolean((document.getElementById('palette') as (HTMLElement & { open?: boolean }) | null)?.open);
+  const dryOpen = Boolean((document.getElementById('dryrun') as (HTMLElement & { open?: boolean }) | null)?.open);
   root.innerHTML = shell();
   const main = document.querySelector('.main');
   if (main) main.scrollTop = scroll;
-  const pane = document.getElementById('log-pane');
-  if (pane) pane.scrollTop = pane.scrollHeight;
+  scrollLogTail();
   bind();
+  mountPages();
+  const palette = document.getElementById('palette') as (HTMLElement & { open: boolean }) | null;
+  const dryrunDialog = document.getElementById('dryrun') as (HTMLElement & { open: boolean }) | null;
+  if (palette && paletteOpen) palette.open = true;
+  if (dryrunDialog && dryOpen) dryrunDialog.open = true;
+  if (searchFocus) {
+    const input = [...document.querySelectorAll<HTMLInputElement>('.token-search')].find((item) => item.getAttribute('placeholder') === searchFocus);
+    if (input) {
+      input.focus();
+      if (searchPos !== null) input.setSelectionRange(searchPos, searchPos);
+    }
+  }
+}
+
+function mountPages(): void {
+  const tokensPage = document.getElementById('tokens-page');
+  if (tokensPage && state.view === 'tokens') {
+    mountTokenMap(tokensPage, state.workspace?.tokens ?? [], state.tokens, render, () => undefined);
+  }
+  const decisionsPage = document.getElementById('decisions-page');
+  if (decisionsPage && state.view === 'decisions') {
+    mountDecisions(decisionsPage, state.decisions, render, () => undefined);
+  }
+  const drawer = document.getElementById('drawer');
+  if (drawer && state.view === 'tokens' && state.tokens.selected) {
+    renderTokenInspector(
+      drawer,
+      state.tokens,
+      (id) => {
+        focusToken(state.tokens, id);
+        render();
+      },
+      () => {
+        state.tokens.selected = null;
+        render();
+      },
+      () => {
+        state.tokens.tab = 'files';
+        render();
+      },
+    );
+  }
+  if (drawer && state.view === 'decisions' && state.decisions.selected) {
+    renderDecisionInspector(
+      drawer,
+      state.decisions,
+      () => {
+        state.decisions.selected = null;
+        render();
+      },
+      (name) => {
+        state.view = 'components';
+        state.selected = name;
+        state.decisions.selected = null;
+        render();
+      },
+    );
+  }
 }
 
 function bind(): void {
@@ -510,7 +591,8 @@ function bind(): void {
     el.addEventListener('click', (event) => {
       event.preventDefault();
       state.view = (el as HTMLElement).dataset.view ?? 'overview';
-      render();
+      if (state.view === 'tokens' && !state.tokens.graph && !state.tokens.error) void loadTokenGraph().then(render);
+      else render();
     });
   });
   document.getElementById('health-line')?.addEventListener('click', () => {
@@ -528,6 +610,7 @@ function bind(): void {
     if (value) {
       localStorage.setItem('studio-theme', value);
       applyTheme(value);
+      render();
     }
   });
   document.getElementById('component-filter')?.addEventListener('change', (event) => {
@@ -651,10 +734,18 @@ function connectEvents(): void {
     if (data.kind === 'done') {
       state.lastExit = data.payload?.exitCode ?? state.lastExit;
       state.lastDuration = data.payload?.durationMs ?? null;
-      if ((data.payload?.exitCode ?? 0) !== 0 && data.payload?.exitCode !== 2) state.dockOpen = true;
-      void refresh();
+      if ((data.payload?.exitCode ?? 0) !== 0 && data.payload?.exitCode !== 2) {
+        state.dockOpen = true;
+        render();
+        scrollLogTail();
+      }
+      void refresh().then(() => scrollLogTail());
     }
-    if (data.kind === 'error') state.dockOpen = true;
+    if (data.kind === 'error') {
+      state.dockOpen = true;
+      render();
+      scrollLogTail();
+    }
     const pane = document.getElementById('log-pane');
     if (pane && (data.kind === 'stdout' || data.kind === 'stderr')) {
       pane.textContent = state.logs.join('\n');
@@ -675,8 +766,24 @@ document.addEventListener('keydown', (event) => {
     render();
   }
   if (event.key === 'Escape') {
+    if (state.view === 'tokens' && state.tokens.selected) {
+      state.tokens.selected = null;
+      render();
+      return;
+    }
+    if (state.view === 'tokens' && state.tokens.query) {
+      state.tokens.query = '';
+      render();
+      return;
+    }
+    if (state.view === 'decisions' && state.decisions.selected) {
+      state.decisions.selected = null;
+      render();
+      return;
+    }
     state.selected = null;
     state.popover = false;
+    render();
   }
   if (isTypingTarget(event)) {
     state.gPending = false;
@@ -696,4 +803,4 @@ document.addEventListener('keydown', (event) => {
 
 render();
 connectEvents();
-void refresh().then(() => runCommand('check', []));
+void loadTokenGraph().then(() => refresh()).then(() => runCommand('check', []));

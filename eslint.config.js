@@ -33,6 +33,7 @@ export default tseslint.config(
   { files: ['src/**/*.ts'], plugins: { 'lit-a11y': litA11y }, rules: litA11y.configs.recommended.rules },
   { files: ['scripts/**/*.{mjs,mts}', 'apps/docs/scripts/**/*.{mjs,mts}', 'apps/studio/scripts/**/*.mjs', 'apps/studio/test/**/*.mjs', 'apps/studio/src/server/**/*.ts', 'harness/**/*.{mjs,mts}', 'plugins/opencode/scripts/**/*.mjs', 'plugins/agent/scripts/**/*.mjs', 'plugins/agent/hooks/**/*.mjs', 'plugins/agent/bin/**/*.mjs', '.claude/**/*.{js,mjs,mts}', '*.config.{js,ts}'], languageOptions: { globals: globals.node } },
   { files: ['apps/studio/src/ui/**/*.ts'], languageOptions: { globals: globals.browser } },
+  { files: ['apps/studio/src/shared/**/*.ts'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   { files: ['harness/templates/project/.storybook/**/*.ts'], languageOptions: { globals: globals.browser } },
   { files: ['apps/docs/content/_assets/docs.ts'], languageOptions: { globals: globals.browser } },
   // Node scripts that also hand functions to page.evaluate, which run in the browser.
