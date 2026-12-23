@@ -204,7 +204,7 @@ export async function runSketchbook(options: RunOptions): Promise<RunResult> {
           const envelope = parseEnvelope(stdout, options.command);
           resolve({ engine, envelope });
         } catch (err) {
-          reject(err);
+          reject(err instanceof Error ? err : new Error(String(err)));
         }
       });
     });

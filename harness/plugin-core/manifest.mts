@@ -165,16 +165,19 @@ function validateCommand(value: unknown, context: string): ManifestCommand {
   };
 }
 
+const shown = (value: unknown): string =>
+  typeof value === 'string' || typeof value === 'number' ? String(value) : 'missing';
+
 export function validateManifest(value: unknown): CapabilitiesManifest {
   const manifest = object(value, 'capabilities manifest must be an object');
   if (manifest.protocolVersion !== AUTOMATION_PROTOCOL_VERSION) {
     throw new CompatibilityError(
-      `unsupported automation protocol version ${manifest.protocolVersion ?? 'missing'}; expected ${AUTOMATION_PROTOCOL_VERSION}`,
+      `unsupported automation protocol version ${shown(manifest.protocolVersion)}; expected ${AUTOMATION_PROTOCOL_VERSION}`,
     );
   }
   if (manifest.envelopeVersion !== ENVELOPE_VERSION) {
     throw new CompatibilityError(
-      `unsupported envelope version ${manifest.envelopeVersion ?? 'missing'}; expected ${ENVELOPE_VERSION}`,
+      `unsupported envelope version ${shown(manifest.envelopeVersion)}; expected ${ENVELOPE_VERSION}`,
     );
   }
   const engine = object(manifest.engine, 'manifest.engine must be an object');
