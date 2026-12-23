@@ -320,6 +320,88 @@ test("hooks canonicalize a symlink that targets a protected output", async () =>
   }
 });
 
+test("hooks block protected paths when the project root is a symlink", async () => {
+  const real = await mkdtemp(join(tmpdir(), "sketchbook-hook-real-"));
+  const linkParent = await mkdtemp(join(tmpdir(), "sketchbook-hook-link-"));
+  const link = join(linkParent, "project");
+  try {
+    await mkdir(join(real, "generated", "css"), { recursive: true });
+    await mkdir(join(real, "spec", "decisions"), { recursive: true });
+    await writeFile(join(real, "generated", "css", "tokens.css"), "/* generated */\n");
+    await writeFile(join(real, "spec", "decisions", "decisions.md"), [
+      "# Decisions",
+      "",
+      "### SB-0001 · 2026-01-01 · Example",
+      "**Status:** accepted",
+      "**Decision:** Keep this settled entry.",
+      "",
+    ].join("\n"));
+    await symlink(real, link);
+    const generated = spawnSync(process.execPath, [join(pluginRoot, "hooks", "guard-generated.mjs")], {
+      cwd: tmpdir(),
+      env: { ...process.env, CURSOR_PROJECT_DIR: link },
+      input: JSON.stringify({ tool_input: { file_path: "generated/css/tokens.css" } }),
+      encoding: "utf8",
+      shell: false,
+    });
+    assert.equal(generated.status, 2);
+    const decisions = spawnSync(process.execPath, [join(pluginRoot, "hooks", "guard-decisions.mjs")], {
+      cwd: tmpdir(),
+      env: { ...process.env, CURSOR_PROJECT_DIR: link },
+      input: JSON.stringify({
+        tool_input: {
+          file_path: "spec/decisions/decisions.md",
+          old_string: "**Decision:** Keep this settled entry.",
+          new_string: "**Decision:** Rewrite SB-0001.",
+        },
+      }),
+      encoding: "utf8",
+      shell: false,
+    });
+    assert.equal(decisions.status, 2);
+  } finally {
+    await rm(linkParent, { recursive: true, force: true });
+    await rm(real, { recursive: true, force: true });
+  }
+});
+
+test("hooks reject bare null JSON stdin", () => {
+  for (const script of ["guard-generated.mjs", "guard-decisions.mjs"]) {
+    const result = spawnSync(process.execPath, [join(pluginRoot, "hooks", script)], {
+      cwd: tmpdir(),
+      env: { ...process.env, CURSOR_PROJECT_DIR: repoRoot },
+      input: "null",
+      encoding: "utf8",
+      shell: false,
+    });
+    assert.equal(result.status, 2);
+  }
+});
+
+test("MCP returns Invalid Request for bare null and still answers ping", () => {
+  const child = spawnSync(process.execPath, ["--input-type=module", "-e", `
+    import { start } from ${JSON.stringify(join(pluginRoot, "lib", "mcp.js"))};
+    await start();
+  `], {
+    input: 'null\n{"jsonrpc":"2.0","id":2,"method":"ping"}\n',
+    encoding: "utf8",
+    shell: false,
+    timeout: 5000,
+  });
+  const lines = child.stdout.trim().split("\n").filter(Boolean).map((line) => JSON.parse(line) as { id?: number; result?: unknown; error?: { code: number } });
+  assert.equal(lines[0]?.error?.code, -32600);
+  assert.equal(lines[1]?.id, 2);
+  assert.equal(typeof lines[1]?.result, "object");
+});
+
+test("hook commands quote plugin script paths", () => {
+  const hooks = JSON.parse(readFileSync(join(pluginRoot, "hooks", "hooks.json"), "utf8")) as {
+    hooks: { preToolUse: { command: string }[] };
+  };
+  assert.equal(hooks.hooks.preToolUse[0]?.command, 'node "${CURSOR_PLUGIN_ROOT}/hooks/guard-generated.mjs"');
+  assert.equal(hooks.hooks.preToolUse[1]?.command, 'node "${CURSOR_PLUGIN_ROOT}/hooks/guard-decisions.mjs"');
+});
+
 test("read tool schemas hide blocked write options", async () => {
   const dir = await stubProject();
   try {

@@ -71,17 +71,28 @@ async function handle(message: JsonRpc): Promise<void> {
   }
 }
 
+function invalidRequest(id: string | number | null = null): void {
+  writeMessage({ jsonrpc: "2.0", id, error: { code: -32600, message: "Invalid Request" } });
+}
+
 function handleLine(line: string): void {
   if (!line) return;
   if (Buffer.byteLength(line, "utf8") > MCP_MAX_BYTES) {
     parseError();
     return;
   }
+  let parsed: unknown;
   try {
-    void handle(JSON.parse(line) as JsonRpc);
+    parsed = JSON.parse(line);
   } catch {
     parseError();
+    return;
   }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    invalidRequest();
+    return;
+  }
+  void handle(parsed as JsonRpc);
 }
 
 export async function start(): Promise<void> {

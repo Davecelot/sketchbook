@@ -61,6 +61,9 @@ async function handle(message) {
         });
     }
 }
+function invalidRequest(id = null) {
+    writeMessage({ jsonrpc: "2.0", id, error: { code: -32600, message: "Invalid Request" } });
+}
 function handleLine(line) {
     if (!line)
         return;
@@ -68,12 +71,19 @@ function handleLine(line) {
         parseError();
         return;
     }
+    let parsed;
     try {
-        void handle(JSON.parse(line));
+        parsed = JSON.parse(line);
     }
     catch {
         parseError();
+        return;
     }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        invalidRequest();
+        return;
+    }
+    void handle(parsed);
 }
 export async function start() {
     let buffer = Buffer.alloc(0);
