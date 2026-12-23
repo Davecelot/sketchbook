@@ -890,6 +890,40 @@ Verified on macOS only; Windows and Linux installation is unverified. The Deskto
 
 ## Agent plugin
 
+### agent-plugin-v0.1.1
+
+December 23, 2026
+
+[GitHub release agent-plugin-v0.1.1](https://github.com/Davecelot/sketchbook/releases/tag/agent-plugin-v0.1.1) · [Tagged source agent-plugin-v0.1.1](https://github.com/Davecelot/sketchbook/tree/agent-plugin-v0.1.1) · [npm package 0.1.1](https://www.npmjs.com/package/@usesketchbook/agent-plugin/v/0.1.1)
+
+`@usesketchbook/agent-plugin` `0.1.1` ships the documentation, metadata, and validation hardening merged since `0.1.0`, while keeping `@usesketchbook/cli` at `^0.15.0`.
+
+#### What changed
+
+- **MCP server version**: `initialize` now returns `serverInfo.version: "0.1.1"` (matching `package.json`, `plugin.json`, and `.cursor-plugin/plugin.json`).
+- **Package README and metadata**: Expanded `plugins/agent/README.md` with JSON `mcpServers` client configuration, added `keywords`, `bugs`, and `homepage` in `plugins/agent/package.json`, and switched the three relative docs links in the plugin README to absolute GitHub URLs so they resolve on npmjs.com.
+- **Safety and validation hardening (from PR #5)**: Kept file symlink aliases in `sketchbook_generate` fingerprints while guarding cyclic directories, and required `.cursor-plugin/plugin.json` `mcpServers` to remain `mcp.json` contained inside the plugin root.
+- **Docs and changelog**: Added the [Agent plugin guide](https://sketchbook-docs.vercel.app/plugins/agent/) and [release checklist](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-plugin-release.md).
+
+#### Verification
+
+Recorded December 23, 2026, on Linux (Node `v22.24.0`), PR #6 (`02ed5bae` -> `main`):
+
+- `npm run build`: exit `0`
+- `npm run check:plugin`: exit `0` (OpenCode `173/173`, agent `23/23`, `manifests ok`)
+- `npm run lint`: exit `0`
+- `npm audit --omit=dev --audit-level=high`: exit `0` (`0` production vulnerabilities)
+- `npm pack --dry-run --workspace @usesketchbook/agent-plugin`: exit `0` (`134` files, `1,752,202` packed bytes, `2,828,208` unpacked bytes, README `7,843` bytes)
+- Packed tarball smoke test outside the repository (run on `74c08c53`, before the 3-line README link commit `02ed5bae`): `initialize` returned `serverInfo.version: "0.1.1"`, `tools/list` returned `9` tools, `sketchbook_status` returned `ok: true`, `sketchbook_generate` preview (`dryRun: true`) wrote nothing, apply restored `generated/css/tokens.css`, and `hooks/guard-generated.mjs` exited `2`.
+
+Full `npm audit --audit-level=high` exits `1` on the pre-existing dev-only `parse5@7.3.0` advisory (`GHSA-wp8c-jm64-5g84`) under `eslint-plugin-lit-a11y`, awaiting upstream `open-wc/open-wc#2915`. That advisory is not covered by `SB-0126`.
+
+#### Unverified and release notes
+
+- **Not run for this patch**: full `npm run verify:release` (`build-storybook`, `test:docs`, and related suites).
+- **Not yet verified**: interactive Cursor GUI loading, interactive Grok Build GUI loading, macOS, and Windows. See the [agent compatibility map](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md).
+- **Release ordering**: this tag and GitHub Release were created right after PR #6 merged ahead of `npm publish --workspace @usesketchbook/agent-plugin`; wait until `npm view @usesketchbook/agent-plugin version` returns `0.1.1` before running `npm run build:harness && node apps/docs/scripts/sync-changelog.mjs`.
+
 ### agent-plugin-v0.1.0
 
 December 23, 2026
