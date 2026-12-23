@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -244,21 +244,92 @@ test("generate fingerprint stops on cyclic directory symlinks", async () => {
     const payload = JSON.parse(preview.content) as { previewId: string; dryRun: boolean };
     assert.equal(payload.dryRun, true);
     assert.equal(typeof payload.previewId, "string");
+    const applied = await callTool(dir, "sketchbook_generate", { confirm: payload.previewId });
+    assert.equal(applied.isError, undefined);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
 });
 
-test("cursor manifest mcpServers points at a valid sketchbook MCP config", () => {
+test("adding or removing a file symlink alias invalidates a generate preview", async () => {
+  resetPreviewStore();
+  const dir = await stubProject();
+  try {
+    await mkdir(join(dir, "brands"), { recursive: true });
+    await writeFile(join(dir, "brands", "ocean.brand.json"), "{}\n");
+    const preview = await callTool(dir, "sketchbook_generate", {});
+    const payload = JSON.parse(preview.content) as { previewId: string };
+    await symlink(join(dir, "brands", "ocean.brand.json"), join(dir, "brands", "zz-alias.brand.json"));
+    const added = await callTool(dir, "sketchbook_generate", { confirm: payload.previewId });
+    assert.equal(added.isError, true);
+    assert.match(added.content, /stale|changed/i);
+
+    resetPreviewStore();
+    const withAlias = await callTool(dir, "sketchbook_generate", {});
+    const aliasPayload = JSON.parse(withAlias.content) as { previewId: string };
+    await rm(join(dir, "brands", "zz-alias.brand.json"));
+    const removed = await callTool(dir, "sketchbook_generate", { confirm: aliasPayload.previewId });
+    assert.equal(removed.isError, true);
+    assert.match(removed.content, /stale|changed/i);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("validate-manifests accepts the shipped cursor mcpServers path", () => {
+  const result = spawnSync(process.execPath, [join(pluginRoot, "scripts", "validate-manifests.mjs")], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    shell: false,
+  });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
   const cursor = JSON.parse(readFileSync(join(pluginRoot, ".cursor-plugin", "plugin.json"), "utf8")) as {
     mcpServers?: string;
   };
   assert.equal(cursor.mcpServers, "mcp.json");
-  const mcp = JSON.parse(readFileSync(join(pluginRoot, cursor.mcpServers ?? ""), "utf8")) as {
-    mcpServers?: { sketchbook?: { command?: string; args?: string[] } };
-  };
-  assert.equal(mcp.mcpServers?.sketchbook?.command, "node");
-  assert.equal(mcp.mcpServers?.sketchbook?.args?.[0], "${CURSOR_PLUGIN_ROOT}/bin/sketchbook-mcp.mjs");
+});
+
+test("validate-manifests rejects a non-mcp.json value or a symlink escaping pluginRoot", async () => {
+  const scratch = await mkdtemp(join(tmpdir(), "sketchbook-manifests-"));
+  const copyRoot = join(scratch, "plugins", "agent");
+  try {
+    await mkdir(join(scratch, ".cursor-plugin"), { recursive: true });
+    await cp(join(repoRoot, ".cursor-plugin", "marketplace.json"), join(scratch, ".cursor-plugin", "marketplace.json"));
+    await mkdir(join(copyRoot, ".cursor-plugin"), { recursive: true });
+    await mkdir(join(copyRoot, "hooks"), { recursive: true });
+    await mkdir(join(copyRoot, "scripts"), { recursive: true });
+    await cp(join(pluginRoot, "plugin.json"), join(copyRoot, "plugin.json"));
+    await cp(join(pluginRoot, "mcp.json"), join(copyRoot, "mcp.json"));
+    await cp(join(pluginRoot, ".cursor-plugin", "plugin.json"), join(copyRoot, ".cursor-plugin", "plugin.json"));
+    await cp(join(pluginRoot, "hooks", "hooks.json"), join(copyRoot, "hooks", "hooks.json"));
+    await cp(join(pluginRoot, "scripts", "validate-manifests.mjs"), join(copyRoot, "scripts", "validate-manifests.mjs"));
+
+    const cursorPath = join(copyRoot, ".cursor-plugin", "plugin.json");
+    const cursor = JSON.parse(await readFile(cursorPath, "utf8")) as Record<string, unknown>;
+    cursor.mcpServers = "other.json";
+    await writeFile(cursorPath, `${JSON.stringify(cursor, null, 2)}\n`);
+    const renamed = spawnSync(process.execPath, [join(copyRoot, "scripts", "validate-manifests.mjs")], {
+      cwd: scratch,
+      encoding: "utf8",
+      shell: false,
+    });
+    assert.notEqual(renamed.status, 0);
+
+    cursor.mcpServers = "mcp.json";
+    await writeFile(cursorPath, `${JSON.stringify(cursor, null, 2)}\n`);
+    const outside = join(scratch, "outside-mcp.json");
+    await writeFile(outside, await readFile(join(copyRoot, "mcp.json"), "utf8"));
+    await rm(join(copyRoot, "mcp.json"));
+    await symlink(outside, join(copyRoot, "mcp.json"));
+    const escaped = spawnSync(process.execPath, [join(copyRoot, "scripts", "validate-manifests.mjs")], {
+      cwd: scratch,
+      encoding: "utf8",
+      shell: false,
+    });
+    assert.notEqual(escaped.status, 0);
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
 });
 
 test("generate fingerprint covers expanded sources and skips escaped symlinks", async () => {

@@ -32,7 +32,7 @@ Verify the packed artifacts, not only the workspace build.
 2. Pack and inspect what ships:
 
    ```sh
-   npm pack --dry-run --ignore-scripts --workspace @usesketchbook/agent-plugin
+   npm pack --dry-run --workspace @usesketchbook/agent-plugin
    ```
 
    The package ships `bin/`, `lib/` (without `lib/test`), `skills/`, `rules/`, `commands/`, `hooks/`, `assets/`, `plugin.json`, `mcp.json`, `.cursor-plugin/`, the README, and the LICENSE.

@@ -325,8 +325,6 @@ function collect(root: string, path: string, parts: string[], visited: Set<strin
     return;
   }
   if (!isWithin(root, physical)) return;
-  if (visited.has(physical)) return;
-  visited.add(physical);
   if (stat.isFile() || (stat.isSymbolicLink() && lstatSync(physical).isFile())) {
     try {
       parts.push(`${relative(root, path)}:${fingerprintText(readFileSync(physical, "utf8"))}`);
@@ -336,6 +334,8 @@ function collect(root: string, path: string, parts: string[], visited: Set<strin
     return;
   }
   if (!stat.isDirectory() && !(stat.isSymbolicLink() && lstatSync(physical).isDirectory())) return;
+  if (visited.has(physical)) return;
+  visited.add(physical);
   let entries: string[];
   try {
     entries = readdirSync(physical);

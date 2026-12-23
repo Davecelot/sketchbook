@@ -29,7 +29,19 @@ The plugin needs Node `^22.18 || >=24` and Sketchbook CLI `^0.15.0`. The CLI it 
 
    ```sh
    npm i @usesketchbook/agent-plugin
-   npx sketchbook-mcp
+   ```
+
+   Configure the client to launch the stdio server:
+
+   ```json
+   {
+     "mcpServers": {
+       "sketchbook": {
+         "command": "npx",
+         "args": ["sketchbook-mcp"]
+       }
+     }
+   }
    ```
 
    Marketplace or git: add this repository as a plugin marketplace, or point the client at `plugins/agent`. The MCP server starts `bin/sketchbook-mcp.mjs` over stdio.

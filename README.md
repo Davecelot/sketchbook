@@ -76,7 +76,19 @@ Install the npm package, or add this repository as a plugin marketplace:
 
 ```sh
 npm i @usesketchbook/agent-plugin
-npx sketchbook-mcp
+```
+
+Configure the client to launch the stdio server:
+
+```json
+{
+  "mcpServers": {
+    "sketchbook": {
+      "command": "npx",
+      "args": ["sketchbook-mcp"]
+    }
+  }
+}
 ```
 
 Then call the `sketchbook_status` tool to confirm the MCP server loaded. Full walkthrough: [the agent plugin guide](https://sketchbook-docs.vercel.app/plugins/agent/).
