@@ -22,13 +22,17 @@ const versionTag = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 // own v0.1.x history; the npm link targets the plugin package.
 export const pluginPackage = '@usesketchbook/opencode-plugin';
 export const pluginVersionTag = new RegExp(`^opencode-plugin-v(\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)$`);
+export const agentPluginPackage = '@usesketchbook/agent-plugin';
+export const agentPluginVersionTag = new RegExp(`^agent-plugin-v(\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)$`);
 
 /** Maps a release tag to its package and npm version, or null when it is not a release tag. */
 export function parseReleaseTag(
   tag: string,
-): { plugin: boolean; version: string } | null {
+): { plugin: boolean; version: string; packageName?: string } | null {
   const plugin = tag.match(pluginVersionTag);
-  if (plugin?.[1]) return { plugin: true, version: plugin[1] };
+  if (plugin?.[1]) return { plugin: true, version: plugin[1], packageName: pluginPackage };
+  const agent = tag.match(agentPluginVersionTag);
+  if (agent?.[1]) return { plugin: true, version: agent[1], packageName: agentPluginPackage };
   const cli = tag.match(versionTag);
   if (cli?.[1]) return { plugin: false, version: cli[1] };
   return null;
@@ -46,19 +50,23 @@ function compareReleaseVersions(a: { version: string }, b: { version: string }):
   return 0;
 }
 
-/** Splits release tags into the CLI timeline first, then the plugin timeline, newest version first. */
-export function groupReleases(tags: string[]): { cli: string[]; plugin: string[] } {
-  const timelines = { cli: [] as string[], plugin: [] as string[] };
+/** Splits release tags into the CLI timeline first, then the plugin timelines, newest version first. */
+export function groupReleases(tags: string[]): { cli: string[]; plugin: string[]; agent: string[] } {
+  const timelines = { cli: [] as string[], plugin: [] as string[], agent: [] as string[] };
   const parsed = new Map(
     tags
       .map((tag) => [tag, parseReleaseTag(tag)] as const)
       .filter(([, release]) => release !== null),
   );
-  for (const key of ['cli', 'plugin'] as const) {
-    timelines[key] = tags
-      .filter((tag) => parsed.get(tag)?.plugin === (key === 'plugin'))
-      .sort((a, b) => compareReleaseVersions(parsed.get(a)!, parsed.get(b)!));
-  }
+  timelines.cli = tags
+    .filter((tag) => parsed.get(tag)?.plugin === false)
+    .sort((a, b) => compareReleaseVersions(parsed.get(a)!, parsed.get(b)!));
+  timelines.plugin = tags
+    .filter((tag) => parsed.get(tag)?.packageName === pluginPackage)
+    .sort((a, b) => compareReleaseVersions(parsed.get(a)!, parsed.get(b)!));
+  timelines.agent = tags
+    .filter((tag) => parsed.get(tag)?.packageName === agentPluginPackage)
+    .sort((a, b) => compareReleaseVersions(parsed.get(a)!, parsed.get(b)!));
   return timelines;
 }
 
@@ -92,6 +100,15 @@ async function main(): Promise<void> {
     `https://registry.npmjs.org/${encodeURIComponent(pluginPackage)}`,
     'application/vnd.npm.install-v1+json'
   );
+  let agentVersions: Record<string, unknown> = {};
+  try {
+    ({ versions: agentVersions } = await getJson<{ versions: Record<string, unknown> }>(
+      `https://registry.npmjs.org/${encodeURIComponent(agentPluginPackage)}`,
+      'application/vnd.npm.install-v1+json'
+    ));
+  } catch {
+    agentVersions = {};
+  }
   const releases: Release[] = [];
   for (let page = 1; ; page++) {
     const batch = await getJson<Release[]>(`${releaseApi}?per_page=${pageSize}&page=${page}`, 'application/vnd.github+json');
@@ -102,16 +119,22 @@ async function main(): Promise<void> {
   const date = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
   const releaseEntry = ({ tag_name: tag, body, published_at: published, prerelease }: Release & { published_at: string }): string[] => {
     const release = parseReleaseTag(tag);
-    if (!release || !Object.hasOwn(release.plugin ? pluginVersions : versions, release.version)) {
+    const publishedVersions = release?.packageName === agentPluginPackage
+      ? agentVersions
+      : release?.plugin
+        ? pluginVersions
+        : versions;
+    if (!release || !Object.hasOwn(publishedVersions, release.version)) {
       console.warn(`Skipping ${tag}: no matching public npm version.`);
       return [];
     }
     const { plugin: isPlugin, version } = release;
+    const packageName = release.packageName ?? (isPlugin ? pluginPackage : name);
     const tagPath = encodeURIComponent(tag);
     const links = [
       `[GitHub release ${tag}](${repo}/releases/tag/${tagPath})`,
       `[Tagged source ${tag}](${repo}/tree/${tagPath})`,
-      `[npm package ${version}](https://www.npmjs.com/package/${isPlugin ? pluginPackage : name}/v/${encodeURIComponent(version)})`
+      `[npm package ${version}](https://www.npmjs.com/package/${packageName}/v/${encodeURIComponent(version)})`
     ];
     const notes = body?.replace(/\r\n?/g, '\n').trim();
     return [
@@ -127,23 +150,24 @@ async function main(): Promise<void> {
   const render = (tags: string[]) => tags.flatMap((tag) => releaseEntry(published.find((r) => r.tag_name === tag)!));
   const cliEntries = render(timelines.cli);
   const pluginEntries = render(timelines.plugin);
-  const entries = [`## Sketchbook CLI`, ...cliEntries, `## OpenCode plugin`, ...pluginEntries];
+  const agentEntries = render(timelines.agent);
+  const entries = [`## Sketchbook CLI`, ...cliEntries, `## OpenCode plugin`, ...pluginEntries, `## Agent plugin`, ...agentEntries];
 
-  if (!cliEntries.length && !pluginEntries.length) {
+  if (!cliEntries.length && !pluginEntries.length && !agentEntries.length) {
     throw new Error('No published GitHub releases with matching npm versions. The changelog was not updated.');
   }
 
   await writeFile(destination, `---
 title: Changelog
-description: See what changed in Sketchbook CLI and OpenCode plugin releases and find the matching code and package.
+description: See what changed in Sketchbook CLI, OpenCode plugin, and agent plugin releases and find the matching code and package.
 source: Generated by apps/docs/scripts/sync-changelog.mts
 ---
 
-Sketchbook publishes two release timelines, one for the CLI and one for the OpenCode plugin, each newest first. Links to this docs site point to the current documentation. Use the tagged source to browse files from a specific release.
+Sketchbook publishes release timelines for the CLI, the OpenCode plugin, and the agent plugin, each newest first. Links to this docs site point to the current documentation. Use the tagged source to browse files from a specific release.
 
 ${entries.join('\n\n')}\n`);
   console.log(
-    `Synced ${cliEntries.length + pluginEntries.length} releases to ${destination} (CLI ${cliEntries.length}, plugin ${pluginEntries.length})`
+    `Synced ${cliEntries.length + pluginEntries.length + agentEntries.length} releases to ${destination} (CLI ${cliEntries.length}, plugin ${pluginEntries.length}, agent ${agentEntries.length})`
   );
 }
 

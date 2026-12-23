@@ -81,7 +81,7 @@ test("a tokens preview tells the model its preview ID, and apply_preview accepts
       };
       plan: { data: string[]; next: string };
     };
-    assert.deepEqual(shown.plan.data, ["set", "radius.style", "round", "--dry-run", "--json"]);
+    assert.deepEqual(shown.plan.data, ["set", "--dry-run", "--json", "--", "radius.style", "round"]);
     const expectedApply = `await tools.sketchbook.apply_preview({ operationID: "${shown.preview.id}" })`;
     assert.equal(shown.preview.apply, expectedApply);
     assert.equal(shown.plan.next, expectedApply, "the plan must not tell the model to write directly");
@@ -90,7 +90,7 @@ test("a tokens preview tells the model its preview ID, and apply_preview accepts
 
     const applied = await tools.get("apply_preview")!.execute({ operationID: shown.preview.id }, context());
     assert.equal(applied.metadata.ok, true);
-    assert.deepEqual(JSON.parse(applied.content).data, ["set", "radius.style", "round", "--json"]);
+    assert.deepEqual(JSON.parse(applied.content).data, ["set", "--json", "--", "radius.style", "round"]);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -117,7 +117,7 @@ test("an explicit dryRun false applies a supported mutation directly", async () 
       context(),
     );
     assert.equal(result.metadata.preview, undefined, "an explicit apply is not stored as a preview");
-    assert.deepEqual(JSON.parse(result.content).data, ["set", "radius.style", "round", "--json"]);
+    assert.deepEqual(JSON.parse(result.content).data, ["set", "--json", "--", "radius.style", "round"]);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

@@ -12,9 +12,10 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const generator = `${ROOT}apps/docs/scripts/sync-changelog.mjs`;
 
 interface ChangelogSync {
-  parseReleaseTag: (tag: string) => { plugin: boolean; version: string } | null;
+  parseReleaseTag: (tag: string) => { plugin: boolean; version: string; packageName?: string } | null;
   pluginPackage: string;
-  groupReleases: (tags: string[]) => { cli: string[]; plugin: string[] };
+  agentPluginPackage: string;
+  groupReleases: (tags: string[]) => { cli: string[]; plugin: string[]; agent: string[] };
   demoteHeadings: (body: string) => string;
 }
 
@@ -25,8 +26,9 @@ const load = async (): Promise<ChangelogSync> => {
 
 test('plugin release tags map to the plugin package and their own version', sourceRepoOnly, async () => {
   const { parseReleaseTag } = await load();
-  assert.deepEqual(parseReleaseTag('opencode-plugin-v0.1.1'), { plugin: true, version: '0.1.1' });
-  assert.deepEqual(parseReleaseTag('opencode-plugin-v0.1.0-rc.1'), { plugin: true, version: '0.1.0-rc.1' });
+  assert.deepEqual(parseReleaseTag('opencode-plugin-v0.1.1'), { plugin: true, version: '0.1.1', packageName: '@usesketchbook/opencode-plugin' });
+  assert.deepEqual(parseReleaseTag('opencode-plugin-v0.1.0-rc.1'), { plugin: true, version: '0.1.0-rc.1', packageName: '@usesketchbook/opencode-plugin' });
+  assert.deepEqual(parseReleaseTag('agent-plugin-v0.1.0'), { plugin: true, version: '0.1.0', packageName: '@usesketchbook/agent-plugin' });
 });
 
 test('CLI release tags stay unprefixed and map to the CLI package', sourceRepoOnly, async () => {
@@ -46,11 +48,16 @@ test('the plugin package name matches the published package', sourceRepoOnly, as
   assert.equal(pluginPackage, '@usesketchbook/opencode-plugin');
 });
 
+test('the agent plugin package name matches the published package', sourceRepoOnly, async () => {
+  const { agentPluginPackage } = await load();
+  assert.equal(agentPluginPackage, '@usesketchbook/agent-plugin');
+});
+
 test('tags are grouped into the CLI timeline first and the plugin timeline second, newest version first', sourceRepoOnly, async () => {
   const { groupReleases } = await load();
   assert.deepEqual(
-    groupReleases(['opencode-plugin-v0.1.1', 'unknown-tag', 'v0.10.0', 'opencode-plugin-v0.1.0', 'v0.11.0']),
-    { cli: ['v0.11.0', 'v0.10.0'], plugin: ['opencode-plugin-v0.1.1', 'opencode-plugin-v0.1.0'] }
+    groupReleases(['opencode-plugin-v0.1.1', 'unknown-tag', 'v0.10.0', 'opencode-plugin-v0.1.0', 'v0.11.0', 'agent-plugin-v0.1.0']),
+    { cli: ['v0.11.0', 'v0.10.0'], plugin: ['opencode-plugin-v0.1.1', 'opencode-plugin-v0.1.0'], agent: ['agent-plugin-v0.1.0'] }
   );
 });
 

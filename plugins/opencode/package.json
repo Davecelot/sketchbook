@@ -37,7 +37,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && npm run -s build:gui",
+    "build": "node ../../scripts/build-harness.mjs && node ../../scripts/sync-plugin-core.mjs && tsc -p tsconfig.json && npm run -s build:gui",
     "build:gui": "node scripts/build-gui.mjs",
     "test": "node --test dist/test/*.test.js",
     "generate:baseline": "node scripts/generate-baseline-manifest.mjs",

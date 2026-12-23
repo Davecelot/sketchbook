@@ -140,7 +140,7 @@ test("a tokens subcommand reaches the engine once", async () => {
       permission: allowPermission(),
       sessionID: TEST_SESSION_ID,
     });
-    assert.deepEqual(result.envelope.data, ["set", "radius.style", "round", "--dry-run", "--json"]);
+    assert.deepEqual(result.envelope.data, ["set", "--dry-run", "--json", "--", "radius.style", "round"]);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

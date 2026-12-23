@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "preToolUse": [
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/guard-generated.mjs\"",
+        "matcher": "Write|Edit|MultiEdit|StrReplace"
+      },
+      {
+        "command": "node \"${CURSOR_PLUGIN_ROOT}/hooks/guard-decisions.mjs\"",
+        "matcher": "Write|Edit|MultiEdit|StrReplace"
+      }
+    ]
+  }
+}
