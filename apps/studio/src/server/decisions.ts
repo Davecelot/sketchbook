@@ -26,9 +26,17 @@ function loadRegistry(root: string): RegistryComponent[] {
   }
 }
 
-function wordMatch(text: string, value: string): boolean {
-  const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(?:^|[^A-Za-z0-9_-])${escaped}(?:$|[^A-Za-z0-9_-])`, 'i').test(text);
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function explicitComponentMatch(entry: { title: string; body: string }, component: RegistryComponent, slug: string, mentionedInSpec: boolean): boolean {
+  if (mentionedInSpec) return true;
+  const body = entry.body;
+  if (body.includes(`sb-${slug}`) || body.includes(`spec/components/${slug}`)) return true;
+  const ticks = [...body.matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? '');
+  if (ticks.some((tick) => tick === component.name || tick === slug || tick === component.tag || tick === `sb-${slug}`)) return true;
+  return new RegExp(`^Migrate\\s+${escapeRegExp(component.name)}\\b`, 'i').test(entry.title);
 }
 
 function parseEntries(text: string): Array<Omit<DecisionRecord, 'components' | 'files' | 'findings'>> {
@@ -139,8 +147,7 @@ export function loadDecisions(root: string, lastCheck: { errors: Finding[]; warn
       .filter((component) => {
         const slug = component.path.split('/').pop() ?? '';
         const blob = componentFiles.get(slug) ?? '';
-        if (blob.includes(entry.id)) return true;
-        return wordMatch(entry.body, component.name) || wordMatch(entry.body, slug) || wordMatch(entry.body, component.tag);
+        return explicitComponentMatch(entry, component, slug, blob.includes(entry.id));
       })
       .map((component) => ({ name: component.name, slug: component.path.split('/').pop() ?? component.name }));
 
@@ -156,7 +163,7 @@ export function loadDecisions(root: string, lastCheck: { errors: Finding[]; warn
     for (const rel of mentions.get(entry.id) ?? []) {
       if (seen.has(rel) || rel === 'spec/decisions/DECISIONS.md') continue;
       seen.add(rel);
-      files.push({ path: rel, reason: 'Mentions SB-XXXX' });
+      files.push({ path: rel, reason: `Mentions ${entry.id}` });
     }
     files.sort((a, b) => a.path.localeCompare(b.path) || a.reason.localeCompare(b.reason));
 

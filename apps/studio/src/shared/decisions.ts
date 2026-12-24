@@ -5,7 +5,7 @@ export interface DecisionComponentLink {
 
 export interface DecisionFileLink {
   path: string;
-  reason: 'Referenced in decision' | 'Mentions SB-XXXX';
+  reason: 'Referenced in decision' | `Mentions ${string}`;
 }
 
 export interface DecisionFindingLink {

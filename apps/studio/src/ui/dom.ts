@@ -15,6 +15,20 @@ export function clear(node: Element): void {
   while (node.firstChild) node.removeChild(node.firstChild);
 }
 
+export function appendInline(host: HTMLElement, text: string): void {
+  const pattern = /`([^`]+)`/g;
+  let last = 0;
+  for (const match of text.matchAll(pattern)) {
+    const index = match.index ?? 0;
+    if (index > last) host.append(document.createTextNode(text.slice(last, index)));
+    const code = document.createElement('code');
+    code.textContent = match[1] ?? '';
+    host.append(code);
+    last = index + match[0].length;
+  }
+  if (last < text.length) host.append(document.createTextNode(text.slice(last)));
+}
+
 const COLOR = /^(#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(?:\s*,\s*[\d.]+)?\s*\)|hsla?\(\s*[\d.]+\s*,\s*[\d.]+%\s*,\s*[\d.]+%(?:\s*,\s*[\d.]+)?\s*\))$/i;
 
 export function safeCssColor(value: string | null | undefined): string | null {

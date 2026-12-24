@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { loadDecisions } from '../dist/index.js';
+import { loadDecisions, parseInlineCode } from '../dist/index.js';
 import { headers, REPO, withStudio } from './helpers.mjs';
 
 function write(root, rel, body) {
@@ -47,7 +47,7 @@ test('decisions sort newest first and attach real component and test links', () 
     const latest = decisions[0];
     assert.ok(latest.components.some((item) => item.slug === 'button'));
     assert.ok(latest.files.some((item) => item.path === 'playwright/tests/button/button.behavior.spec.ts' && item.reason === 'Referenced in decision'));
-    assert.ok(latest.files.some((item) => item.path === 'spec/components/button/contract.json' && item.reason === 'Mentions SB-XXXX'));
+    assert.ok(latest.files.some((item) => item.path === 'spec/components/button/contract.json' && item.reason === 'Mentions SB-0100'));
     assert.equal(latest.files.some((item) => item.path === 'spec/missing/nope.md'), false);
     assert.equal(decisions[1]?.components.length, 0);
     assert.equal(decisions[1]?.files.length, 0);
@@ -87,6 +87,62 @@ test('live check findings match decision ids and linked components', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('component links ignore bare prose and honor explicit signals', () => {
+  const dir = fixture();
+  try {
+    write(
+      dir,
+      'spec/registry.json',
+      JSON.stringify({
+        components: [
+          { name: 'Button', tag: 'sb-button', path: 'spec/components/button', status: 'stable' },
+          { name: 'Command', tag: 'sb-command', path: 'spec/components/command', status: 'stable' },
+          { name: 'Table', tag: 'sb-table', path: 'spec/components/table', status: 'stable' },
+        ],
+      }),
+    );
+    write(dir, 'spec/components/command/contract.json', JSON.stringify({ tokens: {} }));
+    write(dir, 'spec/components/table/contract.json', JSON.stringify({ tokens: {} }));
+    write(
+      dir,
+      'spec/decisions/DECISIONS.md',
+      [
+        '### SB-0300 · 2026-08-01 · Measure uses a command',
+        '**Decision:** Load Playwright only when the command runs.',
+        '',
+        '### SB-0301 · 2026-08-02 · Table path',
+        '**Decision:** See `sb-table` and spec/components/button.',
+        '',
+        '### SB-0302 · 2026-08-03 · Migrate Table',
+        '**Decision:** Promote the table contract.',
+        '',
+      ].join('\n'),
+    );
+    const decisions = loadDecisions(dir);
+    const prose = decisions.find((item) => item.id === 'SB-0300');
+    const explicit = decisions.find((item) => item.id === 'SB-0301');
+    const migrate = decisions.find((item) => item.id === 'SB-0302');
+    assert.equal(prose?.components.some((item) => item.slug === 'command'), false);
+    assert.ok(explicit?.components.some((item) => item.slug === 'table'));
+    assert.ok(explicit?.components.some((item) => item.slug === 'button'));
+    assert.ok(migrate?.components.some((item) => item.slug === 'table'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('inline code parsing emits text and code parts without HTML injection', () => {
+  const parts = parseInlineCode('Use `sketchbook measure` and `<img src=x onerror=alert(1)>`.');
+  assert.deepEqual(parts, [
+    { type: 'text', value: 'Use ' },
+    { type: 'code', value: 'sketchbook measure' },
+    { type: 'text', value: ' and ' },
+    { type: 'code', value: '<img src=x onerror=alert(1)>' },
+    { type: 'text', value: '.' },
+  ]);
+  assert.equal(parts.some((part) => part.value.includes('`')), false);
 });
 
 test('workspace decisions endpoint returns the full newest-first list', async () => {

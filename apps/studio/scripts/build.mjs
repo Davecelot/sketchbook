@@ -47,6 +47,7 @@ export declare function parseStudioArgs(argv: string[]): StudioOptions & { help:
 export declare function buildTokenGraph(root: string): unknown;
 export declare function loadDecisions(root: string, lastCheck?: unknown): unknown;
 export declare function assertSafeSymlinks(root: string, dir?: string): void;
+export declare function parseInlineCode(text: string): Array<{ type: 'text' | 'code'; value: string }>;
 `,
 );
 

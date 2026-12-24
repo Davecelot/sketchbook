@@ -22,6 +22,7 @@ export interface TokenMapState {
   showUnreferenced: Record<TokenTier, boolean>;
   showMoreDown: boolean;
   mobileTier: TokenTier | null;
+  pendingFit: boolean;
 }
 
 export function emptyTokenMapState(): TokenMapState {
@@ -39,6 +40,7 @@ export function emptyTokenMapState(): TokenMapState {
     showUnreferenced: { foundation: false, semantic: false, component: false },
     showMoreDown: false,
     mobileTier: 'foundation',
+    pendingFit: false,
   };
 }
 
@@ -132,10 +134,17 @@ function bezier(x1: number, y1: number, x2: number, y2: number): string {
 }
 
 function displayName(node: TokenNode): string {
+  if (node.tier === 'component' || node.id.startsWith('usage:')) return node.name;
   const parts = node.name.split('.');
-  if (node.tier === 'component' && parts.length > 1) return parts.slice(1).join('.');
   if (parts.length > 1) return parts.slice(1).join('.');
   return node.name;
+}
+
+function fitCanvas(state: TokenMapState, laidWidth: number, available: number): void {
+  const width = Math.max(available - 8, 240);
+  state.zoom = Math.min(1, Math.max(0.35, width / Math.max(laidWidth, 1)));
+  state.panX = 8;
+  state.panY = 8;
 }
 
 export function renderTokenInspector(host: HTMLElement, state: TokenMapState, onJump: (id: string) => void, onClose: () => void, onFiles: () => void): void {
@@ -267,6 +276,7 @@ export function mountTokenMap(
   const graph = state.graph;
   if (!graph) return;
   const toolbar = el('div', { class: 'token-toolbar' });
+  const toolbarRow = el('div', { class: 'token-toolbar-row' });
   const search = el('input', { type: 'search', class: 'token-search', placeholder: 'Search tokens…', value: state.query });
   search.addEventListener('input', () => {
     state.query = search.value;
@@ -286,7 +296,7 @@ export function mountTokenMap(
   }
   const zoom = el('div', { class: 'token-zoom' });
   const minus = el('button', { type: 'button' }, '−');
-  const reset = el('button', { type: 'button' }, `${Math.round(state.zoom * 100)}%`);
+  const reset = el('button', { type: 'button', class: 'token-zoom-label' }, `${Math.round(state.zoom * 100)}%`);
   const plus = el('button', { type: 'button' }, '+');
   const fit = el('button', { type: 'button' }, 'Fit');
   minus.addEventListener('click', () => {
@@ -302,18 +312,18 @@ export function mountTokenMap(
     redraw();
   });
   fit.addEventListener('click', () => {
-    state.zoom = 1;
-    state.panX = 24;
-    state.panY = 16;
+    state.pendingFit = true;
     redraw();
   });
   zoom.append(minus, reset, plus, fit);
-  toolbar.append(search, pills, zoom);
+  toolbarRow.append(search, zoom);
+  toolbar.append(toolbarRow, pills);
   if (state.query.trim()) {
     const count = graph.nodes.filter((node) => matchesQuery(node, state.query.trim().toLowerCase())).length;
     toolbar.append(el('span', { class: 'meta' }, `${count} matches`));
   }
   page.append(toolbar);
+  pills.scrollLeft = 0;
 
   const mobile = window.matchMedia('(max-width: 639px)').matches;
   if (mobile) {
@@ -323,11 +333,20 @@ export function mountTokenMap(
 
   const scroller = el('div', { class: 'token-scroll' });
   const laid = layout(state);
+  page.append(scroller);
+  const measure = () => scroller.getBoundingClientRect().width || document.querySelector('.main')?.getBoundingClientRect().width || window.innerWidth;
+  if (state.pendingFit) {
+    fitCanvas(state, laid.width, measure());
+    state.pendingFit = false;
+    reset.textContent = `${Math.round(state.zoom * 100)}%`;
+  }
+  const fittedW = Math.ceil(laid.width * state.zoom + state.panX + 8);
+  const fittedH = Math.ceil(laid.height * state.zoom + state.panY + 8);
   const board = svg('svg', {
     class: 'token-svg',
-    width: String(laid.width),
-    height: String(laid.height),
-    viewBox: `0 0 ${laid.width} ${laid.height}`,
+    width: String(fittedW),
+    height: String(fittedH),
+    viewBox: `0 0 ${fittedW} ${fittedH}`,
     role: 'img',
     'aria-label': 'Token map',
   });
@@ -406,13 +425,16 @@ export function mountTokenMap(
     else swatch.setAttribute('fill', 'transparent');
     const glyph = svg('text', { x: '14', y: '20', class: 'token-glyph' });
     if (!color) glyph.textContent = (node.category[0] ?? 't').toUpperCase();
-    const label = svg('text', { x: '26', y: '20', class: 'token-name' });
+    const clipId = `token-clip-${node.id.replace(/[^A-Za-z0-9_-]/g, '-')}`;
+    const clip = svg('clipPath', { id: clipId });
+    clip.append(svg('rect', { x: '26', y: '4', width: String(NODE_W - 108), height: '24' }));
+    const label = svg('text', { x: '26', y: '20', class: 'token-name', 'clip-path': `url(#${clipId})` });
     label.textContent = displayName(node);
     const value = svg('text', { x: String(NODE_W - 8), y: '20', class: 'token-value', 'text-anchor': 'end' });
     value.textContent = node.issues.includes('cycle') ? 'cycle' : node.issues.includes('unresolved') ? 'missing' : shortValue(node.resolved[currentMode()]);
     const title = svg('title');
     title.textContent = node.name;
-    group.append(rect, swatch, glyph, label, value, title);
+    group.append(clip, rect, swatch, glyph, label, value, title);
     group.addEventListener('mouseenter', () => {
       state.hover = node.id;
     });
@@ -422,6 +444,7 @@ export function mountTokenMap(
     group.addEventListener('click', () => {
       state.selected = node.id;
       state.showMoreDown = false;
+      state.pendingFit = true;
       openInspector();
       redraw();
     });
@@ -439,6 +462,19 @@ export function mountTokenMap(
   world.append(edgeLayer, nodeLayer, activeLayer, selectedLayer);
   board.append(world);
   scroller.append(board);
+  requestAnimationFrame(() => {
+    const available = measure();
+    if (available > 0 && laid.width * state.zoom + state.panX + 8 > available + 1) {
+      fitCanvas(state, laid.width, available);
+      reset.textContent = `${Math.round(state.zoom * 100)}%`;
+      world.setAttribute('transform', `translate(${state.panX} ${state.panY}) scale(${state.zoom})`);
+      const nextW = Math.ceil(laid.width * state.zoom + state.panX + 8);
+      const nextH = Math.ceil(laid.height * state.zoom + state.panY + 8);
+      board.setAttribute('width', String(nextW));
+      board.setAttribute('height', String(nextH));
+      board.setAttribute('viewBox', `0 0 ${nextW} ${nextH}`);
+    }
+  });
   for (const tier of TIERS) {
     if (!laid.hidden[tier] || state.showUnreferenced[tier]) continue;
     const note = el('button', { type: 'button', class: 'hidden-note token-unref' }, `+${laid.hidden[tier]} unreferenced · Show`);
@@ -448,7 +484,6 @@ export function mountTokenMap(
     });
     scroller.append(note);
   }
-  page.append(scroller);
 
   let dragging = false;
   let lastX = 0;
@@ -478,6 +513,8 @@ export function mountTokenMap(
       event.preventDefault();
       state.zoom = Math.min(2.4, Math.max(0.4, state.zoom + (event.deltaY > 0 ? -0.08 : 0.08)));
       world.setAttribute('transform', `translate(${state.panX} ${state.panY}) scale(${state.zoom})`);
+      board.setAttribute('width', String(Math.ceil(laid.width * state.zoom + state.panX + 8)));
+      board.setAttribute('height', String(Math.ceil(laid.height * state.zoom + state.panY + 8)));
     },
     { passive: false },
   );
@@ -518,4 +555,5 @@ function mountMobileList(page: HTMLElement, state: TokenMapState, redraw: () => 
 export function focusToken(state: TokenMapState, id: string): void {
   state.selected = id;
   state.showMoreDown = false;
+  state.pendingFit = true;
 }

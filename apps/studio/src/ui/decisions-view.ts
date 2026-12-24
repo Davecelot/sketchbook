@@ -1,5 +1,5 @@
 import type { DecisionRecord } from '../shared/decisions.js';
-import { clear, el } from './dom.js';
+import { appendInline, clear, el } from './dom.js';
 
 export interface DecisionsState {
   records: DecisionRecord[];
@@ -74,7 +74,9 @@ export function mountDecisions(page: HTMLElement, state: DecisionsState, redraw:
   const list = el('div', { class: 'decision-list' });
   for (const record of rows) {
     const row = el('button', { type: 'button', class: `decision-row${state.selected === record.id ? ' active' : ''}` });
-    row.append(el('span', { class: 'tag' }, record.id), el('span', { class: 'meta' }, record.date), el('span', { class: 'decision-title' }, record.title));
+    const title = el('span', { class: 'decision-title' });
+    appendInline(title, record.title);
+    row.append(el('span', { class: 'tag' }, record.id), el('span', { class: 'meta' }, record.date), title);
     const extra = counts(record);
     if (extra) row.append(el('span', { class: 'meta' }, extra));
     row.addEventListener('click', () => {
@@ -102,10 +104,14 @@ export function renderDecisionInspector(
   close.addEventListener('click', onClose);
   head.append(close);
   host.append(head);
-  host.append(el('p', { class: 'decision-inspect-title' }, record.title));
+  const title = el('p', { class: 'decision-inspect-title' });
+  appendInline(title, record.title);
+  host.append(title);
   host.append(el('p', { class: 'meta' }, `${record.date}${record.status ? ` · ${record.status}` : ''}`));
   host.append(el('p', { class: 'meta token-source' }, `${record.source}:${record.line}`));
-  host.append(el('p', { class: 'decision-rationale' }, record.rationale));
+  const rationale = el('p', { class: 'decision-rationale' });
+  appendInline(rationale, record.rationale);
+  host.append(rationale);
 
   const linked = hasEvidence(record);
   if (!linked) {
