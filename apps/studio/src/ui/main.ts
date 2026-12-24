@@ -4,6 +4,7 @@ import type { DecisionRecord } from '../shared/decisions.js';
 import type { TokenGraph } from '../shared/token-graph.js';
 import { emptyDecisionsState, mountDecisions, renderDecisionInspector, type DecisionsState } from './decisions-view.js';
 import { escapeHtml } from './escape.js';
+import { isComponentName } from '../shared/component-name.js';
 import { emptyTokenMapState, focusToken, mountTokenMap, renderTokenInspector, type TokenMapState } from './token-map.js';
 
 interface Boot {
@@ -20,6 +21,7 @@ interface ComponentRow {
   version: string;
   path: string;
   props: number;
+  driftNotes: number;
   parity: string;
   evidence: { green: string | null; failed: number; total: number; passing: number };
   issues: Array<{ kind: string; message: string }>;
@@ -34,17 +36,34 @@ interface Finding {
   fix: string | null;
 }
 
+interface ComponentDetail {
+  entry: { name: string; path: string; tag: string; status: string };
+  contract: Record<string, unknown> | null;
+  evidence: Record<string, unknown> | null;
+}
+
+interface HistoryItem {
+  id: string;
+  command: string;
+  args?: string[];
+  status: string;
+  exitCode: number | null;
+  durationMs: number | null;
+  output?: string;
+}
+
 interface Workspace {
   name: string;
   prefix: string;
+  project: boolean;
   components: ComponentRow[];
   attention: ComponentRow[];
   ready: ComponentRow[];
   findings: Finding[];
   lastCheckAt: string | null;
-  health: { attention: number; ready: number; total: number; contracts: number; checks: number; tokens: number; drift: number };
+  health: { attention: number; ready: number; total: number; contracts: number; checks: number; tokens: number };
   queue: { state: string; queued: number; items: Array<{ id: string; command: { command: string }; status: string }>; paused: boolean };
-  history: Array<{ id: string; command: string; status: string; exitCode: number | null; durationMs: number | null }>;
+  history: HistoryItem[];
   tokens: string[];
   decisions: DecisionRecord[];
   port: number;
@@ -86,6 +105,7 @@ const state = {
   filter: 'all',
   query: '',
   selected: null as string | null,
+  detail: null as ComponentDetail | null,
   dockOpen: false,
   popover: false,
   logs: [] as string[],
@@ -94,8 +114,12 @@ const state = {
   lastDuration: null as number | null,
   showReady: false,
   showInfo: false,
-  expandedFinding: null as number | null,
+  expandedFinding: null as string | null,
+  expandedLog: null as string | null,
   expandedRow: null as string | null,
+  addPrompt: false,
+  addName: '',
+  addError: '',
   gPending: false,
   tokens: emptyTokenMapState() as TokenMapState,
   decisions: emptyDecisionsState() as DecisionsState,
@@ -240,31 +264,35 @@ function overviewView(): string {
   const ws = state.workspace;
   const health = ws?.health;
   const attention = ws?.attention ?? [];
+  const project = ws?.project !== false;
   return `
     <section class="view page overview ${state.view === 'overview' ? 'active' : ''}" data-page="overview">
       <div class="page-head">
         <div>
           <h1>Overview</h1>
-          <p class="lede">Live status for this workspace.</p>
+          <p class="lede">${project ? 'Live status for this workspace.' : 'This folder is not a Sketchbook project.'}</p>
         </div>
         <div class="page-actions">
           <sb-button variant="tertiary" data-run="doctor">sketchbook doctor</sb-button>
           <sb-button data-run="check">Run sketchbook check</sb-button>
         </div>
       </div>
-      <div class="health" id="health-line">
+      ${
+        project
+          ? `<div class="health" id="health-line">
         <span class="dot ${health?.attention ? 'warn' : ''}"></span>
         <span class="num">${escapeHtml(needsLabel(health?.attention ?? 0))} · ${escapeHtml(health?.ready ?? 0)} / ${escapeHtml(health?.total ?? 0)} ready · <span class="last-check">last check ${escapeHtml(timeLabel(ws?.lastCheckAt ?? null))}</span> ⌄</span>
         <div class="popover ${state.popover ? 'open' : ''}" id="health-pop">
           <div><span>Contracts</span><span>${escapeHtml(health?.contracts ?? 0)}</span></div>
           <div><span>Checks</span><span>${escapeHtml(health?.checks ?? 0)}</span></div>
           <div><span>Tokens</span><span>${escapeHtml(health?.tokens ?? 0)}</span></div>
-          <div><span>Drift</span><span>${escapeHtml(health?.drift ?? 0)}</span></div>
           <div><span>Last check</span><span>${escapeHtml(timeLabel(ws?.lastCheckAt ?? null))}</span></div>
         </div>
       </div>
       <h2 style="font-size:14px;margin:0 0 8px">Needs attention</h2>
-      ${attention.length === 0 ? `<sb-empty><sb-empty-header><sb-empty-title>All clear</sb-empty-title><sb-empty-description>No components need attention.</sb-empty-description></sb-empty-header></sb-empty>` : `<div class="attention">${attention.slice(0, 8).map(attentionRow).join('')}</div><a class="view-all" href="#" data-view="components">View all ${escapeHtml(ws?.components.length ?? attention.length)} →</a>`}
+      ${attention.length === 0 ? `<sb-empty><sb-empty-header><sb-empty-title>All clear</sb-empty-title><sb-empty-description>No components need attention.</sb-empty-description></sb-empty-header></sb-empty>` : `<div class="attention">${attention.slice(0, 8).map(attentionRow).join('')}</div><a class="view-all" href="#" data-view="components">View all ${escapeHtml(ws?.components.length ?? attention.length)} →</a>`}`
+          : `<sb-empty><sb-empty-header><sb-empty-title>Not a Sketchbook project</sb-empty-title><sb-empty-description>Run sketchbook init to create harness.config.json in this folder.</sb-empty-description></sb-empty-header></sb-empty>`
+      }
     </section>
   `;
 }
@@ -328,7 +356,7 @@ function groupTable(title: string, rows: ComponentRow[], open: boolean): string 
       <sb-collapsible-trigger>${escapeHtml(title)}</sb-collapsible-trigger>
       <sb-collapsible-content>
         <sb-table>
-          <sb-table-header><sb-table-row><sb-table-head>Component</sb-table-head><sb-table-head>Parity</sb-table-head><sb-table-head>Status</sb-table-head><sb-table-head></sb-table-head></sb-table-row></sb-table-header>
+          <sb-table-header><sb-table-row><sb-table-head>Component</sb-table-head><sb-table-head>Drift notes</sb-table-head><sb-table-head>Status</sb-table-head><sb-table-head></sb-table-head></sb-table-row></sb-table-header>
           <sb-table-body>
             ${rows.map((row) => `<sb-table-row data-open="${escapeHtml(row.name)}"><sb-table-cell>${escapeHtml(row.name)}</sb-table-cell><sb-table-cell>${escapeHtml(row.parity)}</sb-table-cell><sb-table-cell>${escapeHtml(row.status)}</sb-table-cell><sb-table-cell>›</sb-table-cell></sb-table-row>`).join('')}
           </sb-table-body>
@@ -369,7 +397,7 @@ function findingGroup(title: string, rows: Finding[], open: boolean): string {
 }
 
 function findingRow(finding: Finding, id: string): string {
-  const open = state.expandedFinding === Number(id.split('-')[1]) && id.startsWith('Warnings');
+  const open = state.expandedFinding === id;
   const color = finding.token?.includes('#') || /color/i.test(finding.token ?? finding.message);
   return `
     <div class="finding">
@@ -377,7 +405,7 @@ function findingRow(finding: Finding, id: string): string {
         <span>${escapeHtml(finding.message)}</span>
         <span class="meta">${escapeHtml(finding.check)}</span>
       </button>
-      ${open || id.startsWith('Warnings-0') ? `<div class="facts" style="display:block">
+      ${open ? `<div class="facts" style="display:block">
         ${color ? `<div class="swatches"><div class="swatch" style="background:${escapeHtml(finding.token ?? '#ccc')}"></div><div class="swatch" style="background:${escapeHtml(finding.token ?? '#999')}"></div></div>` : `<div class="compare">${escapeHtml(finding.token ?? finding.message)}</div>`}
         <p class="meta">Token ${escapeHtml(finding.token ?? '—')} · ${escapeHtml(finding.file ?? 'workspace')}</p>
         <p>${escapeHtml(finding.fix ?? 'No suggested fix.')}</p>
@@ -391,8 +419,26 @@ function logsView(): string {
   return `
     <section class="view page wide ${state.view === 'logs' ? 'active' : ''}">
       <div class="page-head"><div><h1>Logs</h1><p class="lede">Recent Studio runs from this session.</p></div></div>
-      ${history.length === 0 ? `<sb-empty><sb-empty-header><sb-empty-title>No runs yet</sb-empty-title><sb-empty-description>Run a command to fill this log.</sb-empty-description></sb-empty-header></sb-empty>` : `<sb-table><sb-table-header><sb-table-row><sb-table-head>Command</sb-table-head><sb-table-head>Status</sb-table-head><sb-table-head>Exit</sb-table-head></sb-table-row></sb-table-header><sb-table-body>${history.map((item) => `<sb-table-row><sb-table-cell>${escapeHtml(item.command)}</sb-table-cell><sb-table-cell>${escapeHtml(item.status)}</sb-table-cell><sb-table-cell class="num">${escapeHtml(item.exitCode ?? '—')}</sb-table-cell></sb-table-row>`).join('')}</sb-table-body></sb-table>`}
+      ${history.length === 0 ? `<sb-empty><sb-empty-header><sb-empty-title>No runs yet</sb-empty-title><sb-empty-description>Run a command to fill this log.</sb-empty-description></sb-empty-header></sb-empty>` : history.map(logRow).join('')}
     </section>
+  `;
+}
+
+function logRow(item: HistoryItem): string {
+  const open = state.expandedLog === item.id;
+  const label = `sketchbook ${item.command}${item.args?.length ? ` ${item.args.join(' ')}` : ''}`;
+  return `
+    <div class="finding">
+      <button class="attention-summary" data-log="${escapeHtml(item.id)}" type="button" style="all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto auto;width:100%;gap:12px">
+        <span>${escapeHtml(label)}</span>
+        <span class="meta">${escapeHtml(item.status)}</span>
+        <span class="num">${escapeHtml(item.exitCode ?? '—')}</span>
+      </button>
+      ${open ? `<div class="facts" style="display:block">
+        <pre class="log-output">${escapeHtml(item.output || 'No output stored for this run.')}</pre>
+        <sb-button variant="tertiary" size="small" data-copy-output="${escapeHtml(item.id)}">Copy output</sb-button>
+      </div>` : ''}
+    </div>
   `;
 }
 
@@ -459,6 +505,19 @@ function palette(): string {
             </sb-command-group>
           </sb-command-list>
         </sb-command>
+        ${
+          state.addPrompt
+            ? `<div class="add-prompt">
+          <label class="meta" for="add-name">Component name</label>
+          <input id="add-name" value="${escapeHtml(state.addName)}" placeholder="Date Picker" autocomplete="off">
+          ${state.addError ? `<p class="add-error">${escapeHtml(state.addError)}</p>` : ''}
+          <div class="page-actions">
+            <sb-button variant="tertiary" id="add-cancel">Cancel</sb-button>
+            <sb-button id="add-preview">Preview add</sb-button>
+          </div>
+        </div>`
+            : ''
+        }
         <div class="palette-footer">↑↓ navigate · ↵ select · esc close</div>
       </sb-dialog-content>
     </sb-dialog>
@@ -484,12 +543,71 @@ function dryrun(): string {
   `;
 }
 
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
+}
+
+function contractLists(detail: ComponentDetail | null): { props: string; variants: string; states: string; tokens: string } {
+  const contract = asRecord(detail?.contract);
+  const props = asRecord(contract?.props) ?? {};
+  const states = asRecord(contract?.states) ?? {};
+  const tokens = asRecord(contract?.tokens) ?? {};
+  const propRows = Object.entries(props)
+    .map(([name, spec]) => {
+      const item = asRecord(spec);
+      const values = Array.isArray(item?.values) ? item.values.map((entry) => String(entry)).join(', ') : String(item?.type ?? '');
+      return `<div><span>${escapeHtml(name)}</span><span>${escapeHtml(values)}</span></div>`;
+    })
+    .join('');
+  const variantRows = Object.entries(props)
+    .filter(([, spec]) => asRecord(spec)?.type === 'variant')
+    .map(([name, spec]) => {
+      const values = Array.isArray(asRecord(spec)?.values) ? (asRecord(spec)?.values as unknown[]).map((entry) => String(entry)).join(', ') : '';
+      return `<div><span>${escapeHtml(name)}</span><span>${escapeHtml(values)}</span></div>`;
+    })
+    .join('');
+  const stateRows = Object.entries(states)
+    .map(([name, spec]) => `<div><span>${escapeHtml(name)}</span><span>${escapeHtml(asRecord(spec)?.trigger ?? '')}</span></div>`)
+    .join('');
+  const tokenRows = Object.entries(tokens)
+    .slice(0, 24)
+    .map(([name, value]) => `<div><span>${escapeHtml(name)}</span><span>${escapeHtml(value)}</span></div>`)
+    .join('');
+  return {
+    props: propRows || '<p class="meta">No props in this contract.</p>',
+    variants: variantRows || '<p class="meta">No variant props.</p>',
+    states: stateRows || '<p class="meta">No states listed.</p>',
+    tokens: tokenRows || '<p class="meta">No component tokens.</p>',
+  };
+}
+
+function evidenceLists(detail: ComponentDetail | null, row: ComponentRow): string {
+  const evidence = asRecord(detail?.evidence);
+  const green = asRecord(evidence?.green);
+  const passing = Array.isArray(green?.passing) ? green.passing.map((item) => String(item)) : [];
+  const failed = typeof green?.failed === 'number' ? green.failed : row.evidence.failed;
+  const total = typeof green?.total === 'number' ? green.total : row.evidence.total;
+  const checks = passing.map((item) => `<div>${escapeHtml(item)}</div>`).join('');
+  return `<p>${escapeHtml(row.evidence.passing)} / ${escapeHtml(total)} passing${row.evidence.green ? ` · green ${escapeHtml(row.evidence.green)}` : ''}${failed ? ` · ${escapeHtml(failed)} failed` : ''}</p>
+    <div class="inspect-kv">${checks || '<p class="meta">No recorded passing checks.</p>'}</div>`;
+}
+
+function matchingRuns(row: ComponentRow): HistoryItem[] {
+  const needles = [row.name, row.tag, row.path.split('/').pop() ?? ''].map((item) => item.toLowerCase()).filter(Boolean);
+  return (state.workspace?.history ?? []).filter((item) => {
+    const hay = `${item.command} ${(item.args ?? []).join(' ')}`.toLowerCase();
+    return needles.some((needle) => hay.includes(needle));
+  });
+}
+
 function inspector(): string {
   if (state.view === 'tokens' && state.tokens.selected) return `<aside class="drawer open token-drawer" id="drawer"></aside>`;
   if (state.view === 'decisions' && state.decisions.selected) return `<aside class="drawer open token-drawer" id="drawer"></aside>`;
+  if (state.view !== 'components') return `<aside class="drawer" id="drawer"></aside>`;
   const row = state.workspace?.components.find((item) => item.name === state.selected);
   if (!row) return `<aside class="drawer" id="drawer"></aside>`;
-  const props = row.props;
+  const lists = contractLists(state.detail);
+  const runs = matchingRuns(row);
   return `
     <aside class="drawer open" id="drawer">
       <div class="drawer-head">
@@ -498,8 +616,8 @@ function inspector(): string {
       </div>
       <div class="fact-grid">
         <div class="fact"><span>Contract</span><strong class="num">${escapeHtml(row.version)}</strong></div>
-        <div class="fact"><span>Props</span><strong class="num">${escapeHtml(props)}</strong></div>
-        <div class="fact"><span>Parity</span><strong>${escapeHtml(row.parity)}</strong></div>
+        <div class="fact"><span>Props</span><strong class="num">${escapeHtml(row.props)}</strong></div>
+        <div class="fact"><span>Drift notes</span><strong>${escapeHtml(row.parity)}</strong></div>
       </div>
       <sb-tabs value="contract">
         <sb-tabs-list variant="line" aria-label="Component inspector">
@@ -507,11 +625,24 @@ function inspector(): string {
           <sb-tabs-trigger value="evidence">Evidence</sb-tabs-trigger>
           <sb-tabs-trigger value="logs">Logs</sb-tabs-trigger>
         </sb-tabs-list>
-        <sb-tabs-content value="contract"><div class="chips"><span class="chip">${escapeHtml(row.tag)}</span><span class="chip">${escapeHtml(row.status)}</span></div></sb-tabs-content>
-        <sb-tabs-content value="evidence"><p>${escapeHtml(row.evidence.passing)} / ${escapeHtml(row.evidence.total)} passing${row.evidence.green ? ` · green ${escapeHtml(row.evidence.green)}` : ''}</p></sb-tabs-content>
-        <sb-tabs-content value="logs"><p class="meta">Recent runs appear in Command logs.</p></sb-tabs-content>
+        <sb-tabs-content value="contract">
+          <div class="chips"><span class="chip">${escapeHtml(row.tag)}</span><span class="chip">${escapeHtml(row.status)}</span></div>
+          <div class="inspect-block"><h3>Props</h3><div class="inspect-kv">${lists.props}</div></div>
+          <div class="inspect-block"><h3>Variants</h3><div class="inspect-kv">${lists.variants}</div></div>
+          <div class="inspect-block"><h3>States</h3><div class="inspect-kv">${lists.states}</div></div>
+          <div class="inspect-block"><h3>Tokens</h3><div class="inspect-kv">${lists.tokens}</div></div>
+        </sb-tabs-content>
+        <sb-tabs-content value="evidence">${evidenceLists(state.detail, row)}</sb-tabs-content>
+        <sb-tabs-content value="logs">${
+          runs.length
+            ? runs.map((item) => `<p class="meta">${escapeHtml(`sketchbook ${item.command}`)} · ${escapeHtml(item.status)} · exit ${escapeHtml(item.exitCode ?? '—')}</p>`).join('')
+            : '<p class="meta">No matching runs for this component yet.</p>'
+        }</sb-tabs-content>
       </sb-tabs>
-      <sb-button data-preview="generate" style="margin-top:16px">Preview generate</sb-button>
+      <div class="page-actions" style="margin-top:16px">
+        <sb-button variant="tertiary" id="copy-snippet">Copy snippet</sb-button>
+        <sb-button data-preview="generate">Preview generate</sb-button>
+      </div>
     </aside>
   `;
 }
@@ -532,8 +663,9 @@ function render(): void {
   const active = document.activeElement as HTMLElement | null;
   const searchFocus = active?.classList.contains('token-search') ? active.getAttribute('placeholder') : null;
   const searchPos = active instanceof HTMLInputElement ? active.selectionStart : null;
-  const paletteOpen = Boolean((document.getElementById('palette') as (HTMLElement & { open?: boolean }) | null)?.open);
+  const paletteOpen = Boolean((document.getElementById('palette') as (HTMLElement & { open?: boolean }) | null)?.open) || state.addPrompt;
   const dryOpen = Boolean((document.getElementById('dryrun') as (HTMLElement & { open?: boolean }) | null)?.open);
+  const addFocus = document.activeElement?.id === 'add-name';
   root.innerHTML = shell();
   const main = document.querySelector('.main');
   if (main) main.scrollTop = scroll;
@@ -551,12 +683,13 @@ function render(): void {
       if (searchPos !== null) input.setSelectionRange(searchPos, searchPos);
     }
   }
+  if (addFocus || state.addPrompt) document.getElementById('add-name')?.focus();
 }
 
 function mountPages(): void {
   const tokensPage = document.getElementById('tokens-page');
   if (tokensPage && state.view === 'tokens') {
-    mountTokenMap(tokensPage, state.workspace?.tokens ?? [], state.tokens, render, () => undefined);
+    mountTokenMap(tokensPage, state.workspace?.tokens ?? [], state.tokens, render, () => undefined, (path) => void openStudioFile(path));
   }
   const decisionsPage = document.getElementById('decisions-page');
   if (decisionsPage && state.view === 'decisions') {
@@ -576,9 +709,8 @@ function mountPages(): void {
         state.tokens.pendingFit = true;
         render();
       },
-      () => {
-        state.tokens.tab = 'files';
-        render();
+      (path) => {
+        void openStudioFile(path);
       },
     );
   }
@@ -591,10 +723,8 @@ function mountPages(): void {
         render();
       },
       (name) => {
-        state.view = 'components';
-        state.selected = name;
         state.decisions.selected = null;
-        render();
+        void openComponent(name);
       },
     );
   }
@@ -604,10 +734,7 @@ function bind(): void {
   document.querySelectorAll('[data-view]').forEach((el) => {
     el.addEventListener('click', (event) => {
       event.preventDefault();
-      state.view = (el as HTMLElement).dataset.view ?? 'overview';
-      if (state.view === 'tokens' && !state.tokens.graph && !state.tokens.error) void loadTokenGraph().then(render);
-      else if (state.view === 'decisions') void loadDecisionRecords().then(render);
-      else render();
+      switchView((el as HTMLElement).dataset.view ?? 'overview');
     });
   });
   document.getElementById('health-line')?.addEventListener('click', () => {
@@ -654,14 +781,55 @@ function bind(): void {
   });
   document.querySelectorAll('[data-open]').forEach((el) => {
     el.addEventListener('click', () => {
-      state.selected = (el as HTMLElement).dataset.open ?? null;
-      state.view = 'components';
+      void openComponent((el as HTMLElement).dataset.open ?? null);
+    });
+  });
+  document.querySelectorAll('[data-finding]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const id = (el as HTMLElement).dataset.finding ?? null;
+      state.expandedFinding = state.expandedFinding === id ? null : id;
       render();
     });
   });
+  document.querySelectorAll('[data-log]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const id = (el as HTMLElement).dataset.log ?? null;
+      state.expandedLog = state.expandedLog === id ? null : id;
+      render();
+    });
+  });
+  document.querySelectorAll('[data-copy-output]').forEach((el) => {
+    el.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const id = (el as HTMLElement).dataset.copyOutput;
+      const item = state.workspace?.history.find((entry) => entry.id === id);
+      void navigator.clipboard?.writeText(item?.output ?? '');
+    });
+  });
+  document.getElementById('copy-snippet')?.addEventListener('click', () => {
+    const row = state.workspace?.components.find((item) => item.name === state.selected);
+    if (row) void navigator.clipboard?.writeText(`<${row.tag}></${row.tag}>`);
+  });
   document.getElementById('close-drawer')?.addEventListener('click', () => {
     state.selected = null;
+    state.detail = null;
     render();
+  });
+  document.getElementById('add-cancel')?.addEventListener('click', () => {
+    state.addPrompt = false;
+    state.addError = '';
+    render();
+  });
+  document.getElementById('add-preview')?.addEventListener('click', () => submitAddPrompt());
+  document.getElementById('add-name')?.addEventListener('input', (event) => {
+    state.addName = (event.target as HTMLInputElement).value;
+    state.addError = '';
+  });
+  document.getElementById('add-name')?.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submitAddPrompt();
+    }
   });
   document.querySelector('[data-show-ready]')?.addEventListener('click', (event) => {
     event.preventDefault();
@@ -682,23 +850,76 @@ function bind(): void {
   document.getElementById('palette')?.addEventListener('sb-select', (event) => {
     const value = (event as CustomEvent<{ value: string }>).detail.value;
     const dialog = document.getElementById('palette') as HTMLElement & { open: boolean };
+    if (value.startsWith('cmd:') && value.slice(4) === 'add') {
+      state.addPrompt = true;
+      state.addError = '';
+      dialog.open = true;
+      render();
+      return;
+    }
     dialog.open = false;
-    if (value.startsWith('view:')) {
-      state.view = value.slice(5);
-      if (state.view === 'decisions') void loadDecisionRecords().then(render);
-    }
-    if (value.startsWith('component:')) {
-      state.view = 'components';
-      state.selected = value.slice(10);
-    }
+    state.addPrompt = false;
+    if (value.startsWith('view:')) switchView(value.slice(5));
+    if (value.startsWith('component:')) void openComponent(value.slice(10));
     if (value.startsWith('cmd:')) {
       const cmd = value.slice(4);
       if (cmd === 'generate') void preview('generate');
-      if (cmd === 'add') void preview('add', ['Studio Probe']);
       else void runCommand(cmd, []);
     }
     render();
   });
+}
+
+function switchView(view: string): void {
+  state.view = view;
+  state.selected = null;
+  state.detail = null;
+  state.tokens.selected = null;
+  state.decisions.selected = null;
+  if (state.view === 'tokens' && !state.tokens.graph && !state.tokens.error) void loadTokenGraph().then(render);
+  else if (state.view === 'decisions') void loadDecisionRecords().then(render);
+  else render();
+}
+
+async function openComponent(name: string | null): Promise<void> {
+  state.view = 'components';
+  state.selected = name;
+  state.detail = null;
+  state.tokens.selected = null;
+  state.decisions.selected = null;
+  render();
+  if (!name) return;
+  const res = await api(`/api/components/${encodeURIComponent(name)}`);
+  if (!res.ok || state.selected !== name) return;
+  state.detail = (await res.json()) as ComponentDetail;
+  render();
+}
+
+async function openStudioFile(path: string): Promise<void> {
+  state.view = 'tokens';
+  state.tokens.tab = 'files';
+  state.tokens.selected = null;
+  const res = await api(`/api/tokens/file?path=${encodeURIComponent(path)}`);
+  if (!res.ok) {
+    state.tokens.file = { path, text: 'File is not available.' };
+  } else {
+    state.tokens.file = (await res.json()) as { path: string; text: string };
+  }
+  render();
+}
+
+function submitAddPrompt(): void {
+  const name = state.addName.trim();
+  if (!isComponentName(name)) {
+    state.addError = 'Use a name that starts with a letter and contains only letters, numbers, spaces, hyphens, or underscores.';
+    render();
+    return;
+  }
+  state.addPrompt = false;
+  state.addError = '';
+  const dialog = document.getElementById('palette') as HTMLElement & { open: boolean };
+  if (dialog) dialog.open = false;
+  void preview('add', [name]);
 }
 
 function openPalette(): void {
@@ -783,6 +1004,17 @@ document.addEventListener('keydown', (event) => {
     render();
   }
   if (event.key === 'Escape') {
+    if (state.addPrompt) {
+      state.addPrompt = false;
+      state.addError = '';
+      render();
+      return;
+    }
+    if (state.tokens.file && state.view === 'tokens') {
+      state.tokens.file = null;
+      render();
+      return;
+    }
     if (state.view === 'tokens' && state.tokens.selected) {
       state.tokens.selected = null;
       state.tokens.pendingFit = true;
@@ -811,10 +1043,7 @@ document.addEventListener('keydown', (event) => {
   else if (state.gPending) {
     const map: Record<string, string> = { o: 'overview', c: 'components', e: 'evidence', l: 'logs' };
     const next = map[event.key.toLowerCase()];
-    if (next) {
-      state.view = next;
-      render();
-    }
+    if (next) switchView(next);
     state.gPending = false;
   }
 });

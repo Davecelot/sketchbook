@@ -287,7 +287,19 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 .token-copy { font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 .token-modes { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px; }
 .token-modes th { text-align: left; color: var(--sb-color-muted-foreground); font-weight: 500; padding: 4px 8px 4px 0; }
-.token-source { font-family: var(--mono); overflow-wrap: anywhere; }
+.token-source { font-family: var(--mono); overflow-wrap: break-word; }
+.token-source .line-ref, .line-ref { white-space: nowrap; }
+.file-row { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; text-align: left; }
+.file-preview { margin: 12px 0 0; padding: 12px; overflow: auto; max-height: min(70vh, 640px); border: 1px solid var(--hair); border-radius: var(--r-inner); background: var(--sunken); font-family: var(--mono); font-size: 12px; white-space: pre-wrap; overflow-wrap: break-word; }
+.log-output { margin: 8px 0 0; padding: 12px; overflow: auto; max-height: 280px; background: var(--term-bg); color: #e8e8ea; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; overflow-wrap: break-word; }
+.inspect-block { margin: 12px 0 0; }
+.inspect-block h3 { font-size: 12px; margin: 0 0 6px; }
+.inspect-kv { display: grid; gap: 4px; font-size: 12px; }
+.inspect-kv div { display: grid; grid-template-columns: minmax(88px, 34%) 1fr; gap: 8px; }
+.add-prompt { display: grid; gap: 8px; padding: 8px 4px 0; }
+.add-prompt input { height: 32px; border: 1px solid var(--hair); border-radius: 8px; padding: 0 10px; background: var(--sb-color-background); color: inherit; font: inherit; }
+.add-error { color: #b91c1c; font-size: 12px; margin: 0; }
+[data-theme='dark'] .add-error { color: #f87171; }
 .inspect-label { font-size: 12px; margin: 16px 0 8px; }
 .inspect-list { display: grid; gap: 6px; }
 .inspect-jump { font-family: var(--mono); font-size: 12px; }

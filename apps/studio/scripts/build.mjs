@@ -39,18 +39,29 @@ export interface StudioHandle {
   host: string;
   csrf: string;
   url: string;
+  root: string;
   close(): Promise<void>;
 }
 
 export declare function startStudio(options: StudioOptions): Promise<StudioHandle>;
-export declare function parseStudioArgs(argv: string[]): StudioOptions & { help: boolean };
+export declare function parseStudioArgs(argv: string[]): StudioOptions & { help: boolean; json: boolean };
 export declare function buildTokenGraph(root: string): unknown;
 export declare function loadDecisions(root: string, lastCheck?: unknown): unknown;
 export declare function assertSafeSymlinks(root: string, dir?: string): void;
 export declare function parseInlineCode(text: string): Array<{ type: 'text' | 'code'; value: string }>;
+export declare function isComponentName(name: string): boolean;
+export declare function clampPan(panX: number, panY: number, width: number, height: number, zoom: number, keep?: number): { panX: number; panY: number };
 export declare function containedRealpath(root: string, target: string): string | null;
 export declare function readContainedFile(root: string, rel: string, maxBytes?: number): string | null;
 export declare function listTokenFiles(root: string): string[];
+export declare function loadWorkspace(root: string, lastCheck: unknown): unknown;
+export declare function documentedDriftNotes(contract: unknown): number;
+export declare function driftNotesLabel(count: number): string;
+export declare function readStudioFile(root: string, rel: string): { path: string; text: string } | null;
+export declare function isStudioReadablePath(rel: string): boolean;
+export declare function safeHistory(item: unknown): unknown;
+export declare function capHistoryOutput(text: string, cap?: number): string;
+export declare const HISTORY_OUTPUT_CAP: number;
 `,
 );
 
