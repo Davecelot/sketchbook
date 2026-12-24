@@ -91,12 +91,10 @@ body { overflow: hidden; }
 .view.active { display: block; }
 
 .page {
-  margin: 0 auto;
+  margin: 0;
+  max-width: 1040px;
   padding: 36px 40px 56px;
 }
-
-.page.overview { max-width: 880px; }
-.page.wide { max-width: 1040px; }
 
 h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 .lede { margin: 6px 0 0; color: var(--sb-color-muted-foreground); font-size: 14px; }
@@ -245,6 +243,9 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 #palette sb-command-list { max-height: 420px; }
 .theme-moon { display: block; overflow: visible; }
 .tokens-head { align-items: center; }
+@media (max-width: 860px) {
+  .tokens-head { align-items: stretch; }
+}
 .token-tabs { margin-left: auto; }
 .token-tab { border: 0; background: transparent; color: var(--sb-color-muted-foreground); font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
 .token-tab.active { background: var(--sb-color-background); color: var(--sb-color-foreground); }
@@ -310,7 +311,7 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 .token-mobile-name { font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 
 @media (max-width: 1100px) {
-  .page { padding: 28px 24px 48px; }
+  .page { margin: 0; padding: 28px 24px 48px; }
 }
 
 @media (min-width: 861px) {
