@@ -1,0 +1,824 @@
+import '../../../../src/index.ts';
+import './styles.css';
+import type { DecisionRecord } from '../shared/decisions.js';
+import type { TokenGraph } from '../shared/token-graph.js';
+import { emptyDecisionsState, mountDecisions, renderDecisionInspector, type DecisionsState } from './decisions-view.js';
+import { escapeHtml } from './escape.js';
+import { emptyTokenMapState, focusToken, mountTokenMap, renderTokenInspector, type TokenMapState } from './token-map.js';
+
+interface Boot {
+  csrf: string;
+  port: number;
+  host: string;
+  workspace: string;
+}
+
+interface ComponentRow {
+  name: string;
+  tag: string;
+  status: string;
+  version: string;
+  path: string;
+  props: number;
+  parity: string;
+  evidence: { green: string | null; failed: number; total: number; passing: number };
+  issues: Array<{ kind: string; message: string }>;
+}
+
+interface Finding {
+  severity: 'error' | 'warning' | 'info';
+  check: string;
+  file: string | null;
+  message: string;
+  token?: string;
+  fix: string | null;
+}
+
+interface Workspace {
+  name: string;
+  prefix: string;
+  components: ComponentRow[];
+  attention: ComponentRow[];
+  ready: ComponentRow[];
+  findings: Finding[];
+  lastCheckAt: string | null;
+  health: { attention: number; ready: number; total: number; contracts: number; checks: number; tokens: number; drift: number };
+  queue: { state: string; queued: number; items: Array<{ id: string; command: { command: string }; status: string }>; paused: boolean };
+  history: Array<{ id: string; command: string; status: string; exitCode: number | null; durationMs: number | null }>;
+  tokens: string[];
+  decisions: DecisionRecord[];
+  port: number;
+}
+
+const ICONS: Record<string, string> = {
+  overview: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>',
+  components: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h10"/></svg>',
+  evidence: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8.5 6.5 11 12 5"/></svg>',
+  tokens: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.25"/></svg>',
+  logs: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h10v8H3z"/><path d="M5 7h6M5 9.5h4"/></svg>',
+  decisions: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 3.5h8v9H4z"/><path d="M6 6.5h4M6 9h3"/></svg>',
+};
+
+function needsLabel(count: number): string {
+  return count === 1 ? '1 needs attention' : `${count} need attention`;
+}
+
+function findingsLabel(count: number): string {
+  return count === 1 ? '1 live finding' : `${count} live findings`;
+}
+
+function isTypingTarget(event: KeyboardEvent): boolean {
+  const path = event.composedPath();
+  return path.some((node) => {
+    if (!(node instanceof HTMLElement)) return false;
+    const tag = node.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || node.isContentEditable;
+  });
+}
+
+const bootEl = document.getElementById('studio-boot');
+const boot = JSON.parse(bootEl?.textContent || '{}') as Boot;
+const csrf = document.querySelector('meta[name="studio-csrf"]')?.getAttribute('content') || boot.csrf;
+
+const state = {
+  view: 'overview',
+  workspace: null as Workspace | null,
+  filter: 'all',
+  query: '',
+  selected: null as string | null,
+  dockOpen: false,
+  popover: false,
+  logs: [] as string[],
+  lastCommand: 'No commands yet',
+  lastExit: null as number | null,
+  lastDuration: null as number | null,
+  showReady: false,
+  showInfo: false,
+  expandedFinding: null as number | null,
+  expandedRow: null as string | null,
+  gPending: false,
+  tokens: emptyTokenMapState() as TokenMapState,
+  decisions: emptyDecisionsState() as DecisionsState,
+};
+
+const app = document.getElementById('app');
+if (!app) throw new Error('Missing app root');
+const root = app;
+
+function themePref(): string {
+  return localStorage.getItem('studio-theme') || '';
+}
+
+function applyTheme(theme: string): void {
+  if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
+  else document.documentElement.removeAttribute('data-theme');
+}
+
+applyTheme(themePref() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+const themeObserver = new MutationObserver(() => {
+  render();
+});
+themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+async function api(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  if (init.method && init.method !== 'GET') {
+    headers.set('X-Studio-CSRF', csrf);
+    headers.set('Content-Type', 'application/json');
+  }
+  return fetch(path, { ...init, headers });
+}
+
+async function loadDecisionRecords(): Promise<void> {
+  const res = await api('/api/decisions');
+  if (!res.ok) return;
+  const payload = (await res.json()) as { decisions?: DecisionRecord[] };
+  state.decisions.records = payload.decisions ?? [];
+}
+
+async function refresh(): Promise<void> {
+  const res = await api('/api/workspace');
+  state.workspace = (await res.json()) as Workspace;
+  if (state.view === 'decisions') await loadDecisionRecords();
+  else state.decisions.records = state.workspace.decisions ?? [];
+  render();
+}
+
+async function loadTokenGraph(): Promise<void> {
+  try {
+    const res = await api('/api/tokens/graph');
+    if (!res.ok) throw new Error('graph');
+    state.tokens.graph = (await res.json()) as TokenGraph;
+    state.tokens.error = null;
+  } catch {
+    state.tokens.graph = null;
+    state.tokens.error = 'failed';
+    state.tokens.tab = 'files';
+  }
+}
+
+function timeLabel(iso: string | null): string {
+  if (!iso) return 'never';
+  const date = new Date(iso);
+  return date.toLocaleTimeString('en-GB', { hour12: false });
+}
+
+function viewTitle(): string {
+  return ({ overview: 'Overview', components: 'Components', evidence: 'Evidence', tokens: 'Tokens', logs: 'Logs', decisions: 'Decisions' } as Record<string, string>)[state.view] ?? 'Overview';
+}
+
+function navButton(id: string, label: string): string {
+  return `<sb-sidebar-menu-item><sb-sidebar-menu-button href="#" data-view="${id}" ${state.view === id ? 'active' : ''}><span class="nav-icon">${ICONS[id] ?? ''}</span>${label}</sb-sidebar-menu-button></sb-sidebar-menu-item>`;
+}
+
+function shell(): string {
+  const ws = state.workspace;
+  const port = ws?.port ?? boot.port;
+  return `
+    <sb-sidebar-provider>
+      <sb-sidebar label="Studio navigation" collapsible="offcanvas">
+        <sb-sidebar-header>
+          <div class="brand"><img src="/sketchbook-icon.svg" alt=""><strong>Sketchbook Studio</strong></div>
+        </sb-sidebar-header>
+        <sb-sidebar-content>
+          <sb-sidebar-group>
+            <sb-sidebar-group-label>WORKSPACE</sb-sidebar-group-label>
+            <sb-sidebar-menu>${navButton('overview', 'Overview')}${navButton('components', 'Components')}</sb-sidebar-menu>
+          </sb-sidebar-group>
+          <sb-sidebar-group>
+            <sb-sidebar-group-label>VERIFY</sb-sidebar-group-label>
+            <sb-sidebar-menu>${navButton('evidence', 'Evidence')}${navButton('tokens', 'Tokens')}</sb-sidebar-menu>
+          </sb-sidebar-group>
+          <sb-sidebar-group>
+            <sb-sidebar-group-label>SYSTEM</sb-sidebar-group-label>
+            <sb-sidebar-menu>${navButton('logs', 'Logs')}${navButton('decisions', 'Decisions')}</sb-sidebar-menu>
+          </sb-sidebar-group>
+        </sb-sidebar-content>
+        <sb-sidebar-footer>
+          <sb-button variant="tertiary" id="footer-live" style="width:100%">
+            <span class="footer-live"><span class="live-dot"></span><span class="num">${escapeHtml(boot.host)}:${escapeHtml(port)}</span></span>
+          </sb-button>
+        </sb-sidebar-footer>
+      </sb-sidebar>
+      <div class="shell">
+        <header class="topbar">
+          <div class="topbar-left">
+            <sb-sidebar-trigger></sb-sidebar-trigger>
+            <img class="mobile-icon" src="/sketchbook-icon.svg" alt="">
+            <div class="crumb">Studio / <strong>${escapeHtml(viewTitle())}</strong></div>
+          </div>
+          <div class="topbar-right">
+            <span class="workspace-name">${escapeHtml(ws?.name ?? 'Workspace')}</span>
+            <sb-button variant="tertiary" id="search-btn">Search <sb-kbd>⌘K</sb-kbd></sb-button>
+            <div class="theme-switch">
+              <sb-toggle-group id="theme-toggle" aria-label="Color theme" size="small" value="${document.documentElement.getAttribute('data-theme') ?? 'light'}">
+                <sb-toggle-group-item value="light" aria-label="Light">☀</sb-toggle-group-item>
+                <sb-toggle-group-item value="dark" aria-label="Dark"><svg class="theme-moon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 9.4A5.4 5.4 0 0 1 6.6 2.8 5.5 5.5 0 1 0 13.2 9.4z"/></svg></sb-toggle-group-item>
+              </sb-toggle-group>
+            </div>
+          </div>
+        </header>
+        <main class="main">
+          ${overviewView()}
+          ${componentsView()}
+          ${evidenceView()}
+          ${tokensView()}
+          ${logsView()}
+          ${decisionsView()}
+        </main>
+        ${dock()}
+        ${inspector()}
+      </div>
+    </sb-sidebar-provider>
+    ${palette()}
+    ${dryrun()}
+  `;
+}
+
+function overviewView(): string {
+  const ws = state.workspace;
+  const health = ws?.health;
+  const attention = ws?.attention ?? [];
+  return `
+    <section class="view page overview ${state.view === 'overview' ? 'active' : ''}" data-page="overview">
+      <div class="page-head">
+        <div>
+          <h1>Overview</h1>
+          <p class="lede">Live status for this workspace.</p>
+        </div>
+        <div class="page-actions">
+          <sb-button variant="tertiary" data-run="doctor">sketchbook doctor</sb-button>
+          <sb-button data-run="check">Run sketchbook check</sb-button>
+        </div>
+      </div>
+      <div class="health" id="health-line">
+        <span class="dot ${health?.attention ? 'warn' : ''}"></span>
+        <span class="num">${escapeHtml(needsLabel(health?.attention ?? 0))} · ${escapeHtml(health?.ready ?? 0)} / ${escapeHtml(health?.total ?? 0)} ready · <span class="last-check">last check ${escapeHtml(timeLabel(ws?.lastCheckAt ?? null))}</span> ⌄</span>
+        <div class="popover ${state.popover ? 'open' : ''}" id="health-pop">
+          <div><span>Contracts</span><span>${escapeHtml(health?.contracts ?? 0)}</span></div>
+          <div><span>Checks</span><span>${escapeHtml(health?.checks ?? 0)}</span></div>
+          <div><span>Tokens</span><span>${escapeHtml(health?.tokens ?? 0)}</span></div>
+          <div><span>Drift</span><span>${escapeHtml(health?.drift ?? 0)}</span></div>
+          <div><span>Last check</span><span>${escapeHtml(timeLabel(ws?.lastCheckAt ?? null))}</span></div>
+        </div>
+      </div>
+      <h2 style="font-size:14px;margin:0 0 8px">Needs attention</h2>
+      ${attention.length === 0 ? `<sb-empty><sb-empty-header><sb-empty-title>All clear</sb-empty-title><sb-empty-description>No components need attention.</sb-empty-description></sb-empty-header></sb-empty>` : `<div class="attention">${attention.slice(0, 8).map(attentionRow).join('')}</div><a class="view-all" href="#" data-view="components">View all ${escapeHtml(ws?.components.length ?? attention.length)} →</a>`}
+    </section>
+  `;
+}
+
+function attentionRow(row: ComponentRow): string {
+  const kind = row.issues[0]?.kind ?? 'Review';
+  return `
+    <div class="attention-row ${state.expandedRow === row.name ? 'open' : ''}">
+      <button class="attention-summary" data-expand="${escapeHtml(row.name)}" type="button">
+        <span class="status-dot ${kind === 'Evidence' ? 'bad' : 'warn'}"></span>
+        <span>${escapeHtml(kind)}</span>
+        <span class="tag">${escapeHtml(row.tag)}</span>
+        <span class="issue">${escapeHtml(row.issues[0]?.message ?? '')}</span>
+        <span class="meta">${escapeHtml(row.version)} · ${escapeHtml(row.path)}</span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+      <div class="facts">
+        <p>${row.issues.map((issue) => escapeHtml(issue.message)).join('<br>')}</p>
+        <sb-button variant="tertiary" data-open="${escapeHtml(row.name)}">Open component</sb-button>
+        <sb-button variant="tertiary" data-preview="generate">Preview generate</sb-button>
+      </div>
+    </div>
+  `;
+}
+
+function componentsView(): string {
+  const ws = state.workspace;
+  const query = state.query.toLowerCase();
+  const rows = (ws?.components ?? []).filter((row) => {
+    if (state.filter === 'attention' && !row.issues.length) return false;
+    if (state.filter === 'ready' && row.issues.length) return false;
+    if (query && !`${row.name} ${row.tag}`.toLowerCase().includes(query)) return false;
+    return true;
+  });
+  const attention = rows.filter((row) => row.issues.length);
+  const ready = rows.filter((row) => !row.issues.length);
+  return `
+    <section class="view page wide components-page ${state.view === 'components' ? 'active' : ''}">
+      <div class="page-head"><div><h1>Components</h1><p class="lede">Contracts, parity, and evidence from this workspace.</p></div></div>
+      <div class="filters">
+        <sb-toggle-group id="component-filter" aria-label="Filter components" value="${escapeHtml(state.filter)}">
+          <sb-toggle-group-item value="all">All</sb-toggle-group-item>
+          <sb-toggle-group-item value="attention">Needs attention</sb-toggle-group-item>
+          <sb-toggle-group-item value="ready">Ready</sb-toggle-group-item>
+        </sb-toggle-group>
+        <sb-input id="component-search" type="search" label="Search" hide-label placeholder="Search components" value="${escapeHtml(state.query)}"></sb-input>
+      </div>
+      ${groupTable('Needs attention', attention, true)}
+      ${groupTable('Ready', ready, state.showReady)}
+    </section>
+  `;
+}
+
+function groupTable(title: string, rows: ComponentRow[], open: boolean): string {
+  if (!open) {
+    if (!rows.length) return '';
+    return `<div class="group"><div class="hidden-note">${rows.length} hidden · <a href="#" data-show-ready>Show</a></div></div>`;
+  }
+  return `
+    <sb-collapsible class="group" expanded>
+      <sb-collapsible-trigger>${escapeHtml(title)}</sb-collapsible-trigger>
+      <sb-collapsible-content>
+        <sb-table>
+          <sb-table-header><sb-table-row><sb-table-head>Component</sb-table-head><sb-table-head>Parity</sb-table-head><sb-table-head>Status</sb-table-head><sb-table-head></sb-table-head></sb-table-row></sb-table-header>
+          <sb-table-body>
+            ${rows.map((row) => `<sb-table-row data-open="${escapeHtml(row.name)}"><sb-table-cell>${escapeHtml(row.name)}</sb-table-cell><sb-table-cell>${escapeHtml(row.parity)}</sb-table-cell><sb-table-cell>${escapeHtml(row.status)}</sb-table-cell><sb-table-cell>›</sb-table-cell></sb-table-row>`).join('')}
+          </sb-table-body>
+        </sb-table>
+      </sb-collapsible-content>
+    </sb-collapsible>
+  `;
+}
+
+function evidenceView(): string {
+  const findings = state.workspace?.findings ?? [];
+  const errors = findings.filter((item) => item.severity === 'error');
+  const warnings = findings.filter((item) => item.severity === 'warning');
+  const info = findings.filter((item) => item.severity === 'info');
+  return `
+    <section class="view page wide ${state.view === 'evidence' ? 'active' : ''}">
+      <div class="page-head">
+        <div><h1>Evidence</h1><p class="lede"><span class="num">${escapeHtml(findingsLabel(findings.length))}</span></p></div>
+        <div class="page-actions">
+          <sb-button variant="tertiary" data-preview="generate">Preview generate</sb-button>
+          <sb-button data-run="audit-css" data-args='["src"]'>Run audit-css</sb-button>
+        </div>
+      </div>
+      ${findings.length === 0 ? `<sb-empty><sb-empty-header><sb-empty-title>No findings yet</sb-empty-title><sb-empty-description>Run sketchbook check to collect evidence for this workspace.</sb-empty-description></sb-empty-header><sb-empty-content><sb-button data-run="check">Run sketchbook check</sb-button></sb-empty-content></sb-empty>` : `${findingGroup('Errors', errors, true)}${findingGroup('Warnings', warnings, true)}${state.showInfo ? findingGroup('Info', info, true) : info.length ? `<div class="hidden-note">${info.length} hidden · <a href="#" data-show-info>Show</a></div>` : ''}`}
+    </section>
+  `;
+}
+
+function findingGroup(title: string, rows: Finding[], open: boolean): string {
+  return `
+    <sb-collapsible class="group" ${open ? 'expanded' : ''}>
+      <sb-collapsible-trigger>${escapeHtml(title)} · ${rows.length}</sb-collapsible-trigger>
+      <sb-collapsible-content>
+        ${rows.map((finding, index) => findingRow(finding, `${title}-${index}`)).join('') || '<p class="meta">None</p>'}
+      </sb-collapsible-content>
+    </sb-collapsible>
+  `;
+}
+
+function findingRow(finding: Finding, id: string): string {
+  const open = state.expandedFinding === Number(id.split('-')[1]) && id.startsWith('Warnings');
+  const color = finding.token?.includes('#') || /color/i.test(finding.token ?? finding.message);
+  return `
+    <div class="finding">
+      <button class="attention-summary" data-finding="${escapeHtml(id)}" style="all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto;width:100%">
+        <span>${escapeHtml(finding.message)}</span>
+        <span class="meta">${escapeHtml(finding.check)}</span>
+      </button>
+      ${open || id.startsWith('Warnings-0') ? `<div class="facts" style="display:block">
+        ${color ? `<div class="swatches"><div class="swatch" style="background:${escapeHtml(finding.token ?? '#ccc')}"></div><div class="swatch" style="background:${escapeHtml(finding.token ?? '#999')}"></div></div>` : `<div class="compare">${escapeHtml(finding.token ?? finding.message)}</div>`}
+        <p class="meta">Token ${escapeHtml(finding.token ?? '—')} · ${escapeHtml(finding.file ?? 'workspace')}</p>
+        <p>${escapeHtml(finding.fix ?? 'No suggested fix.')}</p>
+      </div>` : ''}
+    </div>
+  `;
+}
+
+function logsView(): string {
+  const history = state.workspace?.history ?? [];
+  return `
+    <section class="view page wide ${state.view === 'logs' ? 'active' : ''}">
+      <div class="page-head"><div><h1>Logs</h1><p class="lede">Recent Studio runs from this session.</p></div></div>
+      ${history.length === 0 ? `<sb-empty><sb-empty-header><sb-empty-title>No runs yet</sb-empty-title><sb-empty-description>Run a command to fill this log.</sb-empty-description></sb-empty-header></sb-empty>` : `<sb-table><sb-table-header><sb-table-row><sb-table-head>Command</sb-table-head><sb-table-head>Status</sb-table-head><sb-table-head>Exit</sb-table-head></sb-table-row></sb-table-header><sb-table-body>${history.map((item) => `<sb-table-row><sb-table-cell>${escapeHtml(item.command)}</sb-table-cell><sb-table-cell>${escapeHtml(item.status)}</sb-table-cell><sb-table-cell class="num">${escapeHtml(item.exitCode ?? '—')}</sb-table-cell></sb-table-row>`).join('')}</sb-table-body></sb-table>`}
+    </section>
+  `;
+}
+
+function tokensView(): string {
+  return `<section class="view page wide tokens-page ${state.view === 'tokens' ? 'active' : ''}" id="tokens-page"></section>`;
+}
+
+function decisionsView(): string {
+  return `<section class="view page wide decisions-page ${state.view === 'decisions' ? 'active' : ''}" id="decisions-page"></section>`;
+}
+
+function dock(): string {
+  const queue = state.workspace?.queue;
+  const label = queue?.paused ? 'Paused on error' : queue?.state === 'running' ? 'Running' : queue?.queued ? `Queued (${queue.queued})` : 'Idle';
+  const exit = state.lastExit;
+  return `
+    <footer class="dock ${state.dockOpen ? 'open' : ''}" id="dock">
+      <div class="dock-bar" id="dock-toggle">
+        <span>⌘</span>
+        <strong class="dock-title">Command logs</strong>
+        <span class="dock-sep">·</span>
+        <span class="grow">${escapeHtml(state.lastCommand)}</span>
+        ${exit === null ? '' : `<span class="pill ${exit === 0 || exit === 2 ? 'ok' : 'bad'}">exit ${escapeHtml(exit)}</span>`}
+        <span class="num meta">${state.lastDuration === null ? '' : `${escapeHtml(state.lastDuration)} ms`}</span>
+        <sb-kbd class="dock-hint">⌘J</sb-kbd>
+        <span>${state.dockOpen ? '⌄' : '⌃'}</span>
+      </div>
+      <div class="dock-body">
+        <div class="log" id="log-pane">${state.logs.map((line) => escapeHtml(line)).join('\n') || 'Waiting for a command.'}</div>
+        <aside class="queue">
+          <strong>${escapeHtml(label)}</strong>
+          <div class="queue-list">
+            ${(queue?.items ?? []).map((item) => `<div class="queue-item"><span>${escapeHtml(item.command.command)}</span><span>${escapeHtml(item.status)}</span><sb-button size="tiny" variant="tertiary" data-cancel="${escapeHtml(item.id)}">Cancel</sb-button></div>`).join('')}
+          </div>
+          ${queue?.paused ? `<div class="queue-actions"><sb-button variant="tertiary" id="clear-queue">Clear queue</sb-button><sb-button id="resume-queue">Resume remaining</sb-button></div>` : ''}
+        </aside>
+      </div>
+    </footer>
+  `;
+}
+
+function palette(): string {
+  const components = state.workspace?.components ?? [];
+  return `
+    <sb-dialog id="palette">
+      <sb-dialog-content hide-close-button>
+        <sb-command label="Studio commands">
+          <sb-command-input placeholder="Search Studio"></sb-command-input>
+          <sb-command-list>
+            <sb-command-empty>No matching commands.</sb-command-empty>
+            <sb-command-group label="Views">
+              <sb-command-item value="view:overview">Overview<sb-command-shortcut>G O</sb-command-shortcut></sb-command-item>
+              <sb-command-item value="view:components">Components<sb-command-shortcut>G C</sb-command-shortcut></sb-command-item>
+              <sb-command-item value="view:evidence">Evidence<sb-command-shortcut>G E</sb-command-shortcut></sb-command-item>
+              <sb-command-item value="view:logs">Logs<sb-command-shortcut>G L</sb-command-shortcut></sb-command-item>
+              <sb-command-item value="view:tokens">Tokens</sb-command-item>
+              <sb-command-item value="view:decisions">Decisions</sb-command-item>
+            </sb-command-group>
+            <sb-command-group label="Commands">
+              ${['check', 'doctor', 'generate', 'status', 'list', 'add'].map((cmd) => `<sb-command-item value="cmd:${cmd}">sketchbook ${cmd}</sb-command-item>`).join('')}
+            </sb-command-group>
+            <sb-command-group label="Components">
+              ${components.map((row) => `<sb-command-item value="component:${escapeHtml(row.name)}">${escapeHtml(row.name)}</sb-command-item>`).join('')}
+            </sb-command-group>
+          </sb-command-list>
+        </sb-command>
+        <div class="palette-footer">↑↓ navigate · ↵ select · esc close</div>
+      </sb-dialog-content>
+    </sb-dialog>
+  `;
+}
+
+function dryrun(): string {
+  return `
+    <sb-dialog id="dryrun">
+      <sb-dialog-content>
+        <sb-dialog-header>
+          <sb-dialog-title id="dry-title">Apply changes?</sb-dialog-title>
+          <sb-dialog-description class="dry-note">Nothing has been written yet.</sb-dialog-description>
+        </sb-dialog-header>
+        <div class="diff" id="dry-diff"></div>
+        <p class="meta" id="dry-summary"></p>
+        <sb-dialog-footer>
+          <sb-dialog-close><sb-button variant="tertiary">Cancel</sb-button></sb-dialog-close>
+          <sb-button id="apply-changes">Apply changes</sb-button>
+        </sb-dialog-footer>
+      </sb-dialog-content>
+    </sb-dialog>
+  `;
+}
+
+function inspector(): string {
+  if (state.view === 'tokens' && state.tokens.selected) return `<aside class="drawer open token-drawer" id="drawer"></aside>`;
+  if (state.view === 'decisions' && state.decisions.selected) return `<aside class="drawer open token-drawer" id="drawer"></aside>`;
+  const row = state.workspace?.components.find((item) => item.name === state.selected);
+  if (!row) return `<aside class="drawer" id="drawer"></aside>`;
+  const props = row.props;
+  return `
+    <aside class="drawer open" id="drawer">
+      <div class="drawer-head">
+        <div><span class="status-dot ${row.issues.length ? 'warn' : ''}"></span> <strong>${escapeHtml(row.name)}</strong></div>
+        <sb-button variant="tertiary" size="icon" id="close-drawer" aria-label="Close inspector">✕</sb-button>
+      </div>
+      <div class="fact-grid">
+        <div class="fact"><span>Contract</span><strong class="num">${escapeHtml(row.version)}</strong></div>
+        <div class="fact"><span>Props</span><strong class="num">${escapeHtml(props)}</strong></div>
+        <div class="fact"><span>Parity</span><strong>${escapeHtml(row.parity)}</strong></div>
+      </div>
+      <sb-tabs value="contract">
+        <sb-tabs-list variant="line" aria-label="Component inspector">
+          <sb-tabs-trigger value="contract">Contract</sb-tabs-trigger>
+          <sb-tabs-trigger value="evidence">Evidence</sb-tabs-trigger>
+          <sb-tabs-trigger value="logs">Logs</sb-tabs-trigger>
+        </sb-tabs-list>
+        <sb-tabs-content value="contract"><div class="chips"><span class="chip">${escapeHtml(row.tag)}</span><span class="chip">${escapeHtml(row.status)}</span></div></sb-tabs-content>
+        <sb-tabs-content value="evidence"><p>${escapeHtml(row.evidence.passing)} / ${escapeHtml(row.evidence.total)} passing${row.evidence.green ? ` · green ${escapeHtml(row.evidence.green)}` : ''}</p></sb-tabs-content>
+        <sb-tabs-content value="logs"><p class="meta">Recent runs appear in Command logs.</p></sb-tabs-content>
+      </sb-tabs>
+      <sb-button data-preview="generate" style="margin-top:16px">Preview generate</sb-button>
+    </aside>
+  `;
+}
+
+let previewState: { operationId: string; fingerprint: string } | null = null;
+
+function scrollLogTail(): void {
+  const pane = document.getElementById('log-pane');
+  if (!pane) return;
+  pane.scrollTop = pane.scrollHeight;
+  requestAnimationFrame(() => {
+    pane.scrollTop = pane.scrollHeight;
+  });
+}
+
+function render(): void {
+  const scroll = document.querySelector('.main')?.scrollTop ?? 0;
+  const active = document.activeElement as HTMLElement | null;
+  const searchFocus = active?.classList.contains('token-search') ? active.getAttribute('placeholder') : null;
+  const searchPos = active instanceof HTMLInputElement ? active.selectionStart : null;
+  const paletteOpen = Boolean((document.getElementById('palette') as (HTMLElement & { open?: boolean }) | null)?.open);
+  const dryOpen = Boolean((document.getElementById('dryrun') as (HTMLElement & { open?: boolean }) | null)?.open);
+  root.innerHTML = shell();
+  const main = document.querySelector('.main');
+  if (main) main.scrollTop = scroll;
+  scrollLogTail();
+  bind();
+  mountPages();
+  const palette = document.getElementById('palette') as (HTMLElement & { open: boolean }) | null;
+  const dryrunDialog = document.getElementById('dryrun') as (HTMLElement & { open: boolean }) | null;
+  if (palette && paletteOpen) palette.open = true;
+  if (dryrunDialog && dryOpen) dryrunDialog.open = true;
+  if (searchFocus) {
+    const input = [...document.querySelectorAll<HTMLInputElement>('.token-search')].find((item) => item.getAttribute('placeholder') === searchFocus);
+    if (input) {
+      input.focus();
+      if (searchPos !== null) input.setSelectionRange(searchPos, searchPos);
+    }
+  }
+}
+
+function mountPages(): void {
+  const tokensPage = document.getElementById('tokens-page');
+  if (tokensPage && state.view === 'tokens') {
+    mountTokenMap(tokensPage, state.workspace?.tokens ?? [], state.tokens, render, () => undefined);
+  }
+  const decisionsPage = document.getElementById('decisions-page');
+  if (decisionsPage && state.view === 'decisions') {
+    mountDecisions(decisionsPage, state.decisions, render, () => undefined);
+  }
+  const drawer = document.getElementById('drawer');
+  if (drawer && state.view === 'tokens' && state.tokens.selected) {
+    renderTokenInspector(
+      drawer,
+      state.tokens,
+      (id) => {
+        focusToken(state.tokens, id);
+        render();
+      },
+      () => {
+        state.tokens.selected = null;
+        state.tokens.pendingFit = true;
+        render();
+      },
+      () => {
+        state.tokens.tab = 'files';
+        render();
+      },
+    );
+  }
+  if (drawer && state.view === 'decisions' && state.decisions.selected) {
+    renderDecisionInspector(
+      drawer,
+      state.decisions,
+      () => {
+        state.decisions.selected = null;
+        render();
+      },
+      (name) => {
+        state.view = 'components';
+        state.selected = name;
+        state.decisions.selected = null;
+        render();
+      },
+    );
+  }
+}
+
+function bind(): void {
+  document.querySelectorAll('[data-view]').forEach((el) => {
+    el.addEventListener('click', (event) => {
+      event.preventDefault();
+      state.view = (el as HTMLElement).dataset.view ?? 'overview';
+      if (state.view === 'tokens' && !state.tokens.graph && !state.tokens.error) void loadTokenGraph().then(render);
+      else if (state.view === 'decisions') void loadDecisionRecords().then(render);
+      else render();
+    });
+  });
+  document.getElementById('health-line')?.addEventListener('click', () => {
+    state.popover = !state.popover;
+    render();
+  });
+  document.getElementById('search-btn')?.addEventListener('click', openPalette);
+  document.getElementById('footer-live')?.addEventListener('click', openPalette);
+  document.getElementById('dock-toggle')?.addEventListener('click', () => {
+    state.dockOpen = !state.dockOpen;
+    render();
+  });
+  document.getElementById('theme-toggle')?.addEventListener('change', (event) => {
+    const value = (event as CustomEvent<{ value: string[] }>).detail.value[0];
+    if (value) {
+      localStorage.setItem('studio-theme', value);
+      applyTheme(value);
+    }
+  });
+  document.getElementById('component-filter')?.addEventListener('change', (event) => {
+    state.filter = (event as CustomEvent<{ value: string[] }>).detail.value[0] ?? 'all';
+    render();
+  });
+  document.getElementById('component-search')?.addEventListener('input', (event) => {
+    state.query = (event.target as HTMLInputElement & { value: string }).value ?? '';
+  });
+  document.getElementById('component-search')?.addEventListener('change', () => render());
+  document.querySelectorAll('[data-run]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const command = (el as HTMLElement).dataset.run ?? 'check';
+      const args = (el as HTMLElement).dataset.args ? (JSON.parse((el as HTMLElement).dataset.args ?? '[]') as string[]) : [];
+      void runCommand(command, args);
+    });
+  });
+  document.querySelectorAll('[data-preview]').forEach((el) => {
+    el.addEventListener('click', () => void preview((el as HTMLElement).dataset.preview ?? 'generate'));
+  });
+  document.querySelectorAll('[data-expand]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const name = (el as HTMLElement).dataset.expand ?? null;
+      state.expandedRow = state.expandedRow === name ? null : name;
+      render();
+    });
+  });
+  document.querySelectorAll('[data-open]').forEach((el) => {
+    el.addEventListener('click', () => {
+      state.selected = (el as HTMLElement).dataset.open ?? null;
+      state.view = 'components';
+      render();
+    });
+  });
+  document.getElementById('close-drawer')?.addEventListener('click', () => {
+    state.selected = null;
+    render();
+  });
+  document.querySelector('[data-show-ready]')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    state.showReady = true;
+    render();
+  });
+  document.querySelector('[data-show-info]')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    state.showInfo = true;
+    render();
+  });
+  document.getElementById('clear-queue')?.addEventListener('click', () => void api('/api/queue/clear', { method: 'POST', body: '{}' }).then(refresh));
+  document.getElementById('resume-queue')?.addEventListener('click', () => void api('/api/queue/resume', { method: 'POST', body: '{}' }).then(refresh));
+  document.querySelectorAll('[data-cancel]').forEach((el) => {
+    el.addEventListener('click', () => void api(`/api/runs/${(el as HTMLElement).dataset.cancel}/cancel`, { method: 'POST', body: '{}' }).then(refresh));
+  });
+  document.getElementById('apply-changes')?.addEventListener('click', () => void applyPreview());
+  document.getElementById('palette')?.addEventListener('sb-select', (event) => {
+    const value = (event as CustomEvent<{ value: string }>).detail.value;
+    const dialog = document.getElementById('palette') as HTMLElement & { open: boolean };
+    dialog.open = false;
+    if (value.startsWith('view:')) {
+      state.view = value.slice(5);
+      if (state.view === 'decisions') void loadDecisionRecords().then(render);
+    }
+    if (value.startsWith('component:')) {
+      state.view = 'components';
+      state.selected = value.slice(10);
+    }
+    if (value.startsWith('cmd:')) {
+      const cmd = value.slice(4);
+      if (cmd === 'generate') void preview('generate');
+      if (cmd === 'add') void preview('add', ['Studio Probe']);
+      else void runCommand(cmd, []);
+    }
+    render();
+  });
+}
+
+function openPalette(): void {
+  const dialog = document.getElementById('palette') as HTMLElement & { open: boolean };
+  if (dialog) dialog.open = true;
+}
+
+async function runCommand(command: string, args: string[]): Promise<void> {
+  state.lastCommand = `sketchbook ${command}${args.length ? ` ${args.join(' ')}` : ''}`;
+  await api('/api/commands', { method: 'POST', body: JSON.stringify({ command, args }) });
+  await refresh();
+}
+
+async function preview(command: string, args: string[] = []): Promise<void> {
+  const res = await api('/api/preview', { method: 'POST', body: JSON.stringify({ command, args, options: command === 'add' ? { blank: true } : {} }) });
+  const data = (await res.json()) as { operationId: string; fingerprint: string; summary: string; additions: number; deletions: number; files: string[]; diff: Array<{ kind: string; text: string; file: string }>; error?: string };
+  if (!res.ok) {
+    state.logs.push(data.error ?? 'Preview failed');
+    render();
+    return;
+  }
+  previewState = { operationId: data.operationId, fingerprint: data.fingerprint };
+  render();
+  const dialog = document.getElementById('dryrun') as HTMLElement & { open: boolean };
+  const title = document.getElementById('dry-title');
+  const summary = document.getElementById('dry-summary');
+  const diff = document.getElementById('dry-diff');
+  if (title) title.textContent = data.summary || `Apply ${data.additions + data.deletions} changes to ${data.files.length} files?`;
+  if (summary) summary.textContent = `+${data.additions} −${data.deletions} across ${data.files.length} files`;
+  if (diff) {
+    diff.innerHTML = data.diff.map((line) => `<div class="${line.kind === 'add' ? 'add' : line.kind === 'del' ? 'del' : 'file'}">${escapeHtml(line.kind === 'add' ? `+${line.text}` : line.kind === 'del' ? `−${line.text}` : line.text)}</div>`).join('');
+  }
+  if (dialog) dialog.open = true;
+}
+
+async function applyPreview(): Promise<void> {
+  if (!previewState) return;
+  await api('/api/apply', { method: 'POST', body: JSON.stringify({ ...previewState, confirm: true }) });
+  const dialog = document.getElementById('dryrun') as HTMLElement & { open: boolean };
+  if (dialog) dialog.open = false;
+  await refresh();
+}
+
+function connectEvents(): void {
+  const source = new EventSource('/api/events');
+  source.addEventListener('studio', (event) => {
+    const data = JSON.parse((event as MessageEvent).data) as { kind: string; payload?: { line?: string; exitCode?: number; durationMs?: number; command?: string }; runId: string | null };
+    if (data.kind === 'stdout' || data.kind === 'stderr') state.logs.push(data.payload?.line ?? '');
+    if (data.kind === 'started') state.lastCommand = `sketchbook ${data.payload?.command ?? ''}`.trim();
+    if (data.kind === 'done') {
+      state.lastExit = data.payload?.exitCode ?? state.lastExit;
+      state.lastDuration = data.payload?.durationMs ?? null;
+      if ((data.payload?.exitCode ?? 0) !== 0 && data.payload?.exitCode !== 2) {
+        state.dockOpen = true;
+        render();
+        scrollLogTail();
+      }
+      void refresh().then(() => scrollLogTail());
+    }
+    if (data.kind === 'error') {
+      state.dockOpen = true;
+      render();
+      scrollLogTail();
+    }
+    const pane = document.getElementById('log-pane');
+    if (pane && (data.kind === 'stdout' || data.kind === 'stderr')) {
+      pane.textContent = state.logs.join('\n');
+      pane.scrollTop = pane.scrollHeight;
+    }
+  });
+}
+
+document.addEventListener('keydown', (event) => {
+  const meta = event.metaKey || event.ctrlKey;
+  if (meta && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    openPalette();
+  }
+  if (meta && event.key.toLowerCase() === 'j') {
+    event.preventDefault();
+    state.dockOpen = !state.dockOpen;
+    render();
+  }
+  if (event.key === 'Escape') {
+    if (state.view === 'tokens' && state.tokens.selected) {
+      state.tokens.selected = null;
+      state.tokens.pendingFit = true;
+      render();
+      return;
+    }
+    if (state.view === 'tokens' && state.tokens.query) {
+      state.tokens.query = '';
+      render();
+      return;
+    }
+    if (state.view === 'decisions' && state.decisions.selected) {
+      state.decisions.selected = null;
+      render();
+      return;
+    }
+    state.selected = null;
+    state.popover = false;
+    render();
+  }
+  if (isTypingTarget(event)) {
+    state.gPending = false;
+    return;
+  }
+  if (!meta && event.key.toLowerCase() === 'g') state.gPending = true;
+  else if (state.gPending) {
+    const map: Record<string, string> = { o: 'overview', c: 'components', e: 'evidence', l: 'logs' };
+    const next = map[event.key.toLowerCase()];
+    if (next) {
+      state.view = next;
+      render();
+    }
+    state.gPending = false;
+  }
+});
+
+render();
+connectEvents();
+void loadTokenGraph().then(() => refresh()).then(() => runCommand('check', []));

@@ -17,7 +17,8 @@
   "homepage": "https://sketchbook-docs.vercel.app",
   "workspaces": [
     "plugins/opencode",
-    "plugins/agent"
+    "plugins/agent",
+    "apps/studio"
   ],
   "engines": {
     "node": "^22.18 || >=24"

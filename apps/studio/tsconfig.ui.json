@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "rootDir": "../..",
+    "types": [],
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src/ui/**/*.ts", "src/shared/**/*.ts", "../../src/**/*.ts"],
+  "exclude": ["../../src/**/*.stories.ts", "../../src/**/figma/*.figma.ts"]
+}
