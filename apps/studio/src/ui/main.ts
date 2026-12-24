@@ -125,10 +125,18 @@ async function api(path: string, init: RequestInit = {}): Promise<Response> {
   return fetch(path, { ...init, headers });
 }
 
+async function loadDecisionRecords(): Promise<void> {
+  const res = await api('/api/decisions');
+  if (!res.ok) return;
+  const payload = (await res.json()) as { decisions?: DecisionRecord[] };
+  state.decisions.records = payload.decisions ?? [];
+}
+
 async function refresh(): Promise<void> {
   const res = await api('/api/workspace');
   state.workspace = (await res.json()) as Workspace;
-  state.decisions.records = state.workspace.decisions ?? [];
+  if (state.view === 'decisions') await loadDecisionRecords();
+  else state.decisions.records = state.workspace.decisions ?? [];
   render();
 }
 
@@ -560,6 +568,7 @@ function mountPages(): void {
       },
       () => {
         state.tokens.selected = null;
+        state.tokens.pendingFit = true;
         render();
       },
       () => {
@@ -592,6 +601,7 @@ function bind(): void {
       event.preventDefault();
       state.view = (el as HTMLElement).dataset.view ?? 'overview';
       if (state.view === 'tokens' && !state.tokens.graph && !state.tokens.error) void loadTokenGraph().then(render);
+      else if (state.view === 'decisions') void loadDecisionRecords().then(render);
       else render();
     });
   });
@@ -669,7 +679,10 @@ function bind(): void {
     const value = (event as CustomEvent<{ value: string }>).detail.value;
     const dialog = document.getElementById('palette') as HTMLElement & { open: boolean };
     dialog.open = false;
-    if (value.startsWith('view:')) state.view = value.slice(5);
+    if (value.startsWith('view:')) {
+      state.view = value.slice(5);
+      if (state.view === 'decisions') void loadDecisionRecords().then(render);
+    }
     if (value.startsWith('component:')) {
       state.view = 'components';
       state.selected = value.slice(10);
@@ -768,6 +781,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     if (state.view === 'tokens' && state.tokens.selected) {
       state.tokens.selected = null;
+      state.tokens.pendingFit = true;
       render();
       return;
     }

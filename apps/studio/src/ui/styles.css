@@ -301,9 +301,9 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 .decision-row { display: grid; grid-template-columns: 72px 92px 1fr auto; gap: 10px; width: 100%; border: 0; border-bottom: 1px solid var(--hair); background: none; color: inherit; font: inherit; text-align: left; padding: 10px 0; cursor: pointer; }
 .decision-row.active { background: var(--sunken); }
 .decision-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.decision-title code, .decision-inspect-title code, .decision-rationale code { font-family: var(--mono); font-size: 12px; }
+.decision-title code, .decision-inspect-title code, .decision-rationale code, .decision-body code { font-family: var(--mono); font-size: 12px; }
 .decision-inspect-title { font-weight: 600; margin: 0 0 8px; }
-.decision-rationale { font-size: 13px; white-space: pre-wrap; }
+.decision-rationale, .decision-body { font-size: 13px; white-space: pre-wrap; }
 .decision-file { display: grid; gap: 2px; }
 .token-mobile-tier { border-top: 1px solid var(--hair); }
 .token-mobile-trigger, .token-mobile-row { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 10px 0; cursor: pointer; }
@@ -339,7 +339,7 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
   .shell:has(.tokens-page.active):has(.drawer.open) .drawer,
   .shell:has(.decisions-page.active):has(.drawer.open) .drawer {
     position: static;
-    width: 320px;
+    width: auto;
     top: auto;
     bottom: auto;
     grid-column: 2;

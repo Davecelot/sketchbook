@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { canonicalRoot, isWithin, resolveInside } from '../../../../harness/plugin-core/paths.mjs';
 import { CommandRejectedError, parseStudioCommand } from './allowlist.js';
 import { escapeHtml, escapeJson } from './escape.js';
-import { loadDecisions } from './decisions.js';
+import { decisionSummaries, loadDecisions } from './decisions.js';
 import { confirmPreview, createPreview, finishPreview, StalePreviewError } from './preview.js';
 import { CommandQueue } from './queue.js';
 import {
@@ -176,7 +176,7 @@ export async function startStudio(options: StudioOptions): Promise<StudioHandle>
         ...loadWorkspace(root, lastCheck),
         queue: queue.state(),
         history: queue.history().map(safeHistory),
-        decisions: loadDecisions(root, lastCheck),
+        decisions: decisionSummaries(loadDecisions(root, lastCheck)),
         tokens: listTokenFiles(root),
         port,
       });

@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs';
+import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { canonicalRoot, existingRealpath, isWithin } from '../../../../harness/plugin-core/paths.mjs';
 
@@ -7,16 +7,49 @@ export const MAX_WALK_FILES = 2500;
 export const MAX_WALK_DEPTH = 16;
 
 const SKIP = new Set(['.git', 'node_modules', 'dist', 'storybook-static', 'site-dist', 'coverage', 'playwright-report']);
+const OPEN_READ = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0);
+
+function rejectAbsoluteSegments(realRoot: string, logical: string): boolean {
+  const rel = relative(realRoot, logical);
+  if (!rel) return true;
+  if (rel.startsWith('..') || isAbsolute(rel)) return false;
+  let current = realRoot;
+  for (const part of rel.split(/[\\/]/)) {
+    if (!part || part === '.') continue;
+    current = join(current, part);
+    let stat;
+    try {
+      stat = lstatSync(current);
+    } catch {
+      return false;
+    }
+    if (!stat.isSymbolicLink()) continue;
+    let raw: string;
+    try {
+      raw = readlinkSync(current);
+    } catch {
+      return false;
+    }
+    if (isAbsolute(raw)) return false;
+  }
+  return true;
+}
 
 export function containedRealpath(root: string, target: string): string | null {
   const realRoot = canonicalRoot(root);
   const logical = resolve(realRoot, target);
   if (!isWithin(realRoot, logical)) return null;
   if (!existsSync(logical) && !existsSync(dirname(logical))) return null;
+  if (!rejectAbsoluteSegments(realRoot, logical)) return null;
   try {
     const stat = lstatSync(logical);
     if (stat.isSymbolicLink()) {
-      const raw = readlinkSync(logical);
+      let raw: string;
+      try {
+        raw = readlinkSync(logical);
+      } catch {
+        return null;
+      }
       if (isAbsolute(raw)) return null;
       const resolved = resolve(dirname(logical), raw);
       let physical: string;
@@ -40,12 +73,16 @@ export function readContainedFile(root: string, rel: string, maxBytes = MAX_FILE
   const realRoot = canonicalRoot(root);
   const physical = containedRealpath(realRoot, rel);
   if (!physical) return null;
+  let fd: number | undefined;
   try {
-    const stat = lstatSync(physical);
-    if (!stat.isFile() || stat.size > maxBytes) return null;
-    return readFileSync(physical, 'utf8');
+    fd = openSync(physical, OPEN_READ);
+    const stat = fstatSync(fd);
+    if (!stat.isFile() || stat.nlink > 1 || stat.size > maxBytes) return null;
+    return readFileSync(fd, 'utf8');
   } catch {
     return null;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
   }
 }
 
@@ -81,7 +118,12 @@ export function walkContainedFiles(
         continue;
       }
       if (stat.isSymbolicLink()) {
-        const raw = readlinkSync(full);
+        let raw: string;
+        try {
+          raw = readlinkSync(full);
+        } catch {
+          continue;
+        }
         if (isAbsolute(raw)) continue;
         let physical: string;
         try {
@@ -97,7 +139,7 @@ export function walkContainedFiles(
           continue;
         }
         if (targetStat.isDirectory()) continue;
-        if (targetStat.isFile()) {
+        if (targetStat.isFile() && targetStat.nlink <= 1) {
           const rel = relative(realRoot, full).replaceAll('\\', '/');
           if (!options.extensions || options.extensions.some((ext) => rel.endsWith(ext))) out.push(rel);
         }
@@ -109,7 +151,7 @@ export function walkContainedFiles(
         visit(physical, depth + 1);
         continue;
       }
-      if (stat.isFile()) {
+      if (stat.isFile() && stat.nlink <= 1) {
         const rel = relative(realRoot, full).replaceAll('\\', '/');
         if (!options.extensions || options.extensions.some((ext) => rel.endsWith(ext))) out.push(rel);
       }
@@ -119,6 +161,7 @@ export function walkContainedFiles(
   try {
     const startStat = lstatSync(start);
     if (startStat.isFile()) {
+      if (startStat.nlink > 1) return [];
       const rel = relative(realRoot, start).replaceAll('\\', '/');
       return [rel];
     }

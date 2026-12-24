@@ -80,7 +80,13 @@ export function assertSafeSymlinks(root: string, dir = root): void {
       }
       continue;
     }
-    if (stat.isDirectory()) assertSafeSymlinks(realRoot, full);
+    if (stat.isDirectory()) {
+      assertSafeSymlinks(realRoot, full);
+      continue;
+    }
+    if (stat.isFile() && stat.nlink > 1) {
+      throw Object.assign(new Error(`Hard-linked file is not allowed: ${relative(realRoot, full) || entry}`), { status: 400 });
+    }
   }
 }
 

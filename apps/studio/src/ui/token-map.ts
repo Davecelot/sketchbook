@@ -40,7 +40,7 @@ export function emptyTokenMapState(): TokenMapState {
     showUnreferenced: { foundation: false, semantic: false, component: false },
     showMoreDown: false,
     mobileTier: 'foundation',
-    pendingFit: false,
+    pendingFit: true,
   };
 }
 
@@ -147,6 +147,45 @@ function fitCanvas(state: TokenMapState, laidWidth: number, available: number): 
   state.panY = 8;
 }
 
+function clampPan(state: TokenMapState, laid: { width: number; height: number }): void {
+  const maxX = Math.max(48, laid.width * state.zoom);
+  const maxY = Math.max(48, laid.height * state.zoom);
+  state.panX = Math.min(48, Math.max(-maxX, state.panX));
+  state.panY = Math.min(48, Math.max(-maxY, state.panY));
+}
+
+function syncBoard(board: SVGSVGElement, world: SVGGElement, laid: { width: number; height: number }, state: TokenMapState): void {
+  clampPan(state, laid);
+  world.setAttribute('transform', `translate(${state.panX} ${state.panY}) scale(${state.zoom})`);
+  const nextW = Math.ceil(laid.width * state.zoom + Math.max(state.panX, 0) + 8);
+  const nextH = Math.ceil(laid.height * state.zoom + Math.max(state.panY, 0) + 8);
+  board.setAttribute('width', String(nextW));
+  board.setAttribute('height', String(nextH));
+  board.setAttribute('viewBox', `0 0 ${nextW} ${nextH}`);
+}
+
+function paintHover(board: SVGSVGElement, graph: TokenGraph, hoverId: string | null, selectedId: string | null): void {
+  if (selectedId) return;
+  const hoverNode = hoverId ? graph.nodes.find((node) => node.id === hoverId) : null;
+  for (const group of board.querySelectorAll<SVGGElement>('.token-node')) {
+    const id = group.getAttribute('data-id');
+    if (!id) continue;
+    if (!hoverId) {
+      group.removeAttribute('opacity');
+      continue;
+    }
+    const related = id === hoverId || hoverNode?.upstream.includes(id) || hoverNode?.downstream.includes(id);
+    if (related) group.removeAttribute('opacity');
+    else group.setAttribute('opacity', '0.32');
+  }
+  for (const path of board.querySelectorAll<SVGPathElement>('[data-from]')) {
+    const from = path.getAttribute('data-from');
+    const to = path.getAttribute('data-to');
+    if (hoverId && (from === hoverId || to === hoverId)) path.setAttribute('class', 'edge-hover');
+    else path.setAttribute('class', path.getAttribute('data-rest') ?? 'edge-rest');
+  }
+}
+
 export function renderTokenInspector(host: HTMLElement, state: TokenMapState, onJump: (id: string) => void, onClose: () => void, onFiles: () => void): void {
   clear(host);
   const graph = state.graph;
@@ -236,14 +275,17 @@ export function mountTokenMap(
   openInspector: () => void,
 ): void {
   clear(page);
+  const mapReady = Boolean(state.graph && state.graph.nodes.length && !state.error);
+  const tab = mapReady ? state.tab : 'files';
   const head = el('div', { class: 'page-head tokens-head' });
   const titles = el('div');
-  titles.append(el('h1', {}, 'Tokens'), el('p', { class: 'lede' }, state.tab === 'map' ? 'Alias graph from foundation to component.' : 'Semantic token files in this workspace.'));
+  titles.append(el('h1', {}, 'Tokens'), el('p', { class: 'lede' }, tab === 'map' ? 'Alias graph from foundation to component.' : 'Semantic token files in this workspace.'));
   const toggle = el('div', { class: 'theme-switch token-tabs', role: 'tablist', 'aria-label': 'Tokens view' });
-  for (const tab of ['map', 'files'] as const) {
-    const btn = el('button', { type: 'button', class: `token-tab${state.tab === tab ? ' active' : ''}`, 'aria-pressed': state.tab === tab ? 'true' : 'false' }, tab === 'map' ? 'Map' : 'Files');
+  for (const item of ['map', 'files'] as const) {
+    const btn = el('button', { type: 'button', class: `token-tab${tab === item ? ' active' : ''}`, 'aria-pressed': tab === item ? 'true' : 'false' }, item === 'map' ? 'Map' : 'Files');
     btn.addEventListener('click', () => {
-      state.tab = tab;
+      state.tab = item;
+      if (item === 'map') state.pendingFit = true;
       redraw();
     });
     toggle.append(btn);
@@ -251,14 +293,11 @@ export function mountTokenMap(
   head.append(titles, toggle);
   page.append(head);
 
-  if (state.error || !state.graph || state.graph.nodes.length === 0) {
-    if (state.tab === 'map') {
-      page.append(el('p', { class: 'meta' }, state.error ? 'Token map failed to load. Showing files.' : 'Token map is empty. Showing files.'));
-      state.tab = 'files';
-    }
+  if (!mapReady && state.tab === 'map') {
+    page.append(el('p', { class: 'meta' }, state.error ? 'Token map failed to load. Showing files.' : 'Token map is empty. Showing files.'));
   }
 
-  if (state.tab === 'files') {
+  if (tab === 'files') {
     if (!files.length) {
       page.append(el('p', { class: 'meta' }, 'Add semantic tokens under spec/tokens/semantic.'));
       return;
@@ -290,6 +329,7 @@ export function mountTokenMap(
     const btn = el('button', { type: 'button', class: `token-pill${state.category === category ? ' active' : ''}` }, category === 'all' ? 'All' : category[0]?.toUpperCase() + category.slice(1));
     btn.addEventListener('click', () => {
       state.category = category;
+      state.pendingFit = true;
       redraw();
     });
     pills.append(btn);
@@ -335,13 +375,14 @@ export function mountTokenMap(
   const laid = layout(state);
   page.append(scroller);
   const measure = () => scroller.getBoundingClientRect().width || document.querySelector('.main')?.getBoundingClientRect().width || window.innerWidth;
-  if (state.pendingFit) {
+  const shouldFit = state.pendingFit;
+  if (shouldFit) {
     fitCanvas(state, laid.width, measure());
     state.pendingFit = false;
     reset.textContent = `${Math.round(state.zoom * 100)}%`;
   }
-  const fittedW = Math.ceil(laid.width * state.zoom + state.panX + 8);
-  const fittedH = Math.ceil(laid.height * state.zoom + state.panY + 8);
+  const fittedW = Math.ceil(laid.width * state.zoom + Math.max(state.panX, 0) + 8);
+  const fittedH = Math.ceil(laid.height * state.zoom + Math.max(state.panY, 0) + 8);
   const board = svg('svg', {
     class: 'token-svg',
     width: String(fittedW),
@@ -365,6 +406,7 @@ export function mountTokenMap(
   const hideRest = visibleEdges.length > 80;
   const hoverId = state.hover;
   const selectedId = state.selected;
+  const selectedNode = selectedId ? graph.nodes.find((node) => node.id === selectedId) ?? null : null;
   const selectedLineage = selectedId ? lineage(graph, selectedId) : null;
   const query = state.query.trim().toLowerCase();
   const queryLineage = new Set<string>();
@@ -378,36 +420,39 @@ export function mountTokenMap(
     const from = byId.get(edge.from);
     const to = byId.get(edge.to);
     if (!from || !to) return;
+    const rest = hideRest && !active ? 'edge-hidden' : 'edge-rest';
     const path = svg('path', {
       d: bezier(from.x + NODE_W, from.y + NODE_H / 2, to.x, to.y + NODE_H / 2),
       fill: 'none',
+      'data-from': edge.from,
+      'data-to': edge.to,
+      'data-rest': rest,
     });
-    if (active && selectedId) {
-      const upstream = selectedLineage?.has(edge.from) && selectedLineage.has(edge.to) && (edge.to === selectedId || lineage(graph, edge.to).has(selectedId) || graph.nodes.find((n) => n.id === selectedId)?.upstream.includes(edge.from));
-      const isUp = selectedLineage?.has(edge.from) && (edge.to === selectedId || selectedLineage.has(edge.to)) && from.tier !== 'component';
-      if (isUp || edge.to === selectedId || selectedLineage?.has(edge.to) && TIERS.indexOf(from.tier) < TIERS.indexOf(to.tier) && selectedLineage.has(edge.from)) {
-        const goingUp = TIERS.indexOf(to.tier) <= TIERS.indexOf((graph.nodes.find((n) => n.id === selectedId) ?? to).tier) && selectedLineage?.has(edge.from) && selectedLineage.has(edge.to);
-        if (goingUp && TIERS.indexOf(from.tier) < TIERS.indexOf((graph.nodes.find((n) => n.id === selectedId) ?? from).tier)) {
-          path.setAttribute('class', 'edge-up');
-        } else {
-          path.setAttribute('class', 'edge-down');
-        }
+    if (active && selectedId && selectedLineage) {
+      const goingUp = Boolean(
+        selectedLineage.has(edge.from) &&
+          selectedLineage.has(edge.to) &&
+          TIERS.indexOf(from.tier) < TIERS.indexOf(selectedNode?.tier ?? to.tier) &&
+          TIERS.indexOf(to.tier) <= TIERS.indexOf(selectedNode?.tier ?? to.tier),
+      );
+      if (selectedLineage.has(edge.from) && selectedLineage.has(edge.to)) {
+        path.setAttribute('class', goingUp ? 'edge-up' : 'edge-down');
       } else {
         path.setAttribute('class', 'edge-dim');
       }
-      void upstream;
     } else if (hoverId && (edge.from === hoverId || edge.to === hoverId)) {
       path.setAttribute('class', 'edge-hover');
     } else {
-      path.setAttribute('class', hideRest && !active ? 'edge-hidden' : 'edge-rest');
+      path.setAttribute('class', rest);
     }
     layer.append(path);
   };
 
-  for (const edge of visibleEdges) drawEdge(edge, edgeLayer, false);
+  for (const edge of visibleEdges) drawEdge(edge, selectedId ? activeLayer : edgeLayer, Boolean(selectedId));
 
+  let clipIndex = 0;
   for (const node of laid.nodes) {
-    const group = svg('g', { class: 'token-node', transform: `translate(${node.x} ${node.y})`, tabindex: '0' });
+    const group = svg('g', { class: 'token-node', transform: `translate(${node.x} ${node.y})`, tabindex: '0', 'data-id': node.id });
     const dim = (selectedId && !selectedLineage?.has(node.id)) || (query && !queryLineage.has(node.id) && !matchesQuery(node, query));
     if (dim) group.setAttribute('opacity', selectedId ? '0.24' : '0.32');
     else if (hoverId && hoverId !== node.id && !graph.nodes.find((item) => item.id === hoverId)?.upstream.includes(node.id) && !graph.nodes.find((item) => item.id === hoverId)?.downstream.includes(node.id)) {
@@ -425,7 +470,8 @@ export function mountTokenMap(
     else swatch.setAttribute('fill', 'transparent');
     const glyph = svg('text', { x: '14', y: '20', class: 'token-glyph' });
     if (!color) glyph.textContent = (node.category[0] ?? 't').toUpperCase();
-    const clipId = `token-clip-${node.id.replace(/[^A-Za-z0-9_-]/g, '-')}`;
+    clipIndex += 1;
+    const clipId = `token-clip-${clipIndex}`;
     const clip = svg('clipPath', { id: clipId });
     clip.append(svg('rect', { x: '26', y: '4', width: String(NODE_W - 108), height: '24' }));
     const label = svg('text', { x: '26', y: '20', class: 'token-name', 'clip-path': `url(#${clipId})` });
@@ -437,9 +483,11 @@ export function mountTokenMap(
     group.append(clip, rect, swatch, glyph, label, value, title);
     group.addEventListener('mouseenter', () => {
       state.hover = node.id;
+      paintHover(board, graph, node.id, state.selected);
     });
     group.addEventListener('mouseleave', () => {
       state.hover = null;
+      paintHover(board, graph, null, state.selected);
     });
     group.addEventListener('click', () => {
       state.selected = node.id;
@@ -449,32 +497,28 @@ export function mountTokenMap(
       redraw();
     });
     nodeLayer.append(group);
-    if (selectedId === node.id) selectedLayer.append(group.cloneNode(true));
-  }
-
-  if (selectedId) {
-    for (const edge of visibleEdges) {
-      if (selectedLineage?.has(edge.from) && selectedLineage.has(edge.to)) drawEdge(edge, activeLayer, true);
-      else drawEdge(edge, activeLayer, true);
+    if (selectedId === node.id) {
+      const clone = group.cloneNode(true) as SVGGElement;
+      const cloneClip = clone.querySelector('clipPath');
+      if (cloneClip) {
+        const cloneId = `${clipId}-sel`;
+        cloneClip.setAttribute('id', cloneId);
+        clone.querySelector('.token-name')?.setAttribute('clip-path', `url(#${cloneId})`);
+      }
+      selectedLayer.append(clone);
     }
   }
 
   world.append(edgeLayer, nodeLayer, activeLayer, selectedLayer);
   board.append(world);
   scroller.append(board);
-  requestAnimationFrame(() => {
-    const available = measure();
-    if (available > 0 && laid.width * state.zoom + state.panX + 8 > available + 1) {
-      fitCanvas(state, laid.width, available);
+  if (shouldFit) {
+    requestAnimationFrame(() => {
+      fitCanvas(state, laid.width, measure());
       reset.textContent = `${Math.round(state.zoom * 100)}%`;
-      world.setAttribute('transform', `translate(${state.panX} ${state.panY}) scale(${state.zoom})`);
-      const nextW = Math.ceil(laid.width * state.zoom + state.panX + 8);
-      const nextH = Math.ceil(laid.height * state.zoom + state.panY + 8);
-      board.setAttribute('width', String(nextW));
-      board.setAttribute('height', String(nextH));
-      board.setAttribute('viewBox', `0 0 ${nextW} ${nextH}`);
-    }
-  });
+      syncBoard(board, world, laid, state);
+    });
+  }
   for (const tier of TIERS) {
     if (!laid.hidden[tier] || state.showUnreferenced[tier]) continue;
     const note = el('button', { type: 'button', class: 'hidden-note token-unref' }, `+${laid.hidden[tier]} unreferenced · Show`);
@@ -501,7 +545,7 @@ export function mountTokenMap(
     state.panY += event.clientY - lastY;
     lastX = event.clientX;
     lastY = event.clientY;
-    world.setAttribute('transform', `translate(${state.panX} ${state.panY}) scale(${state.zoom})`);
+    syncBoard(board, world, laid, state);
   });
   scroller.addEventListener('pointerup', () => {
     dragging = false;
@@ -512,9 +556,8 @@ export function mountTokenMap(
       if (!(event.metaKey || event.ctrlKey)) return;
       event.preventDefault();
       state.zoom = Math.min(2.4, Math.max(0.4, state.zoom + (event.deltaY > 0 ? -0.08 : 0.08)));
-      world.setAttribute('transform', `translate(${state.panX} ${state.panY}) scale(${state.zoom})`);
-      board.setAttribute('width', String(Math.ceil(laid.width * state.zoom + state.panX + 8)));
-      board.setAttribute('height', String(Math.ceil(laid.height * state.zoom + state.panY + 8)));
+      syncBoard(board, world, laid, state);
+      reset.textContent = `${Math.round(state.zoom * 100)}%`;
     },
     { passive: false },
   );

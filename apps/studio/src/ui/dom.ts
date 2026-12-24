@@ -1,3 +1,5 @@
+import { parseInlineCode } from '../shared/inline-code.js';
+
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
@@ -16,17 +18,13 @@ export function clear(node: Element): void {
 }
 
 export function appendInline(host: HTMLElement, text: string): void {
-  const pattern = /`([^`]+)`/g;
-  let last = 0;
-  for (const match of text.matchAll(pattern)) {
-    const index = match.index ?? 0;
-    if (index > last) host.append(document.createTextNode(text.slice(last, index)));
-    const code = document.createElement('code');
-    code.textContent = match[1] ?? '';
-    host.append(code);
-    last = index + match[0].length;
+  for (const part of parseInlineCode(text)) {
+    if (part.type === 'code') {
+      const code = document.createElement('code');
+      code.textContent = part.value;
+      host.append(code);
+    } else host.append(document.createTextNode(part.value));
   }
-  if (last < text.length) host.append(document.createTextNode(text.slice(last)));
 }
 
 const COLOR = /^(#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(?:\s*,\s*[\d.]+)?\s*\)|hsla?\(\s*[\d.]+\s*,\s*[\d.]+%\s*,\s*[\d.]+%(?:\s*,\s*[\d.]+)?\s*\))$/i;

@@ -48,6 +48,9 @@ export declare function buildTokenGraph(root: string): unknown;
 export declare function loadDecisions(root: string, lastCheck?: unknown): unknown;
 export declare function assertSafeSymlinks(root: string, dir?: string): void;
 export declare function parseInlineCode(text: string): Array<{ type: 'text' | 'code'; value: string }>;
+export declare function containedRealpath(root: string, target: string): string | null;
+export declare function readContainedFile(root: string, rel: string, maxBytes?: number): string | null;
+export declare function listTokenFiles(root: string): string[];
 `,
 );
 

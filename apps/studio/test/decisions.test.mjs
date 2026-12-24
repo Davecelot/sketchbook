@@ -147,16 +147,109 @@ test('inline code parsing emits text and code parts without HTML injection', () 
 
 test('workspace decisions endpoint returns the full newest-first list', async () => {
   const local = loadDecisions(REPO);
+  const newest = [...local].sort((a, b) => b.id.localeCompare(a.id))[0]?.id;
   assert.ok(local.length > 12);
-  assert.equal(local[0]?.id, 'SB-0172');
+  assert.equal(local[0]?.id, newest);
   await withStudio(async (handle) => {
     const workspace = await fetch(`${handle.url}/api/workspace`, { headers: headers(handle) });
     const body = await workspace.json();
     assert.equal(body.decisions.length, local.length);
-    assert.equal(body.decisions[0].id, 'SB-0172');
+    assert.equal(body.decisions[0].id, newest);
+    assert.equal('body' in body.decisions[0], false);
     const res = await fetch(`${handle.url}/api/decisions`, { headers: headers(handle) });
     assert.equal(res.status, 200);
     const payload = await res.json();
-    assert.equal(payload.decisions[0].id, 'SB-0172');
+    assert.equal(payload.decisions[0].id, newest);
+    assert.equal(typeof payload.decisions[0].body, 'string');
+    assert.ok(payload.decisions[0].body.includes(newest));
   });
+});
+
+test('multiline Decision and Why stay intact and entries stop at a higher heading', () => {
+  const dir = fixture();
+  try {
+    write(
+      dir,
+      'spec/decisions/DECISIONS.md',
+      [
+        '### SB-0400 · 2026-09-01 · Multiline fields',
+        '**Status:** accepted',
+        '**Decision:** First decision line.',
+        'Second decision line.',
+        '**Why:** First why line.',
+        'Second why line.',
+        '',
+        '## Appendix',
+        'This heading must not join the entry.',
+        '',
+      ].join('\n'),
+    );
+    const [entry] = loadDecisions(dir);
+    assert.match(entry.rationale, /First decision line\.\nSecond decision line\./);
+    assert.match(entry.rationale, /First why line\.\nSecond why line\./);
+    assert.equal(entry.body.includes('Appendix'), false);
+    assert.equal(entry.body.includes('must not join'), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('component prefix and finding names do not match longer neighbors', () => {
+  const dir = fixture();
+  try {
+    write(
+      dir,
+      'spec/registry.json',
+      JSON.stringify({
+        components: [
+          { name: 'Button', tag: 'sb-button', path: 'spec/components/button', status: 'stable' },
+          { name: 'Button Group', tag: 'sb-button-group', path: 'spec/components/button-group', status: 'stable' },
+          { name: 'Tag', tag: 'sb-tag', path: 'spec/components/tag', status: 'stable' },
+          { name: 'Input', tag: 'sb-input', path: 'spec/components/input', status: 'stable' },
+        ],
+      }),
+    );
+    write(dir, 'spec/components/button/contract.json', JSON.stringify({ tokens: {} }));
+    write(dir, 'spec/components/button-group/contract.json', JSON.stringify({ tokens: {} }));
+    write(dir, 'spec/components/tag/contract.json', JSON.stringify({ tokens: {} }));
+    write(dir, 'spec/components/input/contract.json', JSON.stringify({ tokens: {} }));
+    write(
+      dir,
+      'spec/decisions/DECISIONS.md',
+      [
+        '### SB-0500 · 2026-09-02 · Group only',
+        '**Decision:** See sb-button-group and spec/components/button-group. Also `Tag` and `Input`.',
+        '',
+      ].join('\n'),
+    );
+    const [entry] = loadDecisions(dir, {
+      errors: [
+        { severity: 'error', check: 'C3', file: null, message: 'stage inputs drifted', fix: null },
+        { severity: 'error', check: 'C3', file: null, message: 'Tag contrast failed', fix: null },
+      ],
+      warnings: [],
+    });
+    assert.equal(entry.components.some((item) => item.slug === 'button'), false);
+    assert.ok(entry.components.some((item) => item.slug === 'button-group'));
+    assert.equal(entry.findings.some((item) => item.message.includes('stage')), false);
+    assert.ok(entry.findings.some((item) => item.message.includes('Tag contrast')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('decision cache invalidates when DECISIONS.md changes', () => {
+  const dir = fixture();
+  try {
+    const first = loadDecisions(dir);
+    writeFileSync(
+      join(dir, 'spec/decisions/DECISIONS.md'),
+      '### SB-0600 · 2026-09-03 · Cache bust\n**Decision:** Replace the fixture log.\n',
+    );
+    const second = loadDecisions(dir);
+    assert.equal(first.some((item) => item.id === 'SB-0600'), false);
+    assert.equal(second[0]?.id, 'SB-0600');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

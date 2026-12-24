@@ -1,5 +1,5 @@
 import { readdirSync } from 'node:fs';
-import { canonicalRoot, resolveInside } from '../../../../harness/plugin-core/paths.mjs';
+import { canonicalRoot } from '../../../../harness/plugin-core/paths.mjs';
 import { containedRealpath, readContainedFile } from './safe-fs.js';
 
 export interface ComponentRow {
@@ -115,7 +115,8 @@ export function componentDetail(root: string, name: string) {
 }
 
 export function listTokenFiles(root: string): string[] {
-  const dir = containedRealpath(root, 'spec/tokens/semantic') ?? resolveInside(root, 'spec/tokens/semantic');
+  const dir = containedRealpath(root, 'spec/tokens/semantic');
+  if (!dir) return [];
   try {
     return readdirSync(dir).filter((name) => name.endsWith('.tokens.json')).sort((a, b) => a.localeCompare(b));
   } catch {

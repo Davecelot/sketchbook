@@ -129,6 +129,27 @@ test('token graph skips escaping, dangling, directory, and absolute symlinks', (
   }
 });
 
+test('diamond alias graphs resolve through memoization', () => {
+  const foundation = { color: { leaf: { $value: '#111111' }, z: { $value: '' } } };
+  const light = { color: { n0: { $value: '{color.leaf}' } } };
+  for (let i = 1; i <= 30; i += 1) {
+    light.color[`a${i}`] = { $value: `{color.n${i - 1}}` };
+    light.color[`b${i}`] = { $value: `{color.n${i - 1}}` };
+    light.color[`n${i}`] = { $value: `{color.a${i}}{color.b${i}}{color.z}` };
+  }
+  const dir = fixture({ foundation, light, dark: light, base: {} });
+  try {
+    const started = Date.now();
+    const graph = buildTokenGraph(dir);
+    assert.ok(Date.now() - started < 2000);
+    assert.ok(graph.nodes.some((node) => node.id === 'color.n30'));
+    const leaf = graph.nodes.find((node) => node.id === 'color.n0');
+    assert.equal(leaf?.resolved.light, '#111111');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('real workspace graph is deterministic and upstream/downstream stay symmetric', async () => {
   const first = buildTokenGraph(REPO);
   const second = buildTokenGraph(REPO);

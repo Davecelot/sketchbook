@@ -3,6 +3,7 @@ import type { TokenEdge, TokenGraph, TokenMode, TokenNode, TokenRaw, TokenTier }
 import { lineOf, readContainedFile, walkContainedFiles } from './safe-fs.js';
 
 const MAX_RESOLVE_DEPTH = 32;
+const MAX_RESOLVED_CHARS = 65_536;
 const ALIAS = /\{([A-Za-z0-9_./-]+)\}/g;
 const CSS_VAR = /var\(\s*(--sb-[A-Za-z0-9-]+)\s*\)/g;
 const CSS_DECL = /--sb-([A-Za-z0-9-]+)\s*:\s*([^;]+);/g;
@@ -22,12 +23,18 @@ function cssName(id: string): string {
 }
 
 function categoryOf(name: string, tier: TokenTier, raw = ''): string {
+  if (tier !== 'component') {
+    const head = name.split('.')[0] ?? 'other';
+    if (head === 'font') return 'type';
+    if (head === 'shadow') return 'elevation';
+    return head;
+  }
   const refs = refsFromRaw(raw);
   const source = refs[0] ?? name;
   const head = source.split('.')[0] ?? 'other';
   if (head === 'font') return 'type';
   if (head === 'shadow') return 'elevation';
-  if (tier === 'component' && refs[0]) return categoryOf(refs[0], 'semantic');
+  if (refs[0]) return categoryOf(refs[0], 'semantic');
   return head;
 }
 
@@ -37,21 +44,22 @@ function stringifyValue(value: unknown): string {
   return JSON.stringify(value);
 }
 
-function collectRefs(value: unknown, into: Set<string>): void {
+function collectRefs(value: unknown, into: Set<string>, cssIndex?: Map<string, string>): void {
   if (typeof value === 'string') {
     for (const match of value.matchAll(ALIAS)) into.add(match[1] ?? '');
     for (const match of value.matchAll(CSS_VAR)) {
       const css = match[1] ?? '';
-      into.add(css.replace(/^--sb-/, '').replaceAll('-', '.'));
+      const known = cssIndex?.get(css);
+      into.add(known ?? css.replace(/^--sb-/, '').replaceAll('-', '.'));
     }
     return;
   }
   if (Array.isArray(value)) {
-    for (const item of value) collectRefs(item, into);
+    for (const item of value) collectRefs(item, into, cssIndex);
     return;
   }
   if (value && typeof value === 'object') {
-    for (const item of Object.values(value as Record<string, unknown>)) collectRefs(item, into);
+    for (const item of Object.values(value as Record<string, unknown>)) collectRefs(item, into, cssIndex);
   }
 }
 
@@ -89,16 +97,39 @@ function rawFor(draft: Draft, mode: 'light' | 'dark'): string | undefined {
   return draft.raw.dark ?? draft.raw.light ?? draft.raw.base;
 }
 
-function refsFromRaw(raw: string | undefined): string[] {
+function refsFromRaw(raw: string | undefined, cssIndex?: Map<string, string>): string[] {
   if (!raw) return [];
   const refs = new Set<string>();
-  collectRefs(raw, refs);
+  collectRefs(raw, refs, cssIndex);
   try {
-    collectRefs(JSON.parse(raw) as unknown, refs);
+    collectRefs(JSON.parse(raw) as unknown, refs, cssIndex);
   } catch {
     return [...refs].filter(Boolean).sort((a, b) => a.localeCompare(b));
   }
   return [...refs].filter(Boolean).sort((a, b) => a.localeCompare(b));
+}
+
+function tokenLine(text: string, name: string): number | null {
+  const direct = lineOf(text, `"${name}"`);
+  if (direct) return direct;
+  const parts = name.split('.');
+  const lines = text.split('\n');
+  let from = 0;
+  let line: number | null = null;
+  for (const part of parts) {
+    const needle = `"${part}"`;
+    let found = -1;
+    for (let i = from; i < lines.length; i += 1) {
+      if ((lines[i] ?? '').includes(needle)) {
+        found = i;
+        break;
+      }
+    }
+    if (found < 0) return lineOf(text, `"${parts.at(-1) ?? name}"`);
+    from = found;
+    line = found + 1;
+  }
+  return line;
 }
 
 function resolveValue(
@@ -108,7 +139,11 @@ function resolveValue(
   stack: string[],
   cycles: string[][],
   unresolved: Array<{ id: string; ref: string; mode: TokenMode }>,
+  memo: Map<string, string | null>,
+  cssIndex: Map<string, string>,
 ): string | null {
+  const key = `${mode}:${id}`;
+  if (!stack.includes(id) && memo.has(key)) return memo.get(key) ?? null;
   if (stack.length > MAX_RESOLVE_DEPTH) {
     unresolved.push({ id, ref: id, mode });
     return null;
@@ -116,8 +151,8 @@ function resolveValue(
   if (stack.includes(id)) {
     const start = stack.indexOf(id);
     const path = [...stack.slice(start), id];
-    const key = path.join('>');
-    if (!cycles.some((item) => item.join('>') === key)) cycles.push(path);
+    const cycleKey = path.join('>');
+    if (!cycles.some((item) => item.join('>') === cycleKey)) cycles.push(path);
     return null;
   }
   const draft = drafts.get(id);
@@ -128,19 +163,34 @@ function resolveValue(
   const raw = rawFor(draft, mode);
   if (raw === undefined) {
     unresolved.push({ id, ref: id, mode });
+    memo.set(key, null);
     return null;
   }
-  const refs = refsFromRaw(raw);
-  if (!refs.length) return raw;
+  const refs = refsFromRaw(raw, cssIndex);
+  if (!refs.length) {
+    memo.set(key, raw);
+    return raw;
+  }
   if (refs.length === 1 && /^\{[^}]+\}$/.test(raw.trim())) {
-    return resolveValue(refs[0] ?? '', mode, drafts, [...stack, id], cycles, unresolved);
+    const leaf = resolveValue(refs[0] ?? '', mode, drafts, [...stack, id], cycles, unresolved, memo, cssIndex);
+    memo.set(key, leaf);
+    return leaf;
   }
   let next = raw;
   for (const ref of refs) {
-    const leaf = resolveValue(ref, mode, drafts, [...stack, id], cycles, unresolved);
-    if (leaf == null) return null;
+    const leaf = resolveValue(ref, mode, drafts, [...stack, id], cycles, unresolved, memo, cssIndex);
+    if (leaf == null) {
+      memo.set(key, null);
+      return null;
+    }
     next = next.replaceAll(`{${ref}}`, leaf);
+    if (next.length > MAX_RESOLVED_CHARS) {
+      unresolved.push({ id, ref, mode });
+      memo.set(key, null);
+      return null;
+    }
   }
+  memo.set(key, next);
   return next;
 }
 
@@ -166,7 +216,7 @@ function parseJsonTokens(root: string, rel: string, tier: TokenTier, mode: Token
         category: categoryOf(token.name, tier, stringifyValue(token.value)),
         raw: {},
         source: rel,
-        line: lineOf(text, `"${token.name.split('.').at(-1) ?? token.name}"`),
+        line: tokenLine(text, token.name),
       },
       mode,
       stringifyValue(token.value),
@@ -224,17 +274,16 @@ function parseCssTokens(root: string, drafts: Map<string, Draft>, cssIndex: Map<
   for (const line of text.split('\n')) {
     if (line.includes('[data-theme="dark"]') || line.includes(':root:not([data-theme])')) mode = 'dark';
     else if (line.includes('[data-theme="light"]') || line.startsWith(':root')) mode = 'light';
-    CSS_DECL.lastIndex = 0;
-    const decl = CSS_DECL.exec(line);
-    if (!decl) continue;
-    const css = `--sb-${decl[1] ?? ''}`;
-    const value = (decl[2] ?? '').replace(/\/\*.*\*\//g, '').trim();
-    const id = cssToId(css, drafts, cssIndex);
-    if (!id) continue;
-    cssIndex.set(css, id);
-    for (const match of value.matchAll(CSS_VAR)) {
-      const from = cssToId(match[1] ?? '', drafts, cssIndex);
-      if (from) edges.push({ from, to: id, mode });
+    for (const decl of line.matchAll(CSS_DECL)) {
+      const css = `--sb-${decl[1] ?? ''}`;
+      const value = (decl[2] ?? '').replace(/\/\*.*\*\//g, '').trim();
+      const id = cssToId(css, drafts, cssIndex);
+      if (!id) continue;
+      cssIndex.set(css, id);
+      for (const match of value.matchAll(CSS_VAR)) {
+        const from = cssToId(match[1] ?? '', drafts, cssIndex);
+        if (from) edges.push({ from, to: id, mode });
+      }
     }
   }
   return edges;
@@ -298,7 +347,7 @@ export function buildTokenGraph(root: string): TokenGraph {
       { mode: 'dark', raw: draft.raw.dark },
     ];
     for (const item of modes) {
-      for (const ref of refsFromRaw(item.raw)) {
+      for (const ref of refsFromRaw(item.raw, cssIndex)) {
         aliasEdges.push({ from: ref, to: draft.id, mode: item.mode, kind: 'alias' });
       }
     }
@@ -314,10 +363,12 @@ export function buildTokenGraph(root: string): TokenGraph {
 
   const cycles: string[][] = [];
   const unresolved: Array<{ id: string; ref: string; mode: TokenMode }> = [];
+  const memoLight = new Map<string, string | null>();
+  const memoDark = new Map<string, string | null>();
   const nodes: TokenNode[] = [...drafts.values()]
     .map((draft) => {
-      const light = draft.id.startsWith('usage:') ? draft.name : resolveValue(draft.id, 'light', drafts, [], cycles, unresolved);
-      const dark = draft.id.startsWith('usage:') ? draft.name : resolveValue(draft.id, 'dark', drafts, [], cycles, unresolved);
+      const light = draft.id.startsWith('usage:') ? draft.name : resolveValue(draft.id, 'light', drafts, [], cycles, unresolved, memoLight, cssIndex);
+      const dark = draft.id.startsWith('usage:') ? draft.name : resolveValue(draft.id, 'dark', drafts, [], cycles, unresolved, memoDark, cssIndex);
       const issues: TokenNode['issues'] = [];
       if (cycles.some((path) => path.includes(draft.id))) issues.push('cycle');
       if (unresolved.some((item) => item.id === draft.id || item.ref === draft.id) || light == null || dark == null) {
@@ -344,7 +395,7 @@ export function buildTokenGraph(root: string): TokenGraph {
     const from = byId.get(edge.from);
     const to = byId.get(edge.to);
     if (from && !from.downstream.includes(edge.to)) from.downstream.push(edge.to);
-    if (to && !to.upstream.includes(edge.from)) to.upstream.push(edge.from);
+    if (to && byId.has(edge.from) && !to.upstream.includes(edge.from)) to.upstream.push(edge.from);
     if (!byId.has(edge.from) && to) {
       unresolved.push({ id: edge.to, ref: edge.from, mode: edge.mode ?? 'all' });
       if (!to.issues.includes('unresolved')) to.issues.push('unresolved');
