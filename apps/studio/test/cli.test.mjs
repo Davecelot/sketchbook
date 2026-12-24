@@ -14,6 +14,7 @@ test('sketchbook studio dispatches and missing package prints install guidance',
     help.on('close', () => resolve(out));
   });
   assert.match(String(text), /Studio/);
+  assert.match(String(text), /npm install -D @usesketchbook\/studio/);
 
   const child = spawn(process.execPath, [join(REPO, 'harness/cli.mjs'), 'studio', '--no-open'], {
     cwd: REPO,

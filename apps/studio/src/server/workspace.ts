@@ -2,6 +2,10 @@ import { readdirSync } from 'node:fs';
 import { canonicalRoot } from '../../../../harness/plugin-core/paths.mjs';
 import { containedRealpath, readContainedFile } from './safe-fs.js';
 
+const TOKEN_FILE = /^spec\/tokens\/(?:foundation|semantic)\/[A-Za-z0-9._-]+\.tokens\.json$/;
+const COMPONENT_CONTRACT = /^spec\/components\/[A-Za-z0-9._-]+\/contract\.json$/;
+const COMPONENT_STYLES = /^src\/components\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+\.styles\.ts$/;
+
 export interface ComponentRow {
   name: string;
   tag: string;
@@ -9,6 +13,7 @@ export interface ComponentRow {
   version: string;
   path: string;
   props: number;
+  driftNotes: number;
   parity: string;
   evidence: { green: string | null; failed: number; total: number; passing: number };
   issues: Array<{ kind: 'Drift' | 'Evidence' | 'Review'; message: string }>;
@@ -32,12 +37,35 @@ function readJson<T>(root: string, rel: string): T | null {
   return JSON.parse(text) as T;
 }
 
+export function documentedDriftNotes(contract: { realizations?: { web?: { drift?: unknown[] } } } | null): number {
+  const drift = contract?.realizations?.web?.drift;
+  return Array.isArray(drift) ? drift.length : 0;
+}
+
+export function driftNotesLabel(count: number): string {
+  if (!count) return 'None';
+  return count === 1 ? '1 note' : `${count} notes`;
+}
+
+export function isStudioReadablePath(rel: string): boolean {
+  if (!rel || rel.includes('..') || rel.startsWith('/') || rel.includes('\\') || rel.includes('\0')) return false;
+  return TOKEN_FILE.test(rel) || COMPONENT_CONTRACT.test(rel) || COMPONENT_STYLES.test(rel) || rel === 'generated/css/tokens.css';
+}
+
+export function readStudioFile(root: string, rel: string): { path: string; text: string } | null {
+  if (!isStudioReadablePath(rel)) return null;
+  const text = readContainedFile(root, rel);
+  if (text == null) return null;
+  return { path: rel, text };
+}
+
 export function loadWorkspace(root: string, lastCheck: { errors: Finding[]; warnings: Finding[]; at: string | null; exitCode: number | null }) {
   const real = canonicalRoot(root);
   const registry = readJson<{ components: Array<{ name: string; status: string; tag: string; path: string }> }>(real, 'spec/registry.json');
   const brand = readJson<{ name?: string }>(real, 'brand.config.json');
   const folder = real.split(/[\\/]/).filter(Boolean).at(-1) ?? 'workspace';
   const config = readJson<{ prefix?: string }>(real, 'harness.config.json');
+  const project = Boolean(containedRealpath(real, 'harness.config.json'));
   const components: ComponentRow[] = [];
   for (const entry of registry?.components ?? []) {
     const contract = readJson<{ version?: string; tag?: string; status?: string; props?: Record<string, unknown>; realizations?: { web?: { drift?: unknown[] } } }>(real, `${entry.path}/contract.json`);
@@ -47,7 +75,7 @@ export function loadWorkspace(root: string, lastCheck: { errors: Finding[]; warn
     const total = evidence?.green?.total ?? 0;
     if (!evidence?.green) issues.push({ kind: 'Evidence', message: 'No green evidence recorded.' });
     else if (failed > 0) issues.push({ kind: 'Evidence', message: `${failed} of ${total} evidence tests failed.` });
-    const drift = contract?.realizations?.web?.drift;
+    const driftNotes = documentedDriftNotes(contract);
     if ((contract?.status ?? entry.status) !== 'stable' && (contract?.status ?? entry.status) !== 'ready') {
       issues.push({ kind: 'Review', message: `Contract status is ${contract?.status ?? entry.status}.` });
     }
@@ -64,7 +92,8 @@ export function loadWorkspace(root: string, lastCheck: { errors: Finding[]; warn
       version: contract?.version ?? '0.0.0',
       path: entry.path,
       props,
-      parity: Array.isArray(drift) && drift.length ? 'drift' : 'aligned',
+      driftNotes,
+      parity: driftNotesLabel(driftNotes),
       evidence: {
         green: evidence?.green?.on ?? null,
         failed,
@@ -85,6 +114,7 @@ export function loadWorkspace(root: string, lastCheck: { errors: Finding[]; warn
   return {
     name: brand?.name && brand.name !== 'default' ? brand.name : folder,
     prefix: config?.prefix ?? 'sb',
+    project,
     root: real,
     components,
     attention,
@@ -99,7 +129,6 @@ export function loadWorkspace(root: string, lastCheck: { errors: Finding[]; warn
       contracts: attention.filter((row) => row.issues.some((issue) => issue.kind === 'Review')).length,
       checks: lastCheck.errors.length,
       tokens: findings.filter((item) => item.check?.startsWith('T')).length,
-      drift: attention.filter((row) => row.issues.some((issue) => issue.kind === 'Drift')).length,
     },
   };
 }

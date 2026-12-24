@@ -21,7 +21,7 @@ import {
 } from './security.js';
 import { EventHub } from './sse.js';
 import { buildTokenGraph } from './token-graph.js';
-import { componentDetail, listTokenFiles, loadWorkspace, type Finding } from './workspace.js';
+import { componentDetail, listTokenFiles, loadWorkspace, readStudioFile, type Finding } from './workspace.js';
 
 export interface StudioOptions {
   root: string;
@@ -35,7 +35,13 @@ export interface StudioHandle {
   host: string;
   csrf: string;
   url: string;
+  root: string;
   close(): Promise<void>;
+}
+
+export interface StudioCliOptions extends StudioOptions {
+  help: boolean;
+  json: boolean;
 }
 
 const UI_ROOT = join(dirname(fileURLToPath(import.meta.url)), 'ui');
@@ -47,12 +53,14 @@ const MIME: Record<string, string> = {
   '.map': 'application/json',
 };
 
-export function parseStudioArgs(argv: string[]): StudioOptions & { help: boolean } {
-  const options: StudioOptions & { help: boolean } = { root: process.cwd(), port: 4317, host: LOOPBACK, open: true, help: false };
+export function parseStudioArgs(argv: string[]): StudioCliOptions {
+  const options: StudioCliOptions = { root: process.cwd(), port: 4317, host: LOOPBACK, open: true, help: false, json: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i] ?? '';
     if (arg === '--help' || arg === '-h') options.help = true;
     else if (arg === '--no-open') options.open = false;
+    else if (arg === '--open') options.open = true;
+    else if (arg === '--json') options.json = true;
     else if (arg === '--port') options.port = parsePortArg(argv[++i]);
     else if (arg.startsWith('--port=')) options.port = parsePortArg(arg.slice(7));
     else if (arg === '--root') options.root = argv[++i] ?? options.root;
@@ -88,6 +96,7 @@ function htmlPage(csrf: string, port: number, workspace: string): string {
   <meta name="studio-csrf" content="${escapeHtml(csrf)}">
   <meta http-equiv="Cache-Control" content="no-store">
   <title>Sketchbook Studio</title>
+  <link rel="icon" href="/sketchbook-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/tokens.css">
   <link rel="stylesheet" href="/fonts.css">
   <link rel="stylesheet" href="/studio.css">
@@ -158,6 +167,20 @@ export async function startStudio(options: StudioOptions): Promise<StudioHandle>
       }
     }
 
+    if (method === 'GET' && urlObj.pathname === '/favicon.ico') {
+      const icon = join(UI_ROOT, 'sketchbook-icon.svg');
+      if (existsSync(icon)) {
+        applySecurityHeaders(res, 'asset');
+        res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
+        res.end(readFileSync(icon));
+        return;
+      }
+      applySecurityHeaders(res, 'asset');
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
     if (method === 'GET' && (urlObj.pathname === '/' || urlObj.pathname === '/index.html')) {
       applySecurityHeaders(res, 'html');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -185,6 +208,17 @@ export async function startStudio(options: StudioOptions): Promise<StudioHandle>
 
     if (method === 'GET' && urlObj.pathname === '/api/tokens/graph') {
       send(res, 200, buildTokenGraph(root));
+      return;
+    }
+
+    if (method === 'GET' && urlObj.pathname === '/api/tokens/file') {
+      const rel = urlObj.searchParams.get('path') ?? '';
+      const file = readStudioFile(root, rel);
+      if (!file) {
+        send(res, 404, { error: 'File is not available.' });
+        return;
+      }
+      send(res, 200, file);
       return;
     }
 
@@ -331,6 +365,7 @@ export async function startStudio(options: StudioOptions): Promise<StudioHandle>
     host: LOOPBACK,
     csrf,
     url,
+    root,
     close: () =>
       new Promise((resolve, reject) => {
         queue.close();
@@ -346,8 +381,32 @@ function header(req: IncomingMessage, name: string): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function safeHistory(item: { id: string; command: { command: string }; status: string; result?: { exitCode: number | null }; durationMs?: number }) {
-  return { id: item.id, command: item.command.command, status: item.status, exitCode: item.result?.exitCode ?? null, durationMs: item.durationMs ?? null };
+export const HISTORY_OUTPUT_CAP = 65_536;
+
+export function capHistoryOutput(text: string, cap = HISTORY_OUTPUT_CAP): string {
+  if (text.length <= cap) return text;
+  return text.slice(0, cap);
+}
+
+export function safeHistory(item: {
+  id: string;
+  command: { command: string; args?: string[] };
+  status: string;
+  result?: { exitCode: number | null; stdout?: string; stderr?: string };
+  durationMs?: number;
+}) {
+  const stdout = item.result?.stdout ?? '';
+  const stderr = item.result?.stderr ?? '';
+  const joined = stdout && stderr ? `${stdout}\n${stderr}` : stdout || stderr;
+  return {
+    id: item.id,
+    command: item.command.command,
+    args: item.command.args ?? [],
+    status: item.status,
+    exitCode: item.result?.exitCode ?? null,
+    durationMs: item.durationMs ?? null,
+    output: capHistoryOutput(joined),
+  };
 }
 
 export { CommandRejectedError };

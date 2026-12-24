@@ -1,3 +1,4 @@
+import { clampPan } from '../shared/pan.js';
 import type { TokenGraph, TokenNode, TokenTier } from '../shared/token-graph.js';
 import { clear, el, safeCssColor, shortValue, svg } from './dom.js';
 
@@ -23,6 +24,7 @@ export interface TokenMapState {
   showMoreDown: boolean;
   mobileTier: TokenTier | null;
   pendingFit: boolean;
+  file: { path: string; text: string } | null;
 }
 
 export function emptyTokenMapState(): TokenMapState {
@@ -41,6 +43,7 @@ export function emptyTokenMapState(): TokenMapState {
     showMoreDown: false,
     mobileTier: 'foundation',
     pendingFit: true,
+    file: null,
   };
 }
 
@@ -147,15 +150,14 @@ function fitCanvas(state: TokenMapState, laidWidth: number, available: number): 
   state.panY = 8;
 }
 
-function clampPan(state: TokenMapState, laid: { width: number; height: number }): void {
-  const maxX = Math.max(48, laid.width * state.zoom);
-  const maxY = Math.max(48, laid.height * state.zoom);
-  state.panX = Math.min(48, Math.max(-maxX, state.panX));
-  state.panY = Math.min(48, Math.max(-maxY, state.panY));
+function applyClamp(state: TokenMapState, laid: { width: number; height: number }): void {
+  const next = clampPan(state.panX, state.panY, laid.width, laid.height, state.zoom);
+  state.panX = next.panX;
+  state.panY = next.panY;
 }
 
 function syncBoard(board: SVGSVGElement, world: SVGGElement, laid: { width: number; height: number }, state: TokenMapState): void {
-  clampPan(state, laid);
+  applyClamp(state, laid);
   world.setAttribute('transform', `translate(${state.panX} ${state.panY}) scale(${state.zoom})`);
   const nextW = Math.ceil(laid.width * state.zoom + Math.max(state.panX, 0) + 8);
   const nextH = Math.ceil(laid.height * state.zoom + Math.max(state.panY, 0) + 8);
@@ -164,14 +166,24 @@ function syncBoard(board: SVGSVGElement, world: SVGGElement, laid: { width: numb
   board.setAttribute('viewBox', `0 0 ${nextW} ${nextH}`);
 }
 
-function paintHover(board: SVGSVGElement, graph: TokenGraph, hoverId: string | null, selectedId: string | null): void {
+function paintHover(
+  board: SVGSVGElement,
+  graph: TokenGraph,
+  hoverId: string | null,
+  selectedId: string | null,
+  query: string,
+  queryLineage: Set<string>,
+): void {
   if (selectedId) return;
   const hoverNode = hoverId ? graph.nodes.find((node) => node.id === hoverId) : null;
   for (const group of board.querySelectorAll<SVGGElement>('.token-node')) {
     const id = group.getAttribute('data-id');
     if (!id) continue;
+    const node = graph.nodes.find((item) => item.id === id);
+    const queryDim = Boolean(query && node && !queryLineage.has(id) && !matchesQuery(node, query));
     if (!hoverId) {
-      group.removeAttribute('opacity');
+      if (queryDim) group.setAttribute('opacity', '0.32');
+      else group.removeAttribute('opacity');
       continue;
     }
     const related = id === hoverId || hoverNode?.upstream.includes(id) || hoverNode?.downstream.includes(id);
@@ -186,7 +198,7 @@ function paintHover(board: SVGSVGElement, graph: TokenGraph, hoverId: string | n
   }
 }
 
-export function renderTokenInspector(host: HTMLElement, state: TokenMapState, onJump: (id: string) => void, onClose: () => void, onFiles: () => void): void {
+export function renderTokenInspector(host: HTMLElement, state: TokenMapState, onJump: (id: string) => void, onClose: () => void, onFiles: (path: string) => void): void {
   clear(host);
   const graph = state.graph;
   const node = graph?.nodes.find((item) => item.id === state.selected);
@@ -217,8 +229,10 @@ export function renderTokenInspector(host: HTMLElement, state: TokenMapState, on
   host.append(table);
 
   const source = el('p', { class: 'meta token-source' });
-  const sourceBtn = el('button', { type: 'button', class: 'text-link' }, `${node.source}${node.line ? `:${node.line}` : ''}`);
-  sourceBtn.addEventListener('click', onFiles);
+  const sourceBtn = el('button', { type: 'button', class: 'text-link token-source-link' });
+  sourceBtn.append(el('span', {}, node.source));
+  if (node.line) sourceBtn.append(el('span', { class: 'line-ref' }, `:${node.line}`));
+  sourceBtn.addEventListener('click', () => onFiles(node.source));
   source.append(sourceBtn);
   host.append(source);
 
@@ -273,6 +287,7 @@ export function mountTokenMap(
   state: TokenMapState,
   redraw: () => void,
   openInspector: () => void,
+  openFile: (path: string) => void,
 ): void {
   clear(page);
   const mapReady = Boolean(state.graph && state.graph.nodes.length && !state.error);
@@ -298,6 +313,18 @@ export function mountTokenMap(
   }
 
   if (tab === 'files') {
+    if (state.file) {
+      const back = el('button', { type: 'button', class: 'text-link' }, 'All files');
+      back.addEventListener('click', () => {
+        state.file = null;
+        redraw();
+      });
+      page.append(back);
+      page.append(el('p', { class: 'meta token-source' }, state.file.path));
+      const preview = el('pre', { class: 'file-preview' }, state.file.text);
+      page.append(preview);
+      return;
+    }
     if (!files.length) {
       page.append(el('p', { class: 'meta' }, 'Add semantic tokens under spec/tokens/semantic.'));
       return;
@@ -305,7 +332,10 @@ export function mountTokenMap(
     const list = el('ul', { class: 'plain-list' });
     for (const name of files) {
       const item = el('li');
-      item.append(el('code', {}, name));
+      const btn = el('button', { type: 'button', class: 'file-row' });
+      btn.append(el('code', {}, name));
+      btn.addEventListener('click', () => openFile(`spec/tokens/semantic/${name}`));
+      item.append(btn);
       list.append(item);
     }
     page.append(list);
@@ -483,11 +513,11 @@ export function mountTokenMap(
     group.append(clip, rect, swatch, glyph, label, value, title);
     group.addEventListener('mouseenter', () => {
       state.hover = node.id;
-      paintHover(board, graph, node.id, state.selected);
+      paintHover(board, graph, node.id, state.selected, query, queryLineage);
     });
     group.addEventListener('mouseleave', () => {
       state.hover = null;
-      paintHover(board, graph, null, state.selected);
+      paintHover(board, graph, null, state.selected, query, queryLineage);
     });
     group.addEventListener('click', () => {
       state.selected = node.id;

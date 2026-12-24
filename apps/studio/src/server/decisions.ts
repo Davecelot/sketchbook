@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { lstatSync } from 'node:fs';
 import { canonicalRoot } from '../../../../harness/plugin-core/paths.mjs';
 import type { DecisionFileLink, DecisionFindingLink, DecisionRecord } from '../shared/decisions.js';
@@ -58,15 +59,40 @@ function explicitComponentMatch(entry: { title: string; body: string }, componen
   return new RegExp(`^Migrate\\s+${escapeRegExp(component.name)}\\b`, 'i').test(entry.title);
 }
 
+function fenceMask(lines: string[]): boolean[] {
+  const inside: boolean[] = [];
+  let fence = false;
+  for (const line of lines) {
+    if (/^```/.test(line.trim())) {
+      inside.push(true);
+      fence = !fence;
+      continue;
+    }
+    inside.push(fence);
+  }
+  return inside;
+}
+
 function fieldValue(body: string, label: string): string {
-  const pattern = new RegExp(`^\\*\\*${label}:\\*\\*\\s*([\\s\\S]*?)(?=\\n\\*\\*[A-Za-z]|\\n#{1,3} |(?![\\s\\S]))`, 'm');
-  return pattern.exec(body)?.[1]?.trim() ?? '';
+  const lines = body.split('\n');
+  const fenced = fenceMask(lines);
+  const start = lines.findIndex((line, index) => !fenced[index] && line.startsWith(`**${label}:**`));
+  if (start < 0) return '';
+  const collected = [(lines[start] ?? '').slice(`**${label}:**`.length).trim()];
+  for (let i = start + 1; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    if (!fenced[i] && (/^\*\*[A-Za-z]/.test(line) || /^#{1,3} /.test(line))) break;
+    collected.push(line);
+  }
+  return collected.join('\n').trim();
 }
 
 function parseEntries(text: string): Array<Omit<DecisionRecord, 'components' | 'files' | 'findings'>> {
   const lines = text.split('\n');
+  const fenced = fenceMask(lines);
   const starts: Array<{ index: number; id: string; date: string; title: string; heading: string }> = [];
   for (let i = 0; i < lines.length; i += 1) {
+    if (fenced[i]) continue;
     const match = HEADING.exec(lines[i] ?? '');
     if (!match) continue;
     starts.push({ index: i, id: match[1] ?? '', date: match[2] ?? '', title: match[3] ?? '', heading: lines[i] ?? '' });
@@ -75,7 +101,7 @@ function parseEntries(text: string): Array<Omit<DecisionRecord, 'components' | '
     const next = starts[order + 1]?.index ?? lines.length;
     let end = next;
     for (let i = start.index + 1; i < next; i += 1) {
-      if (/^#{1,2} /.test(lines[i] ?? '')) {
+      if (!fenced[i] && /^#{1,2} /.test(lines[i] ?? '')) {
         end = i;
         break;
       }
@@ -163,14 +189,19 @@ function stamp(root: string, rel: string): string {
   if (!physical) return `${rel}:missing`;
   try {
     const stat = lstatSync(physical);
-    return `${rel}:${stat.mtimeMs}:${stat.size}:${stat.ino}:${stat.nlink}`;
+    return `${rel}:${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}:${stat.ino}:${stat.nlink}`;
   } catch {
     return `${rel}:missing`;
   }
 }
 
 function decisionsSignature(root: string, lastCheck: { errors: Finding[]; warnings: Finding[] }): string {
-  const parts = [stamp(root, 'spec/decisions/DECISIONS.md'), stamp(root, 'spec/registry.json')];
+  const decisionsText = readContainedFile(root, 'spec/decisions/DECISIONS.md', 2_097_152) ?? '';
+  const parts = [
+    stamp(root, 'spec/decisions/DECISIONS.md'),
+    createHash('sha256').update(decisionsText).digest('hex'),
+    stamp(root, 'spec/registry.json'),
+  ];
   for (const start of SCAN_ROOTS) {
     const files = walkContainedFiles(root, start, {
       maxFiles: MAX_SCAN_FILES,
