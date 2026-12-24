@@ -109,14 +109,16 @@ export function renderDecisionInspector(
   host.append(title);
   host.append(el('p', { class: 'meta' }, `${record.date}${record.status ? ` · ${record.status}` : ''}`));
   host.append(el('p', { class: 'meta token-source' }, `${record.source}:${record.line}`));
-  if (record.body) {
+  const rationale = el('p', { class: 'decision-rationale' });
+  appendInline(rationale, record.rationale);
+  host.append(rationale);
+  if (record.body && (record.body !== record.rationale || record.body.length > record.rationale.length)) {
+    const details = el('details', { class: 'decision-full' });
+    details.append(el('summary', {}, 'Full entry'));
     const body = el('pre', { class: 'decision-body' });
     appendInline(body, record.body);
-    host.append(body);
-  } else {
-    const rationale = el('p', { class: 'decision-rationale' });
-    appendInline(rationale, record.rationale);
-    host.append(rationale);
+    details.append(body);
+    host.append(details);
   }
 
   const linked = hasEvidence(record);

@@ -116,6 +116,11 @@ function applyTheme(theme: string): void {
 
 applyTheme(themePref() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
+const themeObserver = new MutationObserver(() => {
+  render();
+});
+themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
 async function api(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   if (init.method && init.method !== 'GET') {
@@ -620,7 +625,6 @@ function bind(): void {
     if (value) {
       localStorage.setItem('studio-theme', value);
       applyTheme(value);
-      render();
     }
   });
   document.getElementById('component-filter')?.addEventListener('change', (event) => {

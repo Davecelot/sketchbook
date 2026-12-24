@@ -287,7 +287,7 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 .token-copy { font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 .token-modes { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px; }
 .token-modes th { text-align: left; color: var(--sb-color-muted-foreground); font-weight: 500; padding: 4px 8px 4px 0; }
-.token-source { font-family: var(--mono); }
+.token-source { font-family: var(--mono); overflow-wrap: anywhere; }
 .inspect-label { font-size: 12px; margin: 16px 0 8px; }
 .inspect-list { display: grid; gap: 6px; }
 .inspect-jump { font-family: var(--mono); font-size: 12px; }
@@ -303,7 +303,10 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 .decision-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .decision-title code, .decision-inspect-title code, .decision-rationale code, .decision-body code { font-family: var(--mono); font-size: 12px; }
 .decision-inspect-title { font-weight: 600; margin: 0 0 8px; }
-.decision-rationale, .decision-body { font-size: 13px; white-space: pre-wrap; }
+.decision-rationale, .decision-body { font-size: 13px; line-height: 1.35; white-space: pre-wrap; }
+.decision-full { margin: 12px 0 0; }
+.decision-full summary { cursor: pointer; font-size: 12px; color: var(--sb-color-muted-foreground); }
+.decision-body { margin: 8px 0 0; font-family: inherit; }
 .decision-file { display: grid; gap: 2px; }
 .token-mobile-tier { border-top: 1px solid var(--hair); }
 .token-mobile-trigger, .token-mobile-row { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 10px 0; cursor: pointer; }
