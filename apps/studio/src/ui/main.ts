@@ -434,7 +434,7 @@ function logRow(item: HistoryItem): string {
         <span class="meta">${escapeHtml(item.status)}</span>
         <span class="num">${escapeHtml(item.exitCode ?? '—')}</span>
       </button>
-      ${open ? `<div class="facts" style="display:block">
+      ${open ? `<div class="facts log-run" style="display:block">
         <pre class="log-output">${escapeHtml(item.output || 'No output stored for this run.')}</pre>
         <sb-button variant="tertiary" size="small" data-copy-output="${escapeHtml(item.id)}">Copy output</sb-button>
       </div>` : ''}
@@ -570,7 +570,6 @@ function contractLists(detail: ComponentDetail | null): { props: string; variant
     .map(([name, spec]) => `<div><span>${escapeHtml(name)}</span><span>${escapeHtml(asRecord(spec)?.trigger ?? '')}</span></div>`)
     .join('');
   const tokenRows = Object.entries(tokens)
-    .slice(0, 24)
     .map(([name, value]) => `<div><span>${escapeHtml(name)}</span><span>${escapeHtml(value)}</span></div>`)
     .join('');
   return {
@@ -587,9 +586,9 @@ function evidenceLists(detail: ComponentDetail | null, row: ComponentRow): strin
   const passing = Array.isArray(green?.passing) ? green.passing.map((item) => String(item)) : [];
   const failed = typeof green?.failed === 'number' ? green.failed : row.evidence.failed;
   const total = typeof green?.total === 'number' ? green.total : row.evidence.total;
-  const checks = passing.map((item) => `<div>${escapeHtml(item)}</div>`).join('');
+  const checks = passing.map((item) => `<p>${escapeHtml(item)}</p>`).join('');
   return `<p>${escapeHtml(row.evidence.passing)} / ${escapeHtml(total)} passing${row.evidence.green ? ` · green ${escapeHtml(row.evidence.green)}` : ''}${failed ? ` · ${escapeHtml(failed)} failed` : ''}</p>
-    <div class="inspect-kv">${checks || '<p class="meta">No recorded passing checks.</p>'}</div>`;
+    <div class="inspect-checks">${checks || '<p class="meta">No recorded passing checks.</p>'}</div>`;
 }
 
 function matchingRuns(row: ComponentRow): HistoryItem[] {
@@ -630,7 +629,7 @@ function inspector(): string {
           <div class="inspect-block"><h3>Props</h3><div class="inspect-kv">${lists.props}</div></div>
           <div class="inspect-block"><h3>Variants</h3><div class="inspect-kv">${lists.variants}</div></div>
           <div class="inspect-block"><h3>States</h3><div class="inspect-kv">${lists.states}</div></div>
-          <div class="inspect-block"><h3>Tokens</h3><div class="inspect-kv">${lists.tokens}</div></div>
+          <div class="inspect-block"><h3>Tokens</h3><div class="inspect-kv inspect-kv-stack">${lists.tokens}</div></div>
         </sb-tabs-content>
         <sb-tabs-content value="evidence">${evidenceLists(state.detail, row)}</sb-tabs-content>
         <sb-tabs-content value="logs">${

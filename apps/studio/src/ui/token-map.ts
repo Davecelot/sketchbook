@@ -314,7 +314,7 @@ export function mountTokenMap(
 
   if (tab === 'files') {
     if (state.file) {
-      const back = el('button', { type: 'button', class: 'text-link' }, 'All files');
+      const back = el('button', { type: 'button', class: 'text-link file-back' }, '← All files');
       back.addEventListener('click', () => {
         state.file = null;
         redraw();
