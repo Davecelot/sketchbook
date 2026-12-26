@@ -62,15 +62,19 @@ function explicitComponentMatch(entry: { title: string; body: string }, componen
 function fenceMarker(trimmed: string): { ch: '`' | '~'; len: number } | null {
   const ticks = trimmed.match(/^(`{3,})(.*)$/);
   if (ticks) {
+    const run = ticks[1];
+    if (!run) return null;
     const info = ticks[2] ?? '';
     if (info.includes('`')) return null;
-    return { ch: '`', len: ticks[1].length };
+    return { ch: '`', len: run.length };
   }
   const tildes = trimmed.match(/^(~{3,})(.*)$/);
   if (tildes) {
+    const run = tildes[1];
+    if (!run) return null;
     const info = tildes[2] ?? '';
     if (info.includes('~')) return null;
-    return { ch: '~', len: tildes[1].length };
+    return { ch: '~', len: run.length };
   }
   return null;
 }
@@ -78,10 +82,12 @@ function fenceMarker(trimmed: string): { ch: '`' | '~'; len: number } | null {
 function fenceClose(trimmed: string, ch: '`' | '~', minLen: number): boolean {
   if (ch === '`') {
     const match = trimmed.match(/^(`+)(\s*)$/);
-    return Boolean(match && match[1].length >= minLen);
+    const run = match?.[1];
+    return Boolean(run && run.length >= minLen);
   }
   const match = trimmed.match(/^(~+)(\s*)$/);
-  return Boolean(match && match[1].length >= minLen);
+  const run = match?.[1];
+  return Boolean(run && run.length >= minLen);
 }
 
 function fenceMask(lines: string[]): boolean[] {

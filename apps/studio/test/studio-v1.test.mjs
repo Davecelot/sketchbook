@@ -102,7 +102,7 @@ test('token file preview uses contained reads and rejects escapes', async () => 
     write(dir, 'package.json', '{"private":true}');
     write(dir, 'spec/tokens/semantic/leak.tokens.json', '{"space":{"1":{"$value":"4px"}}}');
     rmSync(join(dir, 'spec/tokens/semantic/leak.tokens.json'));
-    symlinkSync(join(dir, 'package.json'), join(dir, 'spec/tokens/semantic/leak.tokens.json'));
+    symlinkSync('../../../package.json', join(dir, 'spec/tokens/semantic/leak.tokens.json'));
     assert.equal(readStudioFile(dir, 'spec/tokens/semantic/leak.tokens.json'), null);
   } finally {
     rmSync(dir, { recursive: true, force: true });
