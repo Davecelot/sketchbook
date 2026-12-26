@@ -2,7 +2,7 @@ import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseStudioArgs, startStudio } from './http.js';
 
-const HELP = `Usage: sketchbook studio [--port <n>] [--root <dir>] [--no-open]
+const HELP = `Usage: sketchbook-studio [--port <n>] [--root <dir>] [--host <addr>] [--open] [--no-open] [--json]
 
 Start Sketchbook Studio on 127.0.0.1 for the current project.
 `;
@@ -27,7 +27,11 @@ export async function runCli(argv = process.argv.slice(2)): Promise<number> {
       return 1;
     }
     const handle = await startStudio(options);
-    process.stdout.write(`Sketchbook Studio ${handle.url}\n`);
+    if (options.json) {
+      process.stdout.write(`${JSON.stringify({ url: handle.url, host: handle.host, port: handle.port, root: handle.root })}\n`);
+    } else {
+      process.stdout.write(`Sketchbook Studio ${handle.url}\n`);
+    }
     const shutdown = (): void => {
       void handle.close().finally(() => {
         process.exit(0);

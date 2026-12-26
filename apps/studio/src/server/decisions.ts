@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { lstatSync } from 'node:fs';
 import { canonicalRoot } from '../../../../harness/plugin-core/paths.mjs';
 import type { DecisionFileLink, DecisionFindingLink, DecisionRecord } from '../shared/decisions.js';
@@ -58,15 +59,82 @@ function explicitComponentMatch(entry: { title: string; body: string }, componen
   return new RegExp(`^Migrate\\s+${escapeRegExp(component.name)}\\b`, 'i').test(entry.title);
 }
 
-function fieldValue(body: string, label: string): string {
-  const pattern = new RegExp(`^\\*\\*${label}:\\*\\*\\s*([\\s\\S]*?)(?=\\n\\*\\*[A-Za-z]|\\n#{1,3} |(?![\\s\\S]))`, 'm');
-  return pattern.exec(body)?.[1]?.trim() ?? '';
+function fenceMarker(trimmed: string): { ch: '`' | '~'; len: number } | null {
+  const ticks = trimmed.match(/^(`{3,})(.*)$/);
+  if (ticks) {
+    const run = ticks[1];
+    if (!run) return null;
+    const info = ticks[2] ?? '';
+    if (info.includes('`')) return null;
+    return { ch: '`', len: run.length };
+  }
+  const tildes = trimmed.match(/^(~{3,})(.*)$/);
+  if (tildes) {
+    const run = tildes[1];
+    if (!run) return null;
+    const info = tildes[2] ?? '';
+    if (info.includes('~')) return null;
+    return { ch: '~', len: run.length };
+  }
+  return null;
+}
+
+function fenceClose(trimmed: string, ch: '`' | '~', minLen: number): boolean {
+  if (ch === '`') {
+    const match = trimmed.match(/^(`+)(\s*)$/);
+    const run = match?.[1];
+    return Boolean(run && run.length >= minLen);
+  }
+  const match = trimmed.match(/^(~+)(\s*)$/);
+  const run = match?.[1];
+  return Boolean(run && run.length >= minLen);
+}
+
+function fenceMask(lines: string[]): boolean[] {
+  const inside: boolean[] = [];
+  let active: { ch: '`' | '~'; len: number } | null = null;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!active) {
+      const open = fenceMarker(trimmed);
+      if (open) {
+        inside.push(true);
+        active = open;
+        continue;
+      }
+      inside.push(false);
+      continue;
+    }
+    if (fenceClose(trimmed, active.ch, active.len)) {
+      inside.push(true);
+      active = null;
+      continue;
+    }
+    inside.push(true);
+  }
+  return inside;
+}
+
+export function decisionFieldValue(body: string, label: string): string {
+  const lines = body.split('\n');
+  const fenced = fenceMask(lines);
+  const start = lines.findIndex((line, index) => !fenced[index] && line.startsWith(`**${label}:**`));
+  if (start < 0) return '';
+  const collected = [(lines[start] ?? '').slice(`**${label}:**`.length).trim()];
+  for (let i = start + 1; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    if (!fenced[i] && (/^\*\*[A-Za-z]/.test(line) || /^#{1,3} /.test(line))) break;
+    collected.push(line);
+  }
+  return collected.join('\n').trim();
 }
 
 function parseEntries(text: string): Array<Omit<DecisionRecord, 'components' | 'files' | 'findings'>> {
   const lines = text.split('\n');
+  const fenced = fenceMask(lines);
   const starts: Array<{ index: number; id: string; date: string; title: string; heading: string }> = [];
   for (let i = 0; i < lines.length; i += 1) {
+    if (fenced[i]) continue;
     const match = HEADING.exec(lines[i] ?? '');
     if (!match) continue;
     starts.push({ index: i, id: match[1] ?? '', date: match[2] ?? '', title: match[3] ?? '', heading: lines[i] ?? '' });
@@ -75,15 +143,15 @@ function parseEntries(text: string): Array<Omit<DecisionRecord, 'components' | '
     const next = starts[order + 1]?.index ?? lines.length;
     let end = next;
     for (let i = start.index + 1; i < next; i += 1) {
-      if (/^#{1,2} /.test(lines[i] ?? '')) {
+      if (!fenced[i] && /^#{1,2} /.test(lines[i] ?? '')) {
         end = i;
         break;
       }
     }
     const body = lines.slice(start.index, end).join('\n').trim();
     const status = /^\*\*Status:\*\*\s*(.+)$/m.exec(body)?.[1]?.trim() ?? '';
-    const decision = fieldValue(body, 'Decision');
-    const why = fieldValue(body, 'Why');
+    const decision = decisionFieldValue(body, 'Decision');
+    const why = decisionFieldValue(body, 'Why');
     const rationale = [decision, why].filter(Boolean).join('\n\n') || body;
     return {
       id: start.id,
@@ -163,14 +231,19 @@ function stamp(root: string, rel: string): string {
   if (!physical) return `${rel}:missing`;
   try {
     const stat = lstatSync(physical);
-    return `${rel}:${stat.mtimeMs}:${stat.size}:${stat.ino}:${stat.nlink}`;
+    return `${rel}:${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}:${stat.ino}:${stat.nlink}`;
   } catch {
     return `${rel}:missing`;
   }
 }
 
 function decisionsSignature(root: string, lastCheck: { errors: Finding[]; warnings: Finding[] }): string {
-  const parts = [stamp(root, 'spec/decisions/DECISIONS.md'), stamp(root, 'spec/registry.json')];
+  const decisionsText = readContainedFile(root, 'spec/decisions/DECISIONS.md', 2_097_152) ?? '';
+  const parts = [
+    stamp(root, 'spec/decisions/DECISIONS.md'),
+    createHash('sha256').update(decisionsText).digest('hex'),
+    stamp(root, 'spec/registry.json'),
+  ];
   for (const start of SCAN_ROOTS) {
     const files = walkContainedFiles(root, start, {
       maxFiles: MAX_SCAN_FILES,

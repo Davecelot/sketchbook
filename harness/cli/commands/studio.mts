@@ -15,18 +15,18 @@ const MISSING = `Sketchbook Studio is not installed.
 Install it with:
   npm install -D @usesketchbook/studio`;
 
-async function loadStudio(): Promise<{ startStudio: (options: { root: string; port?: number; host?: string; open?: boolean }) => Promise<{ url: string; close: () => Promise<void> }> }> {
+async function loadStudio(): Promise<{ startStudio: (options: { root: string; port?: number; host?: string; open?: boolean }) => Promise<{ url: string; port: number; host: string; root: string; close: () => Promise<void> }> }> {
   if (process.env.SKETCHBOOK_STUDIO_RESOLVE === 'missing') {
     throw Object.assign(new Error(MISSING), { fix: 'npm install -D @usesketchbook/studio' });
   }
   try {
     const specifier = '@usesketchbook/studio';
-    return (await import(specifier)) as { startStudio: (options: { root: string; port?: number; host?: string; open?: boolean }) => Promise<{ url: string; close: () => Promise<void> }> };
+    return (await import(specifier)) as { startStudio: (options: { root: string; port?: number; host?: string; open?: boolean }) => Promise<{ url: string; port: number; host: string; root: string; close: () => Promise<void> }> };
   } catch {
     const cliRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
     const local = join(cliRoot, 'apps', 'studio', 'dist', 'index.js');
     if (existsSync(local)) {
-      return (await import(pathToFileURL(local).href)) as { startStudio: (options: { root: string; port?: number; host?: string; open?: boolean }) => Promise<{ url: string; close: () => Promise<void> }> };
+      return (await import(pathToFileURL(local).href)) as { startStudio: (options: { root: string; port?: number; host?: string; open?: boolean }) => Promise<{ url: string; port: number; host: string; root: string; close: () => Promise<void> }> };
     }
     throw Object.assign(new Error(MISSING), { fix: 'npm install -D @usesketchbook/studio' });
   }
@@ -35,13 +35,13 @@ async function loadStudio(): Promise<{ startStudio: (options: { root: string; po
 export default {
   name: 'studio',
   group: 'project',
-  summary: 'Open Sketchbook Studio, a local dashboard for this workspace, on 127.0.0.1.',
+  summary: 'Open Sketchbook Studio, a local dashboard for this workspace, on 127.0.0.1. Install the optional package with `npm install -D @usesketchbook/studio`.',
   args: [],
   options,
   examples: ['sketchbook studio', 'sketchbook studio --port 4317 --no-open', 'sketchbook studio --root .'],
   mutates: false,
   dryRun: false,
-  async run({ root, args, options: flags, out }) {
+  async run({ root, args, options: flags, out, json }) {
     if (args.length) return { errors: [{ msg: 'Studio does not take arguments.', fix: 'Run sketchbook help studio.' }] };
     const host = flags.host ?? '127.0.0.1';
     if (host !== '127.0.0.1') {
@@ -67,7 +67,11 @@ export default {
       host,
       open: flags['no-open'] ? false : flags.open !== false,
     });
-    out(`Sketchbook Studio ${handle.url}`);
+    if (json) {
+      process.stdout.write(`${JSON.stringify({ url: handle.url, host: handle.host, port: handle.port, root: handle.root })}\n`);
+    } else {
+      out(`Sketchbook Studio ${handle.url}`);
+    }
     const shutdown = (): void => {
       void handle.close().finally(() => {
         process.exit(0);

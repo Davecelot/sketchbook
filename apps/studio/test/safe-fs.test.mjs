@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execSync } from 'node:child_process';
 import { linkSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -47,6 +48,17 @@ test('containedRealpath rejects absolute parent symlinks', () => {
     assert.equal(containedRealpath(dir, 'spec/tokens-link/semantic/light.tokens.json'), null);
     assert.equal(readContainedFile(dir, 'spec/tokens-link/semantic/light.tokens.json'), null);
     assert.ok(containedRealpath(dir, 'spec/tokens/semantic/light.tokens.json'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('readContainedFile rejects FIFOs without blocking the event loop', () => {
+  const dir = fixture();
+  try {
+    const fifo = join(dir, 'named-pipe.fifo');
+    execSync(`mkfifo ${JSON.stringify(fifo)}`);
+    assert.equal(readContainedFile(dir, 'named-pipe.fifo'), null);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

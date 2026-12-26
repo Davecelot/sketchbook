@@ -7,7 +7,7 @@ export const MAX_WALK_FILES = 2500;
 export const MAX_WALK_DEPTH = 16;
 
 const SKIP = new Set(['.git', 'node_modules', 'dist', 'storybook-static', 'site-dist', 'coverage', 'playwright-report']);
-const OPEN_READ = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0);
+const OPEN_READ = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);
 
 function rejectAbsoluteSegments(realRoot: string, logical: string): boolean {
   const rel = relative(realRoot, logical);
@@ -77,7 +77,8 @@ export function readContainedFile(root: string, rel: string, maxBytes = MAX_FILE
   try {
     fd = openSync(physical, OPEN_READ);
     const stat = fstatSync(fd);
-    if (!stat.isFile() || stat.nlink > 1 || stat.size > maxBytes) return null;
+    if (!stat.isFile()) return null;
+    if (stat.nlink > 1 || stat.size > maxBytes) return null;
     return readFileSync(fd, 'utf8');
   } catch {
     return null;

@@ -216,7 +216,7 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
     {
       "name": "studio",
       "group": "project",
-      "summary": "Open Sketchbook Studio, a local dashboard for this workspace, on 127.0.0.1.",
+      "summary": "Open Sketchbook Studio, a local dashboard for this workspace, on 127.0.0.1. Install the optional package with `npm install -D @usesketchbook/studio`.",
       "usage": "sketchbook studio [--port <n>] [--root <dir>] [--host <addr>] [--open] [--no-open] [--json]",
       "args": [],
       "options": {

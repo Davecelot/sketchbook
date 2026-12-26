@@ -168,6 +168,11 @@ function resolveValue(
   }
   const refs = refsFromRaw(raw, cssIndex);
   if (!refs.length) {
+    if (raw.length > MAX_RESOLVED_CHARS) {
+      unresolved.push({ id, ref: id, mode });
+      memo.set(key, null);
+      return null;
+    }
     memo.set(key, raw);
     return raw;
   }

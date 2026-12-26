@@ -119,7 +119,7 @@ Examples:
 
 ### studio
 
-Open Sketchbook Studio, a local dashboard for this workspace, on 127.0.0.1.
+Open Sketchbook Studio, a local dashboard for this workspace, on 127.0.0.1. Install the optional package with `npm install -D @usesketchbook/studio`.
 
 ```
 sketchbook studio [--port <n>] [--root <dir>] [--host <addr>] [--open] [--no-open] [--json]
