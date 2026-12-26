@@ -47,6 +47,7 @@ export declare function startStudio(options: StudioOptions): Promise<StudioHandl
 export declare function parseStudioArgs(argv: string[]): StudioOptions & { help: boolean; json: boolean };
 export declare function buildTokenGraph(root: string): unknown;
 export declare function loadDecisions(root: string, lastCheck?: unknown): unknown;
+export declare function decisionFieldValue(body: string, label: string): string;
 export declare function assertSafeSymlinks(root: string, dir?: string): void;
 export declare function parseInlineCode(text: string): Array<{ type: 'text' | 'code'; value: string }>;
 export declare function isComponentName(name: string): boolean;

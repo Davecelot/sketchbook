@@ -1,4 +1,5 @@
 import { readdirSync } from 'node:fs';
+import { relative } from 'node:path';
 import { canonicalRoot } from '../../../../harness/plugin-core/paths.mjs';
 import { containedRealpath, readContainedFile } from './safe-fs.js';
 
@@ -54,6 +55,11 @@ export function isStudioReadablePath(rel: string): boolean {
 
 export function readStudioFile(root: string, rel: string): { path: string; text: string } | null {
   if (!isStudioReadablePath(rel)) return null;
+  const realRoot = canonicalRoot(root);
+  const physical = containedRealpath(realRoot, rel);
+  if (!physical) return null;
+  const resolvedRel = relative(realRoot, physical).replaceAll('\\', '/');
+  if (!isStudioReadablePath(resolvedRel)) return null;
   const text = readContainedFile(root, rel);
   if (text == null) return null;
   return { path: rel, text };

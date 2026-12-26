@@ -59,21 +59,57 @@ function explicitComponentMatch(entry: { title: string; body: string }, componen
   return new RegExp(`^Migrate\\s+${escapeRegExp(component.name)}\\b`, 'i').test(entry.title);
 }
 
+function fenceMarker(trimmed: string): { ch: '`' | '~'; len: number } | null {
+  const ticks = trimmed.match(/^(`{3,})(.*)$/);
+  if (ticks) {
+    const info = ticks[2] ?? '';
+    if (info.includes('`')) return null;
+    return { ch: '`', len: ticks[1].length };
+  }
+  const tildes = trimmed.match(/^(~{3,})(.*)$/);
+  if (tildes) {
+    const info = tildes[2] ?? '';
+    if (info.includes('~')) return null;
+    return { ch: '~', len: tildes[1].length };
+  }
+  return null;
+}
+
+function fenceClose(trimmed: string, ch: '`' | '~', minLen: number): boolean {
+  if (ch === '`') {
+    const match = trimmed.match(/^(`+)(\s*)$/);
+    return Boolean(match && match[1].length >= minLen);
+  }
+  const match = trimmed.match(/^(~+)(\s*)$/);
+  return Boolean(match && match[1].length >= minLen);
+}
+
 function fenceMask(lines: string[]): boolean[] {
   const inside: boolean[] = [];
-  let fence = false;
+  let active: { ch: '`' | '~'; len: number } | null = null;
   for (const line of lines) {
-    if (/^```/.test(line.trim())) {
-      inside.push(true);
-      fence = !fence;
+    const trimmed = line.trim();
+    if (!active) {
+      const open = fenceMarker(trimmed);
+      if (open) {
+        inside.push(true);
+        active = open;
+        continue;
+      }
+      inside.push(false);
       continue;
     }
-    inside.push(fence);
+    if (fenceClose(trimmed, active.ch, active.len)) {
+      inside.push(true);
+      active = null;
+      continue;
+    }
+    inside.push(true);
   }
   return inside;
 }
 
-function fieldValue(body: string, label: string): string {
+export function decisionFieldValue(body: string, label: string): string {
   const lines = body.split('\n');
   const fenced = fenceMask(lines);
   const start = lines.findIndex((line, index) => !fenced[index] && line.startsWith(`**${label}:**`));
@@ -108,8 +144,8 @@ function parseEntries(text: string): Array<Omit<DecisionRecord, 'components' | '
     }
     const body = lines.slice(start.index, end).join('\n').trim();
     const status = /^\*\*Status:\*\*\s*(.+)$/m.exec(body)?.[1]?.trim() ?? '';
-    const decision = fieldValue(body, 'Decision');
-    const why = fieldValue(body, 'Why');
+    const decision = decisionFieldValue(body, 'Decision');
+    const why = decisionFieldValue(body, 'Why');
     const rationale = [decision, why].filter(Boolean).join('\n\n') || body;
     return {
       id: start.id,

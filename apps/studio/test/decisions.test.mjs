@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { loadDecisions, parseInlineCode } from '../dist/index.js';
+import { decisionFieldValue, loadDecisions, parseInlineCode } from '../dist/index.js';
 import { headers, REPO, withStudio } from './helpers.mjs';
 
 function write(root, rel, body) {
@@ -236,6 +236,28 @@ test('component prefix and finding names do not match longer neighbors', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('decision fields honor tilde fences and long backtick closers', () => {
+  const body = [
+    '**Decision:** kept',
+    '~~~',
+    '**Why:** trapped',
+    '~~~',
+    '**Why:** released',
+  ].join('\n');
+  assert.match(decisionFieldValue(body, 'Decision'), /kept\n~~~\n\*\*Why:\*\* trapped\n~~~/);
+  assert.equal(decisionFieldValue(body, 'Why'), 'released');
+  const nested = [
+    '**Decision:** open',
+    '````',
+    '```',
+    'inner',
+    '````',
+    '**Why:** done',
+  ].join('\n');
+  assert.match(decisionFieldValue(nested, 'Decision'), /```\ninner/);
+  assert.equal(decisionFieldValue(nested, 'Why'), 'done');
 });
 
 test('decision cache invalidates when DECISIONS.md changes', () => {

@@ -72,6 +72,8 @@ test('component detail endpoint returns contract props and evidence checks', asy
     assert.ok(Array.isArray(body.evidence.green.passing));
     const bad = await fetch(`${handle.url}/api/components/${encodeURIComponent('../etc')}`, { headers: headers(handle) });
     assert.equal(bad.status, 400);
+    const malformed = await fetch(`${handle.url}/api/components/%E0%A4%A`, { headers: headers(handle) });
+    assert.equal(malformed.status, 400);
   });
 });
 
@@ -97,6 +99,11 @@ test('token file preview uses contained reads and rejects escapes', async () => 
       const outside = await fetch(`${handle.url}/api/tokens/file?path=${encodeURIComponent('../secret.txt')}`, { headers: headers(handle) });
       assert.equal(outside.status, 404);
     }, { root: dir });
+    write(dir, 'package.json', '{"private":true}');
+    write(dir, 'spec/tokens/semantic/leak.tokens.json', '{"space":{"1":{"$value":"4px"}}}');
+    rmSync(join(dir, 'spec/tokens/semantic/leak.tokens.json'));
+    symlinkSync(join(dir, 'package.json'), join(dir, 'spec/tokens/semantic/leak.tokens.json'));
+    assert.equal(readStudioFile(dir, 'spec/tokens/semantic/leak.tokens.json'), null);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -1,7 +1,7 @@
 import { isAbsolute } from 'node:path';
 import { isProtectedPath } from '../../../../harness/plugin-core/guards.mjs';
 import { PathEscapeError, resolveInside } from '../../../../harness/plugin-core/paths.mjs';
-import { COMPONENT_NAME } from '../shared/component-name.js';
+import { isComponentName } from '../shared/component-name.js';
 
 export const READ_COMMANDS = ['status', 'doctor', 'check', 'list', 'measure', 'audit-css', 'audit-page', 'tokens'] as const;
 export const WRITE_COMMANDS = ['generate', 'add'] as const;
@@ -41,7 +41,6 @@ export class CommandRejectedError extends Error {
 }
 
 const FLAG = /^--[a-z][a-z0-9-]*(?:=.*)?$/;
-const NAME = COMPONENT_NAME;
 const TOKEN_PATH = /^[A-Za-z0-9._-]+$/;
 const CHECK_IDS = /^[A-Z][0-9](?:,[A-Z][0-9])*$/;
 
@@ -103,7 +102,7 @@ export function parseStudioCommand(root: string, input: { command?: unknown; arg
   }
   if (command === 'add') {
     if (args.length === 0) reject('add needs a component name.');
-    for (const name of args) if (!NAME.test(name)) reject(`Component name "${name}" is not allowed.`);
+    for (const name of args) if (!isComponentName(name)) reject(`Component name "${name}" is not allowed.`);
   }
   if (command === 'generate' && args.length) reject('generate takes no arguments.');
   if (command === 'audit-page') {

@@ -19,6 +19,16 @@ test('command allowlist rejects writes and shell-like names', async () => {
   });
 });
 
+test('add rejects component names longer than 64 characters', async () => {
+  const long = `A${'b'.repeat(64)}`;
+  await withStudio(async (handle) => {
+    const res = await mutate(handle, '/api/commands', { command: 'add', args: [long] });
+    assert.equal(res.status, 400);
+    const body = await res.json();
+    assert.match(String(body.error), /not allowed/);
+  });
+});
+
 test('spawn uses shell false via allowlisted status', async () => {
   await withStudio(async (handle) => {
     const res = await mutate(handle, '/api/commands', { command: 'status' });

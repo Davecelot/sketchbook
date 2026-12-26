@@ -1,7 +1,7 @@
 export { startStudio, parseStudioArgs, parsePortArg, safeHistory, capHistoryOutput, HISTORY_OUTPUT_CAP, type StudioHandle, type StudioOptions } from './http.js';
 export { escapeHtml } from './escape.js';
 export { buildTokenGraph } from './token-graph.js';
-export { loadDecisions } from './decisions.js';
+export { loadDecisions, decisionFieldValue } from './decisions.js';
 export { assertSafeSymlinks } from './preview.js';
 export { parseInlineCode } from '../shared/inline-code.js';
 export { isComponentName } from '../shared/component-name.js';

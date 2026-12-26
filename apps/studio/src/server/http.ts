@@ -228,7 +228,13 @@ export async function startStudio(options: StudioOptions): Promise<StudioHandle>
     }
 
     if (method === 'GET' && urlObj.pathname.startsWith('/api/components/')) {
-      const name = decodeURIComponent(urlObj.pathname.slice('/api/components/'.length));
+      let name: string;
+      try {
+        name = decodeURIComponent(urlObj.pathname.slice('/api/components/'.length));
+      } catch {
+        send(res, 400, { error: 'Invalid component name.' });
+        return;
+      }
       if (!/^[A-Za-z0-9 _-]+$/.test(name)) {
         send(res, 400, { error: 'Invalid component name.' });
         return;
