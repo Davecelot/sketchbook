@@ -7,7 +7,7 @@ import { escapeHtml } from './escape.js';
 import { isComponentName } from '../shared/component-name.js';
 import { emptyTokenMapState, focusToken, mountTokenMap, renderTokenInspector, type TokenMapState } from './token-map.js';
 import { emptyEvidenceState, mountEvidence, type EvidenceState } from './evidence-view.js';
-import { renderComponentPreview } from './component-preview.js';
+import { applyPreviewControls, renderComponentPreview, serializePreviewSnippet } from './component-preview.js';
 import { attachXterm, emptyTerminalState, mountTerminal, type TerminalUiState } from './terminal-view.js';
 
 interface Boot {
@@ -123,6 +123,9 @@ const state = {
   decisions: emptyDecisionsState() as DecisionsState,
   evidence: emptyEvidenceState() as EvidenceState,
   terminal: emptyTerminalState() as TerminalUiState,
+  previewControls: {} as Record<string, Record<string, string>>,
+  previewSlot: {} as Record<string, string>,
+  previewStage: '' as '' | 'light' | 'dark' | 'sunken',
 };
 
 const app = document.getElementById('app');
@@ -233,14 +236,15 @@ function shell(): string {
             <div class="crumb">Studio / <strong>${escapeHtml(viewTitle())}</strong></div>
           </div>
           <div class="topbar-right">
-            <span class="workspace-name">${escapeHtml(ws?.name ?? 'Workspace')}</span>
-            <sb-button variant="tertiary" id="search-btn">Search <sb-kbd>⌘K</sb-kbd></sb-button>
-            <div class="theme-switch">
-              <sb-toggle-group id="theme-toggle" aria-label="Color theme" size="small" value="${document.documentElement.getAttribute('data-theme') ?? 'light'}">
-                <sb-toggle-group-item value="light" aria-label="Light">☀</sb-toggle-group-item>
-                <sb-toggle-group-item value="dark" aria-label="Dark"><svg class="theme-moon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 9.4A5.4 5.4 0 0 1 6.6 2.8 5.5 5.5 0 1 0 13.2 9.4z"/></svg></sb-toggle-group-item>
-              </sb-toggle-group>
-            </div>
+            <sb-button variant="tertiary" id="search-btn" aria-label="Search">
+              <svg class="search-glyph" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.2 10.2 3 3"/></svg>
+              <span class="search-label">Search…</span>
+              <sb-kbd>⌘K</sb-kbd>
+            </sb-button>
+            <sb-toggle-group id="theme-toggle" class="theme-switch" aria-label="Color theme" value="${document.documentElement.getAttribute('data-theme') ?? 'light'}">
+              <sb-toggle-group-item value="light" aria-label="Light">☀</sb-toggle-group-item>
+              <sb-toggle-group-item value="dark" aria-label="Dark"><svg class="theme-moon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 9.4A5.4 5.4 0 0 1 6.6 2.8 5.5 5.5 0 1 0 13.2 9.4z"/></svg></sb-toggle-group-item>
+            </sb-toggle-group>
           </div>
         </header>
         <main class="main">
@@ -413,6 +417,8 @@ function decisionsView(): string {
 
 function dock(): string {
   const queue = state.workspace?.queue;
+  const items = queue?.items ?? [];
+  const queueOpen = Boolean(queue?.paused || items.length || queue?.state === 'running' || queue?.queued);
   const label = queue?.paused ? 'Paused on error' : queue?.state === 'running' ? 'Running' : queue?.queued ? `Queued (${queue.queued})` : 'Idle';
   const exit = state.lastExit;
   return `
@@ -422,12 +428,13 @@ function dock(): string {
         <strong class="dock-title">Command logs</strong>
         <span class="dock-sep">·</span>
         <span class="grow">${escapeHtml(state.lastCommand)}</span>
+        ${queueOpen ? '' : '<span class="meta dock-idle">Idle</span>'}
         ${exit === null ? '' : `<span class="pill ${exit === 0 || exit === 2 ? 'ok' : 'bad'}">exit ${escapeHtml(exit)}</span>`}
         <span class="num meta">${state.lastDuration === null ? '' : `${escapeHtml(state.lastDuration)} ms`}</span>
         <sb-kbd class="dock-hint">⌘J</sb-kbd>
         <span>${state.dockOpen ? '⌄' : '⌃'}</span>
       </div>
-      <div class="dock-body">
+      <div class="dock-body${queueOpen ? '' : ' queue-idle'}">
         <div class="log" id="log-pane">${state.logs.map((line) => escapeHtml(line)).join('\n') || 'Waiting for a command.'}</div>
         <aside class="queue">
           <strong>${escapeHtml(label)}</strong>
@@ -532,7 +539,11 @@ function contractLists(detail: ComponentDetail | null): { props: string; variant
     .map(([name, spec]) => `<div><span>${escapeHtml(name)}</span><span>${escapeHtml(asRecord(spec)?.trigger ?? '')}</span></div>`)
     .join('');
   const tokenRows = Object.entries(tokens)
-    .map(([name, value]) => `<div><span>${escapeHtml(name)}</span><span>${escapeHtml(value)}</span></div>`)
+    .map(([name, value]) => {
+      const text = String(value);
+      const swatch = /^#[0-9a-f]{3,8}$/i.test(text) ? `<span class="token-swatch" style="background: ${escapeHtml(text)}"></span>` : '';
+      return `<div><span>${escapeHtml(name)}</span><span>${swatch}${escapeHtml(text)}</span></div>`;
+    })
     .join('');
   return {
     props: propRows || '<p class="meta">No props in this contract.</p>',
@@ -559,6 +570,85 @@ function matchingRuns(row: ComponentRow): HistoryItem[] {
     const hay = `${item.command} ${(item.args ?? []).join(' ')}`.toLowerCase();
     return needles.some((needle) => hay.includes(needle));
   });
+}
+
+function appTheme(): 'light' | 'dark' {
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+
+function currentStage(): 'light' | 'dark' | 'sunken' {
+  if (state.previewStage === 'light' || state.previewStage === 'dark' || state.previewStage === 'sunken') return state.previewStage;
+  return appTheme();
+}
+
+function applyPreviewStage(host: HTMLElement): void {
+  const stage = currentStage();
+  const theme = stage === 'sunken' ? appTheme() : stage;
+  host.setAttribute('data-theme', theme);
+  host.setAttribute('data-stage', stage);
+  document.querySelectorAll<HTMLButtonElement>('[data-stage]').forEach((button) => {
+    button.setAttribute('aria-pressed', button.dataset.stage === stage ? 'true' : 'false');
+  });
+}
+
+function refreshPreviewSnippet(): void {
+  const host = document.getElementById('component-preview');
+  const snippet = document.getElementById('preview-snippet');
+  const row = state.workspace?.components.find((item) => item.name === state.selected);
+  if (!host || !snippet || !row) return;
+  snippet.textContent = serializePreviewSnippet(host, row.tag);
+}
+
+function applyLivePreview(): void {
+  const host = document.getElementById('component-preview');
+  const row = state.workspace?.components.find((item) => item.name === state.selected);
+  if (!host || !row) return;
+  applyPreviewControls(host, row.tag, state.previewControls[row.name] ?? {}, state.previewSlot[row.name]);
+  applyPreviewStage(host);
+  refreshPreviewSnippet();
+}
+
+function previewControlsHtml(row: ComponentRow): string {
+  const props = asRecord(asRecord(state.detail?.contract)?.props) ?? {};
+  const current = state.previewControls[row.name] ?? {};
+  const rows: string[] = [];
+  for (const [name, spec] of Object.entries(props)) {
+    if (name === 'href') continue;
+    const item = asRecord(spec);
+    const type = String(item?.type ?? '');
+    if (type === 'variant') {
+      const values = Array.isArray(item?.values) ? item.values.map((entry) => String(entry)) : [];
+      const selected = current[name] ?? String(item?.default ?? values[0] ?? '');
+      if (values.length <= 4) {
+        const pills = values
+          .map((value) => `<button type="button" class="token-pill${value === selected ? ' active' : ''}" data-control="${escapeHtml(name)}" data-value="${escapeHtml(value)}">${escapeHtml(value)}</button>`)
+          .join('');
+        rows.push(`<div class="preview-control"><span>${escapeHtml(name)}</span><div class="token-pills">${pills}</div></div>`);
+      } else {
+        const options = values
+          .map((value) => `<option value="${escapeHtml(value)}"${value === selected ? ' selected' : ''}>${escapeHtml(value)}</option>`)
+          .join('');
+        rows.push(`<div class="preview-control"><span>${escapeHtml(name)}</span><select data-control="${escapeHtml(name)}">${options}</select></div>`);
+      }
+      continue;
+    }
+    if (type === 'boolean') {
+      const checked = (current[name] ?? String(item?.default ?? 'false')) === 'true';
+      rows.push(`<div class="preview-control"><span>${escapeHtml(name)}</span><input type="checkbox" data-control="${escapeHtml(name)}"${checked ? ' checked' : ''}></div>`);
+      continue;
+    }
+    if (type === 'text') {
+      const value = current[name] ?? (item?.default == null ? '' : String(item.default));
+      rows.push(`<div class="preview-control"><span>${escapeHtml(name)}</span><input type="text" data-control="${escapeHtml(name)}" value="${escapeHtml(value)}"></div>`);
+      continue;
+    }
+    if (type === 'slot') {
+      const value = state.previewSlot[row.name] ?? '';
+      rows.push(`<div class="preview-control"><span>${escapeHtml(name)}</span><input type="text" data-slot="${escapeHtml(name)}" value="${escapeHtml(value)}"></div>`);
+    }
+  }
+  if (!rows.length) return '';
+  return `<div class="inspect-block"><h3>Controls</h3><div class="preview-controls">${rows.join('')}</div></div>`;
 }
 
 function inspector(): string {
@@ -588,11 +678,27 @@ function inspector(): string {
         </sb-tabs-list>
         <sb-tabs-content value="contract">
           <div class="chips"><span class="chip">${escapeHtml(row.tag)}</span><span class="chip">${escapeHtml(row.status)}</span></div>
-          <div class="inspect-block"><h3>Preview</h3><div class="component-preview" id="component-preview"></div></div>
+          <div class="inspect-block preview-stage">
+            <div class="stage-bar">
+              <h3>Preview</h3>
+              <div class="stage-tools">
+                <button type="button" class="token-tab" id="preview-reset">Reset</button>
+                <button type="button" class="token-tab" id="preview-copy">Copy HTML</button>
+                <div class="stage-surface" role="group" aria-label="Stage surface">
+                  <button type="button" class="token-tab" data-stage="light">Light</button>
+                  <button type="button" class="token-tab" data-stage="dark">Dark</button>
+                  <button type="button" class="token-tab" data-stage="sunken">Sunken</button>
+                </div>
+              </div>
+            </div>
+            <div class="component-preview stage-canvas" id="component-preview"></div>
+          </div>
+          ${previewControlsHtml(row)}
           <div class="inspect-block"><h3>Props</h3><div class="inspect-kv">${lists.props}</div></div>
           <div class="inspect-block"><h3>Variants</h3><div class="inspect-kv">${lists.variants}</div></div>
           <div class="inspect-block"><h3>States</h3><div class="inspect-kv">${lists.states}</div></div>
           <div class="inspect-block"><h3>Tokens</h3><div class="inspect-kv inspect-kv-stack">${lists.tokens}</div></div>
+          <div class="inspect-block"><h3>Snippet</h3><pre class="preview-snippet" id="preview-snippet"></pre></div>
         </sb-tabs-content>
         <sb-tabs-content value="evidence">${evidenceLists(state.detail, row)}</sb-tabs-content>
         <sb-tabs-content value="logs">${
@@ -691,7 +797,8 @@ function mountPages(): void {
   const previewHost = document.getElementById('component-preview');
   const selected = state.workspace?.components.find((item) => item.name === state.selected);
   if (previewHost && selected) {
-    renderComponentPreview(previewHost, selected.tag, document.documentElement.getAttribute('data-theme') ?? 'light');
+    renderComponentPreview(previewHost, selected.tag, appTheme());
+    applyLivePreview();
   }
   const decisionsPage = document.getElementById('decisions-page');
   if (decisionsPage && state.view === 'decisions') {
@@ -802,8 +909,75 @@ function bind(): void {
     });
   });
   document.getElementById('copy-snippet')?.addEventListener('click', () => {
+    void navigator.clipboard?.writeText(document.getElementById('preview-snippet')?.textContent ?? '');
+  });
+  document.getElementById('preview-copy')?.addEventListener('click', () => {
+    void navigator.clipboard?.writeText(document.getElementById('preview-snippet')?.textContent ?? '');
+  });
+  document.getElementById('preview-reset')?.addEventListener('click', () => {
     const row = state.workspace?.components.find((item) => item.name === state.selected);
-    if (row) void navigator.clipboard?.writeText(`<${row.tag}></${row.tag}>`);
+    const host = document.getElementById('component-preview');
+    if (!row || !host) return;
+    delete state.previewControls[row.name];
+    delete state.previewSlot[row.name];
+    const props = asRecord(asRecord(state.detail?.contract)?.props) ?? {};
+    document.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-control], [data-slot]').forEach((field) => {
+      const key = field.dataset.control ?? field.dataset.slot ?? '';
+      const spec = asRecord(props[key]);
+      if (field instanceof HTMLInputElement && field.type === 'checkbox') field.checked = spec?.default === true;
+      else if (field instanceof HTMLSelectElement) field.value = spec?.default == null ? field.options[0]?.value ?? '' : String(spec.default);
+      else field.value = field.dataset.slot ? '' : spec?.default == null ? '' : String(spec.default);
+    });
+    document.querySelectorAll<HTMLButtonElement>('.preview-controls .token-pill').forEach((pill) => {
+      const spec = asRecord(props[pill.dataset.control ?? '']);
+      const fallback = Array.isArray(spec?.values) ? String(spec.values[0] ?? '') : '';
+      const selected = spec?.default == null ? fallback : String(spec.default);
+      pill.classList.toggle('active', pill.dataset.value === selected);
+    });
+    renderComponentPreview(host, row.tag, appTheme());
+    applyPreviewStage(host);
+    refreshPreviewSnippet();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-stage]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const stage = button.dataset.stage;
+      if (stage !== 'light' && stage !== 'dark' && stage !== 'sunken') return;
+      state.previewStage = stage;
+      const host = document.getElementById('component-preview');
+      if (host) applyPreviewStage(host);
+    });
+  });
+  document.querySelectorAll<HTMLElement>('.preview-controls [data-control]').forEach((field) => {
+    const name = field.dataset.control ?? '';
+    const row = state.workspace?.components.find((item) => item.name === state.selected);
+    if (!name || !row) return;
+    const commit = (value: string) => {
+      state.previewControls[row.name] = { ...(state.previewControls[row.name] ?? {}), [name]: value };
+      applyLivePreview();
+    };
+    if (field instanceof HTMLButtonElement) {
+      field.addEventListener('click', () => {
+        field.parentElement?.querySelectorAll('.token-pill').forEach((pill) => pill.classList.toggle('active', pill === field));
+        commit(field.dataset.value ?? '');
+      });
+      return;
+    }
+    field.addEventListener('input', () => {
+      if (field instanceof HTMLInputElement && field.type === 'checkbox') commit(field.checked ? 'true' : 'false');
+      else if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) commit(field.value);
+    });
+    field.addEventListener('change', () => {
+      if (field instanceof HTMLInputElement && field.type === 'checkbox') commit(field.checked ? 'true' : 'false');
+      else if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) commit(field.value);
+    });
+  });
+  document.querySelectorAll<HTMLInputElement>('.preview-controls [data-slot]').forEach((field) => {
+    field.addEventListener('input', () => {
+      const row = state.workspace?.components.find((item) => item.name === state.selected);
+      if (!row) return;
+      state.previewSlot[row.name] = field.value;
+      applyLivePreview();
+    });
   });
   document.getElementById('close-drawer')?.addEventListener('click', () => {
     state.selected = null;
@@ -873,6 +1047,13 @@ function switchView(view: string): void {
 }
 
 async function openComponent(name: string | null): Promise<void> {
+  if (state.selected !== name) {
+    state.previewStage = '';
+    if (state.selected) {
+      delete state.previewControls[state.selected];
+      delete state.previewSlot[state.selected];
+    }
+  }
   state.view = 'components';
   state.selected = name;
   state.detail = null;

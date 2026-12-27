@@ -79,3 +79,55 @@ export function renderComponentPreview(host: HTMLElement, tag: string, theme: st
   host.append(node);
   if (recipe.fallback) host.append(el('p', { class: 'meta' }, recipe.fallback));
 }
+
+export function applyPreviewControls(
+  host: HTMLElement,
+  tag: string,
+  attrs: Record<string, string>,
+  slot: string | undefined,
+): void {
+  if (!TAG.test(tag)) return;
+  const node = host.querySelector<HTMLElement>(tag);
+  if (!node) return;
+  for (const [raw, value] of Object.entries(attrs)) {
+    const name = raw.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
+    if (!ATTR.test(name) || name.startsWith('on')) continue;
+    if (value === '' || value === 'false') node.removeAttribute(name);
+    else if (value === 'true') node.setAttribute(name, '');
+    else node.setAttribute(name, value);
+  }
+  if (slot !== undefined && !node.children.length) node.textContent = slot;
+}
+
+function serializeAttrs(node: HTMLElement): string {
+  const parts: string[] = [];
+  for (const attr of Array.from(node.attributes)) {
+    if (!ATTR.test(attr.name) || attr.name.startsWith('on')) continue;
+    parts.push(attr.value === '' ? attr.name : `${attr.name}="${attr.value.replaceAll('"', '&quot;')}"`);
+  }
+  return parts.join(' ');
+}
+
+function serializeChildren(node: HTMLElement): string {
+  if (!node.children.length) return node.textContent ?? '';
+  let body = '';
+  for (const child of Array.from(node.children)) {
+    if (!(child instanceof HTMLElement) && typeof (child as HTMLElement).tagName !== 'string') continue;
+    const el = child as HTMLElement;
+    const tag = el.tagName.toLowerCase();
+    if (!TAG.test(tag) && !/^sb-[a-z0-9-]+$/.test(tag)) continue;
+    const attrs = serializeAttrs(el);
+    const inner = serializeChildren(el);
+    body += attrs ? `<${tag} ${attrs}>${inner}</${tag}>` : `<${tag}>${inner}</${tag}>`;
+  }
+  return body;
+}
+
+export function serializePreviewSnippet(host: HTMLElement, tag: string): string {
+  if (!TAG.test(tag)) return '';
+  const node = host.querySelector<HTMLElement>(tag);
+  if (!node) return '';
+  const attrs = serializeAttrs(node);
+  const body = serializeChildren(node);
+  return attrs ? `<${tag} ${attrs}>${body}</${tag}>` : `<${tag}>${body}</${tag}>`;
+}
