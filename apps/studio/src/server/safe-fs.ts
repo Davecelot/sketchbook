@@ -1,5 +1,6 @@
-import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs';
+import { closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { randomBytes } from 'node:crypto';
 import { canonicalRoot, existingRealpath, isWithin } from '../../../../harness/plugin-core/paths.mjs';
 
 export const MAX_FILE_BYTES = 1_048_576;
@@ -171,6 +172,49 @@ export function walkContainedFiles(
   }
   visit(start, 0);
   return out;
+}
+
+export function writeContainedFile(root: string, rel: string, text: string, maxBytes = MAX_FILE_BYTES): boolean {
+  if (Buffer.byteLength(text, 'utf8') > maxBytes) return false;
+  const realRoot = canonicalRoot(root);
+  const logical = resolve(realRoot, rel);
+  if (!isWithin(realRoot, logical)) return false;
+  if (!rejectAbsoluteSegments(realRoot, dirname(logical))) return false;
+  const parent = containedRealpath(realRoot, relative(realRoot, dirname(logical)) || '.');
+  if (!parent) return false;
+  try {
+    const existing = lstatSync(logical);
+    if (existing.isSymbolicLink() || !existing.isFile() || existing.nlink > 1) return false;
+    const physical = containedRealpath(realRoot, rel);
+    if (!physical) return false;
+  } catch {
+    try {
+      mkdirSync(parent, { recursive: true });
+    } catch {
+      return false;
+    }
+  }
+  const tmp = join(parent, `.studio-${randomBytes(8).toString('hex')}.tmp`);
+  try {
+    writeFileSync(tmp, text, { encoding: 'utf8', flag: 'wx' });
+    const tmpStat = lstatSync(tmp);
+    if (!tmpStat.isFile() || tmpStat.nlink > 1) {
+      unlinkSync(tmp);
+      return false;
+    }
+    renameSync(tmp, logical);
+    const written = lstatSync(logical);
+    if (written.isSymbolicLink() || !written.isFile() || written.nlink > 1) return false;
+    const physical = realpathSync(logical);
+    return isWithin(realRoot, physical);
+  } catch {
+    try {
+      unlinkSync(tmp);
+    } catch {
+      /* ignore */
+    }
+    return false;
+  }
 }
 
 export function lineOf(text: string, needle: string): number | null {

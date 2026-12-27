@@ -6,6 +6,9 @@ import { emptyDecisionsState, mountDecisions, renderDecisionInspector, type Deci
 import { escapeHtml } from './escape.js';
 import { isComponentName } from '../shared/component-name.js';
 import { emptyTokenMapState, focusToken, mountTokenMap, renderTokenInspector, type TokenMapState } from './token-map.js';
+import { emptyEvidenceState, mountEvidence, type EvidenceState } from './evidence-view.js';
+import { renderComponentPreview } from './component-preview.js';
+import { attachXterm, emptyTerminalState, mountTerminal, type TerminalUiState } from './terminal-view.js';
 
 interface Boot {
   csrf: string;
@@ -76,14 +79,11 @@ const ICONS: Record<string, string> = {
   tokens: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="5.25"/></svg>',
   logs: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h10v8H3z"/><path d="M5 7h6M5 9.5h4"/></svg>',
   decisions: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 3.5h8v9H4z"/><path d="M6 6.5h4M6 9h3"/></svg>',
+  terminal: '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5 6.5 8 3 11.5"/><path d="M8 12h5"/></svg>',
 };
 
 function needsLabel(count: number): string {
   return count === 1 ? '1 needs attention' : `${count} need attention`;
-}
-
-function findingsLabel(count: number): string {
-  return count === 1 ? '1 live finding' : `${count} live findings`;
 }
 
 function isTypingTarget(event: KeyboardEvent): boolean {
@@ -113,8 +113,6 @@ const state = {
   lastExit: null as number | null,
   lastDuration: null as number | null,
   showReady: false,
-  showInfo: false,
-  expandedFinding: null as string | null,
   expandedLog: null as string | null,
   expandedRow: null as string | null,
   addPrompt: false,
@@ -123,6 +121,8 @@ const state = {
   gPending: false,
   tokens: emptyTokenMapState() as TokenMapState,
   decisions: emptyDecisionsState() as DecisionsState,
+  evidence: emptyEvidenceState() as EvidenceState,
+  terminal: emptyTerminalState() as TerminalUiState,
 };
 
 const app = document.getElementById('app');
@@ -189,7 +189,7 @@ function timeLabel(iso: string | null): string {
 }
 
 function viewTitle(): string {
-  return ({ overview: 'Overview', components: 'Components', evidence: 'Evidence', tokens: 'Tokens', logs: 'Logs', decisions: 'Decisions' } as Record<string, string>)[state.view] ?? 'Overview';
+  return ({ overview: 'Overview', components: 'Components', evidence: 'Evidence', tokens: 'Tokens', logs: 'Logs', decisions: 'Decisions', terminal: 'Terminal' } as Record<string, string>)[state.view] ?? 'Overview';
 }
 
 function navButton(id: string, label: string): string {
@@ -216,7 +216,7 @@ function shell(): string {
           </sb-sidebar-group>
           <sb-sidebar-group>
             <sb-sidebar-group-label>SYSTEM</sb-sidebar-group-label>
-            <sb-sidebar-menu>${navButton('logs', 'Logs')}${navButton('decisions', 'Decisions')}</sb-sidebar-menu>
+            <sb-sidebar-menu>${navButton('logs', 'Logs')}${navButton('terminal', 'Terminal')}${navButton('decisions', 'Decisions')}</sb-sidebar-menu>
           </sb-sidebar-group>
         </sb-sidebar-content>
         <sb-sidebar-footer>
@@ -249,6 +249,7 @@ function shell(): string {
           ${evidenceView()}
           ${tokensView()}
           ${logsView()}
+          ${terminalView()}
           ${decisionsView()}
         </main>
         ${dock()}
@@ -367,51 +368,11 @@ function groupTable(title: string, rows: ComponentRow[], open: boolean): string 
 }
 
 function evidenceView(): string {
-  const findings = state.workspace?.findings ?? [];
-  const errors = findings.filter((item) => item.severity === 'error');
-  const warnings = findings.filter((item) => item.severity === 'warning');
-  const info = findings.filter((item) => item.severity === 'info');
-  return `
-    <section class="view page wide ${state.view === 'evidence' ? 'active' : ''}">
-      <div class="page-head">
-        <div><h1>Evidence</h1><p class="lede"><span class="num">${escapeHtml(findingsLabel(findings.length))}</span></p></div>
-        <div class="page-actions">
-          <sb-button variant="tertiary" data-preview="generate">Preview generate</sb-button>
-          <sb-button data-run="audit-css" data-args='["src"]'>Run audit-css</sb-button>
-        </div>
-      </div>
-      ${findings.length === 0 ? `<sb-empty><sb-empty-header><sb-empty-title>No findings yet</sb-empty-title><sb-empty-description>Run sketchbook check to collect evidence for this workspace.</sb-empty-description></sb-empty-header><sb-empty-content><sb-button data-run="check">Run sketchbook check</sb-button></sb-empty-content></sb-empty>` : `${findingGroup('Errors', errors, true)}${findingGroup('Warnings', warnings, true)}${state.showInfo ? findingGroup('Info', info, true) : info.length ? `<div class="hidden-note">${info.length} hidden · <a href="#" data-show-info>Show</a></div>` : ''}`}
-    </section>
-  `;
+  return `<section class="view page wide evidence-page ${state.view === 'evidence' ? 'active' : ''}" id="evidence-page"></section>`;
 }
 
-function findingGroup(title: string, rows: Finding[], open: boolean): string {
-  return `
-    <sb-collapsible class="group" ${open ? 'expanded' : ''}>
-      <sb-collapsible-trigger>${escapeHtml(title)} · ${rows.length}</sb-collapsible-trigger>
-      <sb-collapsible-content>
-        ${rows.map((finding, index) => findingRow(finding, `${title}-${index}`)).join('') || '<p class="meta">None</p>'}
-      </sb-collapsible-content>
-    </sb-collapsible>
-  `;
-}
-
-function findingRow(finding: Finding, id: string): string {
-  const open = state.expandedFinding === id;
-  const color = finding.token?.includes('#') || /color/i.test(finding.token ?? finding.message);
-  return `
-    <div class="finding">
-      <button class="attention-summary" data-finding="${escapeHtml(id)}" style="all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto;width:100%">
-        <span>${escapeHtml(finding.message)}</span>
-        <span class="meta">${escapeHtml(finding.check)}</span>
-      </button>
-      ${open ? `<div class="facts" style="display:block">
-        ${color ? `<div class="swatches"><div class="swatch" style="background:${escapeHtml(finding.token ?? '#ccc')}"></div><div class="swatch" style="background:${escapeHtml(finding.token ?? '#999')}"></div></div>` : `<div class="compare">${escapeHtml(finding.token ?? finding.message)}</div>`}
-        <p class="meta">Token ${escapeHtml(finding.token ?? '—')} · ${escapeHtml(finding.file ?? 'workspace')}</p>
-        <p>${escapeHtml(finding.fix ?? 'No suggested fix.')}</p>
-      </div>` : ''}
-    </div>
-  `;
+function terminalView(): string {
+  return `<section class="view page wide terminal-page ${state.view === 'terminal' ? 'active' : ''}" id="terminal-page"></section>`;
 }
 
 function logsView(): string {
@@ -495,6 +456,7 @@ function palette(): string {
               <sb-command-item value="view:evidence">Evidence<sb-command-shortcut>G E</sb-command-shortcut></sb-command-item>
               <sb-command-item value="view:logs">Logs<sb-command-shortcut>G L</sb-command-shortcut></sb-command-item>
               <sb-command-item value="view:tokens">Tokens</sb-command-item>
+              <sb-command-item value="view:terminal">Terminal</sb-command-item>
               <sb-command-item value="view:decisions">Decisions</sb-command-item>
             </sb-command-group>
             <sb-command-group label="Commands">
@@ -630,6 +592,7 @@ function inspector(): string {
           <div class="inspect-block"><h3>Variants</h3><div class="inspect-kv">${lists.variants}</div></div>
           <div class="inspect-block"><h3>States</h3><div class="inspect-kv">${lists.states}</div></div>
           <div class="inspect-block"><h3>Tokens</h3><div class="inspect-kv inspect-kv-stack">${lists.tokens}</div></div>
+          <div class="inspect-block"><h3>Preview</h3><div class="component-preview" id="component-preview"></div></div>
         </sb-tabs-content>
         <sb-tabs-content value="evidence">${evidenceLists(state.detail, row)}</sb-tabs-content>
         <sb-tabs-content value="logs">${
@@ -685,10 +648,50 @@ function render(): void {
   if (addFocus || state.addPrompt) document.getElementById('add-name')?.focus();
 }
 
+let terminalSocket: WebSocket | null = null;
+let terminalTerm: { write: (data: string) => void; dispose: () => void } | null = null;
+
 function mountPages(): void {
   const tokensPage = document.getElementById('tokens-page');
   if (tokensPage && state.view === 'tokens') {
-    mountTokenMap(tokensPage, state.workspace?.tokens ?? [], state.tokens, render, () => undefined, (path) => void openStudioFile(path));
+    mountTokenMap(tokensPage, state.workspace?.tokens ?? [], state.tokens, render, () => undefined, (path) => void openStudioFile(path), {
+      exportTokens: (format) => void exportTokenFile(format),
+      previewSave: (path, text) => void previewTokenSave(path, text),
+      confirmSave: () => void confirmTokenSave(),
+      cancelPreview: () => {
+        state.tokens.preview = null;
+        render();
+      },
+    });
+  }
+  const evidencePage = document.getElementById('evidence-page');
+  if (evidencePage && state.view === 'evidence') {
+    mountEvidence(evidencePage, state.workspace?.findings ?? [], state.evidence, render, {
+      onPreview: () => void preview('generate'),
+      onAudit: () => void runCommand('audit-css', ['src']),
+      onCheck: () => void runCommand('check', []),
+    });
+  }
+  const terminalPage = document.getElementById('terminal-page');
+  if (terminalPage && state.view === 'terminal') {
+    mountTerminal(terminalPage, state.terminal, {
+      start: () => void startTerminal(),
+      stop: () => void stopTerminal(),
+      send: (data) => sendTerminal(data),
+    });
+    const host = document.getElementById('terminal-host');
+    if (host && state.terminal.session) {
+      void attachXterm(host, (data) => sendTerminal(data)).then((term) => {
+        terminalTerm?.dispose();
+        terminalTerm = term;
+        if (term && state.terminal.output) term.write(state.terminal.output);
+      });
+    }
+  }
+  const previewHost = document.getElementById('component-preview');
+  const selected = state.workspace?.components.find((item) => item.name === state.selected);
+  if (previewHost && selected) {
+    renderComponentPreview(previewHost, selected.tag, document.documentElement.getAttribute('data-theme') ?? 'light');
   }
   const decisionsPage = document.getElementById('decisions-page');
   if (decisionsPage && state.view === 'decisions') {
@@ -783,13 +786,6 @@ function bind(): void {
       void openComponent((el as HTMLElement).dataset.open ?? null);
     });
   });
-  document.querySelectorAll('[data-finding]').forEach((el) => {
-    el.addEventListener('click', () => {
-      const id = (el as HTMLElement).dataset.finding ?? null;
-      state.expandedFinding = state.expandedFinding === id ? null : id;
-      render();
-    });
-  });
   document.querySelectorAll('[data-log]').forEach((el) => {
     el.addEventListener('click', () => {
       const id = (el as HTMLElement).dataset.log ?? null;
@@ -835,11 +831,6 @@ function bind(): void {
     state.showReady = true;
     render();
   });
-  document.querySelector('[data-show-info]')?.addEventListener('click', (event) => {
-    event.preventDefault();
-    state.showInfo = true;
-    render();
-  });
   document.getElementById('clear-queue')?.addEventListener('click', () => void api('/api/queue/clear', { method: 'POST', body: '{}' }).then(refresh));
   document.getElementById('resume-queue')?.addEventListener('click', () => void api('/api/queue/resume', { method: 'POST', body: '{}' }).then(refresh));
   document.querySelectorAll('[data-cancel]').forEach((el) => {
@@ -877,6 +868,7 @@ function switchView(view: string): void {
   state.decisions.selected = null;
   if (state.view === 'tokens' && !state.tokens.graph && !state.tokens.error) void loadTokenGraph().then(render);
   else if (state.view === 'decisions') void loadDecisionRecords().then(render);
+  else if (state.view === 'terminal') void loadTerminalStatus().then(render);
   else render();
 }
 
@@ -904,7 +896,112 @@ async function openStudioFile(path: string): Promise<void> {
   } else {
     state.tokens.file = (await res.json()) as { path: string; text: string };
   }
+  state.tokens.draft = state.tokens.file.text;
+  state.tokens.preview = null;
+  state.tokens.saveError = null;
   render();
+}
+
+async function exportTokenFile(format: 'json' | 'css'): Promise<void> {
+  const res = await api(`/api/tokens/export?format=${format}`);
+  if (!res.ok) return;
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = format === 'css' ? 'sketchbook-tokens.css' : 'sketchbook-tokens.json';
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+async function previewTokenSave(path: string, text: string): Promise<void> {
+  const res = await api('/api/tokens/preview', { method: 'POST', body: JSON.stringify({ path, text }) });
+  const body = (await res.json()) as { before?: string; after?: string; error?: string };
+  if (!res.ok) {
+    state.tokens.saveError = body.error ?? 'Token preview failed.';
+    render();
+    return;
+  }
+  state.tokens.preview = { before: body.before ?? '', after: body.after ?? text };
+  state.tokens.saveError = null;
+  render();
+}
+
+async function confirmTokenSave(): Promise<void> {
+  const path = state.tokens.file?.path;
+  const text = state.tokens.preview?.after ?? state.tokens.draft;
+  if (!path || text == null) return;
+  const res = await api('/api/tokens/save', { method: 'POST', body: JSON.stringify({ path, text, confirm: true }) });
+  const body = (await res.json()) as { text?: string; error?: string };
+  if (!res.ok) {
+    state.tokens.saveError = body.error ?? 'Token save failed.';
+    render();
+    return;
+  }
+  state.tokens.file = { path, text: body.text ?? text };
+  state.tokens.draft = state.tokens.file.text;
+  state.tokens.preview = null;
+  const zoom = state.tokens.zoom;
+  const panX = state.tokens.panX;
+  const panY = state.tokens.panY;
+  await loadTokenGraph();
+  state.tokens.zoom = zoom;
+  state.tokens.panX = panX;
+  state.tokens.panY = panY;
+  state.tokens.pendingFit = false;
+  await refresh();
+}
+
+async function loadTerminalStatus(): Promise<void> {
+  const res = await api('/api/terminal');
+  if (!res.ok) return;
+  state.terminal.status = (await res.json()) as TerminalUiState['status'];
+}
+
+async function startTerminal(): Promise<void> {
+  await stopTerminal();
+  const res = await api('/api/terminal/sessions', { method: 'POST', body: JSON.stringify({ cwd: '.' }) });
+  const body = (await res.json()) as { id?: string; token?: string; mode?: string; adapter?: string; reason?: string; error?: string };
+  if (!res.ok || !body.id || !body.token) {
+    state.terminal.error = body.error ?? 'Could not start a terminal session.';
+    render();
+    return;
+  }
+  state.terminal.session = { id: body.id, token: body.token, mode: body.mode ?? 'fallback', adapter: body.adapter ?? 'pipe', reason: body.reason ?? '' };
+  state.terminal.status = { available: body.mode === 'pty', mode: body.mode ?? 'fallback', adapter: body.adapter ?? 'pipe', reason: body.reason ?? '' };
+  state.terminal.output = '';
+  state.terminal.error = null;
+  render();
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  terminalSocket = new WebSocket(`${proto}://${location.host}/api/terminal/socket?session=${encodeURIComponent(body.id)}&token=${encodeURIComponent(body.token)}`);
+  terminalSocket.addEventListener('message', (event) => {
+    try {
+      const payload = JSON.parse(String(event.data)) as { type?: string; data?: string };
+      if (payload.type === 'data' && payload.data) {
+        state.terminal.output += payload.data;
+        terminalTerm?.write(payload.data);
+        const fallback = document.getElementById('terminal-fallback');
+        if (fallback) fallback.textContent = state.terminal.output;
+      }
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
+async function stopTerminal(): Promise<void> {
+  terminalSocket?.close();
+  terminalSocket = null;
+  terminalTerm?.dispose();
+  terminalTerm = null;
+  if (state.terminal.session) {
+    await api('/api/terminal/close', { method: 'POST', body: JSON.stringify({ id: state.terminal.session.id }) });
+  }
+  state.terminal.session = null;
+}
+
+function sendTerminal(data: string): void {
+  if (terminalSocket?.readyState === WebSocket.OPEN) terminalSocket.send(JSON.stringify({ type: 'data', data }));
 }
 
 function submitAddPrompt(): void {
@@ -1009,8 +1106,14 @@ document.addEventListener('keydown', (event) => {
       render();
       return;
     }
+    if (state.tokens.preview && state.view === 'tokens') {
+      state.tokens.preview = null;
+      render();
+      return;
+    }
     if (state.tokens.file && state.view === 'tokens') {
       state.tokens.file = null;
+      state.tokens.draft = null;
       render();
       return;
     }

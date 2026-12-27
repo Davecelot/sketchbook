@@ -291,6 +291,8 @@
 /lib/evidence.d.mts
 /lib/files.mjs
 /lib/files.d.mts
+/lib/generate-safe.mjs
+/lib/generate-safe.d.mts
 /lib/icons.mjs
 /lib/icons.d.mts
 /lib/installed.mjs
@@ -399,6 +401,8 @@
 /test/gemini-guard.test.d.mts
 /test/gemini-live.test.mjs
 /test/gemini-live.test.d.mts
+/test/generate-safe.test.mjs
+/test/generate-safe.test.d.mts
 /test/helpers.mjs
 /test/helpers.d.mts
 /test/hooks.test.mjs

@@ -3,6 +3,7 @@
 // (tokens.css, *.styles.ts, src/index.ts). Decision history, generated/ and build output are not touched.
 import { buildInterface } from '../lib/interface.mjs';
 import { refreshContractDocs } from '../lib/contract-docs.mjs';
+import { assertGenerateSafe } from '../lib/generate-safe.mjs';
 import { readFile, writeFile, readdir, stat } from 'node:fs/promises';
 import type { Stats } from 'node:fs';
 import { join, extname, relative } from 'node:path';
@@ -78,6 +79,7 @@ async function* walk(root: string, rel: string): AsyncGenerator<string> {
 // Rebuilds what depends on the prefix or the installed components: tokens.css (+ component tokens), brand token
 // files (when brands/ exists), every *.styles.ts, src/index.ts and spec/tokens/interface.json.
 export async function regenerate(root: string): Promise<void> {
+  assertGenerateSafe(root);
   await buildTokens({ root });
   const vars = await mediaVars(root);
   for (const file of scssSources(root)) { const { out, contents } = compileStyles(file, vars); await writeFile(out, contents); }

@@ -1,9 +1,8 @@
-import { readdirSync } from 'node:fs';
 import { relative } from 'node:path';
 import { canonicalRoot } from '../../../../harness/plugin-core/paths.mjs';
-import { containedRealpath, readContainedFile } from './safe-fs.js';
+import { containedRealpath, readContainedFile, walkContainedFiles } from './safe-fs.js';
 
-const TOKEN_FILE = /^spec\/tokens\/(?:foundation|semantic)\/[A-Za-z0-9._-]+\.tokens\.json$/;
+const TOKEN_FILE = /^spec\/tokens\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.tokens\.json$/;
 const COMPONENT_CONTRACT = /^spec\/components\/[A-Za-z0-9._-]+\/contract\.json$/;
 const COMPONENT_STYLES = /^src\/components\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+\.styles\.ts$/;
 
@@ -150,11 +149,9 @@ export function componentDetail(root: string, name: string) {
 }
 
 export function listTokenFiles(root: string): string[] {
-  const dir = containedRealpath(root, 'spec/tokens/semantic');
-  if (!dir) return [];
-  try {
-    return readdirSync(dir).filter((name) => name.endsWith('.tokens.json')).sort((a, b) => a.localeCompare(b));
-  } catch {
-    return [];
-  }
+  return walkTokenFiles(root).map((rel) => rel.replace(/^spec\/tokens\//, ''));
+}
+
+export function walkTokenFiles(root: string): string[] {
+  return walkContainedFiles(root, 'spec/tokens', { extensions: ['.tokens.json'] }).filter((rel) => TOKEN_FILE.test(rel));
 }
