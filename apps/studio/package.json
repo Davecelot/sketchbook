@@ -12,6 +12,17 @@
     "url": "git+https://github.com/Davecelot/sketchbook.git",
     "directory": "apps/studio"
   },
+  "bugs": {
+    "url": "https://github.com/Davecelot/sketchbook/issues"
+  },
+  "homepage": "https://sketchbook-docs.vercel.app/guides/studio/",
+  "keywords": [
+    "sketchbook",
+    "design-system",
+    "studio",
+    "tokens",
+    "dashboard"
+  ],
   "engines": {
     "node": "^22.18 || >=24"
   },

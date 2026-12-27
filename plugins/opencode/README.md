@@ -132,7 +132,7 @@ For programmatic clients, the plugin exposes a typed RPC interface (`SketchbookR
 
 ## Status and evidence
 
-The plugin is stable at 0.5.0 and bundles CLI 0.15.0 or later. A project can still pin its own CLI from 0.14.0.
+The plugin package in this repository is 0.6.0. It still depends on `@usesketchbook/cli` `^0.15.0` until CLI 0.16.0 is on npm; after that publish, the range moves to `^0.16.0`. A project can still pin its own CLI from 0.14.0. npm currently serves 0.5.0.
 
 Verification for 0.5.0 (December 15, 2026, packed CLI 0.15.0 and plugin 0.5.0, macOS; [release verification record](../../docs/research/release-verification-2026-12-15.md)):
 
