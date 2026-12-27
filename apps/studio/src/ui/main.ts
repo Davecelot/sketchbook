@@ -978,6 +978,11 @@ function bind(): void {
     const commit = (value: string) => {
       state.previewControls[row.name] = { ...(state.previewControls[row.name] ?? {}), [name]: value };
       applyLivePreview();
+      field.focus();
+      const preview = document.getElementById('component-preview')?.querySelector(row.tag) as (HTMLElement & { updateComplete?: Promise<unknown> }) | null;
+      void preview?.updateComplete?.then(() => {
+        if (document.activeElement !== field) field.focus();
+      });
     };
     if (field instanceof HTMLButtonElement) {
       field.addEventListener('click', () => {
