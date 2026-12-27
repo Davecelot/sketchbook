@@ -12,11 +12,27 @@ export function isTokenWritablePath(rel: string): boolean {
 }
 
 function parseTokenJson(text: string): unknown {
-  const parsed = JSON.parse(text) as unknown;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text) as unknown;
+  } catch {
+    throw Object.assign(new Error('Token file must be valid JSON.'), { status: 400 });
+  }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw Object.assign(new Error('Token file must be a JSON object.'), { status: 400 });
   }
   return parsed;
+}
+
+function workspacePrefix(root: string): string {
+  const text = readContainedFile(root, 'harness.config.json');
+  if (!text) return 'sb';
+  try {
+    const parsed = JSON.parse(text) as { prefix?: unknown };
+    return typeof parsed.prefix === 'string' && parsed.prefix ? parsed.prefix : 'sb';
+  } catch {
+    return 'sb';
+  }
 }
 
 export function previewTokenWrite(root: string, path: string, text: string): { path: string; before: string; after: string } {
@@ -58,20 +74,21 @@ export function exportTokens(root: string, format: string): { format: string; fi
     return { format, filename: 'sketchbook-tokens.json', body: `${JSON.stringify(files, null, 2)}\n`, mime: 'application/json; charset=utf-8' };
   }
   if (format === 'css') {
+    const prefix = workspacePrefix(root);
     const graph = buildTokenGraph(root);
     const lines = [':root {'];
     for (const node of graph.nodes) {
       if (node.tier === 'component' || node.id.startsWith('usage:')) continue;
       const value = node.resolved.light ?? node.resolved.dark;
       if (!value) continue;
-      lines.push(`  --sb-${node.id.replaceAll('.', '-')}: ${value};`);
+      lines.push(`  --${prefix}-${node.id.replaceAll('.', '-')}: ${value};`);
     }
     lines.push('}', '', '[data-theme="dark"] {');
     for (const node of graph.nodes) {
       if (node.tier === 'component' || node.id.startsWith('usage:')) continue;
       const value = node.resolved.dark;
       if (!value || value === node.resolved.light) continue;
-      lines.push(`  --sb-${node.id.replaceAll('.', '-')}: ${value};`);
+      lines.push(`  --${prefix}-${node.id.replaceAll('.', '-')}: ${value};`);
     }
     lines.push('}', '');
     return { format, filename: 'sketchbook-tokens.css', body: lines.join('\n'), mime: 'text/css; charset=utf-8' };

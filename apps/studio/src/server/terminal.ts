@@ -1,5 +1,5 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -10,6 +10,7 @@ import type { SocketLike } from './ws.js';
 
 const MAX_SESSIONS = 4;
 const IDLE_MS = 10 * 60 * 1000;
+const UNATTACHED_GRACE_MS = 15_000;
 const KILL_GRACE_MS = 2_000;
 const require = createRequire(import.meta.url);
 
@@ -33,6 +34,14 @@ interface Session {
   socket: SocketLike | null;
   idle: ReturnType<typeof setTimeout> | null;
   killTimer: ReturnType<typeof setTimeout> | null;
+  createdAt: number;
+}
+
+function tokensMatch(expected: string, given: string): boolean {
+  const a = Buffer.from(expected);
+  const b = Buffer.from(given);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
 }
 
 function pythonAvailable(): boolean {
@@ -120,6 +129,7 @@ export class TerminalHub {
       socket: null,
       idle: null,
       killTimer: null,
+      createdAt: Date.now(),
     };
     this.sessions.set(id, session);
     this.armIdle(session);
@@ -128,7 +138,7 @@ export class TerminalHub {
 
   attach(id: string, token: string, socket: SocketLike): boolean {
     const session = this.sessions.get(id);
-    if (!session || session.token !== token) return false;
+    if (!session || !tokensMatch(session.token, token)) return false;
     if (session.socket) session.socket.close();
     session.socket = socket;
     this.armIdle(session);
@@ -184,7 +194,7 @@ export class TerminalHub {
       child.on('exit', () => this.closeSession(session.id));
       return;
     }
-    const child = spawn(shell, ['-i'], {
+    const child = spawn(shell, [], {
       cwd: session.cwd,
       env,
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -229,8 +239,8 @@ export class TerminalHub {
     const pid = session.child?.pid;
     try {
       session.pty?.kill('SIGTERM');
-    } catch {
-      /* ignore */
+    } catch (error) {
+      void error;
     }
     if (pid) {
       try {
@@ -246,17 +256,34 @@ export class TerminalHub {
         }
         try {
           session.pty?.kill('SIGKILL');
-        } catch {
-          /* ignore */
+        } catch (error) {
+          void error;
         }
       }, KILL_GRACE_MS);
       session.killTimer.unref?.();
     }
   }
 
-  private sweep(): void {
+  sweepNow(now = Date.now()): void {
     for (const session of this.sessions.values()) {
-      if (!session.socket) this.closeSession(session.id);
+      if (!session.socket && now - session.createdAt > UNATTACHED_GRACE_MS) this.closeSession(session.id);
     }
+  }
+
+  sessionCount(): number {
+    return this.sessions.size;
+  }
+
+  sessionCreatedAt(id: string): number | null {
+    return this.sessions.get(id)?.createdAt ?? null;
+  }
+
+  setSessionCreatedAt(id: string, createdAt: number): void {
+    const session = this.sessions.get(id);
+    if (session) session.createdAt = createdAt;
+  }
+
+  private sweep(): void {
+    this.sweepNow();
   }
 }

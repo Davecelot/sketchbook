@@ -9,6 +9,7 @@ import {
   previewTokenWrite,
   safeMarkdownHref,
   saveTokenWrite,
+  TerminalHub,
   terminalStatus,
   writeContainedFile,
 } from '../dist/index.js';
@@ -164,4 +165,77 @@ test('component preview helpers stay free of innerHTML in the preview module', (
   assert.equal(source.includes('innerHTML'), false);
   const markdown = readFileSync(new URL('../src/ui/dom.ts', import.meta.url), 'utf8');
   assert.equal(markdown.includes('innerHTML'), false);
+});
+
+test('malformed JSON token edit returns HTTP 400', async () => {
+  const dir = fixture();
+  try {
+    await withStudio(async (handle) => {
+      const res = await mutate(handle, '/api/tokens/preview', {
+        path: 'spec/tokens/semantic/light.tokens.json',
+        text: '{not json',
+      });
+      assert.equal(res.status, 400);
+      const body = await res.json();
+      assert.equal(body.error, 'Token file must be valid JSON.');
+    }, { root: dir });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('unattached terminal sessions survive the 15s grace period', () => {
+  const dir = fixture();
+  const hub = new TerminalHub(dir);
+  try {
+    const session = hub.create('.');
+    hub.sweepNow();
+    assert.equal(hub.sessionCount(), 1);
+    hub.setSessionCreatedAt(session.id, Date.now() - 15_001);
+    hub.sweepNow();
+    assert.equal(hub.sessionCount(), 0);
+  } finally {
+    hub.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('websocket inbound buffer overflow closes the socket', async () => {
+  await withStudio(async (handle) => {
+    const created = await mutate(handle, '/api/terminal/sessions', { cwd: '.' });
+    assert.equal(created.status, 200);
+    const session = await created.json();
+    const closed = await new Promise((resolve, reject) => {
+      const ws = new WebSocket(`ws://127.0.0.1:${handle.port}/api/terminal/socket?session=${session.id}&token=${session.token}`, {
+        headers: { Origin: handle.url, Host: `127.0.0.1:${handle.port}` },
+      });
+      ws.addEventListener('open', () => {
+        ws.send('x'.repeat(70_000));
+      });
+      ws.addEventListener('close', () => resolve(true));
+      ws.addEventListener('error', () => resolve(true));
+      setTimeout(() => reject(new Error('overflow ws timeout')), 4000);
+    });
+    assert.equal(closed, true);
+  });
+});
+
+test('component inspector renders Preview before Props', () => {
+  const source = readFileSync(new URL('../src/ui/main.ts', import.meta.url), 'utf8');
+  const preview = source.indexOf('<h3>Preview</h3>');
+  const props = source.indexOf('<h3>Props</h3>');
+  assert.ok(preview >= 0 && props >= 0);
+  assert.ok(preview < props);
+});
+
+test('token CSS export uses the workspace prefix', () => {
+  const dir = fixture();
+  try {
+    write(dir, 'harness.config.json', '{"prefix":"acme"}');
+    const css = exportTokens(dir, 'css');
+    assert.match(css.body, /--acme-/);
+    assert.equal(css.body.includes('--sb-'), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

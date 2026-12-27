@@ -210,8 +210,8 @@ export function writeContainedFile(root: string, rel: string, text: string, maxB
   } catch {
     try {
       unlinkSync(tmp);
-    } catch {
-      /* ignore */
+    } catch (error) {
+      void error;
     }
     return false;
   }

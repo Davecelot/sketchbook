@@ -3,6 +3,7 @@ import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
+const BUFFER_CAP = 64 * 1024;
 
 export interface SocketLike {
   send(data: string): void;
@@ -61,6 +62,10 @@ export function upgradeWebSocket(req: IncomingMessage, socket: Duplex, head: Buf
 
   socket.on('data', (chunk: Buffer) => {
     buffer = Buffer.concat([buffer, chunk]);
+    if (buffer.length > BUFFER_CAP) {
+      fail();
+      return;
+    }
     while (buffer.length >= 2) {
       const first = buffer[0] ?? 0;
       const second = buffer[1] ?? 0;

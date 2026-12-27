@@ -36,7 +36,7 @@ function chart(findings: EvidenceFinding[]): SVGSVGElement {
     error: findings.filter((item) => item.severity === 'error').length,
     warning: findings.filter((item) => item.severity === 'warning').length,
     info: findings.filter((item) => item.severity === 'info').length,
-    pass: findings.length === 0 ? 1 : 0,
+    pass: 0,
   };
   const total = Math.max(1, counts.error + counts.warning + counts.info + counts.pass);
   const board = svg('svg', { class: 'evidence-chart', viewBox: '0 0 320 120', role: 'img', 'aria-label': 'Evidence distribution' });

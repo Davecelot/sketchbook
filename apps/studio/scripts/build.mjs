@@ -63,6 +63,16 @@ export declare function saveTokenWrite(root: string, path: string, text: string,
 export declare function exportTokens(root: string, format: string): { format: string; filename: string; body: string; mime: string };
 export declare function isTokenWritablePath(rel: string): boolean;
 export declare function terminalStatus(): { available: boolean; mode: string; adapter: string; reason: string };
+export declare class TerminalHub {
+  constructor(root: string);
+  create(cwdRel?: string): { id: string; token: string; mode: string; adapter: string; reason: string; cwd: string };
+  closeSession(id: string): void;
+  close(): void;
+  sweepNow(now?: number): void;
+  sessionCount(): number;
+  sessionCreatedAt(id: string): number | null;
+  setSessionCreatedAt(id: string, createdAt: number): void;
+}
 export declare function loadWorkspace(root: string, lastCheck: unknown): unknown;
 export declare function documentedDriftNotes(contract: unknown): number;
 export declare function driftNotesLabel(count: number): string;

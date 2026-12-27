@@ -588,11 +588,11 @@ function inspector(): string {
         </sb-tabs-list>
         <sb-tabs-content value="contract">
           <div class="chips"><span class="chip">${escapeHtml(row.tag)}</span><span class="chip">${escapeHtml(row.status)}</span></div>
+          <div class="inspect-block"><h3>Preview</h3><div class="component-preview" id="component-preview"></div></div>
           <div class="inspect-block"><h3>Props</h3><div class="inspect-kv">${lists.props}</div></div>
           <div class="inspect-block"><h3>Variants</h3><div class="inspect-kv">${lists.variants}</div></div>
           <div class="inspect-block"><h3>States</h3><div class="inspect-kv">${lists.states}</div></div>
           <div class="inspect-block"><h3>Tokens</h3><div class="inspect-kv inspect-kv-stack">${lists.tokens}</div></div>
-          <div class="inspect-block"><h3>Preview</h3><div class="component-preview" id="component-preview"></div></div>
         </sb-tabs-content>
         <sb-tabs-content value="evidence">${evidenceLists(state.detail, row)}</sb-tabs-content>
         <sb-tabs-content value="logs">${
@@ -984,7 +984,7 @@ async function startTerminal(): Promise<void> {
         if (fallback) fallback.textContent = state.terminal.output;
       }
     } catch {
-      /* ignore */
+      return;
     }
   });
 }
