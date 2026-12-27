@@ -10,4 +10,4 @@ export { containedRealpath, readContainedFile, writeContainedFile } from './safe
 export { listTokenFiles, loadWorkspace, documentedDriftNotes, driftNotesLabel, readStudioFile, isStudioReadablePath } from './workspace.js';
 export { parseMarkdown, safeMarkdownHref } from '../shared/markdown.js';
 export { previewTokenWrite, saveTokenWrite, exportTokens, isTokenWritablePath } from './tokens-edit.js';
-export { terminalStatus, TerminalHub } from './terminal.js';
+export { terminalStatus, terminalShellEnv, TerminalHub } from './terminal.js';

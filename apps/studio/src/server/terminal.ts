@@ -80,7 +80,18 @@ function safeEnv(cwd: string): NodeJS.ProcessEnv {
     USER: process.env.USER ?? 'studio',
     SHELL: process.env.SHELL && existsSync(process.env.SHELL) ? process.env.SHELL : '/bin/bash',
     PWD: cwd,
+    PS1: 'sketchbook $ ',
+    PROMPT_COMMAND: '',
   };
+}
+
+export function terminalShellEnv(cwd: string): NodeJS.ProcessEnv {
+  return safeEnv(cwd);
+}
+
+function shellArgs(shell: string, interactive: boolean): string[] {
+  const base = shell.endsWith('bash') ? ['--noprofile', '--norc'] : [];
+  return interactive ? [...base, '-i'] : base;
 }
 
 function shellPath(): string {
@@ -172,7 +183,7 @@ export class TerminalHub {
         const pty = require('node-pty') as {
           spawn: (file: string, args: string[], opts: Record<string, unknown>) => Session['pty'];
         };
-        const proc = pty.spawn(shell, ['-i'], { name: 'xterm-256color', cols: 80, rows: 24, cwd: session.cwd, env });
+        const proc = pty.spawn(shell, shellArgs(shell, true), { name: 'xterm-256color', cols: 80, rows: 24, cwd: session.cwd, env });
         session.pty = proc;
         proc?.onData((data) => session.socket?.send(JSON.stringify({ type: 'data', data })));
         proc?.onExit(() => this.closeSession(session.id));
@@ -194,7 +205,7 @@ export class TerminalHub {
       child.on('exit', () => this.closeSession(session.id));
       return;
     }
-    const child = spawn(shell, [], {
+    const child = spawn(shell, shellArgs(shell, false), {
       cwd: session.cwd,
       env,
       stdio: ['pipe', 'pipe', 'pipe'],

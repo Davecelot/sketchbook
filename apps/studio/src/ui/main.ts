@@ -8,7 +8,7 @@ import { isComponentName } from '../shared/component-name.js';
 import { emptyTokenMapState, focusToken, mountTokenMap, renderTokenInspector, type TokenMapState } from './token-map.js';
 import { emptyEvidenceState, mountEvidence, type EvidenceState } from './evidence-view.js';
 import { applyPreviewControls, renderComponentPreview, serializePreviewSnippet } from './component-preview.js';
-import { attachXterm, emptyTerminalState, mountTerminal, type TerminalUiState } from './terminal-view.js';
+import { attachXterm, emptyTerminalState, mountTerminal, showTerminalFallbackInput, type TerminalUiState } from './terminal-view.js';
 
 interface Boot {
   csrf: string;
@@ -346,7 +346,7 @@ function componentsView(): string {
         <sb-input id="component-search" type="search" label="Search" hide-label placeholder="Search components" value="${escapeHtml(state.query)}"></sb-input>
       </div>
       ${groupTable('Needs attention', attention, true)}
-      ${groupTable('Ready', ready, state.showReady)}
+      ${groupTable('Ready', ready, state.showReady || Boolean(state.query.trim()))}
     </section>
   `;
 }
@@ -603,9 +603,23 @@ function applyLivePreview(): void {
   const host = document.getElementById('component-preview');
   const row = state.workspace?.components.find((item) => item.name === state.selected);
   if (!host || !row) return;
-  applyPreviewControls(host, row.tag, state.previewControls[row.name] ?? {}, state.previewSlot[row.name]);
+  applyPreviewControls(host, row.tag, { ...previewDefaultAttrs(), ...(state.previewControls[row.name] ?? {}) }, state.previewSlot[row.name]);
   applyPreviewStage(host);
   refreshPreviewSnippet();
+}
+
+function previewDefaultAttrs(): Record<string, string> {
+  const props = asRecord(asRecord(state.detail?.contract)?.props) ?? {};
+  const attrs: Record<string, string> = {};
+  for (const [name, spec] of Object.entries(props)) {
+    if (name === 'href') continue;
+    const item = asRecord(spec);
+    if (item?.default == null) continue;
+    const type = String(item.type ?? '');
+    if (type === 'boolean') attrs[name] = item.default === true ? 'true' : 'false';
+    else if (type === 'variant' || type === 'text') attrs[name] = String(item.default);
+  }
+  return attrs;
 }
 
 function previewControlsHtml(row: ComponentRow): string {
@@ -731,6 +745,10 @@ function render(): void {
   const active = document.activeElement as HTMLElement | null;
   const searchFocus = active?.classList.contains('token-search') ? active.getAttribute('placeholder') : null;
   const searchPos = active instanceof HTMLInputElement ? active.selectionStart : null;
+  const componentSearch = document.getElementById('component-search') as (HTMLElement & { shadowRoot: ShadowRoot | null }) | null;
+  const componentSearchInput = componentSearch?.shadowRoot?.querySelector('input') ?? null;
+  const componentSearchFocused = Boolean(componentSearch && (active === componentSearch || active === componentSearchInput));
+  const componentSearchPos = componentSearchInput?.selectionStart ?? null;
   const paletteOpen = Boolean((document.getElementById('palette') as (HTMLElement & { open?: boolean }) | null)?.open) || state.addPrompt;
   const dryOpen = Boolean((document.getElementById('dryrun') as (HTMLElement & { open?: boolean }) | null)?.open);
   const addFocus = document.activeElement?.id === 'add-name';
@@ -742,8 +760,12 @@ function render(): void {
   mountPages();
   const palette = document.getElementById('palette') as (HTMLElement & { open: boolean }) | null;
   const dryrunDialog = document.getElementById('dryrun') as (HTMLElement & { open: boolean }) | null;
-  if (palette && paletteOpen) palette.open = true;
+  if (palette && paletteOpen) {
+    palette.open = true;
+    focusPaletteInput();
+  }
   if (dryrunDialog && dryOpen) dryrunDialog.open = true;
+  if (componentSearchFocused) restoreComponentSearch(componentSearchPos);
   if (searchFocus) {
     const input = [...document.querySelectorAll<HTMLInputElement>('.token-search')].find((item) => item.getAttribute('placeholder') === searchFocus);
     if (input) {
@@ -791,6 +813,7 @@ function mountPages(): void {
         terminalTerm?.dispose();
         terminalTerm = term;
         if (term && state.terminal.output) term.write(state.terminal.output);
+        if (!term && terminalPage) showTerminalFallbackInput(terminalPage, (data) => sendTerminal(data));
       });
     }
   }
@@ -868,9 +891,10 @@ function bind(): void {
     render();
   });
   document.getElementById('component-search')?.addEventListener('input', (event) => {
-    state.query = (event.target as HTMLInputElement & { value: string }).value ?? '';
+    const field = event.currentTarget as HTMLElement & { value?: string };
+    state.query = field.value ?? '';
+    render();
   });
-  document.getElementById('component-search')?.addEventListener('change', () => render());
   document.querySelectorAll('[data-run]').forEach((el) => {
     el.addEventListener('click', () => {
       const command = (el as HTMLElement).dataset.run ?? 'check';
@@ -1199,9 +1223,45 @@ function submitAddPrompt(): void {
   void preview('add', [name]);
 }
 
+function paletteInput(): HTMLInputElement | null {
+  const host = document.querySelector('#palette sb-command-input');
+  return host?.shadowRoot?.querySelector('input') ?? null;
+}
+
+function focusPaletteInput(): void {
+  const attempt = () => {
+    const input = paletteInput();
+    if (input) {
+      input.focus();
+      return;
+    }
+    document.querySelector<HTMLElement>('#palette sb-command-input')?.focus();
+  };
+  attempt();
+  requestAnimationFrame(() => {
+    attempt();
+    requestAnimationFrame(attempt);
+  });
+}
+
+function restoreComponentSearch(pos: number | null): void {
+  const host = document.getElementById('component-search') as (HTMLElement & { updateComplete?: Promise<unknown>; shadowRoot: ShadowRoot | null }) | null;
+  const focus = () => {
+    const input = host?.shadowRoot?.querySelector('input');
+    input?.focus();
+    if (input && pos !== null) input.setSelectionRange(pos, pos);
+  };
+  focus();
+  void host?.updateComplete?.then(() => {
+    focus();
+    requestAnimationFrame(focus);
+  });
+}
+
 function openPalette(): void {
   const dialog = document.getElementById('palette') as HTMLElement & { open: boolean };
   if (dialog) dialog.open = true;
+  focusPaletteInput();
 }
 
 async function runCommand(command: string, args: string[]): Promise<void> {

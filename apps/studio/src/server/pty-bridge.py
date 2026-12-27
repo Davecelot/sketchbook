@@ -17,7 +17,10 @@ def main():
     pid, fd = pty.fork()
     if pid == 0:
         os.environ.setdefault('TERM', 'xterm-256color')
-        os.execv(shell, [shell, '-i'])
+        args = [shell, '-i']
+        if shell.endswith('bash'):
+            args = [shell, '--noprofile', '--norc', '-i']
+        os.execv(shell, args)
     set_size(fd, 24, 80)
     stdin_fd = sys.stdin.fileno()
     stdout_fd = sys.stdout.fileno()

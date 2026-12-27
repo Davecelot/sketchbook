@@ -48,13 +48,29 @@ export function mountTerminal(
   panel.append(host);
   page.append(panel);
 
-  const form = el('form', { class: 'terminal-input-row' });
+  if (state.status?.mode !== 'pty') {
+    const form = el('form', { class: 'terminal-input-row', id: 'terminal-input-row' });
+    const input = el('input', { class: 'token-search terminal-input', type: 'text', placeholder: 'Type a command and press Enter', autocomplete: 'off' });
+    form.append(input);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!input.value) return;
+      actions.send(`${input.value}\n`);
+      input.value = '';
+    });
+    page.append(form);
+  }
+}
+
+export function showTerminalFallbackInput(page: HTMLElement, send: (data: string) => void): void {
+  if (page.querySelector('#terminal-input-row')) return;
+  const form = el('form', { class: 'terminal-input-row', id: 'terminal-input-row' });
   const input = el('input', { class: 'token-search terminal-input', type: 'text', placeholder: 'Type a command and press Enter', autocomplete: 'off' });
   form.append(input);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (!input.value) return;
-    actions.send(`${input.value}\n`);
+    send(`${input.value}\n`);
     input.value = '';
   });
   page.append(form);

@@ -47,6 +47,7 @@ export function renderComponentPreview(host: HTMLElement, tag: string, theme: st
   clear(host);
   host.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
   host.classList.add('component-preview');
+  host.toggleAttribute('data-block', /^(sb-alert|sb-accordion|sb-card|sb-table|sb-empty|sb-progress|sb-tabs|sb-breadcrumb|sb-pagination)$/.test(tag));
   if (!TAG.test(tag)) {
     host.append(el('p', { class: 'meta' }, 'This component does not have a renderable preview.'));
     return;
