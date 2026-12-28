@@ -1,5 +1,5 @@
 import type { DecisionRecord } from '../shared/decisions.js';
-import { appendInline, clear, el } from './dom.js';
+import { appendInline, appendMarkdown, clear, el } from './dom.js';
 
 export interface DecisionsState {
   records: DecisionRecord[];
@@ -109,51 +109,50 @@ export function renderDecisionInspector(
   host.append(title);
   host.append(el('p', { class: 'meta' }, `${record.date}${record.status ? ` · ${record.status}` : ''}`));
   host.append(el('p', { class: 'meta token-source' }, `${record.source}:${record.line}`));
-  const rationale = el('p', { class: 'decision-rationale' });
-  appendInline(rationale, record.rationale);
-  host.append(rationale);
-  if (record.body && (record.body !== record.rationale || record.body.length > record.rationale.length)) {
-    const details = el('details', { class: 'decision-full' });
-    details.append(el('summary', {}, 'Full entry'));
-    const body = el('pre', { class: 'decision-body' });
-    appendInline(body, record.body);
-    details.append(body);
-    host.append(details);
-  }
-
   const linked = hasEvidence(record);
   if (!linked) {
     host.append(el('p', { class: 'meta' }, 'No linked components, tests, or live findings found yet'));
-    return;
+  } else {
+    host.append(el('h3', { class: 'inspect-label' }, 'Linked components'));
+    const comps = el('div', { class: 'inspect-list' });
+    if (!record.components.length) comps.append(el('p', { class: 'meta' }, 'None'));
+    for (const component of record.components) {
+      const btn = el('button', { type: 'button', class: 'inspect-jump' }, component.name);
+      btn.addEventListener('click', () => onComponent(component.name));
+      comps.append(btn);
+    }
+    host.append(comps);
+
+    host.append(el('h3', { class: 'inspect-label' }, 'Linked tests & validation files'));
+    const files = el('div', { class: 'inspect-list' });
+    if (!record.files.length) files.append(el('p', { class: 'meta' }, 'None'));
+    for (const file of record.files) {
+      const row = el('div', { class: 'decision-file' });
+      row.append(el('code', {}, file.path), el('span', { class: 'meta' }, file.reason));
+      files.append(row);
+    }
+    host.append(files);
+
+    host.append(el('h3', { class: 'inspect-label' }, 'Live check findings'));
+    const findings = el('div', { class: 'inspect-list' });
+    if (!record.findings.length) findings.append(el('p', { class: 'meta' }, 'None'));
+    for (const finding of record.findings) {
+      const row = el('div', { class: 'decision-file' });
+      row.append(el('span', {}, finding.message), el('span', { class: 'meta' }, `${finding.label} · ${finding.check}`));
+      findings.append(row);
+    }
+    host.append(findings);
   }
 
-  host.append(el('h3', { class: 'inspect-label' }, 'Linked components'));
-  const comps = el('div', { class: 'inspect-list' });
-  if (!record.components.length) comps.append(el('p', { class: 'meta' }, 'None'));
-  for (const component of record.components) {
-    const btn = el('button', { type: 'button', class: 'inspect-jump' }, component.name);
-    btn.addEventListener('click', () => onComponent(component.name));
-    comps.append(btn);
+  const rationale = el('div', { class: 'decision-rationale md-body' });
+  appendMarkdown(rationale, record.rationale);
+  host.append(rationale);
+  if (record.body) {
+    const details = el('details', { class: 'decision-full', open: '' });
+    details.append(el('summary', {}, 'Full entry'));
+    const body = el('div', { class: 'decision-body md-body' });
+    appendMarkdown(body, record.body);
+    details.append(body);
+    host.append(details);
   }
-  host.append(comps);
-
-  host.append(el('h3', { class: 'inspect-label' }, 'Linked tests & validation files'));
-  const files = el('div', { class: 'inspect-list' });
-  if (!record.files.length) files.append(el('p', { class: 'meta' }, 'None'));
-  for (const file of record.files) {
-    const row = el('div', { class: 'decision-file' });
-    row.append(el('code', {}, file.path), el('span', { class: 'meta' }, file.reason));
-    files.append(row);
-  }
-  host.append(files);
-
-  host.append(el('h3', { class: 'inspect-label' }, 'Live check findings'));
-  const findings = el('div', { class: 'inspect-list' });
-  if (!record.findings.length) findings.append(el('p', { class: 'meta' }, 'None'));
-  for (const finding of record.findings) {
-    const row = el('div', { class: 'decision-file' });
-    row.append(el('span', {}, finding.message), el('span', { class: 'meta' }, `${finding.label} · ${finding.check}`));
-    findings.append(row);
-  }
-  host.append(findings);
 }

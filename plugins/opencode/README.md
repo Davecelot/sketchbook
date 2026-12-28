@@ -81,7 +81,7 @@ The plugin composes OpenCode's built-in permission prompts with custom `sketchbo
 | `sketchbook.engine` | Running a project-local engine (engine trust) |
 | `edit`, `external_directory` | Composed on top: a real file write also asserts `edit`, and targets outside the active location also assert `external_directory` |
 
-Risk comes from the selected subcommand first, then the command, then a conservative mutation-based default for older manifests. A dry run still asserts `sketchbook.run`, engine trust and path-boundary prompts, but not the write actions; the real write asks once. Sketchbook tools are never a way around OpenCode's own boundaries; on OpenCode 2.4.5 (December 13, 2026), a denied `sketchbook.mutate` ask produced zero engine runs ([RC verification](../../docs/research/rc-verification-2026-12-13.md)).
+Risk comes from the selected subcommand first, then the command, then a conservative mutation-based default for older manifests. A dry run still asserts `sketchbook.run`, engine trust and path-boundary prompts, but not the write actions; the real write asks once. Sketchbook tools are never a way around OpenCode's own boundaries; on OpenCode 2.4.5 (December 13, 2026), a denied `sketchbook.mutate` ask produced zero engine runs ([RC verification](https://github.com/Davecelot/sketchbook/blob/main/docs/research/rc-verification-2026-12-13.md)).
 
 ## Skills, commands, and subagents
 
@@ -132,19 +132,19 @@ For programmatic clients, the plugin exposes a typed RPC interface (`SketchbookR
 
 ## Status and evidence
 
-The plugin is stable at 0.5.0 and bundles CLI 0.15.0 or later. A project can still pin its own CLI from 0.14.0.
+The plugin is stable at 0.5.0 and depends on `@usesketchbook/cli` `^0.15.0`. A project can still pin its own CLI from 0.14.0.
 
-Verification for 0.5.0 (December 15, 2026, packed CLI 0.15.0 and plugin 0.5.0, macOS; [release verification record](../../docs/research/release-verification-2026-12-15.md)):
+Verification for 0.5.0 (December 15, 2026, packed CLI 0.15.0 and plugin 0.5.0, macOS; [release verification record](https://github.com/Davecelot/sketchbook/blob/main/docs/research/release-verification-2026-12-15.md)):
 
 - **173 of 173 plugin unit tests pass**, using a temporary CLI stub.
 - **47 of 47 sandbox scenarios pass** against the packed artifacts. The real-host pass was not rerun for this release.
 
-Verification for 0.4.1 (December 14, 2026, packed CLI 0.14.1 and plugin 0.4.1, macOS; [patch verification record](../../docs/research/patch-verification-2026-12-14.md)):
+Verification for 0.4.1 (December 14, 2026, packed CLI 0.14.1 and plugin 0.4.1, macOS; [patch verification record](https://github.com/Davecelot/sketchbook/blob/main/docs/research/patch-verification-2026-12-14.md)):
 
 - **173 of 173 plugin unit tests pass.** The unit tests run a temporary CLI stub, so they do not depend on the published package or this checkout (see [Development](#development)).
 - **47 of 47 sandbox scenarios pass**: engine resolution (pinned, bundled, older CLIs), previews that write nothing, preview/apply agreement, stale and cross-project preview rejection, call order for concurrent writes, and permission-risk mapping.
 
-Verification for 0.4.0 (December 13, 2026, packed CLI 0.14.0 and plugin 0.4.0, macOS; [RC verification record](../../docs/research/rc-verification-2026-12-13.md)):
+Verification for 0.4.0 (December 13, 2026, packed CLI 0.14.0 and plugin 0.4.0, macOS; [RC verification record](https://github.com/Davecelot/sketchbook/blob/main/docs/research/rc-verification-2026-12-13.md)):
 
 - **173 of 173 plugin unit tests passed**, under the same temporary-stub condition.
 - **47 of 47 sandbox scenarios passed.** For 20 commands, the preview listed exactly the files the apply wrote. Writes started together ran in the order they were called, and stale previews were refused.
@@ -152,13 +152,13 @@ Verification for 0.4.0 (December 13, 2026, packed CLI 0.14.0 and plugin 0.4.0, m
 
 Earlier verification (superseded):
 
-- **7 of 7 sandbox scenarios passed** (November 30, 2026) against the then-published npm artifacts: engine fallback and project-engine discovery, preview with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping. [Release checklist](../../docs/opencode-plugin-release.md)
+- **7 of 7 sandbox scenarios passed** (November 30, 2026) against the then-published npm artifacts: engine fallback and project-engine discovery, preview with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping. [Release checklist](https://github.com/Davecelot/sketchbook/blob/main/docs/opencode-plugin-release.md)
 - **Verified on a real OpenCode Desktop 2.4.3 host** (December 2, 2026, before 0.4.0): the plugin loaded without compatibility errors; tools were found without naming Sketchbook; a mutation previewed and applied through `sketchbook.apply_preview` with one `sketchbook.mutate` ask on the write; the palette completed a no-input preview/apply in an open session and asked to open one from the home screen; and a plain design request used the plugin from start to finish.
 - **167 of 167 plugin unit tests passed** (December 3, 2026), with the same temporary-stub condition as above.
-- **7 of 7 sandbox scenarios passed** (December 5, 2026) against the packed CLI 0.12.0 and plugin 0.2.0 artifacts: engine fallback and project-engine discovery, preview with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping. [Release checklist](../../docs/opencode-plugin-release.md)
+- **7 of 7 sandbox scenarios passed** (December 5, 2026) against the packed CLI 0.12.0 and plugin 0.2.0 artifacts: engine fallback and project-engine discovery, preview with no writes, stale-preview rejection, preview reuse and cross-project rejection, and permission-risk mapping. [Release checklist](https://github.com/Davecelot/sketchbook/blob/main/docs/opencode-plugin-release.md)
 - **Loaded on a real OpenCode 2.4.4 host** (December 5, 2026) in an isolated session: no compatibility error, no engine execution at setup, and Code Mode's `tools.sketchbook.capabilities({})` returned a valid manifest resolving CLI 0.12.0. Full surface registration still needs a visual check on the published package.
 
-Not yet verified for 0.5.0: Windows and Linux, the Desktop GUI beyond the registration checks, deeper TUI behavior beyond the palette flows and tool invocation, and the minimum OpenCode version the plugin supports. [Agent compatibility map](../../docs/agent-compatibility.md)
+Not yet verified for 0.5.0: Windows and Linux, the Desktop GUI beyond the registration checks, deeper TUI behavior beyond the palette flows and tool invocation, and the minimum OpenCode version the plugin supports. [Agent compatibility map](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md)
 
 ## Development
 
@@ -181,7 +181,7 @@ npm run check:plugin  # regenerate the baselines from the CLI, fail if they drif
 
 ### Sandbox scenarios
 
-End-to-end scenarios against the packed npm artifacts live in the maintainer's sandbox, outside this repository. They are opt-in and never part of the default checks: `SKETCHBOOK_SANDBOX=<run folder> npm run sandbox:scenarios` runs them. [The release checklist](../../docs/opencode-plugin-release.md) explains how to set up a run and where this step belongs.
+End-to-end scenarios against the packed npm artifacts live in the maintainer's sandbox, outside this repository. They are opt-in and never part of the default checks: `SKETCHBOOK_SANDBOX=<run folder> npm run sandbox:scenarios` runs them. [The release checklist](https://github.com/Davecelot/sketchbook/blob/main/docs/opencode-plugin-release.md) explains how to set up a run and where this step belongs.
 
 Two generated files in `src/generated/` must stay in sync with the CLI (`npm run sync --workspace @usesketchbook/opencode-plugin` regenerates both; the `check:plugin` script fails when they drift):
 
@@ -191,5 +191,5 @@ Two generated files in `src/generated/` must stay in sync with the CLI (`npm run
 ## Docs
 
 - [Plugins guide on Sketchbook Docs](https://sketchbook-docs.vercel.app/plugins/opencode/) for a walkthrough of installing, verifying and using the plugin.
-- [Release checklist](../../docs/opencode-plugin-release.md) for how the CLI and plugin ship together.
-- [Agent compatibility](../../docs/agent-compatibility.md) for what is verified per client, including the OpenCode entries.
+- [Release checklist](https://github.com/Davecelot/sketchbook/blob/main/docs/opencode-plugin-release.md) for how the CLI and plugin ship together.
+- [Agent compatibility](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md) for what is verified per client, including the OpenCode entries.

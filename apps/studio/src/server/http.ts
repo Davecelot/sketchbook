@@ -5,6 +5,10 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonicalRoot, isWithin, resolveInside } from '../../../../harness/plugin-core/paths.mjs';
+import { TerminalHub } from './terminal.js';
+import { exportTokens, previewTokenWrite, saveTokenWrite } from './tokens-edit.js';
+import { upgradeWebSocket } from './ws.js';
+import { readContainedFile } from './safe-fs.js';
 import { CommandRejectedError, parseStudioCommand } from './allowlist.js';
 import { escapeHtml, escapeJson } from './escape.js';
 import { decisionSummaries, loadDecisions } from './decisions.js';
@@ -100,6 +104,7 @@ function htmlPage(csrf: string, port: number, workspace: string): string {
   <link rel="stylesheet" href="/tokens.css">
   <link rel="stylesheet" href="/fonts.css">
   <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/xterm.css">
   <script type="application/json" id="studio-boot">${boot}</script>
 </head>
 <body>
@@ -124,6 +129,7 @@ export async function startStudio(options: StudioOptions): Promise<StudioHandle>
   const csrf = randomBytes(32).toString('base64url');
   const hub = new EventHub();
   const queue = new CommandQueue(root, hub);
+  const terminals = new TerminalHub(root);
   let lastCheck: { errors: Finding[]; warnings: Finding[]; at: string | null; exitCode: number | null } = {
     errors: [],
     warnings: [],
@@ -145,6 +151,32 @@ export async function startStudio(options: StudioOptions): Promise<StudioHandle>
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
     server.listen(portWanted, LOOPBACK, () => resolve());
+  });
+
+  server.on('upgrade', (req, socket, head) => {
+    const address = server.address();
+    const port = typeof address === 'object' && address ? address.port : portWanted;
+    if (!hostAllowed(req, port)) {
+      socket.destroy();
+      return;
+    }
+    const origin = req.headers.origin;
+    if (typeof origin !== 'string' || !mutatingOriginAllowed(req, port) || origin === '') {
+      socket.destroy();
+      return;
+    }
+    const urlObj = new URL(req.url ?? '/', `http://${LOOPBACK}:${port}`);
+    if (urlObj.pathname !== '/api/terminal/socket') {
+      socket.destroy();
+      return;
+    }
+    const id = urlObj.searchParams.get('session') ?? '';
+    const token = urlObj.searchParams.get('token') ?? '';
+    const ws = upgradeWebSocket(req, socket, head);
+    if (!ws) return;
+    if (!id || !token || !terminals.attach(id, token, ws)) {
+      ws.close();
+    }
   });
 
   const address = server.address();
@@ -208,6 +240,57 @@ export async function startStudio(options: StudioOptions): Promise<StudioHandle>
 
     if (method === 'GET' && urlObj.pathname === '/api/tokens/graph') {
       send(res, 200, buildTokenGraph(root));
+      return;
+    }
+
+    if (method === 'GET' && urlObj.pathname === '/api/tokens/export') {
+      const format = urlObj.searchParams.get('format') ?? 'json';
+      const exported = exportTokens(root, format);
+      applySecurityHeaders(res, 'api');
+      res.writeHead(200, {
+        'Content-Type': exported.mime,
+        'Content-Disposition': `attachment; filename="${exported.filename}"`,
+      });
+      res.end(exported.body);
+      return;
+    }
+
+    if (method === 'POST' && urlObj.pathname === '/api/tokens/preview') {
+      const body = (await readJsonBody(req)) as { path?: unknown; text?: unknown };
+      if (typeof body.path !== 'string' || typeof body.text !== 'string') {
+        send(res, 400, { error: 'Token preview needs a path and text.' });
+        return;
+      }
+      send(res, 200, previewTokenWrite(root, body.path, body.text));
+      return;
+    }
+
+    if (method === 'POST' && urlObj.pathname === '/api/tokens/save') {
+      const body = (await readJsonBody(req)) as { path?: unknown; text?: unknown; confirm?: unknown };
+      if (typeof body.path !== 'string' || typeof body.text !== 'string') {
+        send(res, 400, { error: 'Token save needs a path and text.' });
+        return;
+      }
+      send(res, 200, saveTokenWrite(root, body.path, body.text, body.confirm));
+      return;
+    }
+
+    if (method === 'GET' && urlObj.pathname === '/api/terminal') {
+      send(res, 200, terminals.status());
+      return;
+    }
+
+    if (method === 'POST' && urlObj.pathname === '/api/terminal/sessions') {
+      const body = (await readJsonBody(req)) as { cwd?: unknown };
+      const cwd = typeof body.cwd === 'string' ? body.cwd : '.';
+      send(res, 200, terminals.create(cwd));
+      return;
+    }
+
+    if (method === 'POST' && urlObj.pathname === '/api/terminal/close') {
+      const body = (await readJsonBody(req)) as { id?: unknown };
+      if (typeof body.id === 'string') terminals.closeSession(body.id);
+      send(res, 200, { ok: true });
       return;
     }
 
@@ -316,6 +399,17 @@ export async function startStudio(options: StudioOptions): Promise<StudioHandle>
       return;
     }
 
+    if (method === 'GET' && (urlObj.pathname === '/tokens.css' || urlObj.pathname === '/fonts.css')) {
+      const live = urlObj.pathname === '/tokens.css' ? 'generated/css/tokens.css' : 'generated/css/fonts.css';
+      const text = readContainedFile(root, live);
+      if (text != null) {
+        applySecurityHeaders(res, 'asset');
+        res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+        res.end(text);
+        return;
+      }
+    }
+
     if (method === 'GET') {
       const file = urlObj.pathname === '/studio.css' ? 'studio.css' : urlObj.pathname.replace(/^\//, '');
       if (file.includes('..') || file.includes('\\')) {
@@ -376,6 +470,7 @@ export async function startStudio(options: StudioOptions): Promise<StudioHandle>
       new Promise((resolve, reject) => {
         queue.close();
         hub.close();
+        terminals.close();
         server.closeAllConnections?.();
         server.close((error) => (error ? reject(error) : resolve()));
       }),

@@ -18,7 +18,7 @@ const compiled = ['harness', 'scripts', 'apps/docs/scripts', '.claude'].flatMap(
 const projects = ['./tsconfig.stories.json', './tsconfig.tools.json', './tsconfig.harness.json', './apps/docs/tsconfig.browser.json'].filter((file) => existsSync(path.join(import.meta.dirname, file)));
 
 export default tseslint.config(
-  { ignores: ['dist/', 'apps/studio/dist/', 'plugins/opencode/dist/', 'plugins/agent/lib/', 'plugins/opencode/src/core/', 'plugins/agent/src/core/', 'storybook-static/', 'site-dist/', '.claude/worktrees/', 'generated/', 'playwright/playwright-report/', '**/*.styles.ts', 'src/index.ts', 'harness/test/fixtures/', 'move-to-.claude/', ...compiled] },
+  { ignores: ['dist/', 'apps/studio/dist/', 'apps/studio/vendor/', 'plugins/opencode/dist/', 'plugins/agent/lib/', 'plugins/opencode/src/core/', 'plugins/agent/src/core/', 'storybook-static/', 'site-dist/', '.claude/worktrees/', 'generated/', 'playwright/playwright-report/', '**/*.styles.ts', 'src/index.ts', 'harness/test/fixtures/', 'move-to-.claude/', ...compiled] },
   { languageOptions: { parserOptions: { tsconfigRootDir: import.meta.dirname } } },
   js.configs.recommended,
   ...tseslint.configs.recommended,

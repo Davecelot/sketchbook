@@ -52,6 +52,13 @@ npx sketchbook check
 
 Run `npx sketchbook` in a terminal to explore the interactive menu. Choose a number and press Enter; previews appear before changes, and Enter cancels at the confirmation prompt. Use `npx sketchbook help <command> --details` for the full command reference.
 
+To open the local dashboard, install the optional Studio package and run `npx sketchbook studio`. Studio binds `127.0.0.1` only. See the [Studio guide](https://sketchbook-docs.vercel.app/guides/studio/).
+
+```sh
+npm install -D @usesketchbook/studio
+npx sketchbook studio
+```
+
 `init` adds the CLI as a dev dependency of the design-system project. For an existing app, add `--adopt` to `init` and run it from the app directory. To bring your own tokens, use `--start import --from <tokens file>`. See the [Quickstart](https://sketchbook-docs.vercel.app/start/quickstart/) for all seven starters and the [upgrade guide](https://sketchbook-docs.vercel.app/guides/adopt-in-app/#upgrade) for updating the CLI and harness.
 
 Plain `init` creates a core-only project and writes its initial inventory to `docs/harness.md`. Add `--agent <profile>` to install shared project guidance — the `contract-author`, `component-builder`, `hammock` and `review-rangers` skills and the shared rules — plus your client's files. For example, `--agent claude` stages the Claude layer under `move-to-.claude/` for you to activate, and `--agent codex,trae` selects both integrations. The same flag adds profiles to an existing project. Run `npx sketchbook doctor` to inspect your setup, then confirm what your client loaded. [Agent compatibility guide](./docs/agent-compatibility.md)
@@ -224,6 +231,7 @@ Browse [Evidence](https://sketchbook-docs.vercel.app/reference/evidence/) for me
 - [Governance](./GOVERNANCE.md) for project identity, decision principles, component lifecycle, and release governance.
 - [Getting started](./docs/getting-started.md) for your first changes in an initialized project.
 - [CLI reference](./docs/cli.md): every command and option.
+- [Sketchbook Studio](https://sketchbook-docs.vercel.app/guides/studio/): the local dashboard for a workspace.
 - [Agent compatibility](./docs/agent-compatibility.md): supported instruction entry points, hook coverage and model-family test targets.
 - [Plugins guide](https://sketchbook-docs.vercel.app/plugins/): using Sketchbook inside OpenCode, Cursor, Grok Build, and other Agent Plugins clients.
 - [OpenCode plugin](https://sketchbook-docs.vercel.app/plugins/opencode/): using Sketchbook inside OpenCode with the plugin.

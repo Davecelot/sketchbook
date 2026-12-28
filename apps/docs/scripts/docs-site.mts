@@ -525,6 +525,7 @@ function nav(pages: Page[], page: Page) {
         <li><a href="/changelog/#sketchbook-cli">Sketchbook CLI</a></li>
         <li><a href="/changelog/#opencode-plugin">OpenCode plugin</a></li>
         <li><a href="/changelog/#agent-plugin">Agent plugin</a></li>
+        <li><a href="/changelog/#sketchbook-studio">Sketchbook Studio</a></li>
       </ul>
     </div>
     <div class="nav-group" role="group" aria-labelledby="nav-release-resources">
@@ -534,6 +535,7 @@ function nav(pages: Page[], page: Page) {
         <li>${externalLink('https://www.npmjs.com/package/@usesketchbook/cli?activeTab=versions', 'CLI npm versions')}</li>
         <li>${externalLink('https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=versions', 'OpenCode plugin npm versions')}</li>
         <li>${externalLink('https://www.npmjs.com/package/@usesketchbook/agent-plugin?activeTab=versions', 'Agent plugin npm versions')}</li>
+        <li>${externalLink('https://www.npmjs.com/package/@usesketchbook/studio?activeTab=versions', 'Studio npm versions')}</li>
       </ul>
     </div>`;
   }

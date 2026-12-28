@@ -12,6 +12,17 @@
     "url": "git+https://github.com/Davecelot/sketchbook.git",
     "directory": "plugins/opencode"
   },
+  "bugs": {
+    "url": "https://github.com/Davecelot/sketchbook/issues"
+  },
+  "homepage": "https://sketchbook-docs.vercel.app/plugins/opencode/",
+  "keywords": [
+    "sketchbook",
+    "design-system",
+    "opencode",
+    "tokens",
+    "plugin"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

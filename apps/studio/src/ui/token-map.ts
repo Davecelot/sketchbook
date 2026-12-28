@@ -25,6 +25,9 @@ export interface TokenMapState {
   mobileTier: TokenTier | null;
   pendingFit: boolean;
   file: { path: string; text: string } | null;
+  draft: string | null;
+  preview: { before: string; after: string } | null;
+  saveError: string | null;
 }
 
 export function emptyTokenMapState(): TokenMapState {
@@ -44,6 +47,9 @@ export function emptyTokenMapState(): TokenMapState {
     mobileTier: 'foundation',
     pendingFit: true,
     file: null,
+    draft: null,
+    preview: null,
+    saveError: null,
   };
 }
 
@@ -288,13 +294,30 @@ export function mountTokenMap(
   redraw: () => void,
   openInspector: () => void,
   openFile: (path: string) => void,
+  actions: {
+    exportTokens: (format: 'json' | 'css') => void;
+    previewSave: (path: string, text: string) => void;
+    confirmSave: () => void;
+    cancelPreview: () => void;
+  } = {
+    exportTokens: () => undefined,
+    previewSave: () => undefined,
+    confirmSave: () => undefined,
+    cancelPreview: () => undefined,
+  },
 ): void {
   clear(page);
   const mapReady = Boolean(state.graph && state.graph.nodes.length && !state.error);
   const tab = mapReady ? state.tab : 'files';
   const head = el('div', { class: 'page-head tokens-head' });
   const titles = el('div');
-  titles.append(el('h1', {}, 'Tokens'), el('p', { class: 'lede' }, tab === 'map' ? 'Alias graph from foundation to component.' : 'Semantic token files in this workspace.'));
+  titles.append(el('h1', {}, 'Tokens'), el('p', { class: 'lede' }, tab === 'map' ? 'Alias graph from foundation to component.' : 'Edit token files in this workspace, then export JSON or CSS.'));
+  const exportBar = el('div', { class: 'token-export' });
+  const exportJson = el('button', { type: 'button', class: 'token-tab' }, 'Export JSON');
+  const exportCss = el('button', { type: 'button', class: 'token-tab' }, 'Export CSS');
+  exportJson.addEventListener('click', () => actions.exportTokens('json'));
+  exportCss.addEventListener('click', () => actions.exportTokens('css'));
+  exportBar.append(exportJson, exportCss);
   const toggle = el('div', { class: 'theme-switch token-tabs', role: 'tablist', 'aria-label': 'Tokens view' });
   for (const item of ['map', 'files'] as const) {
     const btn = el('button', { type: 'button', class: `token-tab${tab === item ? ' active' : ''}`, 'aria-pressed': tab === item ? 'true' : 'false' }, item === 'map' ? 'Map' : 'Files');
@@ -305,7 +328,7 @@ export function mountTokenMap(
     });
     toggle.append(btn);
   }
-  head.append(titles, toggle);
+  head.append(titles, exportBar, toggle);
   page.append(head);
 
   if (!mapReady && state.tab === 'map') {
@@ -321,12 +344,41 @@ export function mountTokenMap(
       });
       page.append(back);
       page.append(el('p', { class: 'meta token-source' }, state.file.path));
-      const preview = el('pre', { class: 'file-preview' }, state.file.text);
-      page.append(preview);
+      if (state.preview) {
+        page.append(el('p', { class: 'meta' }, 'Review the token change before saving.'));
+        const diff = el('div', { class: 'diff token-diff' });
+        const before = state.preview.before.split('\n');
+        const after = state.preview.after.split('\n');
+        const max = Math.max(before.length, after.length);
+        for (let i = 0; i < max; i += 1) {
+          if (before[i] === after[i]) continue;
+          if (before[i] !== undefined) diff.append(el('div', { class: 'del' }, `−${before[i]}`));
+          if (after[i] !== undefined) diff.append(el('div', { class: 'add' }, `+${after[i]}`));
+        }
+        page.append(diff);
+        const row = el('div', { class: 'page-actions' });
+        const cancel = el('button', { type: 'button', class: 'token-tab' }, 'Cancel');
+        const save = el('button', { type: 'button', class: 'token-tab active' }, 'Confirm save');
+        cancel.addEventListener('click', () => actions.cancelPreview());
+        save.addEventListener('click', () => actions.confirmSave());
+        row.append(cancel, save);
+        page.append(row);
+        return;
+      }
+      const editor = el('textarea', { class: 'token-editor', spellcheck: 'false' });
+      editor.value = state.draft ?? state.file.text;
+      editor.addEventListener('input', () => {
+        state.draft = editor.value;
+      });
+      page.append(editor);
+      if (state.saveError) page.append(el('p', { class: 'add-error' }, state.saveError));
+      const save = el('button', { type: 'button', class: 'token-tab active' }, 'Preview save');
+      save.addEventListener('click', () => actions.previewSave(state.file?.path ?? '', editor.value));
+      page.append(save);
       return;
     }
     if (!files.length) {
-      page.append(el('p', { class: 'meta' }, 'Add semantic tokens under spec/tokens/semantic.'));
+      page.append(el('p', { class: 'meta' }, 'Add token files under spec/tokens.'));
       return;
     }
     const list = el('ul', { class: 'plain-list' });
@@ -334,7 +386,7 @@ export function mountTokenMap(
       const item = el('li');
       const btn = el('button', { type: 'button', class: 'file-row' });
       btn.append(el('code', {}, name));
-      btn.addEventListener('click', () => openFile(`spec/tokens/semantic/${name}`));
+      btn.addEventListener('click', () => openFile(name.startsWith('spec/') ? name : `spec/tokens/${name}`));
       item.append(btn);
       list.append(item);
     }

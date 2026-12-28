@@ -27,7 +27,7 @@ Sketchbook is a first draft: start from wherever you are, and edit or redo the d
 | `pick` | Pick components — Choose the components you need with --components. Sketchbook includes their dependencies. |
 <!-- docs:generated:starters end -->
 
-To see what your current project contains, run `npx sketchbook status`.
+To see what your current project contains, run `npx sketchbook status`. To open the local dashboard, install `@usesketchbook/studio` and run `npx sketchbook studio`. Studio binds `127.0.0.1` only. See the [Studio guide](https://sketchbook-docs.vercel.app/guides/studio/).
 
 Keep the default token names if they work for you. If you have existing tokens or want to compare names on a real component, see [Choosing token names](https://sketchbook-docs.vercel.app/guides/choosing-token-names/). Setup does not require a naming choice.
 

@@ -7,6 +7,6 @@
     "types": [],
     "allowImportingTsExtensions": true
   },
-  "include": ["src/ui/**/*.ts", "src/shared/**/*.ts", "../../src/**/*.ts"],
+  "include": ["src/ui/**/*.ts", "src/shared/**/*.ts", "vendor/**/*.d.mts", "../../src/**/*.ts"],
   "exclude": ["../../src/**/*.stories.ts", "../../src/**/figma/*.figma.ts"]
 }

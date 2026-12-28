@@ -29,5 +29,6 @@ Choose how much to start with, from foundations alone to a working component lib
 - [Use Sketchbook in an existing app](/guides/adopt-in-app/)
 - [Bring your own tokens](/guides/import-tokens/)
 - [Look up a CLI command](/cli/overview/)
+- [Open Sketchbook Studio](/guides/studio/)
 - [Install a plugin for your coding tool](/plugins/)
 - [See what has been tested](/reference/evidence/)

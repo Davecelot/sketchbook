@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { chromium } from '@playwright/test';
+import { withStudio } from './helpers.mjs';
+
+test('preview checkbox keeps focus after Space and click toggles', async () => {
+  await withStudio(async (handle) => {
+    const browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    try {
+      await page.goto(handle.url, { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('h1');
+      await page.waitForTimeout(1200);
+      await page.locator('[data-view="components"]').first().click();
+      await page.waitForTimeout(400);
+      const show = page.locator('[data-show-ready]');
+      if (await show.count()) await show.click();
+      await page.waitForTimeout(300);
+      await page.locator('sb-table-row[data-open="Button"]').click();
+      const box = page.locator('.preview-control input[type="checkbox"][data-control="disabled"]');
+      await box.waitFor();
+      await box.focus();
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(150);
+      assert.equal(await box.evaluate((field) => field === field.ownerDocument.activeElement), true);
+      assert.equal(await box.isChecked(), true);
+      assert.match((await page.locator('#preview-snippet').textContent()) ?? '', /\bdisabled\b/);
+      await box.click();
+      await page.waitForTimeout(150);
+      assert.equal(await box.evaluate((field) => field === field.ownerDocument.activeElement), true);
+      assert.equal(await box.isChecked(), false);
+    } finally {
+      await browser.close();
+    }
+  });
+});
