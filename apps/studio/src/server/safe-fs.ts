@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { canonicalRoot, existingRealpath, isWithin } from '../../../../harness/plugin-core/paths.mjs';
 
 export const MAX_FILE_BYTES = 1_048_576;
+export const MAX_ASSET_BYTES = 16_777_216;
 export const MAX_WALK_FILES = 2500;
 export const MAX_WALK_DEPTH = 16;
 
@@ -70,7 +71,7 @@ export function containedRealpath(root: string, target: string): string | null {
   }
 }
 
-export function readContainedFile(root: string, rel: string, maxBytes = MAX_FILE_BYTES): string | null {
+export function readContainedBytes(root: string, rel: string, maxBytes = MAX_FILE_BYTES): Buffer | null {
   const realRoot = canonicalRoot(root);
   const physical = containedRealpath(realRoot, rel);
   if (!physical) return null;
@@ -80,12 +81,17 @@ export function readContainedFile(root: string, rel: string, maxBytes = MAX_FILE
     const stat = fstatSync(fd);
     if (!stat.isFile()) return null;
     if (stat.nlink > 1 || stat.size > maxBytes) return null;
-    return readFileSync(fd, 'utf8');
+    return readFileSync(fd);
   } catch {
     return null;
   } finally {
     if (fd !== undefined) closeSync(fd);
   }
+}
+
+export function readContainedFile(root: string, rel: string, maxBytes = MAX_FILE_BYTES): string | null {
+  const bytes = readContainedBytes(root, rel, maxBytes);
+  return bytes ? bytes.toString('utf8') : null;
 }
 
 export function walkContainedFiles(

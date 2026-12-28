@@ -1,8 +1,9 @@
 import { upgrade, loadOwnership } from '../../commands/upgrade.mjs';
 import { syncHarness } from '../../commands/bootstrap.mjs';
 import { addStubHook, FIXTURES, STUB_HOOK_FIX } from '../../lib/evidence.mjs';
+import { isEngineSourceRepo } from '../../lib/design-adapter.mjs';
 import { ENGINE } from '../../lib/files.mjs';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseJson } from '../../lib/files.mjs';
 import type { HarnessConfigJson } from '../../../generated/types/harness-config.js';
@@ -26,7 +27,7 @@ export default {
   async run({ root, options, dryRun, out, checks }) {
     // A project that runs the engine from node_modules (no harness/ of its own): npm update brings the engine; upgrade
     // then refreshes the project's copies of the other harness-owned files from it and records the version.
-    if (!options.from && !existsSync(join(root, 'harness'))) {
+    if (!options.from && !isEngineSourceRepo(root)) {
       const r = syncHarness(root, { all: true, dryRun });
       const version = loadOwnership(ENGINE).version;
       const configPath = join(root, 'harness.config.json');

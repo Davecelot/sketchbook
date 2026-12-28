@@ -8,7 +8,13 @@ import { canonicalRoot, isWithin, resolveInside } from '../../../../harness/plug
 import { TerminalHub } from './terminal.js';
 import { exportTokens, previewTokenWrite, saveTokenWrite } from './tokens-edit.js';
 import { upgradeWebSocket } from './ws.js';
-import { readContainedFile } from './safe-fs.js';
+import {
+  readWorkspaceBundle,
+  readWorkspaceFontFile,
+  readWorkspaceFontsCss,
+  readWorkspaceTokens,
+  workspacePreviewAssets,
+} from './workspace-assets.js';
 import { CommandRejectedError, parseStudioCommand } from './allowlist.js';
 import { escapeHtml, escapeJson } from './escape.js';
 import { decisionSummaries, loadDecisions } from './decisions.js';
@@ -92,6 +98,11 @@ function send(res: ServerResponse, status: number, body: unknown, kind: 'html' |
 
 function htmlPage(csrf: string, port: number, workspace: string): string {
   const boot = escapeJson({ csrf, port, host: LOOPBACK, workspace });
+  const preview = workspacePreviewAssets(workspace, 'sb');
+  const workspaceCss = [
+    preview.tokens ? '  <link rel="stylesheet" href="/workspace/tokens.css">' : '',
+    preview.fonts ? '  <link rel="stylesheet" href="/workspace/fonts.css">' : '',
+  ].filter(Boolean).join('\n');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -103,7 +114,7 @@ function htmlPage(csrf: string, port: number, workspace: string): string {
   <link rel="icon" href="/sketchbook-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/tokens.css">
   <link rel="stylesheet" href="/fonts.css">
-  <link rel="stylesheet" href="/studio.css">
+${workspaceCss ? `${workspaceCss}\n` : ''}  <link rel="stylesheet" href="/studio.css">
   <link rel="stylesheet" href="/xterm.css">
   <script type="application/json" id="studio-boot">${boot}</script>
 </head>
@@ -227,8 +238,10 @@ export async function startStudio(options: StudioOptions): Promise<StudioHandle>
     }
 
     if (method === 'GET' && urlObj.pathname === '/api/workspace') {
+      const workspace = loadWorkspace(root, lastCheck);
       send(res, 200, {
-        ...loadWorkspace(root, lastCheck),
+        ...workspace,
+        preview: workspacePreviewAssets(root, workspace.prefix),
         queue: queue.state(),
         history: queue.history().map(safeHistory),
         decisions: decisionSummaries(loadDecisions(root, lastCheck)),
@@ -399,15 +412,44 @@ export async function startStudio(options: StudioOptions): Promise<StudioHandle>
       return;
     }
 
-    if (method === 'GET' && (urlObj.pathname === '/tokens.css' || urlObj.pathname === '/fonts.css')) {
-      const live = urlObj.pathname === '/tokens.css' ? 'generated/css/tokens.css' : 'generated/css/fonts.css';
-      const text = readContainedFile(root, live);
-      if (text != null) {
-        applySecurityHeaders(res, 'asset');
-        res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
-        res.end(text);
+    if (method === 'GET' && urlObj.pathname === '/workspace/tokens.css') {
+      const text = readWorkspaceTokens(root);
+      applySecurityHeaders(res, 'asset');
+      res.writeHead(text == null ? 404 : 200, { 'Content-Type': 'text/css; charset=utf-8' });
+      res.end(text ?? '');
+      return;
+    }
+
+    if (method === 'GET' && urlObj.pathname === '/workspace/fonts.css') {
+      const text = readWorkspaceFontsCss(root);
+      applySecurityHeaders(res, 'asset');
+      res.writeHead(text == null ? 404 : 200, { 'Content-Type': 'text/css; charset=utf-8' });
+      res.end(text ?? '');
+      return;
+    }
+
+    if (method === 'GET' && urlObj.pathname === '/workspace/bundle.js') {
+      const bundle = readWorkspaceBundle(root);
+      if (!bundle) {
+        send(res, 404, { error: 'Workspace bundle is not built.' });
         return;
       }
+      applySecurityHeaders(res, 'asset');
+      res.writeHead(200, { 'Content-Type': bundle.type });
+      res.end(bundle.body);
+      return;
+    }
+
+    if (method === 'GET' && urlObj.pathname.startsWith('/workspace/font/')) {
+      const font = readWorkspaceFontFile(root, urlObj.pathname.slice('/workspace/font/'.length));
+      if (!font) {
+        send(res, 404, { error: 'Font file is not available.' });
+        return;
+      }
+      applySecurityHeaders(res, 'asset');
+      res.writeHead(200, { 'Content-Type': font.type });
+      res.end(font.body);
+      return;
     }
 
     if (method === 'GET') {

@@ -251,6 +251,8 @@
 /lib/css.d.mts
 /lib/decisions.mjs
 /lib/decisions.d.mts
+/lib/design-adapter.mjs
+/lib/design-adapter.d.mts
 /lib/design-docs.mjs
 /lib/design-docs.d.mts
 /lib/design/compare.mjs
@@ -453,6 +455,8 @@
 /test/sync-reference.d.mts
 /test/tokens.test.mjs
 /test/tokens.test.d.mts
+/test/upgrade-consumer.test.mjs
+/test/upgrade-consumer.test.d.mts
 /test/wall.mjs
 /test/wall.d.mts
 /test/workspace.test.mjs

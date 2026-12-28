@@ -5,6 +5,7 @@ import { AGENT_PROFILES, agentFileState, profileFiles } from './agent-config.mjs
 import type { AgentProfile } from './agent-config.mjs';
 import { frontmatter } from './claude-layer.mjs';
 import { ENGINE, errorCode, errorMessage, hashOf, readJson, walk } from './files.mjs';
+import { isAgentWorkflowsPath, projectUsesFigma, workflowsForProject, workflowsRouteToFigma } from './design-adapter.mjs';
 import { CATALOG_SOURCE, catalogSourceFiles } from './agent-render.mjs';
 
 type Kind = 'bundle' | 'skill' | 'agent' | 'rule' | 'command' | 'hook' | 'config';
@@ -130,9 +131,13 @@ export const matchesLegacyCatalogFile = (path: string, bytes: Buffer) => {
 };
 
 function inspect(root: string, item: Payload) {
-  const bytes = readFileSync(join(ENGINE, item.source));
+  const raw = readFileSync(join(ENGINE, item.source));
+  const bytes = isAgentWorkflowsPath(item.path) ? Buffer.from(workflowsForProject(root, raw.toString('utf8'))) : raw;
   const state = agentFileState(root, item.path);
   const have = state === 'file' ? readFileSync(join(root, item.path)) : null;
+  if (have && isAgentWorkflowsPath(item.path) && !projectUsesFigma(root) && !workflowsRouteToFigma(have.toString('utf8'))) {
+    return { bytes, path: item.path, before: have, state: 'preserved' } as const;
+  }
   return { bytes, path: item.path, before: have,
     state: have ? bytes.equals(have) ? 'present' : item.projectSetting ? 'preserved' : matchesLegacyCatalogFile(item.path, have) ? 'update' : 'conflict'
       : state === 'blocked' ? 'blocked' : 'missing' } as const;
