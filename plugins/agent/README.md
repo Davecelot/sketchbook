@@ -16,7 +16,7 @@ Use a Sketchbook design system from Cursor, Grok Build, and other Agent Plugins 
 
 `@usesketchbook/agent-plugin` brings Sketchbook into Agent Plugins-compatible MCP hosts. The CLI stays the source of truth. The plugin runs allowlisted CLI commands and returns their results. Write tools preview first and apply only after you confirm.
 
-The current package is `0.1.2`. It needs Node `^22.18 || >=24` and depends on `@usesketchbook/cli` `^0.16.0`. A project should still pin its own CLI. Interactive Cursor and Grok Build GUI loading is not yet verified; see [Status and evidence](#status-and-evidence).
+The current package is `0.1.3`. It needs Node `^22.18 || >=24` and depends on `@usesketchbook/cli` `^0.16.0`. A project should still pin its own CLI. Interactive Cursor and Grok Build GUI loading is not yet verified; see [Status and evidence](#status-and-evidence).
 
 ## Capabilities
 
@@ -94,7 +94,7 @@ The plugin resolves the CLI in this order: the project’s `@usesketchbook/cli` 
 
 The plugin needs no extra configuration file beyond the manifests it ships. It never writes your client config.
 
-| Client | What 0.1.2 ships | What is verified |
+| Client | What 0.1.3 ships | What is verified |
 | --- | --- | --- |
 | Cursor | `.cursor-plugin/plugin.json`, skills, rules, commands, hooks, MCP | Manifest validation and hook scripts on Linux. Interactive Cursor GUI loading is unverified. |
 | Grok Build | Agent Plugins manifests and MCP | Same Linux checks. Interactive Grok Build GUI loading is unverified. |
@@ -111,7 +111,7 @@ Verified December 23, 2026, on Linux against merged `main` commit `9ca8650ef7dd7
 
 Plugin `0.1.1` kept the same Linux packed-artifact checks. Recorded December 23, 2026: `initialize` returned `serverInfo.version: "0.1.1"`, `tools/list` returned 9 tools, `sketchbook_status` returned `ok: true`, generate preview wrote nothing, and `hooks/guard-generated.mjs` exited `2`. The workspace test run that day reported 23 of 23 agent plugin tests. See the [0.1.1 changelog](https://github.com/Davecelot/sketchbook/blob/main/apps/docs/content/changelog/index.md).
 
-`0.1.2` restores the brand icon, bumps the package version, and depends on `@usesketchbook/cli` `^0.16.0`. Interactive Cursor GUI loading, interactive Grok Build GUI loading, macOS, and Windows remain unverified. [Agent compatibility map](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md)
+`0.1.2` restores the brand icon, bumps the package version, and depends on `@usesketchbook/cli` `^0.16.0`. `0.1.3` ships the rewritten README. Interactive Cursor GUI loading, interactive Grok Build GUI loading, macOS, and Windows remain unverified. [Agent compatibility map](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md)
 
 ## Development
 
