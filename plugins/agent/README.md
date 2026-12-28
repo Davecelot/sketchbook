@@ -111,7 +111,7 @@ Verified December 23, 2026, on Linux against merged `main` commit `9ca8650ef7dd7
 
 Plugin `0.1.1` kept the same Linux packed-artifact checks. Recorded December 23, 2026: `initialize` returned `serverInfo.version: "0.1.1"`, `tools/list` returned 9 tools, `sketchbook_status` returned `ok: true`, generate preview wrote nothing, and `hooks/guard-generated.mjs` exited `2`. The workspace test run that day reported 23 of 23 agent plugin tests. See the [0.1.1 changelog](https://github.com/Davecelot/sketchbook/blob/main/apps/docs/content/changelog/index.md).
 
-`0.1.2` restores the brand icon and bumps the package version. Interactive Cursor GUI loading, interactive Grok Build GUI loading, macOS, and Windows remain unverified. [Agent compatibility map](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md)
+`0.1.2` restores the brand icon, bumps the package version, and depends on `@usesketchbook/cli` `^0.16.0`. Interactive Cursor GUI loading, interactive Grok Build GUI loading, macOS, and Windows remain unverified. [Agent compatibility map](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md)
 
 ## Development
 

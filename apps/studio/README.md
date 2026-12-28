@@ -25,7 +25,7 @@ Studio needs `@usesketchbook/cli` 0.16.0 or later, which adds the `sketchbook st
 | **Overview** | See workspace status and the components that need attention. |
 | **Components** | List contracts. Open a row to use the component inspector: a live preview, **Controls**, and the **Snippet**. |
 | **Evidence** | Read recorded check findings, charts, and pages of results. |
-| **Tokens** | Browse the token map. Edit a writable `*.tokens.json` file under `spec/tokens/`, preview the write, then confirm. Export JSON or CSS after you confirm. |
+| **Tokens** | Browse the token map. Edit a writable `*.tokens.json` file under `spec/tokens/`, preview the write, then confirm. **Export JSON** and **Export CSS** download the current tokens through `GET /api/tokens/export`. Only a token write asks you to confirm. |
 | **Logs** | Run allowlisted `sketchbook` commands and read the streamed output. The command-logs dock shows the latest run. |
 | **Terminal** | Open an optional local shell. Studio uses a native PTY when one is available. If a PTY cannot start, it falls back to a pipe session and a command field. |
 | **Decisions** | Read `spec/decisions/DECISIONS.md`. |
