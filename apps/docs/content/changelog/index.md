@@ -8,6 +8,20 @@ Sketchbook publishes release timelines for the CLI, the OpenCode plugin, the age
 
 ## Sketchbook CLI
 
+### v0.16.2
+
+December 28, 2026
+
+[GitHub release v0.16.2](https://github.com/Davecelot/sketchbook/releases/tag/v0.16.2) · [Tagged source v0.16.2](https://github.com/Davecelot/sketchbook/tree/v0.16.2) · [npm package 0.16.2](https://www.npmjs.com/package/@usesketchbook/cli/v/0.16.2)
+
+#### What's Changed
+* docs: sync changelog for published 0.16.1 package releases by @Davecelot in https://github.com/Davecelot/sketchbook/pull/13
+* Rewrite the four package READMEs as one Sketchbook system by @Davecelot in https://github.com/Davecelot/sketchbook/pull/14
+* Bump patch versions so the rewritten READMEs can ship by @Davecelot in https://github.com/Davecelot/sketchbook/pull/15
+
+
+**Full Changelog**: https://github.com/Davecelot/sketchbook/compare/v0.16.1...v0.16.2
+
 ### v0.16.1
 
 December 28, 2026
@@ -643,6 +657,20 @@ Sketchbook v0.1.2 starts the tagged release history. The npm package, the GitHub
 
 ## OpenCode plugin
 
+### opencode-plugin-v0.6.1
+
+December 28, 2026
+
+[GitHub release opencode-plugin-v0.6.1](https://github.com/Davecelot/sketchbook/releases/tag/opencode-plugin-v0.6.1) · [Tagged source opencode-plugin-v0.6.1](https://github.com/Davecelot/sketchbook/tree/opencode-plugin-v0.6.1) · [npm package 0.6.1](https://www.npmjs.com/package/@usesketchbook/opencode-plugin/v/0.6.1)
+
+#### What's Changed
+* docs: sync changelog for published 0.16.1 package releases by @Davecelot in https://github.com/Davecelot/sketchbook/pull/13
+* Rewrite the four package READMEs as one Sketchbook system by @Davecelot in https://github.com/Davecelot/sketchbook/pull/14
+* Bump patch versions so the rewritten READMEs can ship by @Davecelot in https://github.com/Davecelot/sketchbook/pull/15
+
+
+**Full Changelog**: https://github.com/Davecelot/sketchbook/compare/agent-plugin-v0.1.2...opencode-plugin-v0.6.1
+
 ### opencode-plugin-v0.6.0
 
 December 28, 2026
@@ -933,6 +961,20 @@ Verified on macOS only; Windows and Linux installation is unverified. The Deskto
 
 ## Agent plugin
 
+### agent-plugin-v0.1.3
+
+December 28, 2026
+
+[GitHub release agent-plugin-v0.1.3](https://github.com/Davecelot/sketchbook/releases/tag/agent-plugin-v0.1.3) · [Tagged source agent-plugin-v0.1.3](https://github.com/Davecelot/sketchbook/tree/agent-plugin-v0.1.3) · [npm package 0.1.3](https://www.npmjs.com/package/@usesketchbook/agent-plugin/v/0.1.3)
+
+#### What's Changed
+* docs: sync changelog for published 0.16.1 package releases by @Davecelot in https://github.com/Davecelot/sketchbook/pull/13
+* Rewrite the four package READMEs as one Sketchbook system by @Davecelot in https://github.com/Davecelot/sketchbook/pull/14
+* Bump patch versions so the rewritten READMEs can ship by @Davecelot in https://github.com/Davecelot/sketchbook/pull/15
+
+
+**Full Changelog**: https://github.com/Davecelot/sketchbook/compare/agent-plugin-v0.1.2...agent-plugin-v0.1.3
+
 ### agent-plugin-v0.1.2
 
 December 28, 2026
@@ -1020,6 +1062,20 @@ Verified December 23, 2026, on Linux against merged `main` commit `9ca8650ef7dd7
 Verified on Linux. Interactive Cursor and Grok Build host loading, macOS/Windows runtime passes, and `npm publish` attestation (`--provenance`) are unverified.
 
 ## Sketchbook Studio
+
+### studio-v0.1.2
+
+December 28, 2026
+
+[GitHub release studio-v0.1.2](https://github.com/Davecelot/sketchbook/releases/tag/studio-v0.1.2) · [Tagged source studio-v0.1.2](https://github.com/Davecelot/sketchbook/tree/studio-v0.1.2) · [npm package 0.1.2](https://www.npmjs.com/package/@usesketchbook/studio/v/0.1.2)
+
+#### What's Changed
+* docs: sync changelog for published 0.16.1 package releases by @Davecelot in https://github.com/Davecelot/sketchbook/pull/13
+* Rewrite the four package READMEs as one Sketchbook system by @Davecelot in https://github.com/Davecelot/sketchbook/pull/14
+* Bump patch versions so the rewritten READMEs can ship by @Davecelot in https://github.com/Davecelot/sketchbook/pull/15
+
+
+**Full Changelog**: https://github.com/Davecelot/sketchbook/compare/agent-plugin-v0.1.2...studio-v0.1.2
 
 ### studio-v0.1.1
 
