@@ -15,6 +15,7 @@ import { walk, readJsonSync, readJsonStrict, writeFileAtomic, globToRegExp } fro
 
 import { agentFileState, claudeDestination, isAgentFile, isClaudeLayerFile, profileFiles, selectedAgentProfiles, STAGED } from '../lib/agent-config.mjs';
 import { matchesLegacyCatalogFile } from '../lib/agent-catalog.mjs';
+import { isAgentWorkflowsPath, projectUsesFigma, workflowsRouteToFigma } from '../lib/design-adapter.mjs';
 
 export interface HarnessManifest { version?: string; harness: string[]; team: string[]; shared?: string[]; ignore?: string[]; optional?: Record<string, string[]> }
 export type Ownership = 'harness' | 'team' | 'shared' | 'other' | 'ignore';
@@ -95,7 +96,11 @@ export function compareTrees(root: string, source: string, local: HarnessManifes
       if (agentFileState(root, f) === 'blocked') { out.protected.push(f); continue; }
       if (!claudeFile || f === `${STAGED}/INSTALL.md`) {
         const shared = read(join(source, f));
-        if (shared && !shared.equals(read(join(root, f)) ?? Buffer.alloc(0))) out.protected.push(f);
+        const localFile = read(join(root, f));
+        if (isAgentWorkflowsPath(f) && !projectUsesFigma(root) && shared && workflowsRouteToFigma(shared.toString('utf8'))) {
+          continue;
+        }
+        if (shared && !shared.equals(localFile ?? Buffer.alloc(0))) out.protected.push(f);
         continue;
       }
       const current = read(join(root, f));

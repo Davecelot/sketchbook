@@ -21,5 +21,9 @@ test('studio UI helpers cover palette focus, live search, and preview width', ()
   assert.match(main, /component-search'\)\?\.addEventListener\('input'/);
   assert.match(preview, /data-block/);
   assert.match(css, /sb-alert, sb-accordion, sb-card, sb-table, sb-empty, sb-progress, sb-tabs, sb-breadcrumb, sb-pagination/);
-  assert.match(terminal, /state\.status\?\.mode !== 'pty'/);
+  assert.match(css, /sb-sidebar-menu-button::part\(button\):focus-visible/);
+  assert.match(css, /padding-bottom: 64px/);
+  assert.match(terminal, /state\.session && state\.status\?\.mode !== 'pty'/);
+  assert.match(terminal, /terminal-closed/);
+  assert.match(terminal, /Start/);
 });

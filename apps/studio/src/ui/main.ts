@@ -7,7 +7,7 @@ import { escapeHtml } from './escape.js';
 import { isComponentName } from '../shared/component-name.js';
 import { emptyTokenMapState, focusToken, mountTokenMap, renderTokenInspector, type TokenMapState } from './token-map.js';
 import { emptyEvidenceState, mountEvidence, type EvidenceState } from './evidence-view.js';
-import { applyPreviewControls, renderComponentPreview, serializePreviewSnippet } from './component-preview.js';
+import { applyPreviewControls, fallbackPreviewSnippet, renderComponentPreview, serializePreviewSnippet, setPreviewRuntime } from './component-preview.js';
 import { attachXterm, emptyTerminalState, mountTerminal, showTerminalFallbackInput, type TerminalUiState } from './terminal-view.js';
 
 interface Boot {
@@ -70,6 +70,7 @@ interface Workspace {
   tokens: string[];
   decisions: DecisionRecord[];
   port: number;
+  preview?: { prefix: string; bundle: string | null; tokens: string | null; fonts: string | null; built: boolean };
 }
 
 const ICONS: Record<string, string> = {
@@ -126,6 +127,7 @@ const state = {
   previewControls: {} as Record<string, Record<string, string>>,
   previewSlot: {} as Record<string, string>,
   previewStage: '' as '' | 'light' | 'dark' | 'sunken',
+  previewBundleKey: '',
 };
 
 const app = document.getElementById('app');
@@ -164,11 +166,29 @@ async function loadDecisionRecords(): Promise<void> {
   state.decisions.records = payload.decisions ?? [];
 }
 
+async function ensureConsumerPreview(workspace: Workspace): Promise<void> {
+  const prefix = workspace.prefix || 'sb';
+  const built = workspace.preview?.built !== false && Boolean(workspace.preview?.bundle || prefix === 'sb');
+  setPreviewRuntime(prefix, prefix === 'sb' ? true : Boolean(workspace.preview?.built));
+  const bundle = workspace.preview?.bundle;
+  const key = `${prefix}:${bundle ?? ''}:${built}`;
+  if (state.previewBundleKey === key) return;
+  state.previewBundleKey = key;
+  if (prefix === 'sb' || !bundle) return;
+  try {
+    await import(/* @vite-ignore */ bundle);
+    setPreviewRuntime(prefix, true);
+  } catch {
+    setPreviewRuntime(prefix, false);
+  }
+}
+
 async function refresh(): Promise<void> {
   const res = await api('/api/workspace');
   state.workspace = (await res.json()) as Workspace;
+  if (state.workspace) await ensureConsumerPreview(state.workspace);
   if (state.view === 'decisions') await loadDecisionRecords();
-  else state.decisions.records = state.workspace.decisions ?? [];
+  else state.decisions.records = state.workspace?.decisions ?? [];
   render();
 }
 
@@ -596,7 +616,10 @@ function refreshPreviewSnippet(): void {
   const snippet = document.getElementById('preview-snippet');
   const row = state.workspace?.components.find((item) => item.name === state.selected);
   if (!host || !snippet || !row) return;
-  snippet.textContent = serializePreviewSnippet(host, row.tag);
+  snippet.textContent = serializePreviewSnippet(host, row.tag, {
+    attrs: { ...previewDefaultAttrs(), ...(state.previewControls[row.name] ?? {}) },
+    slot: state.previewSlot[row.name] ?? '',
+  }) || fallbackPreviewSnippet(row.tag, previewDefaultAttrs(), state.previewSlot[row.name] ?? '');
 }
 
 function applyLivePreview(): void {
@@ -820,7 +843,7 @@ function mountPages(): void {
   const previewHost = document.getElementById('component-preview');
   const selected = state.workspace?.components.find((item) => item.name === state.selected);
   if (previewHost && selected) {
-    renderComponentPreview(previewHost, selected.tag, appTheme());
+    renderComponentPreview(previewHost, selected.tag, appTheme(), asRecord(state.detail?.contract));
     applyLivePreview();
   }
   const decisionsPage = document.getElementById('decisions-page');
@@ -932,12 +955,18 @@ function bind(): void {
       void navigator.clipboard?.writeText(item?.output ?? '');
     });
   });
-  document.getElementById('copy-snippet')?.addEventListener('click', () => {
-    void navigator.clipboard?.writeText(document.getElementById('preview-snippet')?.textContent ?? '');
-  });
-  document.getElementById('preview-copy')?.addEventListener('click', () => {
-    void navigator.clipboard?.writeText(document.getElementById('preview-snippet')?.textContent ?? '');
-  });
+  const copyPreviewMarkup = () => {
+    const row = state.workspace?.components.find((item) => item.name === state.selected);
+    const host = document.getElementById('component-preview');
+    const snippet = document.getElementById('preview-snippet')?.textContent ?? '';
+    const markup = snippet || (row && host ? serializePreviewSnippet(host, row.tag, {
+      attrs: { ...previewDefaultAttrs(), ...(state.previewControls[row.name] ?? {}) },
+      slot: state.previewSlot[row.name] ?? '',
+    }) : '') || (row ? fallbackPreviewSnippet(row.tag, previewDefaultAttrs(), state.previewSlot[row.name] ?? '') : '');
+    void navigator.clipboard?.writeText(markup);
+  };
+  document.getElementById('copy-snippet')?.addEventListener('click', copyPreviewMarkup);
+  document.getElementById('preview-copy')?.addEventListener('click', copyPreviewMarkup);
   document.getElementById('preview-reset')?.addEventListener('click', () => {
     const row = state.workspace?.components.find((item) => item.name === state.selected);
     const host = document.getElementById('component-preview');
@@ -958,7 +987,7 @@ function bind(): void {
       const selected = spec?.default == null ? fallback : String(spec.default);
       pill.classList.toggle('active', pill.dataset.value === selected);
     });
-    renderComponentPreview(host, row.tag, appTheme());
+    renderComponentPreview(host, row.tag, appTheme(), asRecord(state.detail?.contract));
     applyPreviewStage(host);
     refreshPreviewSnippet();
   });
@@ -1208,6 +1237,8 @@ async function stopTerminal(): Promise<void> {
     await api('/api/terminal/close', { method: 'POST', body: JSON.stringify({ id: state.terminal.session.id }) });
   }
   state.terminal.session = null;
+  state.terminal.output = '';
+  render();
 }
 
 function sendTerminal(data: string): void {

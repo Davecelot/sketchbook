@@ -23,6 +23,7 @@ import { emptyLog, inheritDecisions } from '../lib/decisions.mjs';
 import { AGENT_ENGINE_FILES, agentFileState, claudeDestination, hasClaudeLayer, isAgentFile, profileFiles, renderAgentSetup, selectedAgentProfiles, STAGED, WORKFLOW_SKILLS } from '../lib/agent-config.mjs';
 import type { AgentProfile } from '../lib/agent-config.mjs';
 import { matchesLegacyCatalogFile, recommendedCatalogFiles } from '../lib/agent-catalog.mjs';
+import { isAgentWorkflowsPath, projectUsesFigma, workflowsForProject, workflowsRouteToFigma } from '../lib/design-adapter.mjs';
 import { catalogProjections } from '../lib/agent-render.mjs';
 
 export { STAGED };
@@ -124,11 +125,16 @@ export function syncHarness(root: string, {
     const state = agent ? agentFileState(root, dest) : existsSync(abs) ? 'file' : 'missing';
     if (state === 'blocked') { out.skipped.push(dest); return; }
     const template = readFileSync(source);
-    const src = AGENT_ENGINE_FILES.some((file) => file === dest) ? Buffer.from(renderAgentSetup(dest, template.toString('utf8'), enginePkg().name)) : template;
+    const rendered = AGENT_ENGINE_FILES.some((file) => file === dest) ? renderAgentSetup(dest, template.toString('utf8'), enginePkg().name) : template.toString('utf8');
+    const src = Buffer.from(isAgentWorkflowsPath(dest) ? workflowsForProject(root, rendered) : rendered);
     if (state === 'missing') out.added.push(dest);
     else {
       const current = readFileSync(abs);
       if (current.equals(src)) return;
+      if (isAgentWorkflowsPath(dest) && !projectUsesFigma(root)) {
+        out.preserved.push(dest);
+        return;
+      }
       if (catalog ? !matchesLegacyCatalogFile(dest, current) : !owned) { out.preserved.push(dest); return; }
       (all ? out.updated : out.edited).push(dest);
     }

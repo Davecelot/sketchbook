@@ -60,6 +60,7 @@ function fakeHost(node) {
 test('applyPreviewControls updates attributes, booleans, and slot text in place', async () => {
   const { dir, mod } = await loadPreview();
   try {
+    mod.setPreviewRuntime('sb', true);
     const node = fakeNode('sb-button', { text: 'Button' });
     const host = fakeHost(node);
     mod.applyPreviewControls(host, 'sb-button', { variant: 'secondary', disabled: 'true', leadingIcon: 'plus' }, 'Save');
@@ -87,6 +88,7 @@ test('applyPreviewControls preserves nested children and blocks unsafe tags or a
     assert.equal(nested.children.length, 1);
 
     const blocked = fakeNode('div', { text: 'Nope' });
+    mod.setPreviewRuntime('sb', true);
     mod.applyPreviewControls(fakeHost(blocked), 'div', { variant: 'secondary' }, 'Save');
     assert.equal(blocked.getAttribute('variant'), null);
     assert.equal(blocked.textContent, 'Nope');
@@ -104,6 +106,7 @@ test('applyPreviewControls preserves nested children and blocks unsafe tags or a
 test('serializePreviewSnippet writes the live preview node as HTML', async () => {
   const { dir, mod } = await loadPreview();
   try {
+    mod.setPreviewRuntime('sb', true);
     const node = fakeNode('sb-button', { text: 'Save', attrs: { variant: 'secondary', disabled: '' } });
     const html = mod.serializePreviewSnippet(fakeHost(node), 'sb-button');
     assert.equal(html, '<sb-button variant="secondary" disabled>Save</sb-button>');

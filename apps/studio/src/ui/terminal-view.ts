@@ -31,24 +31,36 @@ export function mountTerminal(
   const actionsRow = el('div', { class: 'terminal-actions' });
   const start = el('button', {
     type: 'button',
-    class: 'token-tab',
+    class: 'token-tab terminal-start',
     'aria-label': state.session ? 'Restart session' : 'Start session',
   }, state.session ? 'Restart' : 'Start');
-  const stop = el('button', { type: 'button', class: 'token-tab', 'aria-label': 'Close session' }, 'Close');
   start.addEventListener('click', actions.start);
-  stop.addEventListener('click', actions.stop);
-  actionsRow.append(start, stop);
+  actionsRow.append(start);
+  if (state.session) {
+    const stop = el('button', { type: 'button', class: 'token-tab', 'aria-label': 'Close session' }, 'Close');
+    stop.addEventListener('click', actions.stop);
+    actionsRow.append(stop);
+  }
   chrome.append(banner, actionsRow);
   panel.append(chrome);
   if (state.error) panel.append(el('p', { class: 'add-error' }, state.error));
 
-  const host = el('div', { class: 'terminal-host', id: 'terminal-host' });
-  const screen = el('pre', { class: 'terminal-fallback', id: 'terminal-fallback' }, state.output || 'Start a session to open the local shell.');
-  host.append(screen);
+  const host = el('div', { class: `terminal-host${state.session ? '' : ' is-closed'}`, id: 'terminal-host' });
+  if (state.session) {
+    const screen = el('pre', { class: 'terminal-fallback', id: 'terminal-fallback' }, state.output || '');
+    host.append(screen);
+  } else {
+    const closed = el('div', { class: 'terminal-closed' });
+    closed.append(el('p', { class: 'meta' }, 'The terminal session is closed.'));
+    const cta = el('button', { type: 'button', class: 'token-tab terminal-start', 'aria-label': 'Start session' }, 'Start');
+    cta.addEventListener('click', actions.start);
+    closed.append(cta);
+    host.append(closed);
+  }
   panel.append(host);
   page.append(panel);
 
-  if (state.status?.mode !== 'pty') {
+  if (state.session && state.status?.mode !== 'pty') {
     const form = el('form', { class: 'terminal-input-row', id: 'terminal-input-row' });
     const input = el('input', { class: 'token-search terminal-input', type: 'text', placeholder: 'Type a command and press Enter', autocomplete: 'off' });
     form.append(input);
