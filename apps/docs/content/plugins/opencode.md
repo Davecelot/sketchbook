@@ -11,7 +11,7 @@ The OpenCode plugin is a thin, permission-aware adapter over the Sketchbook CLI.
 Prerequisites:
 
 - **OpenCode V2** (plugins are npm-based in V2). The plugin is verified against OpenCode 2.4.5 and OpenCode Desktop 2.4.3; older hosts are not yet verified, and the 2.3.2 CLI did not load these tools. See [Evidence and limits](#evidence-and-limits).
-- **A Sketchbook CLI with `capabilities`.** The published plugin is 0.5.0 and depends on `@usesketchbook/cli` `^0.15.0`. The next plugin release, 0.6.0, follows CLI 0.16.0. If you want your project to pin its own engine, add the CLI to the project (see [Choose the engine](#choose-the-engine)).
+- **A Sketchbook CLI with `capabilities`.** The plugin ships `@usesketchbook/cli` as a dependency and resolves it to 0.15.0 or later. If you want your project to pin its own engine, add the CLI to the project (see [Choose the engine](#choose-the-engine)).
 
 Install the plugin the way you install any OpenCode V2 npm plugin — add `@usesketchbook/opencode-plugin` to your OpenCode plugins and restart OpenCode:
 
