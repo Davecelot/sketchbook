@@ -8,6 +8,37 @@ Sketchbook publishes release timelines for the CLI, the OpenCode plugin, the age
 
 ## Sketchbook CLI
 
+### v0.16.1
+
+December 28, 2026
+
+[GitHub release v0.16.1](https://github.com/Davecelot/sketchbook/releases/tag/v0.16.1) · [Tagged source v0.16.1](https://github.com/Davecelot/sketchbook/tree/v0.16.1) · [npm package 0.16.1](https://www.npmjs.com/package/@usesketchbook/cli/v/0.16.1)
+
+#### What's Changed
+* Restore the original brand icon and bump patch versions by @Davecelot in https://github.com/Davecelot/sketchbook/pull/12
+
+
+**Full Changelog**: https://github.com/Davecelot/sketchbook/compare/v0.16.0...v0.16.1
+
+### v0.16.0
+
+December 28, 2026
+
+[GitHub release v0.16.0](https://github.com/Davecelot/sketchbook/releases/tag/v0.16.0) · [Tagged source v0.16.0](https://github.com/Davecelot/sketchbook/tree/v0.16.0) · [npm package 0.16.0](https://www.npmjs.com/package/@usesketchbook/cli/v/0.16.0)
+
+#### What's Changed
+* feat: add @usesketchbook/agent-plugin (Phase 1 MVP) by @Davecelot in https://github.com/Davecelot/sketchbook/pull/4
+* Bring the agent plugin to OpenCode plugin documentation and package parity by @Davecelot in https://github.com/Davecelot/sketchbook/pull/5
+* Release @usesketchbook/agent-plugin 0.1.1 by @Davecelot in https://github.com/Davecelot/sketchbook/pull/6
+* docs: sync changelog for @usesketchbook/agent-plugin 0.1.1 by @Davecelot in https://github.com/Davecelot/sketchbook/pull/7
+* docs: update agent-plugin 0.1.1 release ordering note in changelog by @Davecelot in https://github.com/Davecelot/sketchbook/pull/8
+* feat: add @usesketchbook/studio v1.0 local dashboard by @Davecelot in https://github.com/Davecelot/sketchbook/pull/9
+* Complete Studio v1.0 local dashboard experience by @Davecelot in https://github.com/Davecelot/sketchbook/pull/10
+* Studio v1.1: terminal, token editing, previews, evidence, markdown, generate guards by @Davecelot in https://github.com/Davecelot/sketchbook/pull/11
+
+
+**Full Changelog**: https://github.com/Davecelot/sketchbook/compare/v0.15.0...v0.16.0
+
 ### v0.15.0
 
 December 15, 2026
@@ -612,6 +643,18 @@ Sketchbook v0.1.2 starts the tagged release history. The npm package, the GitHub
 
 ## OpenCode plugin
 
+### opencode-plugin-v0.6.0
+
+December 28, 2026
+
+[GitHub release opencode-plugin-v0.6.0](https://github.com/Davecelot/sketchbook/releases/tag/opencode-plugin-v0.6.0) · [Tagged source opencode-plugin-v0.6.0](https://github.com/Davecelot/sketchbook/tree/opencode-plugin-v0.6.0) · [npm package 0.6.0](https://www.npmjs.com/package/@usesketchbook/opencode-plugin/v/0.6.0)
+
+#### What's Changed
+* Restore the original brand icon and bump patch versions by @Davecelot in https://github.com/Davecelot/sketchbook/pull/12
+
+
+**Full Changelog**: https://github.com/Davecelot/sketchbook/compare/studio-v0.1.0...opencode-plugin-v0.6.0
+
 ### opencode-plugin-v0.5.0
 
 December 16, 2026
@@ -890,6 +933,18 @@ Verified on macOS only; Windows and Linux installation is unverified. The Deskto
 
 ## Agent plugin
 
+### agent-plugin-v0.1.2
+
+December 28, 2026
+
+[GitHub release agent-plugin-v0.1.2](https://github.com/Davecelot/sketchbook/releases/tag/agent-plugin-v0.1.2) · [Tagged source agent-plugin-v0.1.2](https://github.com/Davecelot/sketchbook/tree/agent-plugin-v0.1.2) · [npm package 0.1.2](https://www.npmjs.com/package/@usesketchbook/agent-plugin/v/0.1.2)
+
+#### What's Changed
+* Restore the original brand icon and bump patch versions by @Davecelot in https://github.com/Davecelot/sketchbook/pull/12
+
+
+**Full Changelog**: https://github.com/Davecelot/sketchbook/compare/studio-v0.1.0...agent-plugin-v0.1.2
+
 ### agent-plugin-v0.1.1
 
 December 23, 2026
@@ -966,4 +1021,30 @@ Verified on Linux. Interactive Cursor and Grok Build host loading, macOS/Windows
 
 ## Sketchbook Studio
 
-No Studio release is published yet. The first package version is `0.1.0`, tagged `studio-v0.1.0`. After that GitHub release and the matching npm version are both public, the changelog sync adds the notes here.
+### studio-v0.1.1
+
+December 28, 2026
+
+[GitHub release studio-v0.1.1](https://github.com/Davecelot/sketchbook/releases/tag/studio-v0.1.1) · [Tagged source studio-v0.1.1](https://github.com/Davecelot/sketchbook/tree/studio-v0.1.1) · [npm package 0.1.1](https://www.npmjs.com/package/@usesketchbook/studio/v/0.1.1)
+
+#### What's Changed
+* Restore the original brand icon and bump patch versions by @Davecelot in https://github.com/Davecelot/sketchbook/pull/12
+
+
+**Full Changelog**: https://github.com/Davecelot/sketchbook/compare/studio-v0.1.0...studio-v0.1.1
+
+### studio-v0.1.0
+
+December 28, 2026
+
+[GitHub release studio-v0.1.0](https://github.com/Davecelot/sketchbook/releases/tag/studio-v0.1.0) · [Tagged source studio-v0.1.0](https://github.com/Davecelot/sketchbook/tree/studio-v0.1.0) · [npm package 0.1.0](https://www.npmjs.com/package/@usesketchbook/studio/v/0.1.0)
+
+#### What's Changed
+* docs: sync changelog for @usesketchbook/agent-plugin 0.1.1 by @Davecelot in https://github.com/Davecelot/sketchbook/pull/7
+* docs: update agent-plugin 0.1.1 release ordering note in changelog by @Davecelot in https://github.com/Davecelot/sketchbook/pull/8
+* feat: add @usesketchbook/studio v1.0 local dashboard by @Davecelot in https://github.com/Davecelot/sketchbook/pull/9
+* Complete Studio v1.0 local dashboard experience by @Davecelot in https://github.com/Davecelot/sketchbook/pull/10
+* Studio v1.1: terminal, token editing, previews, evidence, markdown, generate guards by @Davecelot in https://github.com/Davecelot/sketchbook/pull/11
+
+
+**Full Changelog**: https://github.com/Davecelot/sketchbook/compare/agent-plugin-v0.1.1...studio-v0.1.0
