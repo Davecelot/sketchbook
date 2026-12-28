@@ -132,7 +132,7 @@ For programmatic clients, the plugin exposes a typed RPC interface (`SketchbookR
 
 ## Status and evidence
 
-The plugin is stable at 0.5.0 and depends on `@usesketchbook/cli` `^0.15.0`. A project can still pin its own CLI from 0.14.0.
+The plugin is stable at 0.6.0 and depends on `@usesketchbook/cli` `^0.16.0`. A project can still pin its own CLI from 0.16.0.
 
 Verification for 0.5.0 (December 15, 2026, packed CLI 0.15.0 and plugin 0.5.0, macOS; [release verification record](https://github.com/Davecelot/sketchbook/blob/main/docs/research/release-verification-2026-12-15.md)):
 

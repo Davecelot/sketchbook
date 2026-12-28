@@ -9,7 +9,7 @@
 <br />
 
 [![npm version](https://img.shields.io/npm/v/@usesketchbook/agent-plugin?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/agent-plugin?activeTab=readme)
-[![Sketchbook CLI](https://img.shields.io/badge/CLI-%5E0.15.0-3d85c6?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
+[![Sketchbook CLI](https://img.shields.io/badge/CLI-%5E0.16.0-3d85c6?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
 [![verified on Linux 2026-12-23](https://img.shields.io/badge/verified%20on%20Linux-2026--12--23-6aa84f?style=flat-square&labelColor=555)](#status-and-evidence)
 ![license](https://img.shields.io/badge/license-MIT-111111?style=flat-square&labelColor=555)
 
@@ -21,7 +21,7 @@
 
 ## Quick start
 
-The plugin needs Node `^22.18 || >=24` and Sketchbook CLI `^0.15.0`. The CLI it depends on covers a folder that has no project CLI. A project should still pin its own `@usesketchbook/cli`. Interactive Cursor and Grok Build GUI loading is not yet verified (see [Status and evidence](#status-and-evidence)).
+The plugin needs Node `^22.18 || >=24` and Sketchbook CLI `^0.16.0`. The CLI it depends on covers a folder that has no project CLI. A project should still pin its own `@usesketchbook/cli`. Interactive Cursor and Grok Build GUI loading is not yet verified (see [Status and evidence](#status-and-evidence)).
 
 1. **Install the plugin.** Pick the path your client supports:
 

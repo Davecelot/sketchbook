@@ -77,7 +77,7 @@ Then call the `sketchbook capabilities` tool in a session to see which Sketchboo
 
 ## Use Sketchbook in Cursor and other Agent Plugins clients
 
-The `@usesketchbook/agent-plugin` package brings Sketchbook into Cursor, Grok Build, and other Agent Plugins-compatible MCP hosts: nine allowlisted MCP tools (seven read-only, two preview-and-confirm writes), 14 skills, 11 rules, 4 slash commands, and edit-guard hooks. It needs Sketchbook CLI `^0.15.0` and Node `^22.18 || >=24`. Verified on December 23, 2026 on Linux with plugin 0.1.0: 19 of 19 plugin tests, NDJSON MCP smoke checks, and hook exit `2` on a protected generated path ([plugin README](./plugins/agent/README.md)). Interactive Cursor and Grok Build GUI loading, macOS, and Windows remain unverified.
+The `@usesketchbook/agent-plugin` package brings Sketchbook into Cursor, Grok Build, and other Agent Plugins-compatible MCP hosts: nine allowlisted MCP tools (seven read-only, two preview-and-confirm writes), 14 skills, 11 rules, 4 slash commands, and edit-guard hooks. It needs Sketchbook CLI `^0.16.0` and Node `^22.18 || >=24`. Verified on December 23, 2026 on Linux with plugin 0.1.0: 19 of 19 plugin tests, NDJSON MCP smoke checks, and hook exit `2` on a protected generated path ([plugin README](./plugins/agent/README.md)). Interactive Cursor and Grok Build GUI loading, macOS, and Windows remain unverified.
 
 Install the npm package, or add this repository as a plugin marketplace:
 
