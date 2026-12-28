@@ -10,8 +10,8 @@ Use a Sketchbook plugin when you want your coding tool to run Sketchbook tools i
 
 | Plugin | Client | Status | Guide |
 | --- | --- | --- | --- |
-| `@usesketchbook/opencode-plugin` | OpenCode V2 | Stable (`0.6.0`) | [OpenCode plugin](/plugins/opencode/) |
-| `@usesketchbook/agent-plugin` | Cursor, Grok Build, Agent Plugins-compatible MCP hosts | `0.1.2` | [Agent plugin](/plugins/agent/) |
+| `@usesketchbook/opencode-plugin` | OpenCode V2 | Stable (`0.6.1`) | [OpenCode plugin](/plugins/opencode/) |
+| `@usesketchbook/agent-plugin` | Cursor, Grok Build, Agent Plugins-compatible MCP hosts | `0.1.3` | [Agent plugin](/plugins/agent/) |
 
 Both plugins depend on `@usesketchbook/cli` `^0.16.0`. Each plugin prefers the CLI installed in your project and falls back to the CLI it depends on when the project has none. See the [OpenCode plugin](/plugins/opencode/) and the [agent plugin](/plugins/agent/) for how each one resolves the CLI.
 

@@ -16,7 +16,7 @@ Local dashboard for one Sketchbook workspace. Studio binds `127.0.0.1` only.
 
 Sketchbook Studio is the optional browser dashboard for a design-system project. You start it with `sketchbook studio` or `sketchbook-studio`. It serves the current workspace on this machine so you can inspect components, tokens, evidence, and decisions without leaving the project folder.
 
-Studio needs `@usesketchbook/cli` 0.16.0 or later, which adds the `sketchbook studio` command. The current Studio package is `0.1.1`. It runs on this machine. The only allowed host is `127.0.0.1`. There is no hosted dashboard and no account.
+Studio needs `@usesketchbook/cli` 0.16.0 or later, which adds the `sketchbook studio` command. The current Studio package is `0.1.2`. It runs on this machine. The only allowed host is `127.0.0.1`. There is no hosted dashboard and no account.
 
 ## What you can do with it
 
