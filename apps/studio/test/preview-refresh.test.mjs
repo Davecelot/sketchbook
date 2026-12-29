@@ -37,10 +37,9 @@ test('command palette keeps typed text across the startup check refresh', async 
       await page.goto(handle.url, { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('h1');
       await page.keyboard.press('Control+K');
+      await page.keyboard.type('button', { delay: 0 });
       const input = page.locator('#palette sb-command-input input');
       await input.waitFor();
-      await input.click();
-      await page.keyboard.type('button', { delay: 40 });
       await waitForCheck(page);
       await page.waitForTimeout(400);
       const value = await page.evaluate(() => globalThis.document.querySelector('#palette sb-command-input')?.shadowRoot?.querySelector('input')?.value ?? '');

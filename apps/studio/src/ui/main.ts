@@ -792,7 +792,8 @@ function render(): void {
     for (const button of liveProvider.querySelectorAll<HTMLElement>('[data-view]')) {
       button.toggleAttribute('active', button.dataset.view === state.view);
     }
-    if (!paletteOpen) {
+    const paletteShowsAdd = Boolean(livePalette.querySelector('.add-prompt'));
+    if (!paletteOpen || paletteShowsAdd !== state.addPrompt) {
       const nextPalette = template.content.querySelector('#palette');
       if (nextPalette) livePalette.replaceWith(nextPalette);
     }
@@ -825,7 +826,16 @@ function render(): void {
   if (addFocus || state.addPrompt) document.getElementById('add-name')?.focus();
 }
 
-const boundNodes = new WeakSet<EventTarget>();
+const boundNodes = new WeakMap<EventTarget, Set<string>>();
+
+function on(target: EventTarget | null | undefined, type: string, listener: EventListener): void {
+  if (!target) return;
+  const types = boundNodes.get(target) ?? new Set<string>();
+  if (types.has(type)) return;
+  types.add(type);
+  boundNodes.set(target, types);
+  target.addEventListener(type, listener);
+}
 let terminalSocket: WebSocket | null = null;
 let terminalTerm: { write: (data: string) => void; dispose: () => void } | null = null;
 
@@ -914,74 +924,69 @@ function mountPages(): void {
 
 function bind(): void {
   document.querySelectorAll('[data-view]').forEach((el) => {
-    if (boundNodes.has(el)) return;
-    boundNodes.add(el);
-    el.addEventListener('click', (event) => {
+    on(el, 'click', (event) => {
       event.preventDefault();
       switchView((el as HTMLElement).dataset.view ?? 'overview');
     });
   });
-  document.getElementById('health-line')?.addEventListener('click', () => {
+  on(document.getElementById('health-line'), 'click', () => {
     state.popover = !state.popover;
     render();
   });
-  document.getElementById('search-btn')?.addEventListener('click', openPalette);
+  on(document.getElementById('search-btn'), 'click', openPalette);
   const footerLive = document.getElementById('footer-live');
-  if (footerLive && !boundNodes.has(footerLive)) {
-    boundNodes.add(footerLive);
-    footerLive.addEventListener('click', openPalette);
-  }
-  document.getElementById('dock-toggle')?.addEventListener('click', () => {
+  on(footerLive, 'click', openPalette);
+  on(document.getElementById('dock-toggle'), 'click', () => {
     state.dockOpen = !state.dockOpen;
     render();
   });
-  document.getElementById('theme-toggle')?.addEventListener('change', (event) => {
+  on(document.getElementById('theme-toggle'), 'change', (event) => {
     const value = (event as CustomEvent<{ value: string[] }>).detail.value[0];
     if (value) {
       localStorage.setItem('studio-theme', value);
       applyTheme(value);
     }
   });
-  document.getElementById('component-filter')?.addEventListener('change', (event) => {
+  on(document.getElementById('component-filter'), 'change', (event) => {
     state.filter = (event as CustomEvent<{ value: string[] }>).detail.value[0] ?? 'all';
     render();
   });
-  document.getElementById('component-search')?.addEventListener('input', (event) => {
+  on(document.getElementById('component-search'), 'input', (event) => {
     const field = event.currentTarget as HTMLElement & { value?: string };
     state.query = field.value ?? '';
     render();
   });
   document.querySelectorAll('[data-run]').forEach((el) => {
-    el.addEventListener('click', () => {
+    on(el, 'click', () => {
       const command = (el as HTMLElement).dataset.run ?? 'check';
       const args = (el as HTMLElement).dataset.args ? (JSON.parse((el as HTMLElement).dataset.args ?? '[]') as string[]) : [];
       void runCommand(command, args);
     });
   });
   document.querySelectorAll('[data-preview]').forEach((el) => {
-    el.addEventListener('click', () => void preview((el as HTMLElement).dataset.preview ?? 'generate'));
+    on(el, 'click', () => void preview((el as HTMLElement).dataset.preview ?? 'generate'));
   });
   document.querySelectorAll('[data-expand]').forEach((el) => {
-    el.addEventListener('click', () => {
+    on(el, 'click', () => {
       const name = (el as HTMLElement).dataset.expand ?? null;
       state.expandedRow = state.expandedRow === name ? null : name;
       render();
     });
   });
   document.querySelectorAll('[data-open]').forEach((el) => {
-    el.addEventListener('click', () => {
+    on(el, 'click', () => {
       void openComponent((el as HTMLElement).dataset.open ?? null);
     });
   });
   document.querySelectorAll('[data-log]').forEach((el) => {
-    el.addEventListener('click', () => {
+    on(el, 'click', () => {
       const id = (el as HTMLElement).dataset.log ?? null;
       state.expandedLog = state.expandedLog === id ? null : id;
       render();
     });
   });
   document.querySelectorAll('[data-copy-output]').forEach((el) => {
-    el.addEventListener('click', (event) => {
+    on(el, 'click', (event) => {
       event.stopPropagation();
       const id = (el as HTMLElement).dataset.copyOutput;
       const item = state.workspace?.history.find((entry) => entry.id === id);
@@ -999,9 +1004,9 @@ function bind(): void {
     }) : '') || (row ? fallbackPreviewSnippet(row.tag, previewDefaultAttrs(), state.previewSlot[row.name] ?? '', undefined, asRecord(state.detail?.contract)) : '');
     void navigator.clipboard?.writeText(markup);
   };
-  document.getElementById('copy-snippet')?.addEventListener('click', copyPreviewMarkup);
-  document.getElementById('preview-copy')?.addEventListener('click', copyPreviewMarkup);
-  document.getElementById('preview-reset')?.addEventListener('click', () => {
+  on(document.getElementById('copy-snippet'), 'click', copyPreviewMarkup);
+  on(document.getElementById('preview-copy'), 'click', copyPreviewMarkup);
+  on(document.getElementById('preview-reset'), 'click', () => {
     const row = state.workspace?.components.find((item) => item.name === state.selected);
     const host = document.getElementById('component-preview');
     if (!row || !host) return;
@@ -1026,7 +1031,7 @@ function bind(): void {
     refreshPreviewSnippet();
   });
   document.querySelectorAll<HTMLButtonElement>('[data-stage]').forEach((button) => {
-    button.addEventListener('click', () => {
+    on(button, 'click', () => {
       const stage = button.dataset.stage;
       if (stage !== 'light' && stage !== 'dark' && stage !== 'sunken') return;
       state.previewStage = stage;
@@ -1054,65 +1059,63 @@ function bind(): void {
       requestAnimationFrame(restore);
     };
     if (field instanceof HTMLButtonElement) {
-      field.addEventListener('click', () => {
+      on(field, 'click', () => {
         field.parentElement?.querySelectorAll('.token-pill').forEach((pill) => pill.classList.toggle('active', pill === field));
         commit(field.dataset.value ?? '');
       });
       return;
     }
-    field.addEventListener('input', () => {
+    on(field, 'input', () => {
       if (field instanceof HTMLInputElement && field.type === 'checkbox') commit(field.checked ? 'true' : 'false');
       else if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) commit(field.value);
     });
-    field.addEventListener('change', () => {
+    on(field, 'change', () => {
       if (field instanceof HTMLInputElement && field.type === 'checkbox') commit(field.checked ? 'true' : 'false');
       else if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) commit(field.value);
     });
   });
   document.querySelectorAll<HTMLInputElement>('.preview-controls [data-slot]').forEach((field) => {
-    field.addEventListener('input', () => {
+    on(field, 'input', () => {
       const row = state.workspace?.components.find((item) => item.name === state.selected);
       if (!row) return;
       state.previewSlot[row.name] = field.value;
       applyLivePreview();
     });
   });
-  document.getElementById('close-drawer')?.addEventListener('click', () => {
+  on(document.getElementById('close-drawer'), 'click', () => {
     state.selected = null;
     state.detail = null;
     render();
   });
-  document.getElementById('add-cancel')?.addEventListener('click', () => {
+  on(document.getElementById('add-cancel'), 'click', () => {
     state.addPrompt = false;
     state.addError = '';
     render();
   });
-  document.getElementById('add-preview')?.addEventListener('click', () => submitAddPrompt());
-  document.getElementById('add-name')?.addEventListener('input', (event) => {
+  on(document.getElementById('add-preview'), 'click', () => submitAddPrompt());
+  on(document.getElementById('add-name'), 'input', (event) => {
     state.addName = (event.target as HTMLInputElement).value;
     state.addError = '';
   });
-  document.getElementById('add-name')?.addEventListener('keydown', (event) => {
+  on(document.getElementById('add-name'), 'keydown', (event) => {
     if (event.key === 'Enter') {
       event.preventDefault();
       submitAddPrompt();
     }
   });
-  document.querySelector('[data-show-ready]')?.addEventListener('click', (event) => {
+  on(document.querySelector('[data-show-ready]'), 'click', (event) => {
     event.preventDefault();
     state.showReady = true;
     render();
   });
-  document.getElementById('clear-queue')?.addEventListener('click', () => void api('/api/queue/clear', { method: 'POST', body: '{}' }).then(refresh));
-  document.getElementById('resume-queue')?.addEventListener('click', () => void api('/api/queue/resume', { method: 'POST', body: '{}' }).then(refresh));
+  on(document.getElementById('clear-queue'), 'click', () => void api('/api/queue/clear', { method: 'POST', body: '{}' }).then(refresh));
+  on(document.getElementById('resume-queue'), 'click', () => void api('/api/queue/resume', { method: 'POST', body: '{}' }).then(refresh));
   document.querySelectorAll('[data-cancel]').forEach((el) => {
-    el.addEventListener('click', () => void api(`/api/runs/${(el as HTMLElement).dataset.cancel}/cancel`, { method: 'POST', body: '{}' }).then(refresh));
+    on(el, 'click', () => void api(`/api/runs/${(el as HTMLElement).dataset.cancel}/cancel`, { method: 'POST', body: '{}' }).then(refresh));
   });
-  document.getElementById('apply-changes')?.addEventListener('click', () => void applyPreview());
+  on(document.getElementById('apply-changes'), 'click', () => void applyPreview());
   const paletteNode = document.getElementById('palette');
-  if (paletteNode && !boundNodes.has(paletteNode)) {
-    boundNodes.add(paletteNode);
-    paletteNode.addEventListener('sb-select', (event) => {
+  on(paletteNode, 'sb-select', (event) => {
     const value = (event as CustomEvent<{ value: string }>).detail.value;
     const dialog = document.getElementById('palette') as HTMLElement & { open: boolean };
     if (value.startsWith('cmd:') && value.slice(4) === 'add') {
@@ -1132,8 +1135,7 @@ function bind(): void {
       else void runCommand(cmd, []);
     }
     render();
-    });
-  }
+  });
 }
 
 function switchView(view: string): void {
@@ -1312,29 +1314,25 @@ function focusPaletteInput(): void {
   restorePaletteInput(paletteInput()?.value ?? '', paletteInput()?.selectionStart ?? null, true);
 }
 
+let paletteSeed = '';
+
 function restorePaletteInput(value: string, pos: number | null, focus: boolean): void {
-  const attempt = () => {
+  paletteSeed = value;
+  const attempt = (writeSeed: boolean) => {
     const host = document.querySelector('#palette sb-command-input') as (HTMLElement & { value?: string; updateComplete?: Promise<unknown> }) | null;
     const input = paletteInput();
-    if (host && value) host.value = value;
     if (input) {
-      if (input.value !== value) input.value = value;
+      if (!input.value && paletteSeed) input.value = paletteSeed;
       if (focus) input.focus();
-      if (pos !== null) input.setSelectionRange(pos, pos);
+      if (writeSeed && pos !== null && input.value === paletteSeed) input.setSelectionRange(pos, pos);
       return;
     }
     if (focus) host?.focus();
   };
-  attempt();
-  requestAnimationFrame(() => {
-    attempt();
-    requestAnimationFrame(attempt);
-  });
+  attempt(true);
+  requestAnimationFrame(() => attempt(false));
   const host = document.querySelector('#palette sb-command-input') as (HTMLElement & { updateComplete?: Promise<unknown> }) | null;
-  void host?.updateComplete?.then(() => {
-    attempt();
-    requestAnimationFrame(attempt);
-  });
+  void host?.updateComplete?.then(() => attempt(false));
 }
 
 function restoreComponentSearch(pos: number | null): void {
@@ -1354,6 +1352,9 @@ function restoreComponentSearch(pos: number | null): void {
 function openPalette(): void {
   const dialog = document.getElementById('palette') as HTMLElement & { open: boolean };
   if (dialog) dialog.open = true;
+  const input = paletteInput();
+  if (input) input.focus();
+  else document.querySelector<HTMLElement>('#palette sb-command-input')?.focus();
   focusPaletteInput();
 }
 
@@ -1427,6 +1428,22 @@ document.addEventListener('keydown', (event) => {
   if (meta && event.key.toLowerCase() === 'k') {
     event.preventDefault();
     openPalette();
+    return;
+  }
+  const palette = document.getElementById('palette') as (HTMLElement & { open?: boolean }) | null;
+  if (palette?.open && event.key.length === 1 && !meta && !event.altKey && !event.isComposing) {
+    const input = paletteInput();
+    if (!input) {
+      event.preventDefault();
+      paletteSeed += event.key;
+      return;
+    }
+    if (document.activeElement !== input) {
+      event.preventDefault();
+      input.value += event.key;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+    }
   }
   if (meta && event.key.toLowerCase() === 'j') {
     event.preventDefault();
