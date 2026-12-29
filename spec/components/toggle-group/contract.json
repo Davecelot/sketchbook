@@ -596,7 +596,7 @@
           "attrs": {
             "value": "item-1"
           },
-          "slot": "Toggle group 1"
+          "slot": "Group item"
         }
       ]
     }

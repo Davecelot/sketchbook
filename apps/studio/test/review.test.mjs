@@ -96,18 +96,51 @@ test('close kills an active child process', async () => {
   const handle = await startStudio({ root: REPO, port: 0, open: false });
   const started = await mutate(handle, '/api/commands', { command: 'check' });
   assert.equal(started.status, 202);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const children = await listDescendants(process.pid);
+  assert.ok(children.length > 0);
   await handle.close();
   await new Promise((resolve) => setTimeout(resolve, 2500));
-  const stray = spawn('pgrep', ['-f', 'harness/cli.mjs check'], { stdio: ['ignore', 'pipe', 'ignore'] });
-  const out = await new Promise((resolve) => {
+  for (const pid of children) {
+    assert.equal(pidAlive(pid), false);
+  }
+});
+
+function pidAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function listDescendants(rootPid) {
+  const found = [];
+  const queue = [rootPid];
+  while (queue.length) {
+    const pid = queue.pop();
+    const kids = await pgrepChildren(pid);
+    for (const child of kids) {
+      found.push(child);
+      queue.push(child);
+    }
+  }
+  return found;
+}
+
+function pgrepChildren(pid) {
+  return new Promise((resolve) => {
+    const listed = spawn('pgrep', ['-P', String(pid)], { stdio: ['ignore', 'pipe', 'ignore'] });
     let text = '';
-    stray.stdout.on('data', (chunk) => {
+    listed.stdout.on('data', (chunk) => {
       text += chunk;
     });
-    stray.on('close', () => resolve(text));
+    listed.on('close', () => {
+      resolve(text.split(/\s+/).map((value) => Number(value)).filter((value) => Number.isInteger(value) && value > 0));
+    });
   });
-  assert.equal(String(out).trim(), '');
-});
+}
 
 test('dist ui symlink escape is rejected', async () => {
   const ui = join(REPO, 'apps/studio/dist/ui');

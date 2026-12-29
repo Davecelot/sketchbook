@@ -310,7 +310,7 @@
               "attrs": {
                 "variant": "primary"
               },
-              "slot": "Empty"
+              "slot": "Media"
             },
             {
               "tag": "empty-title",
@@ -324,7 +324,7 @@
         },
         {
           "tag": "empty-content",
-          "slot": "Preview content."
+          "slot": "Content"
         }
       ]
     }

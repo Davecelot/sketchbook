@@ -7,7 +7,8 @@ const NATIVE = new Set(['option', 'optgroup', 'li', 'a', 'ul', 'ol', 'span', 'p'
 const BLOCK = /-(alert|accordion|card|table|empty|progress|tabs|breadcrumb|pagination|button-group|input-group|sidebar|scroll-area|stepper|summary-list|field|item)$/;
 const BLOCKED_NAME = /^(?:innerhtml|outerhtml|srcdoc|style)$/i;
 const URL_ATTR = /^(?:href|src|action|formaction|xlink:href|poster|cite|ping|srcset|data)$/i;
-const BAD_URL = /^\s*(?:javascript|data):/i;
+const ALLOWED_SCHEME = /^(?:https?:|mailto:)/i;
+const HAS_SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 
 interface ExampleNode {
   tag?: string;
@@ -79,14 +80,37 @@ function blockedName(name: string): boolean {
   return BLOCKED_NAME.test(name) || name.toLowerCase().startsWith('on');
 }
 
-function unsafeUrl(name: string, value: string): boolean {
-  return URL_ATTR.test(name) && BAD_URL.test(value);
+function normalizeUrl(value: string): string {
+  let out = '';
+  for (const char of value) {
+    const code = char.charCodeAt(0);
+    if (code > 32 && code !== 127) out += char;
+  }
+  return out;
+}
+
+function allowedUrlValue(value: unknown): boolean {
+  if (typeof value !== 'string') return false;
+  const normalized = normalizeUrl(value);
+  if (!normalized) return true;
+  if (normalized.startsWith('//')) return false;
+  if (ALLOWED_SCHEME.test(normalized)) return true;
+  return !HAS_SCHEME.test(normalized);
+}
+
+function unsafeUrl(name: string, value: unknown): boolean {
+  if (!URL_ATTR.test(name)) return false;
+  if (name.toLowerCase() === 'srcset') {
+    if (typeof value !== 'string') return true;
+    return value.split(',').some((part) => !allowedUrlValue(part.trim().split(/\s+/)[0] ?? ''));
+  }
+  return !allowedUrlValue(value);
 }
 
 function applyAttrs(node: HTMLElement, attrs: Record<string, string | number | boolean> | undefined): void {
   if (!attrs) return;
   for (const [key, value] of Object.entries(attrs)) {
-    if (!ATTR.test(key) || blockedName(key) || unsafeUrl(key, String(value))) continue;
+    if (!ATTR.test(key) || blockedName(key) || unsafeUrl(key, value)) continue;
     if (value === false || value === '') node.removeAttribute(key);
     else if (value === true) node.setAttribute(key, '');
     else node.setAttribute(key, String(value));
@@ -100,7 +124,7 @@ function applyProperties(node: HTMLElement, properties: Record<string, unknown> 
   if (!properties) return;
   for (const [key, value] of Object.entries(properties)) {
     if (!/^[A-Za-z][A-Za-z0-9]*$/.test(key) || blockedName(key)) continue;
-    if (typeof value === 'string' && unsafeUrl(key, value)) continue;
+    if (URL_ATTR.test(key) && unsafeUrl(key, value)) continue;
     (node as unknown as Record<string, unknown>)[key] = value;
   }
 }
@@ -117,7 +141,7 @@ function nodeMarkup(tag: string, example: ExampleNode): string {
   const parts: string[] = [];
   for (const [raw, value] of Object.entries(example.attrs ?? {})) {
     const name = raw.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-    if (!ATTR.test(name) || blockedName(name) || unsafeUrl(name, String(value))) continue;
+    if (!ATTR.test(name) || blockedName(name) || unsafeUrl(name, value)) continue;
     if (value === false || value === '') continue;
     parts.push(value === true ? name : `${name}="${escapeAttr(String(value))}"`);
   }

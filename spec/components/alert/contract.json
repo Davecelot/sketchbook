@@ -316,7 +316,7 @@
         },
         {
           "tag": "alert-action",
-          "slot": "Alert"
+          "slot": "Action"
         }
       ]
     }

@@ -554,7 +554,7 @@
       "children": [
         {
           "tag": "field-label",
-          "slot": "Field"
+          "slot": "Label"
         },
         {
           "tag": "field-description",
@@ -562,14 +562,14 @@
         },
         {
           "tag": "field-error",
-          "slot": "Field"
+          "slot": "Error"
         },
         {
           "tag": "field-content",
           "children": [
             {
               "tag": "field-label",
-              "slot": "Field"
+              "slot": "Label"
             },
             {
               "tag": "field-description",

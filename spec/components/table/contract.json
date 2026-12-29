@@ -498,11 +498,11 @@
               "children": [
                 {
                   "tag": "table-head",
-                  "slot": "Table"
+                  "slot": "Head"
                 },
                 {
                   "tag": "table-head",
-                  "slot": "Table"
+                  "slot": "Head"
                 }
               ]
             }
@@ -516,11 +516,11 @@
               "children": [
                 {
                   "tag": "table-cell",
-                  "slot": "Table"
+                  "slot": "Cell"
                 },
                 {
                   "tag": "table-cell",
-                  "slot": "Table"
+                  "slot": "Cell"
                 }
               ]
             }
@@ -534,11 +534,11 @@
               "children": [
                 {
                   "tag": "table-head",
-                  "slot": "Table"
+                  "slot": "Head"
                 },
                 {
                   "tag": "table-head",
-                  "slot": "Table"
+                  "slot": "Head"
                 }
               ]
             }
@@ -546,7 +546,7 @@
         },
         {
           "tag": "table-caption",
-          "slot": "Table"
+          "slot": "Caption"
         }
       ]
     }

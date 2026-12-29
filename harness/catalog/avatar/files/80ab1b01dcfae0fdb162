@@ -441,9 +441,9 @@
         {
           "tag": "avatar-fallback",
           "attrs": {
-            "label": "Avatar"
+            "label": "Fallback"
           },
-          "slot": "Avatar"
+          "slot": "Fallback"
         }
       ]
     }

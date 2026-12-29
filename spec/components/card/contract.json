@@ -302,17 +302,17 @@
             },
             {
               "tag": "card-action",
-              "slot": "Card"
+              "slot": "Action"
             }
           ]
         },
         {
           "tag": "card-content",
-          "slot": "Preview content."
+          "slot": "Content"
         },
         {
           "tag": "card-footer",
-          "slot": "Card"
+          "slot": "Footer"
         }
       ]
     }

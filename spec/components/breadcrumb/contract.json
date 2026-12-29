@@ -439,8 +439,7 @@
               ]
             },
             {
-              "tag": "breadcrumb-separator",
-              "slot": "Breadcrumb"
+              "tag": "breadcrumb-separator"
             },
             {
               "tag": "breadcrumb-item",

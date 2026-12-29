@@ -88,6 +88,13 @@ test('workspace bundle, fonts, and path containment stay inside the workspace', 
     const sneaky = sanitizeWorkspaceFontsCss(dir, '@im/**/port url("https://evil.example/x.css");\n@import url("\\68 ttps://evil.example/y.css");\n@font-face{src:image-set(url("https://evil.example/z.woff2") 1x, url("./civic.woff2") 2x)}');
     assert.doesNotMatch(sneaky, /evil\.example|https:/);
     assert.match(sneaky, /\/workspace\/font\/generated\/css\/civic\.woff2/);
+    const escapedImport = sanitizeWorkspaceFontsCss(dir, '@\\69mport "https://evil.example/escaped.css";\n@font-face{src:url("./civic.woff2")}');
+    assert.doesNotMatch(escapedImport, /evil\.example|https:/);
+    const imageSetString = sanitizeWorkspaceFontsCss(dir, '@font-face{src:image-set(url("./civic.woff2") 1x, "https://evil.example/after.woff2" 2x)}');
+    assert.doesNotMatch(imageSetString, /evil\.example|https:/);
+    assert.match(imageSetString, /\/workspace\/font\/generated\/css\/civic\.woff2/);
+    const clamped = sanitizeWorkspaceFontsCss(dir, '@font-face{src:url("./civic.woff2")}\n/* \\110000 */');
+    assert.match(clamped, /\/workspace\/font\/generated\/css\/civic\.woff2/);
 
     await withStudio(async (handle) => {
       const bundle = await fetch(`${handle.url}/workspace/bundle.js`, { headers: headers(handle) });
@@ -99,6 +106,11 @@ test('workspace bundle, fonts, and path containment stay inside the workspace', 
       assert.equal(fonts.status, 200);
       assert.doesNotMatch(fontCss, /fonts\.googleapis\.com/);
       assert.match(fontCss, /\/workspace\/font\//);
+      write(dir, 'generated/css/fonts.css', '@font-face{src:url("./civic.woff2")}\n.x{content:"\\110000"}\n');
+      const clampedFonts = await fetch(`${handle.url}/workspace/fonts.css`, { headers: headers(handle) });
+      assert.equal(clampedFonts.status, 200);
+      const clampedFont = await fetch(`${handle.url}/workspace/font/generated/css/civic.woff2`, { headers: headers(handle) });
+      assert.equal(clampedFont.status, 200);
 
       const font = await fetch(`${handle.url}/workspace/font/generated/css/civic.woff2`, { headers: headers(handle) });
       assert.equal(font.status, 200);

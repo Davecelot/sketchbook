@@ -51,6 +51,18 @@ test('default examples cover compound parts and required labels', async () => {
   assert.equal(groupLabel?.attrs?.label, 'Date input');
   const group = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/button-group/contract.json'))[0];
   assert.doesNotMatch(JSON.stringify(group), /non-interactive|documentation|shaped like/i);
+  const button = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/button/contract.json'))[0];
+  assert.equal(button?.attrs?.href, undefined);
+  const pagination = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/pagination/contract.json'))[0];
+  assert.equal(pagination?.attrs?.label, 'Pagination');
+  const sidebar = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/sidebar/contract.json'))[0];
+  assert.equal(sidebar?.children?.find((child) => child.tag === 'sidebar-header')?.slot, 'Header');
+  const accordionTrigger = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/accordion/contract.json'))[0]
+    ?.children?.[0]?.children?.find((child) => child.tag === 'accordion-trigger');
+  assert.equal(accordionTrigger?.slot, 'Trigger 1');
+  const crumb = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/breadcrumb/contract.json'))[0];
+  const separator = crumb?.children?.[0]?.children?.find((child) => child.tag === 'breadcrumb-separator');
+  assert.equal(separator?.slot ?? '', '');
 });
 
 test('sketchbook examples writes missing examples and keeps authored ones', async () => {
