@@ -307,5 +307,23 @@
     "SB-0007",
     "SB-0009",
     "SB-0139"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "aria-label": "Collapsible"
+      },
+      "children": [
+        {
+          "tag": "collapsible-trigger",
+          "slot": "The control that toggles its collapsible"
+        },
+        {
+          "tag": "collapsible-content",
+          "slot": "The panel that is shown or hidden"
+        }
+      ]
+    }
   ]
 }

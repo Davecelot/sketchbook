@@ -558,6 +558,7 @@ export function mountTokenMap(
     clip.append(svg('rect', { x: '26', y: '4', width: String(NODE_W - 108), height: '24' }));
     const label = svg('text', { x: '26', y: '20', class: 'token-name', 'clip-path': `url(#${clipId})` });
     label.textContent = displayName(node);
+    label.setAttribute('title', node.name);
     const value = svg('text', { x: String(NODE_W - 8), y: '20', class: 'token-value', 'text-anchor': 'end' });
     value.textContent = node.issues.includes('cycle') ? 'cycle' : node.issues.includes('unresolved') ? 'missing' : shortValue(node.resolved[currentMode()]);
     const title = svg('title');

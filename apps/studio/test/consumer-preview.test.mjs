@@ -114,6 +114,21 @@ test('workspace bundle, fonts, and path containment stay inside the workspace', 
   }
 });
 
+test('component API fills default preview examples without writing the contract', async () => {
+  const dir = civicWorkspace();
+  try {
+    await withStudio(async (handle) => {
+      const res = await fetch(`${handle.url}/api/components/Button`, { headers: headers(handle) });
+      const body = await res.json();
+      assert.equal(res.status, 200);
+      assert.ok(Array.isArray(body.contract.examples) && body.contract.examples.length);
+      assert.equal(body.contract.examples[0].attrs.variant, 'primary');
+    }, { root: dir });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('unbuilt consumer workspace keeps copy markup and reports a build message', async () => {
   const dir = civicWorkspace();
   rmSync(join(dir, 'dist'), { recursive: true, force: true });

@@ -748,5 +748,40 @@
     "SB-0009",
     "SB-0103",
     "SB-0166"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "label": "Command",
+        "filter": "auto",
+        "results-label": "{count} results"
+      },
+      "children": [
+        {
+          "tag": "command-input"
+        },
+        {
+          "tag": "command-list",
+          "children": [
+            {
+              "tag": "command-group",
+              "attrs": {
+                "label": "Actions"
+              },
+              "children": [
+                {
+                  "tag": "command-item",
+                  "slot": "Open overview",
+                  "attrs": {
+                    "value": "item-1"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

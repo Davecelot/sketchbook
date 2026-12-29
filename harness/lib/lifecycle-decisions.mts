@@ -49,7 +49,7 @@ export function lifecycleHistory(entries: DecisionEntry[], component: string): L
 // realization metadata and the citation list) plus the digest of each cited normative decision. Changing
 // realization metadata or implementation code never invalidates it; changing the contract or a cited
 // decision does. The record's own body is excluded (its Contract-digest is part of that body).
-const UNSCOPED = new Set(['$schema', 'status', 'version', 'realizations', 'decisions']);
+const UNSCOPED = new Set(['$schema', 'status', 'version', 'realizations', 'decisions', 'examples']);
 
 export function semanticContract(contract: object): Record<string, unknown> {
   return sorted(Object.fromEntries(Object.entries(contract).filter(([k]) => !UNSCOPED.has(k)))) as Record<string, unknown>;

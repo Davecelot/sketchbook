@@ -165,5 +165,10 @@
         "alternative": "Progress or Spinner"
       }
     ]
-  }
+  },
+  "examples": [
+    {
+      "name": "default"
+    }
+  ]
 }

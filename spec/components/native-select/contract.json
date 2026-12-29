@@ -478,5 +478,31 @@
     "D-025",
     "D-027",
     "SB-0148"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "label": "NativeSelect",
+        "size": "medium",
+        "name": "NativeSelect"
+      },
+      "children": [
+        {
+          "tag": "option",
+          "attrs": {
+            "value": "one"
+          },
+          "slot": "Option one"
+        },
+        {
+          "tag": "option",
+          "attrs": {
+            "value": "two"
+          },
+          "slot": "Option two"
+        }
+      ]
+    }
   ]
 }

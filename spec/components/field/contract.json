@@ -542,5 +542,15 @@
     "SB-0009",
     "SB-0011",
     "SB-0142"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "orientation": "vertical",
+        "validation": "none",
+        "aria-label": "Field"
+      }
+    }
   ]
 }

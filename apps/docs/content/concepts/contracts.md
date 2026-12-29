@@ -8,7 +8,7 @@ Use the contract to agree on the API, token roles, and accessibility behavior be
 
 | File | Holds |
 | --- | --- |
-| `contract.json` | Machine-readable spec: props, events, states, accessibility, and the component tokens in `tokens` |
+| `contract.json` | Machine-readable spec: props, events, states, accessibility, preview `examples`, and the component tokens in `tokens` |
 | `contract.md` | The same spec for people |
 | `plan.md` | Scope, files, tokens, accessibility approach, test plan, risks, open questions |
 

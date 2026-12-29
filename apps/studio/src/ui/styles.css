@@ -98,6 +98,7 @@ sb-sidebar {
 .topbar-left { min-width: 0; }
 .topbar-right { flex-shrink: 0; padding-right: 8px; gap: 8px; }
 .crumb { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crumb-prefix { color: var(--sb-color-muted-foreground); }
 #search-btn { width: 240px; flex: none; }
 #search-btn::part(button) {
   width: 100%;
@@ -391,7 +392,7 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 .evidence-summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; width: 100%; align-items: start; }
 .evidence-summary span:first-child { overflow-wrap: anywhere; }
 .evidence-pager { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
-.component-preview { margin-top: 8px; padding: 16px; border: 1px solid var(--hair); border-radius: var(--r-inner); background: var(--sb-color-background); color: var(--sb-color-foreground); }
+.component-preview { margin-top: 8px; min-height: 48px; padding: 16px; border: 1px solid var(--hair); border-radius: var(--r-inner); background: var(--sb-color-background); color: var(--sb-color-foreground); }
 .stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
 .stage-bar h3 { margin: 0; }
 .stage-tools, .stage-surface { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -512,7 +513,8 @@ sb-sidebar-menu-button::part(button):focus-visible {
 .token-mobile-tier { border-top: 1px solid var(--hair); }
 .token-mobile-trigger, .token-mobile-row { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 10px 0; cursor: pointer; }
 .token-mobile-row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 8px; align-items: center; border-top: 1px solid var(--hair); }
-.token-mobile-name { font-family: var(--mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.token-mobile-name { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; }
+.preview-empty { margin: 0; max-width: 36ch; text-align: center; }
 
 @media (max-width: 1100px) {
   .page { margin: 0; padding: 28px 24px 48px; }
@@ -612,4 +614,6 @@ sb-sidebar-menu-button::part(button):focus-visible {
   .last-check { display: none; }
   .health.open-check .last-check, .popover.open ~ .last-check { display: inline; }
   .dock-title, .dock-sep, .dock-hint { display: none; }
+  .crumb { white-space: normal; overflow: visible; text-overflow: unset; }
+  .crumb-prefix { display: none; }
 }

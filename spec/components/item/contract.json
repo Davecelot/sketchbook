@@ -522,5 +522,14 @@
         }
       ]
     }
-  }
+  },
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "variant": "primary",
+        "size": "medium"
+      }
+    }
+  ]
 }

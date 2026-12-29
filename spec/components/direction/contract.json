@@ -153,5 +153,13 @@
     "D-011",
     "SB-0007",
     "SB-0140"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "dir": "ltr"
+      }
+    }
   ]
 }

@@ -297,5 +297,10 @@
         "alternative": "Alert with feedback=danger"
       }
     ]
-  }
+  },
+  "examples": [
+    {
+      "name": "default"
+    }
+  ]
 }

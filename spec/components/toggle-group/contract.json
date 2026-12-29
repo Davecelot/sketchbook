@@ -578,5 +578,27 @@
         }
       ]
     }
-  }
+  },
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "selection": "single",
+        "variant": "ghost",
+        "size": "medium",
+        "spacing": 0,
+        "orientation": "horizontal",
+        "aria-label": "ToggleGroup"
+      },
+      "children": [
+        {
+          "tag": "toggle-group-item",
+          "slot": "Item 1",
+          "attrs": {
+            "value": "Item 1"
+          }
+        }
+      ]
+    }
+  ]
 }

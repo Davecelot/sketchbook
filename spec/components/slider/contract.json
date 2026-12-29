@@ -494,5 +494,18 @@
     "D-025",
     "D-027",
     "SB-0155"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "label": "Slider",
+        "name": "Slider",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "orientation": "horizontal"
+      }
+    }
   ]
 }

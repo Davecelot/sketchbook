@@ -182,6 +182,9 @@
     "explain": {
       "summary": "Trace a token to its source, find a component’s files, or look up a decision."
     },
+    "examples": {
+      "summary": "Write default preview examples into component contracts that do not already declare them. Existing examples are kept."
+    },
     "help": {
       "summary": "Find a command or look up its usage, options, and examples."
     },

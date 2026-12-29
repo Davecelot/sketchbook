@@ -467,5 +467,34 @@
     "SB-0007",
     "SB-0009",
     "SB-0129"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "selection": "single"
+      },
+      "children": [
+        {
+          "tag": "accordion-item",
+          "attrs": {
+            "value": "item-1"
+          },
+          "children": [
+            {
+              "tag": "accordion-trigger",
+              "slot": "What is included?",
+              "attrs": {
+                "level": 3
+              }
+            },
+            {
+              "tag": "accordion-content",
+              "slot": "A short preview of the section content."
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

@@ -45,7 +45,7 @@ export const PROCESS_RECORD = /^spec\/components\/[^/]+\/(plan\.md|approved\.jso
 export const planFile = (name: string): string => `spec/components/${name}/plan.md`;
 
 // Build and release metadata changes while the approved scope is built, so it stays out of the digest.
-const UNSCOPED = new Set(['$schema', 'status', 'version', 'realizations']);
+const UNSCOPED = new Set(['$schema', 'status', 'version', 'realizations', 'examples']);
 
 export const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted)
   : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted((v as Record<string, unknown>)[k])])) : v);

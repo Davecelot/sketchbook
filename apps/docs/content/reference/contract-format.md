@@ -32,9 +32,16 @@ The schema allows only these fields.
 | `aiHints` | Category, keywords, use cases and anti-patterns for agents. | No |
 | `decisions` | Decisions that apply to this component. | No |
 | `elements` | Sub-elements of a component family, each checked by C3 against its own API. | No |
+| `examples` | Preview examples Studio renders for this component: attributes, slot text, nested children, and properties. | No |
 | `$extensions` | The one open section: dotted namespaces such as `design.figma`. | No |
 
 > **Note** Prop, event and state names must come from `spec/api.json` (check A1). Token references must exist (checks C2 and T2).
+
+## Preview examples
+
+`examples` is optional. Each item can set `attrs`, `slot`, `properties`, and nested `children` with a `tag`. Studio renders the first example. Child tags may be unprefixed (`accordion-item`) or use the workspace prefix.
+
+If a contract has no examples, `sketchbook examples` writes defaults from the contract's props, slots, and sub-elements. It does not overwrite examples you already authored. Preview the writes with `sketchbook examples --dry-run`.
 
 ## Example
 

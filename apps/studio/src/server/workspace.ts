@@ -1,6 +1,7 @@
 import { relative } from 'node:path';
 import { canonicalRoot } from '../../../../harness/plugin-core/paths.mjs';
 import { containedRealpath, readContainedFile, walkContainedFiles } from './safe-fs.js';
+import { contractHasExamples, defaultExamples } from '../../../../harness/lib/preview-examples.mjs';
 
 const TOKEN_FILE = /^spec\/tokens\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.tokens\.json$/;
 const COMPONENT_CONTRACT = /^spec\/components\/[A-Za-z0-9._-]+\/contract\.json$/;
@@ -145,6 +146,7 @@ export function componentDetail(root: string, name: string) {
   if (!entry) return null;
   const contract = readJson<Record<string, unknown>>(real, `${entry.path}/contract.json`);
   const evidence = readJson<Record<string, unknown>>(real, `${entry.path}/evidence.json`);
+  if (contract && !contractHasExamples(contract)) contract.examples = defaultExamples(contract);
   return { entry, contract, evidence };
 }
 

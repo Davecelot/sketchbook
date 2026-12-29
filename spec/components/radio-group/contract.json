@@ -402,5 +402,24 @@
     "SB-0009",
     "SB-0011",
     "SB-0151"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "name": "RadioGroup",
+        "orientation": "vertical",
+        "aria-label": "RadioGroup"
+      },
+      "children": [
+        {
+          "tag": "radio-group-item",
+          "attrs": {
+            "value": "Item 1",
+            "label": "Item 1"
+          }
+        }
+      ]
+    }
   ]
 }

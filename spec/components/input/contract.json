@@ -476,5 +476,15 @@
     "D-025",
     "D-027",
     "SB-0143"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "label": "Input",
+        "type": "text",
+        "name": "Input"
+      }
+    }
   ]
 }

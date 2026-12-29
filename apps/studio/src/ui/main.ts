@@ -253,7 +253,7 @@ function shell(): string {
           <div class="topbar-left">
             <sb-sidebar-trigger></sb-sidebar-trigger>
             <img class="mobile-icon" src="/sketchbook-icon.svg" alt="">
-            <div class="crumb">Studio / <strong>${escapeHtml(viewTitle())}</strong></div>
+            <div class="crumb"><span class="crumb-prefix">Studio / </span><strong>${escapeHtml(viewTitle())}</strong></div>
           </div>
           <div class="topbar-right">
             <sb-button variant="tertiary" id="search-btn" aria-label="Search">
@@ -619,7 +619,8 @@ function refreshPreviewSnippet(): void {
   snippet.textContent = serializePreviewSnippet(host, row.tag, {
     attrs: { ...previewDefaultAttrs(), ...(state.previewControls[row.name] ?? {}) },
     slot: state.previewSlot[row.name] ?? '',
-  }) || fallbackPreviewSnippet(row.tag, previewDefaultAttrs(), state.previewSlot[row.name] ?? '');
+    contract: asRecord(state.detail?.contract),
+  }) || fallbackPreviewSnippet(row.tag, previewDefaultAttrs(), state.previewSlot[row.name] ?? '', undefined, asRecord(state.detail?.contract));
 }
 
 function applyLivePreview(): void {
@@ -637,7 +638,7 @@ function previewDefaultAttrs(): Record<string, string> {
   for (const [name, spec] of Object.entries(props)) {
     if (name === 'href') continue;
     const item = asRecord(spec);
-    if (item?.default == null) continue;
+    if (item?.default == null || item.default === '') continue;
     const type = String(item.type ?? '');
     if (type === 'boolean') attrs[name] = item.default === true ? 'true' : 'false';
     else if (type === 'variant' || type === 'text') attrs[name] = String(item.default);
@@ -842,8 +843,8 @@ function mountPages(): void {
   }
   const previewHost = document.getElementById('component-preview');
   const selected = state.workspace?.components.find((item) => item.name === state.selected);
-  if (previewHost && selected) {
-    renderComponentPreview(previewHost, selected.tag, appTheme(), asRecord(state.detail?.contract));
+  if (previewHost && selected && state.detail) {
+    renderComponentPreview(previewHost, selected.tag, appTheme(), asRecord(state.detail.contract));
     applyLivePreview();
   }
   const decisionsPage = document.getElementById('decisions-page');
@@ -962,7 +963,8 @@ function bind(): void {
     const markup = snippet || (row && host ? serializePreviewSnippet(host, row.tag, {
       attrs: { ...previewDefaultAttrs(), ...(state.previewControls[row.name] ?? {}) },
       slot: state.previewSlot[row.name] ?? '',
-    }) : '') || (row ? fallbackPreviewSnippet(row.tag, previewDefaultAttrs(), state.previewSlot[row.name] ?? '') : '');
+      contract: asRecord(state.detail?.contract),
+    }) : '') || (row ? fallbackPreviewSnippet(row.tag, previewDefaultAttrs(), state.previewSlot[row.name] ?? '', undefined, asRecord(state.detail?.contract)) : '');
     void navigator.clipboard?.writeText(markup);
   };
   document.getElementById('copy-snippet')?.addEventListener('click', copyPreviewMarkup);
@@ -1010,6 +1012,9 @@ function bind(): void {
       field.focus();
       const preview = document.getElementById('component-preview')?.querySelector(row.tag) as (HTMLElement & { updateComplete?: Promise<unknown> }) | null;
       void preview?.updateComplete?.then(() => {
+        if (document.activeElement !== field) field.focus();
+      });
+      requestAnimationFrame(() => {
         if (document.activeElement !== field) field.focus();
       });
     };

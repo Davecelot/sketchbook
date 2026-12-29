@@ -450,5 +450,14 @@
     "D-025",
     "D-027",
     "SB-0160"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "label": "Textarea",
+        "name": "Textarea"
+      }
+    }
   ]
 }

@@ -356,5 +356,15 @@
         "alternative": "Alert or plain text"
       }
     ]
-  }
+  },
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "variant": "primary",
+        "label": "Badge"
+      },
+      "slot": "Badge"
+    }
+  ]
 }

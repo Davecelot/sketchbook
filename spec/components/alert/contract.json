@@ -298,5 +298,13 @@
         "alternative": "Insert it empty, then add the text"
       }
     ]
-  }
+  },
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "feedback": "neutral"
+      }
+    }
+  ]
 }

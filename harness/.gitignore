@@ -121,6 +121,8 @@
 /cli/commands/doctor.d.mts
 /cli/commands/evidence.mjs
 /cli/commands/evidence.d.mts
+/cli/commands/examples.mjs
+/cli/commands/examples.d.mts
 /cli/commands/explain.mjs
 /cli/commands/explain.d.mts
 /cli/commands/generate.mjs
@@ -311,6 +313,8 @@
 /lib/page-outline.d.mts
 /lib/plan-approval.mjs
 /lib/plan-approval.d.mts
+/lib/preview-examples.mjs
+/lib/preview-examples.d.mts
 /lib/propagation.mjs
 /lib/propagation.d.mts
 /lib/renames.mjs
@@ -395,6 +399,8 @@
 /test/evidence-freshness.test.d.mts
 /test/evidence.test.mjs
 /test/evidence.test.d.mts
+/test/examples.test.mjs
+/test/examples.test.d.mts
 /test/fonts.test.mjs
 /test/fonts.test.d.mts
 /test/foundations.test.mjs

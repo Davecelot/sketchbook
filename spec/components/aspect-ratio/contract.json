@@ -164,5 +164,13 @@
         "alternative": "Wrap them in one element"
       }
     ]
-  }
+  },
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "ratio": 1
+      }
+    }
+  ]
 }
