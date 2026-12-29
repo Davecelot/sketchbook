@@ -18,7 +18,7 @@ test('studio UI helpers cover palette focus, live search, and preview width', ()
   const css = readFileSync(new URL('../src/ui/styles.css', import.meta.url), 'utf8');
   assert.match(main, /function focusPaletteInput/);
   assert.match(main, /state\.showReady \|\| Boolean\(state\.query\.trim\(\)\)/);
-  assert.match(main, /component-search'\)\?\.addEventListener\('input'/);
+  assert.match(main, /on\(document\.getElementById\('component-search'\), 'input'/);
   assert.match(preview, /data-block/);
   assert.doesNotMatch(preview, /const RECIPES/);
   assert.match(preview, /Add a preview example to this contract/);

@@ -346,6 +346,16 @@ function nodeFor(
   if ((tag.endsWith('-content') || tag === 'field-content') && /control/i.test(element?.content?.default?.notes ?? '') && !(node.children ?? []).some((child) => child.tag.endsWith('input'))) {
     node.children = [...(node.children ?? []), { tag: 'input', attrs: { label: 'Email' }, slot: undefined }];
   }
+  const named = Object.keys(element?.content ?? {}).filter((name) => name !== 'default' && name !== 'action');
+  if (named.length) {
+    const extras = named.map((name) => ({
+      tag: 'span',
+      attrs: { slot: name },
+      slot: name === 'answer' ? (index === 0 ? 'Ada Lovelace' : 'ada@example.com') : sampleFor(tag, label, index, parent, ancestors) || humanize(name),
+    }));
+    node.children = [...(node.children ?? []), ...extras];
+    delete node.slot;
+  }
   return node;
 }
 
@@ -497,7 +507,9 @@ function uniquifySummaryRows(nodes: PreviewExampleNode[]): void {
   const walk = (node: PreviewExampleNode) => {
     if (node.tag.endsWith('summary-list-row')) {
       if (node.attrs) node.attrs.question = index === 0 ? 'Full name' : 'Email address';
-      node.slot = index === 0 ? 'Ada Lovelace' : 'ada@example.com';
+      const answer = node.children?.find((child) => child.attrs?.slot === 'answer');
+      if (answer) answer.slot = index === 0 ? 'Ada Lovelace' : 'ada@example.com';
+      else node.slot = index === 0 ? 'Ada Lovelace' : 'ada@example.com';
       index += 1;
     }
     for (const child of node.children ?? []) walk(child);

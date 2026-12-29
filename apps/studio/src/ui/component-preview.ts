@@ -168,6 +168,7 @@ function buildNode(example: ExampleNode, fallbackTag: string): HTMLElement {
   if (!allowedTag(tag)) throw new Error('Preview example uses an unsupported tag.');
   const node = document.createElement(tag);
   if (BLOCK.test(tag)) node.classList.add('preview-block');
+  if (tag.endsWith('-skeleton')) node.classList.add('preview-skeleton');
   applyAttrs(node, example.attrs);
   applyProperties(node, example.properties);
   if (example.attrs?.width != null) node.style.width = `${example.attrs.width}px`;

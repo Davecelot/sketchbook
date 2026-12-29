@@ -116,6 +116,26 @@ test('generated examples keep distinct part text and composed controls', async (
   const skeleton = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/skeleton/contract.json'))[0];
   assert.equal(skeleton?.slot, undefined);
   assert.equal(skeleton?.children, undefined);
+  const summary = defaultExamples({
+    component: 'SummaryList',
+    tag: 'civic-summary-list',
+    props: { label: { type: 'text' } },
+    content: { default: { required: true, multiple: true, notes: 'One or more civic-summary-list-row elements.' } },
+    elements: [{
+      tag: 'civic-summary-list-row',
+      props: { question: { type: 'text' } },
+      content: { answer: { required: false, notes: 'The answer, in slot=answer.' } },
+    }],
+  })[0];
+  const rows: Array<{ slot?: string; children?: Array<{ attrs?: Record<string, unknown>; slot?: string }> }> = [];
+  const walkRows = (node: { tag?: string; slot?: string; children?: unknown[] } | undefined) => {
+    if (node?.tag === 'summary-list-row') rows.push(node as { slot?: string; children?: Array<{ attrs?: Record<string, unknown>; slot?: string }> });
+    for (const child of node?.children ?? []) walkRows(child as { tag?: string; children?: unknown[] });
+  };
+  walkRows(summary);
+  assert.ok(rows.length >= 1);
+  assert.equal(rows[0]?.children?.find((child) => child.attrs?.slot === 'answer')?.slot, 'Ada Lovelace');
+  assert.equal(rows[0]?.slot, undefined);
 });
 
 test('sketchbook examples writes missing examples and keeps authored ones', async () => {
