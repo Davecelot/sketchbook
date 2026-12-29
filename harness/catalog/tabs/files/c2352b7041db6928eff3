@@ -530,7 +530,7 @@
               "attrs": {
                 "value": "item-1"
               },
-              "slot": "Open"
+              "slot": "Trigger 1"
             }
           ]
         },
@@ -539,7 +539,7 @@
           "attrs": {
             "value": "item-1"
           },
-          "slot": "Preview content."
+          "slot": "Content"
         }
       ]
     }

@@ -92,7 +92,11 @@ function stripCssComments(css: string): string {
 
 function unescapeCss(value: string): string {
   return value
-    .replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_, hex: string) => {
+      const code = Number.parseInt(hex, 16);
+      if (!code || code > 0x10FFFF) return '\uFFFD';
+      return String.fromCodePoint(code);
+    })
     .replace(/\\(.)/g, '$1');
 }
 
@@ -154,15 +158,45 @@ function stripExternalImports(css: string): string {
   return out;
 }
 
-export function sanitizeWorkspaceFontsCss(root: string, css: string): string {
-  const stripped = stripExternalImports(stripCssComments(css));
-  const withoutImageSet = stripped.replace(/image-set\(([\s\S]*?)\)/gi, (_full, inner: string) => {
+function stripExternalImageSets(css: string): string {
+  let out = '';
+  let i = 0;
+  const lower = css.toLowerCase();
+  while (i < css.length) {
+    const at = lower.indexOf('image-set(', i);
+    if (at < 0) {
+      out += css.slice(i);
+      break;
+    }
+    out += css.slice(i, at);
+    let depth = 0;
+    let j = at + 9;
+    for (; j < css.length; j += 1) {
+      const ch = css[j];
+      if (ch === '(') depth += 1;
+      else if (ch === ')') {
+        depth -= 1;
+        if (depth === 0) {
+          j += 1;
+          break;
+        }
+      }
+    }
+    const inner = css.slice(at + 10, Math.max(at + 10, j - 1));
     const kept = inner.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)|(['"])([\s\S]*?)\3/gi, (piece, _q: string, urlRaw: string, _quote: string, quoted: string) => {
       const raw = urlRaw || quoted || '';
       return externalCssUrl(raw) ? '' : piece;
     });
-    return `image-set(${kept})`;
-  });
+    out += `image-set(${kept})`;
+    i = j;
+  }
+  return out;
+}
+
+export function sanitizeWorkspaceFontsCss(root: string, css: string): string {
+  const decoded = unescapeCss(stripCssComments(css));
+  const stripped = stripExternalImports(decoded);
+  const withoutImageSet = stripExternalImageSets(stripped);
   return withoutImageSet.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (_full, _quote: string, raw: string) => rewriteFontUrl(root, raw));
 }
 

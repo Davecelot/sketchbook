@@ -771,7 +771,7 @@
             {
               "tag": "command-group",
               "attrs": {
-                "label": "Command"
+                "label": "Group"
               },
               "children": [
                 {
@@ -798,8 +798,7 @@
               "slot": "Open overview"
             },
             {
-              "tag": "command-separator",
-              "slot": "Separator"
+              "tag": "command-separator"
             }
           ]
         }

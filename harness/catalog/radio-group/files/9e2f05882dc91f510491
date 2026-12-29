@@ -416,9 +416,9 @@
           "tag": "radio-group-item",
           "attrs": {
             "value": "item-1",
-            "label": "Radio group 1"
+            "label": "Group item"
           },
-          "slot": "Item 1"
+          "slot": "Group item"
         }
       ]
     }

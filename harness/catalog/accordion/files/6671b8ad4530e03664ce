@@ -486,11 +486,11 @@
               "attrs": {
                 "level": 3
               },
-              "slot": "Open"
+              "slot": "Trigger 1"
             },
             {
               "tag": "accordion-content",
-              "slot": "Preview content."
+              "slot": "Content"
             }
           ]
         },
@@ -505,11 +505,11 @@
               "attrs": {
                 "level": 3
               },
-              "slot": "Open"
+              "slot": "Trigger 1"
             },
             {
               "tag": "accordion-content",
-              "slot": "Preview content."
+              "slot": "Content"
             }
           ]
         }

@@ -528,8 +528,7 @@
       "name": "default",
       "attrs": {
         "variant": "primary",
-        "size": "medium",
-        "href": "#preview"
+        "size": "medium"
       },
       "children": [
         {
@@ -537,7 +536,7 @@
           "attrs": {
             "variant": "primary"
           },
-          "slot": "Item"
+          "slot": "Media"
         },
         {
           "tag": "item-content",
@@ -554,15 +553,15 @@
         },
         {
           "tag": "item-actions",
-          "slot": "Item"
+          "slot": "Actions"
         },
         {
           "tag": "item-header",
-          "slot": "Item"
+          "slot": "Header"
         },
         {
           "tag": "item-footer",
-          "slot": "Item"
+          "slot": "Footer"
         }
       ]
     }

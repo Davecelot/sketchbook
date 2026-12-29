@@ -599,7 +599,7 @@
           "children": [
             {
               "tag": "button",
-              "slot": "Action"
+              "slot": "Button"
             }
           ]
         },

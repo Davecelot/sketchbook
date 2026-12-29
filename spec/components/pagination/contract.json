@@ -513,7 +513,7 @@
     {
       "name": "default",
       "attrs": {
-        "label": "pagination"
+        "label": "Pagination"
       },
       "children": [
         {

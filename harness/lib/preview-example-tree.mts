@@ -87,19 +87,28 @@ function childTags(component: string | undefined, prefix: string): string[] {
   return component.split(',').map((part) => localTag(part.trim(), prefix)).filter((tag) => tag && !tag.includes(' '));
 }
 
+function partLabel(tag: string): string {
+  const bits = tag.split('-').filter(Boolean);
+  return humanize((bits.length > 1 ? bits.slice(1) : bits).join(' '));
+}
+
 function sampleFor(tag: string, label: string, index: number): string {
-  if (tag.endsWith('-title') || tag === 'title') return `${label} title`;
-  if (tag.endsWith('-description') || tag === 'description') return 'A short description.';
-  if (tag.endsWith('-trigger')) return index === 0 ? 'Open' : `Item ${index + 1}`;
-  if (tag.endsWith('-content')) return 'Preview content.';
-  if (tag.endsWith('-label') || tag.endsWith('-page')) return label;
-  if (tag.endsWith('-link') || tag.endsWith('-previous') || tag.endsWith('-next')) return index === 0 ? 'Home' : `Page ${index + 1}`;
-  if (tag.endsWith('-item') || tag.endsWith('-step') || tag.endsWith('-row')) return `${label} ${index + 1}`;
-  if (tag.endsWith('-text')) return 'Details';
+  const role = tag.split('-').at(-1) ?? tag;
+  if (role === 'separator') return '';
+  if (role === 'title') return `${partLabel(tag.replace(/-title$/, ''))} title`;
+  if (role === 'description') return 'A short description.';
+  if (role === 'trigger') return `${partLabel(tag)} ${index + 1}`;
+  if (role === 'content') return partLabel(tag);
+  if (role === 'page') return partLabel(tag);
+  if (role === 'previous') return 'Previous';
+  if (role === 'next') return 'Next';
+  if (role === 'link') return index === 0 ? 'Home' : `${partLabel(tag)} ${index + 1}`;
+  if (role === 'item' || role === 'step' || role === 'row' || role === 'button') return partLabel(tag);
+  if (role === 'text') return partLabel(tag);
   if (tag === 'button') return 'Action';
-  if (tag === 'a') return 'Fix this field';
-  if (tag === 'li') return 'Fix this field';
-  return label;
+  if (tag === 'a' || tag === 'li') return 'Fix this field';
+  const own = partLabel(tag);
+  return own === 'Preview' ? label : own;
 }
 
 function noteAsset(note: string | undefined): string | null {
@@ -107,16 +116,25 @@ function noteAsset(note: string | undefined): string | null {
   return match?.[0] ?? null;
 }
 
+function displayText(value: string): string {
+  return value === value.toLowerCase() ? humanize(value) : value;
+}
+
+function wantsHref(tag: string, spec: PropSpec): boolean {
+  return Boolean(spec.required) || tag === 'a' || /-(?:link|previous|next)$/.test(tag);
+}
+
 function defaultAttrs(
   props: Record<string, PropSpec> | undefined,
   label: string,
   context: PreviewExampleContext,
+  tag = '',
 ): Record<string, string | number | boolean> {
   const attrs: Record<string, string | number | boolean> = {};
   for (const [name, spec] of Object.entries(props ?? {})) {
     const attr = attrName(name, spec);
     if (name === 'href') {
-      attrs[attr] = '#preview';
+      if (wantsHref(tag, spec)) attrs[attr] = '#preview';
       continue;
     }
     if (name === 'asset') {
@@ -126,12 +144,16 @@ function defaultAttrs(
     if (spec.required || name === 'label' || name === 'name' || name === 'title' || name === 'heading') {
       if (spec.type === 'boolean') attrs[attr] = spec.default === true;
       else if (spec.type === 'number') attrs[attr] = typeof spec.default === 'number' ? spec.default : 40;
-      else attrs[attr] = typeof spec.default === 'string' && spec.default ? spec.default : label;
+      else {
+        const raw = typeof spec.default === 'string' && spec.default ? spec.default : label;
+        attrs[attr] = name === 'label' || name === 'title' || name === 'heading' ? displayText(raw) : raw;
+      }
     } else if ((spec.type === 'variant' || spec.type === 'text' || spec.type === 'number') && spec.default != null && spec.default !== '') {
       attrs[attr] = spec.default as string | number | boolean;
     }
   }
-  if (props?.label && (attrs.label == null || attrs.label === '')) attrs.label = label;
+  if (props?.label && (attrs.label == null || attrs.label === '')) attrs.label = displayText(label);
+  else if (typeof attrs.label === 'string') attrs.label = displayText(attrs.label);
   return attrs;
 }
 
@@ -228,17 +250,22 @@ function nodeFor(
   const nextAncestors = new Set(ancestors);
   nextAncestors.add(tag);
   const element = elements.get(tag);
-  const partLabel = humanize(tag.split('-').at(-1) ?? tag);
+  const ownLabel = humanize(tag.split('-').at(-1) ?? tag);
   const node: PreviewExampleNode = { tag };
-  const attrs = defaultAttrs(element?.props, sampleFor(tag, label, index), context);
+  const attrs = defaultAttrs(element?.props, sampleFor(tag, label, index), context, tag);
   if (element?.props?.value) attrs.value = `item-${index + 1}`;
   if (element?.props?.question) attrs.question = `Question ${index + 1}`;
   if (Object.keys(attrs).length) node.attrs = attrs;
   const content = element?.content?.default;
   const kids = depth < 6 ? buildChildren(content, elements, prefix, depth + 1, label, context, false, nextAncestors) : [];
   if (kids.length) node.children = kids;
-  else if (content && !content.component) node.slot = sampleFor(tag, label, index);
-  else if (!kids.length && !content) node.slot = sampleFor(tag, partLabel, index);
+  else if (content && !content.component) {
+    const sample = sampleFor(tag, label, index);
+    if (sample) node.slot = sample;
+  } else if (!kids.length && !content) {
+    const sample = sampleFor(tag, ownLabel, index);
+    if (sample) node.slot = sample;
+  }
   const wantsButton = childTags(content?.component, prefix).includes('button');
   if (tag.endsWith('-trigger') && wantsButton && !(node.children ?? []).some((child) => child.tag === 'button')) {
     node.children = [{ tag: 'button', slot: 'Open' }];
@@ -330,7 +357,7 @@ export function defaultExamples(contract: ContractLike, context: PreviewExampleC
   const prefix = prefixOf(contract.tag);
   const label = humanize(contract.component ?? localTag(contract.tag ?? 'preview', prefix));
   const example: PreviewExample = { name: 'default' };
-  const attrs = defaultAttrs(contract.props, label, context);
+  const attrs = defaultAttrs(contract.props, label, context, localTag(contract.tag ?? '', prefix));
   if (!attrs.label && /aria-label/i.test(contract.accessibility?.accessibleNameSource ?? '')) attrs['aria-label'] = label;
   if (contract.props?.value && attrs.value == null && contract.props.value.type === 'number') attrs.value = 40;
   if (Object.keys(attrs).length) example.attrs = attrs;

@@ -286,15 +286,14 @@
       "children": [
         {
           "tag": "button",
-          "slot": "Action"
+          "slot": "Button"
         },
         {
-          "tag": "button-group-separator",
-          "slot": "Separator"
+          "tag": "button-group-separator"
         },
         {
           "tag": "button-group-text",
-          "slot": "Details"
+          "slot": "Group text"
         }
       ]
     }
