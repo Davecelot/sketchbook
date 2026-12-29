@@ -498,11 +498,11 @@
               "children": [
                 {
                   "tag": "table-head",
-                  "slot": "Name"
+                  "slot": "Table"
                 },
                 {
                   "tag": "table-head",
-                  "slot": "Status"
+                  "slot": "Table"
                 }
               ]
             }
@@ -516,11 +516,29 @@
               "children": [
                 {
                   "tag": "table-cell",
-                  "slot": "Ada Lovelace"
+                  "slot": "Table"
                 },
                 {
                   "tag": "table-cell",
-                  "slot": "Ready"
+                  "slot": "Table"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "table-footer",
+          "children": [
+            {
+              "tag": "table-row",
+              "children": [
+                {
+                  "tag": "table-head",
+                  "slot": "Table"
+                },
+                {
+                  "tag": "table-head",
+                  "slot": "Table"
                 }
               ]
             }
@@ -528,7 +546,7 @@
         },
         {
           "tag": "table-caption",
-          "slot": "Preview rows"
+          "slot": "Table"
         }
       ]
     }

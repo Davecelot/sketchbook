@@ -373,7 +373,8 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 .decision-row .meta { font-variant-numeric: tabular-nums; }
 .decision-row.active { background: var(--sunken); }
 .decision-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.decision-title code, .decision-inspect-title code, .decision-rationale code, .decision-body code { font-family: var(--mono); font-size: 12px; }
+.decision-title code, .decision-inspect-title code, .decision-rationale code, .decision-body code { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; word-break: break-word; }
+.decision-body, .decision-rationale, .token-drawer { overflow-wrap: anywhere; word-break: break-word; }
 .decision-inspect-title { font-weight: 600; margin: 0 0 8px; }
 .decision-rationale, .decision-body { font-size: 13px; line-height: 1.45; }
 .md-body p, .md-body ul, .md-body ol, .md-body blockquote { margin: 0 0 8px; }
@@ -417,6 +418,14 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
   width: 100%;
   justify-self: stretch;
   min-width: 0;
+}
+.component-preview.stage-canvas > * {
+  max-width: 100%;
+  min-width: 0;
+}
+.component-preview.stage-canvas > :empty {
+  min-width: 10rem;
+  min-height: 1.5rem;
 }
 .preview-controls { display: grid; gap: 8px; margin-top: 24px; }
 .preview-control { display: grid; grid-template-columns: minmax(72px, 34%) minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12px; }
@@ -575,8 +584,8 @@ sb-sidebar-menu-button::part(button):focus-visible {
   .main { padding-bottom: 64px; }
   .page { padding-bottom: 80px; }
   .token-pills { flex-wrap: wrap; overflow: visible; }
-  .decision-title { white-space: normal; overflow: visible; text-overflow: unset; }
-  .decision-row { grid-template-columns: 72px minmax(0, 1fr); }
+  .decision-title { white-space: normal; overflow: visible; text-overflow: unset; grid-column: 1 / -1; }
+  .decision-row { grid-template-columns: auto minmax(0, 1fr); }
 }
 
 @media (max-width: 720px) {
@@ -604,8 +613,8 @@ sb-sidebar-menu-button::part(button):focus-visible {
     border-left: 0;
     border-top: 1px solid var(--hair);
   }
-  .decision-row { grid-template-columns: 72px minmax(0, 1fr); }
-  .decision-title { white-space: normal; overflow: visible; }
+  .decision-row { grid-template-columns: auto minmax(0, 1fr); }
+  .decision-title { white-space: normal; overflow: visible; grid-column: 1 / -1; }
 }
 
 @media (max-width: 480px) {

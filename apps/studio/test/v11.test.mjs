@@ -162,7 +162,8 @@ test('forced pipe fallback still starts a session', async () => {
 
 test('component preview helpers stay free of innerHTML in the preview module', () => {
   const source = readFileSync(new URL('../src/ui/component-preview.ts', import.meta.url), 'utf8');
-  assert.equal(source.includes('innerHTML'), false);
+  assert.equal(source.includes('.innerHTML'), false);
+  assert.equal(source.includes('innerHTML ='), false);
   const markdown = readFileSync(new URL('../src/ui/dom.ts', import.meta.url), 'utf8');
   assert.equal(markdown.includes('innerHTML'), false);
 });

@@ -1,4 +1,5 @@
-import { lstatSync, readdirSync, readlinkSync, realpathSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { canonicalRoot, existingRealpath, isWithin } from '../plugin-core/paths.mjs';
 
@@ -92,4 +93,65 @@ function inspectPath(realRoot: string, logical: string): void {
 export function assertGenerateSafe(root: string): void {
   const realRoot = canonicalRoot(root);
   inspectPath(realRoot, realRoot);
+}
+
+function fail(message: string): never {
+  throw Object.assign(new GenerateSafetyError(message), { fix: 'Replace the link with a regular file or folder inside the workspace, then run the command again.' });
+}
+
+export function assertRegularContained(root: string, rel: string, expect: 'file' | 'dir'): string {
+  const realRoot = canonicalRoot(root);
+  const logical = resolve(realRoot, rel);
+  if (!isWithin(realRoot, logical)) fail(`Path escapes the workspace: ${rel}`);
+  const parts = relative(realRoot, logical).split(/[\\/]/).filter((part) => part && part !== '.');
+  let current = realRoot;
+  for (const part of parts) {
+    if (part === '..') fail(`Path escapes the workspace: ${rel}`);
+    current = join(current, part);
+    let stat;
+    try {
+      stat = lstatSync(current);
+    } catch {
+      fail(`Missing path: ${relative(realRoot, current)}`);
+    }
+    if (stat.isSymbolicLink()) fail(`Symlink is not allowed: ${relative(realRoot, current)}`);
+    if (stat.isFile() && stat.nlink > 1) fail(`Hard-linked file is not allowed: ${relative(realRoot, current)}`);
+  }
+  const stat = lstatSync(logical);
+  if (expect === 'file' && !stat.isFile()) fail(`Expected a regular file: ${rel}`);
+  if (expect === 'dir' && !stat.isDirectory()) fail(`Expected a regular folder: ${rel}`);
+  const physical = realpathSync(logical);
+  if (!isWithin(realRoot, physical)) fail(`Path escapes the workspace: ${rel}`);
+  return physical;
+}
+
+export function readRegularContained(root: string, rel: string): string {
+  return readFileSync(assertRegularContained(root, rel, 'file'), 'utf8');
+}
+
+export function writeRegularContained(root: string, rel: string, text: string): void {
+  const realRoot = canonicalRoot(root);
+  const logical = resolve(realRoot, rel);
+  assertRegularContained(root, relative(realRoot, dirname(logical)).replaceAll('\\', '/') || '.', 'dir');
+  try {
+    assertRegularContained(root, rel, 'file');
+  } catch (error) {
+    if (!(error instanceof GenerateSafetyError) || !String(error.message).startsWith('Missing path:')) throw error;
+  }
+  const parent = dirname(logical);
+  const tmp = join(parent, `.sketchbook-${randomBytes(8).toString('hex')}.tmp`);
+  try {
+    writeFileSync(tmp, text, { encoding: 'utf8', flag: 'wx' });
+    const tmpStat = lstatSync(tmp);
+    if (!tmpStat.isFile() || tmpStat.nlink > 1) fail(`Temporary write is not a regular file: ${rel}`);
+    renameSync(tmp, logical);
+    assertRegularContained(root, rel, 'file');
+  } catch (error) {
+    try {
+      unlinkSync(tmp);
+    } catch {
+      void 0;
+    }
+    throw error;
+  }
 }

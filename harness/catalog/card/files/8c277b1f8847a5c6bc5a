@@ -287,7 +287,34 @@
       "name": "default",
       "attrs": {
         "size": "medium"
-      }
+      },
+      "children": [
+        {
+          "tag": "card-header",
+          "children": [
+            {
+              "tag": "card-title",
+              "slot": "Card title"
+            },
+            {
+              "tag": "card-description",
+              "slot": "A short description."
+            },
+            {
+              "tag": "card-action",
+              "slot": "Card"
+            }
+          ]
+        },
+        {
+          "tag": "card-content",
+          "slot": "Preview content."
+        },
+        {
+          "tag": "card-footer",
+          "slot": "Card"
+        }
+      ]
     }
   ]
 }

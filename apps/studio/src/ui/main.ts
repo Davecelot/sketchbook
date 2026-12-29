@@ -306,7 +306,7 @@ function overviewView(): string {
         project
           ? `<div class="health" id="health-line">
         <span class="dot ${health?.attention ? 'warn' : ''}"></span>
-        <span class="num">${escapeHtml(needsLabel(health?.attention ?? 0))} · ${escapeHtml(health?.ready ?? 0)} / ${escapeHtml(health?.total ?? 0)} ready · <span class="last-check">last check ${escapeHtml(timeLabel(ws?.lastCheckAt ?? null))}</span> ⌄</span>
+        <span class="num">${escapeHtml(needsLabel(health?.attention ?? 0))} · ${escapeHtml(health?.ready ?? 0)} / ${escapeHtml(health?.total ?? 0)} ready<span class="last-check"> · last check ${escapeHtml(timeLabel(ws?.lastCheckAt ?? null))}</span> ⌄</span>
         <div class="popover ${state.popover ? 'open' : ''}" id="health-pop">
           <div><span>Contracts</span><span>${escapeHtml(health?.contracts ?? 0)}</span></div>
           <div><span>Checks</span><span>${escapeHtml(health?.checks ?? 0)}</span></div>
@@ -472,7 +472,7 @@ function palette(): string {
   const components = state.workspace?.components ?? [];
   return `
     <sb-dialog id="palette">
-      <sb-dialog-content hide-close-button>
+      <sb-dialog-content hide-close-button aria-label="Studio commands">
         <sb-command label="Studio commands">
           <sb-command-input placeholder="Search Studio"></sb-command-input>
           <sb-command-list>
@@ -1007,16 +1007,19 @@ function bind(): void {
     const row = state.workspace?.components.find((item) => item.name === state.selected);
     if (!name || !row) return;
     const commit = (value: string) => {
+      const keepFocus = document.activeElement === field;
       state.previewControls[row.name] = { ...(state.previewControls[row.name] ?? {}), [name]: value };
       applyLivePreview();
+      if (!keepFocus) return;
+      const restore = () => {
+        if (document.activeElement === field) return;
+        const active = document.activeElement;
+        if (active === document.body || active === document.documentElement) field.focus();
+      };
       field.focus();
       const preview = document.getElementById('component-preview')?.querySelector(row.tag) as (HTMLElement & { updateComplete?: Promise<unknown> }) | null;
-      void preview?.updateComplete?.then(() => {
-        if (document.activeElement !== field) field.focus();
-      });
-      requestAnimationFrame(() => {
-        if (document.activeElement !== field) field.focus();
-      });
+      void preview?.updateComplete?.then(restore);
+      requestAnimationFrame(restore);
     };
     if (field instanceof HTMLButtonElement) {
       field.addEventListener('click', () => {

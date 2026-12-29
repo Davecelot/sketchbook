@@ -58,6 +58,7 @@ export declare function readContainedBytes(root: string, rel: string, maxBytes?:
 export declare function resolveWorkspaceBundle(root: string): string | null;
 export declare function workspacePreviewAssets(root: string, prefix: string): { prefix: string; bundle: string | null; tokens: string | null; fonts: string | null; built: boolean };
 export declare function sanitizeWorkspaceFontsCss(root: string, css: string): string;
+export declare function referencedWorkspaceFonts(root: string): Set<string>;
 export declare function writeContainedFile(root: string, rel: string, text: string, maxBytes?: number): boolean;
 export declare function listTokenFiles(root: string): string[];
 export declare function parseMarkdown(text: string): unknown;

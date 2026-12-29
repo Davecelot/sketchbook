@@ -300,7 +300,33 @@
   },
   "examples": [
     {
-      "name": "default"
+      "name": "default",
+      "children": [
+        {
+          "tag": "empty-header",
+          "children": [
+            {
+              "tag": "empty-media",
+              "attrs": {
+                "variant": "primary"
+              },
+              "slot": "Empty"
+            },
+            {
+              "tag": "empty-title",
+              "slot": "Empty title"
+            },
+            {
+              "tag": "empty-description",
+              "slot": "A short description."
+            }
+          ]
+        },
+        {
+          "tag": "empty-content",
+          "slot": "Preview content."
+        }
+      ]
     }
   ]
 }

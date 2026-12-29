@@ -235,7 +235,8 @@
       "name": "default",
       "attrs": {
         "aria-label": "Label"
-      }
+      },
+      "slot": "Label"
     }
   ]
 }

@@ -170,7 +170,8 @@
       "name": "default",
       "attrs": {
         "ratio": 1
-      }
+      },
+      "slot": "Aspect ratio"
     }
   ]
 }

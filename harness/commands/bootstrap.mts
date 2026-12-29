@@ -23,7 +23,7 @@ import { emptyLog, inheritDecisions } from '../lib/decisions.mjs';
 import { AGENT_ENGINE_FILES, agentFileState, claudeDestination, hasClaudeLayer, isAgentFile, profileFiles, renderAgentSetup, selectedAgentProfiles, STAGED, WORKFLOW_SKILLS } from '../lib/agent-config.mjs';
 import type { AgentProfile } from '../lib/agent-config.mjs';
 import { matchesLegacyCatalogFile, recommendedCatalogFiles } from '../lib/agent-catalog.mjs';
-import { isAgentWorkflowsPath, projectUsesFigma, workflowsForProject, workflowsRouteToFigma } from '../lib/design-adapter.mjs';
+import { isAgentWorkflowsPath, projectUsesFigma, workflowsForProject } from '../lib/design-adapter.mjs';
 import { catalogProjections } from '../lib/agent-render.mjs';
 
 export { STAGED };

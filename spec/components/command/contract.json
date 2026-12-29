@@ -759,7 +759,11 @@
       },
       "children": [
         {
-          "tag": "command-input"
+          "tag": "command-input",
+          "attrs": {
+            "value": "item-1"
+          },
+          "slot": "Input"
         },
         {
           "tag": "command-list",
@@ -767,17 +771,35 @@
             {
               "tag": "command-group",
               "attrs": {
-                "label": "Actions"
+                "label": "Command"
               },
               "children": [
                 {
                   "tag": "command-item",
-                  "slot": "Open overview",
                   "attrs": {
                     "value": "item-1"
-                  }
+                  },
+                  "slot": "Open overview"
+                },
+                {
+                  "tag": "command-item",
+                  "attrs": {
+                    "value": "item-2"
+                  },
+                  "slot": "Open settings"
                 }
               ]
+            },
+            {
+              "tag": "command-item",
+              "attrs": {
+                "value": "item-1"
+              },
+              "slot": "Open overview"
+            },
+            {
+              "tag": "command-separator",
+              "slot": "Separator"
             }
           ]
         }

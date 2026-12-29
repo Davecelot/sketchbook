@@ -528,8 +528,43 @@
       "name": "default",
       "attrs": {
         "variant": "primary",
-        "size": "medium"
-      }
+        "size": "medium",
+        "href": "#preview"
+      },
+      "children": [
+        {
+          "tag": "item-media",
+          "attrs": {
+            "variant": "primary"
+          },
+          "slot": "Item"
+        },
+        {
+          "tag": "item-content",
+          "children": [
+            {
+              "tag": "item-title",
+              "slot": "Item title"
+            },
+            {
+              "tag": "item-description",
+              "slot": "A short description."
+            }
+          ]
+        },
+        {
+          "tag": "item-actions",
+          "slot": "Item"
+        },
+        {
+          "tag": "item-header",
+          "slot": "Item"
+        },
+        {
+          "tag": "item-footer",
+          "slot": "Item"
+        }
+      ]
     }
   ]
 }

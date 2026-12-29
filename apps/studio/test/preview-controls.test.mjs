@@ -111,6 +111,12 @@ test('serializePreviewSnippet writes the live preview node as HTML', async () =>
     const html = mod.serializePreviewSnippet(fakeHost(node), 'sb-button');
     assert.equal(html, '<sb-button variant="secondary" disabled>Save</sb-button>');
     assert.equal(mod.serializePreviewSnippet(fakeHost(node), 'div'), '');
+    const unsafe = fakeNode('sb-button', { text: '<img src=x>', attrs: { title: 'A&B"C' } });
+    assert.equal(mod.serializePreviewSnippet(fakeHost(unsafe), 'sb-button'), '<sb-button title="A&amp;B&quot;C">&lt;img src=x&gt;</sb-button>');
+    assert.equal(
+      mod.fallbackPreviewSnippet('sb-button', { href: 'javascript:alert(1)', onclick: 'alert(1)' }, '<Save>'),
+      '<sb-button>&lt;Save&gt;</sb-button>',
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

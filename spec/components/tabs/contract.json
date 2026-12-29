@@ -527,19 +527,19 @@
           "children": [
             {
               "tag": "tabs-trigger",
-              "slot": "Tab 1",
               "attrs": {
-                "value": "tab-1"
-              }
+                "value": "item-1"
+              },
+              "slot": "Open"
             }
           ]
         },
         {
           "tag": "tabs-content",
-          "slot": "Tab 2 content",
           "attrs": {
-            "value": "tab-2"
-          }
+            "value": "item-1"
+          },
+          "slot": "Preview content."
         }
       ]
     }

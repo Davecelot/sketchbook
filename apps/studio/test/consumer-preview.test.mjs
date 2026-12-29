@@ -82,6 +82,12 @@ test('workspace bundle, fonts, and path containment stay inside the workspace', 
     const sanitized = sanitizeWorkspaceFontsCss(dir, '@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");\n@font-face{src:url("./civic.woff2")}');
     assert.doesNotMatch(sanitized, /fonts\.googleapis\.com|wght@400/);
     assert.match(sanitized, /\/workspace\/font\/generated\/css\/civic\.woff2/);
+    write(dir, 'generated/fonts/civic.woff2', 'font');
+    const relative = sanitizeWorkspaceFontsCss(dir, '@font-face{src:url("../fonts/civic.woff2")}');
+    assert.match(relative, /\/workspace\/font\/generated\/fonts\/civic\.woff2/);
+    const sneaky = sanitizeWorkspaceFontsCss(dir, '@im/**/port url("https://evil.example/x.css");\n@import url("\\68 ttps://evil.example/y.css");\n@font-face{src:image-set(url("https://evil.example/z.woff2") 1x, url("./civic.woff2") 2x)}');
+    assert.doesNotMatch(sneaky, /evil\.example|https:/);
+    assert.match(sneaky, /\/workspace\/font\/generated\/css\/civic\.woff2/);
 
     await withStudio(async (handle) => {
       const bundle = await fetch(`${handle.url}/workspace/bundle.js`, { headers: headers(handle) });
@@ -96,6 +102,9 @@ test('workspace bundle, fonts, and path containment stay inside the workspace', 
 
       const font = await fetch(`${handle.url}/workspace/font/generated/css/civic.woff2`, { headers: headers(handle) });
       assert.equal(font.status, 200);
+      write(dir, 'generated/css/secret.woff2', 'nope');
+      const hidden = await fetch(`${handle.url}/workspace/font/generated/css/secret.woff2`, { headers: headers(handle) });
+      assert.equal(hidden.status, 404);
 
       const traversal = await fetch(`${handle.url}/workspace/font/../../etc/passwd`, { headers: headers(handle) });
       assert.equal(traversal.status, 404);

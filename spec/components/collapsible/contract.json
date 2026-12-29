@@ -317,11 +317,11 @@
       "children": [
         {
           "tag": "collapsible-trigger",
-          "slot": "The control that toggles its collapsible"
+          "slot": "Open"
         },
         {
           "tag": "collapsible-content",
-          "slot": "The panel that is shown or hidden"
+          "slot": "Preview content."
         }
       ]
     }

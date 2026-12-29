@@ -483,9 +483,9 @@
     {
       "name": "default",
       "attrs": {
-        "label": "NativeSelect",
+        "label": "Native select",
         "size": "medium",
-        "name": "NativeSelect"
+        "name": "Native select"
       },
       "children": [
         {

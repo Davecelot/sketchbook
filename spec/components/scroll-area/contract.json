@@ -268,8 +268,9 @@
     {
       "name": "default",
       "attrs": {
-        "label": "ScrollArea"
-      }
+        "label": "Scroll area"
+      },
+      "slot": "Scroll area"
     }
   ]
 }
