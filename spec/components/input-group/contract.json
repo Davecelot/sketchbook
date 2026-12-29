@@ -475,7 +475,7 @@
           "children": [
             {
               "tag": "input-group-text",
-              "slot": "Group text"
+              "slot": "Details"
             },
             {
               "tag": "input-group-button",
@@ -484,7 +484,7 @@
                 "size": "tiny",
                 "type": "button"
               },
-              "slot": "Group button"
+              "slot": "Save"
             }
           ]
         },

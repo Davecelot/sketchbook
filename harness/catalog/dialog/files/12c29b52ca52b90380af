@@ -599,7 +599,7 @@
           "children": [
             {
               "tag": "button",
-              "slot": "Button"
+              "slot": "Save"
             }
           ]
         },
@@ -618,7 +618,7 @@
                 },
                 {
                   "tag": "dialog-description",
-                  "slot": "Dialog description."
+                  "slot": "Confirm these changes."
                 }
               ]
             }

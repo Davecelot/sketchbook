@@ -294,25 +294,25 @@
           "children": [
             {
               "tag": "card-title",
-              "slot": "Card title"
+              "slot": "Project overview"
             },
             {
               "tag": "card-description",
-              "slot": "A short description."
+              "slot": "Active system details."
             },
             {
               "tag": "card-action",
-              "slot": "Action"
+              "slot": "Edit"
             }
           ]
         },
         {
           "tag": "card-content",
-          "slot": "Content"
+          "slot": "Ship the next release this week."
         },
         {
           "tag": "card-footer",
-          "slot": "Footer"
+          "slot": "Updated today"
         }
       ]
     }

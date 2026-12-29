@@ -52,8 +52,10 @@ export interface ContractLike {
   accessibility?: { accessibleNameSource?: string };
 }
 
-const NATIVE = new Set(['option', 'optgroup', 'li', 'a', 'ul', 'ol', 'span', 'p', 'button']);
+const NATIVE = new Set(['option', 'optgroup', 'li', 'a', 'ul', 'ol', 'span', 'p']);
 const SKIP_PART = /-(empty|ellipsis|badge|shortcut|close)$/;
+const SEARCH_FIELD = /(?:^|-)(?:input|search|textarea)$/;
+const IDENTITY_VALUE = /-(?:trigger|content|item|step|link|page|tab)$/;
 
 function attrName(name: string, spec: PropSpec): string {
   if (spec.attribute && !spec.attribute.includes('=')) return spec.attribute;
@@ -92,20 +94,53 @@ function partLabel(tag: string): string {
   return humanize((bits.length > 1 ? bits.slice(1) : bits).join(' '));
 }
 
-function sampleFor(tag: string, label: string, index: number): string {
+function sampleFor(tag: string, label: string, index: number, parent = '', ancestors: Set<string> = new Set()): string {
   const role = tag.split('-').at(-1) ?? tag;
-  if (role === 'separator') return '';
+  if (role === 'separator') return tag.includes('breadcrumb') ? '/' : '';
+  if (tag.endsWith('table-head')) {
+    if ([...ancestors].some((item) => item.endsWith('table-footer')) || parent.endsWith('table-footer')) return index === 0 ? 'Total' : '1';
+    return index === 0 ? 'Name' : 'Status';
+  }
+  if (tag.endsWith('table-cell')) return index === 0 ? 'Ada Lovelace' : 'Ready';
+  if (tag.endsWith('table-caption')) return 'User directory';
+  if (tag.endsWith('command-item')) return ['Open overview', 'Open settings', 'Documentation'][index] ?? `Action ${index + 1}`;
+  if (SEARCH_FIELD.test(tag)) return '';
+  if (tag.endsWith('avatar-fallback')) return 'AL';
+  if (tag.endsWith('avatar-image')) return '';
+  if (tag.endsWith('card-title') || tag.endsWith('item-title')) return 'Project overview';
+  if (tag.endsWith('card-description') || tag.endsWith('item-description')) return 'Active system details.';
+  if (tag.endsWith('card-action')) return 'Edit';
+  if (tag.endsWith('card-content')) return 'Ship the next release this week.';
+  if (tag.endsWith('card-footer') || tag.endsWith('item-footer')) return 'Updated today';
+  if (tag.endsWith('card-header') || tag.endsWith('item-header') || tag.endsWith('sidebar-header')) return 'Workspace';
+  if (tag.endsWith('sidebar-footer')) return 'Signed in';
+  if (tag.endsWith('sidebar-group-label')) return index === 0 ? 'Main' : 'Library';
+  if (tag.endsWith('sidebar-menu-button')) return ['Overview', 'Settings', 'Activity', 'Tokens'][index] ?? `Item ${index + 1}`;
+  if (tag.endsWith('field-label')) return 'Email address';
+  if (tag.endsWith('field-description')) return "We'll never share your email.";
+  if (tag.endsWith('field-title')) return 'Contact';
+  if (tag.endsWith('field-error')) return 'Enter a valid email.';
+  if (tag.endsWith('item-media')) return 'AL';
+  if (tag.endsWith('item-actions')) return 'Open';
+  if (tag.endsWith('breadcrumb-item') || tag.endsWith('breadcrumb-link') || tag.endsWith('breadcrumb-page')) {
+    return index === 0 ? 'Home' : index === 1 ? 'Components' : 'Button';
+  }
+  if (tag.endsWith('tabs-trigger')) return index === 0 ? 'Overview' : index === 1 ? 'Settings' : 'Activity';
+  if (tag.endsWith('tabs-content')) return index === 0 ? 'Overview panel.' : index === 1 ? 'Settings panel.' : 'Activity panel.';
+  if (/(?:^|-)(?:term|key|question)$/.test(tag) || tag.endsWith('summary-list-key')) return index === 0 ? 'Full name' : 'Email address';
+  if (/(?:^|-)(?:detail|answer|value)$/.test(tag) || tag.endsWith('summary-list-value')) return index === 0 ? 'Ada Lovelace' : 'ada@example.com';
   if (role === 'title') return `${partLabel(tag.replace(/-title$/, ''))} title`;
   if (role === 'description') return 'A short description.';
-  if (role === 'trigger') return `${partLabel(tag)} ${index + 1}`;
-  if (role === 'content') return partLabel(tag);
+  if (role === 'trigger') return index === 0 ? 'Overview' : index === 1 ? 'Settings' : `${partLabel(tag)} ${index + 1}`;
+  if (role === 'content') return index === 0 ? 'Overview panel.' : partLabel(tag);
   if (role === 'page') return partLabel(tag);
   if (role === 'previous') return 'Previous';
   if (role === 'next') return 'Next';
   if (role === 'link') return index === 0 ? 'Home' : `${partLabel(tag)} ${index + 1}`;
-  if (role === 'item' || role === 'step' || role === 'row' || role === 'button') return partLabel(tag);
-  if (role === 'text') return partLabel(tag);
-  if (tag === 'button') return 'Action';
+  if (tag.endsWith('summary-list-row')) return index === 0 ? 'Ada Lovelace' : 'ada@example.com';
+  if (role === 'item' || role === 'step' || role === 'row') return index === 0 ? 'Overview' : index === 1 ? 'Settings' : partLabel(tag);
+  if (role === 'button' || tag === 'button') return index === 0 ? 'Save' : 'Cancel';
+  if (role === 'text') return 'Details';
   if (tag === 'a' || tag === 'li') return 'Fix this field';
   const own = partLabel(tag);
   return own === 'Preview' ? label : own;
@@ -146,7 +181,7 @@ function defaultAttrs(
       else if (spec.type === 'number') attrs[attr] = typeof spec.default === 'number' ? spec.default : 40;
       else {
         const raw = typeof spec.default === 'string' && spec.default ? spec.default : label;
-        attrs[attr] = name === 'label' || name === 'title' || name === 'heading' ? displayText(raw) : raw;
+        attrs[attr] = name === 'label' || name === 'title' || name === 'heading' ? displayText(raw === label ? label : raw) : raw;
       }
     } else if ((spec.type === 'variant' || spec.type === 'text' || spec.type === 'number') && spec.default != null && spec.default !== '') {
       attrs[attr] = spec.default as string | number | boolean;
@@ -207,7 +242,17 @@ function pickChildren(
       const cell = chosen.find((tag) => inBody ? tag.endsWith('table-cell') : tag.endsWith('table-head')) ?? chosen[0]!;
       chosen = [cell, cell];
     }
-    if (spec?.multiple && chosen.length === 1 && /two or more|items only|one or more/i.test(spec.notes ?? '')) return [chosen[0]!, chosen[0]!];
+    if (chosen.some((tag) => tag.endsWith('command-group')) && chosen.some((tag) => tag.endsWith('command-item'))) {
+      chosen = chosen.filter((tag) => !tag.endsWith('command-item') && !tag.endsWith('command-empty'));
+    }
+    if (spec?.multiple && chosen.some((tag) => tag.endsWith('tabs-list')) && chosen.some((tag) => tag.endsWith('tabs-content'))) {
+      const list = chosen.find((tag) => tag.endsWith('tabs-list'))!;
+      const panel = chosen.find((tag) => tag.endsWith('tabs-content'))!;
+      return [list, panel, panel];
+    }
+    if (spec?.multiple && chosen.length === 1 && (chosen[0]!.endsWith('-trigger') || chosen[0]!.endsWith('-item') || /two or more|items only|one or more|tabs only/i.test(spec.notes ?? ''))) {
+      return [chosen[0]!, chosen[0]!];
+    }
     if (spec?.multiple) return chosen;
     return chosen.slice(0, 1);
   }
@@ -250,43 +295,49 @@ function nodeFor(
   const nextAncestors = new Set(ancestors);
   nextAncestors.add(tag);
   const element = elements.get(tag);
+  const parent = [...ancestors].at(-1) ?? '';
   const ownLabel = humanize(tag.split('-').at(-1) ?? tag);
   const node: PreviewExampleNode = { tag };
-  const attrs = defaultAttrs(element?.props, sampleFor(tag, label, index), context, tag);
-  if (element?.props?.value) attrs.value = `item-${index + 1}`;
-  if (element?.props?.question) attrs.question = `Question ${index + 1}`;
+  const sample = sampleFor(tag, label, index, parent, ancestors);
+  const attrs = defaultAttrs(element?.props, sample || ownLabel, context, tag);
+  if (element?.props?.value && IDENTITY_VALUE.test(tag) && !SEARCH_FIELD.test(tag)) attrs.value = `item-${index + 1}`;
+  if (element?.props?.question) attrs.question = index === 0 ? 'Full name' : 'Email address';
+  if (tag.endsWith('avatar-fallback')) attrs.label = 'Ada Lovelace';
   if (Object.keys(attrs).length) node.attrs = attrs;
   const content = element?.content?.default;
   const kids = depth < 6 ? buildChildren(content, elements, prefix, depth + 1, label, context, false, nextAncestors) : [];
   if (kids.length) node.children = kids;
   else if (content && !content.component) {
-    const sample = sampleFor(tag, label, index);
     if (sample) node.slot = sample;
   } else if (!kids.length && !content) {
-    const sample = sampleFor(tag, ownLabel, index);
-    if (sample) node.slot = sample;
+    const fallback = sampleFor(tag, ownLabel, index, parent, ancestors);
+    if (fallback) node.slot = fallback;
   }
   const wantsButton = childTags(content?.component, prefix).includes('button');
   if (tag.endsWith('-trigger') && wantsButton && !(node.children ?? []).some((child) => child.tag === 'button')) {
     node.children = [{ tag: 'button', slot: 'Open' }];
     delete node.slot;
   } else if (tag.endsWith('-trigger') && !wantsButton) {
-    node.slot = sampleFor(tag, label, index);
+    node.slot = sampleFor(tag, label, index, parent);
     delete node.children;
   }
   if (tag.endsWith('dialog-content') && !(node.children ?? []).some((child) => child.tag.endsWith('dialog-title') || child.tag.endsWith('dialog-header'))) {
     node.children = [
       { tag: 'dialog-header', children: [
         { tag: 'dialog-title', slot: 'Dialog title' },
-        { tag: 'dialog-description', slot: 'Dialog description.' },
+        { tag: 'dialog-description', slot: 'Confirm these changes.' },
       ] },
       ...(node.children ?? []),
     ];
     delete node.slot;
   }
   if (tag.endsWith('command-item')) {
-    node.slot = index === 0 ? 'Open overview' : 'Open settings';
+    node.slot = sampleFor(tag, label, index, parent);
     delete node.children;
+  }
+  if (SEARCH_FIELD.test(tag)) {
+    delete node.slot;
+    if (node.attrs) delete node.attrs.value;
   }
   if (tag.endsWith('pagination-item') && !(node.children ?? []).length) {
     node.children = [{ tag: 'pagination-link', attrs: { href: '#preview' }, slot: String(index + 1) }];
@@ -389,10 +440,98 @@ export function defaultExamples(contract: ContractLike, context: PreviewExampleC
       if (trigger?.attrs?.value != null && panel.attrs) panel.attrs.value = trigger.attrs.value;
     });
     example.children = children;
+    uniquifySidebarButtons(children);
+    uniquifyBreadcrumbLinks(children);
+    uniquifyGroupLabels(children);
+    uniquifySummaryRows(children);
+    uniquifyAccordionParts(children);
+    dedupeNestedParts(children);
+    dropEmptyChildren(children);
   } else if (slotProp || contract.content?.default) {
     example.slot = label;
   }
   return [example];
+}
+
+function uniquifySidebarButtons(nodes: PreviewExampleNode[]): void {
+  let index = 0;
+  const walk = (node: PreviewExampleNode) => {
+    if (node.tag.endsWith('sidebar-menu-button')) {
+      node.slot = sampleFor(node.tag, 'Sidebar', index);
+      index += 1;
+    }
+    for (const child of node.children ?? []) walk(child);
+  };
+  for (const node of nodes) walk(node);
+}
+
+function uniquifyBreadcrumbLinks(nodes: PreviewExampleNode[]): void {
+  let index = 0;
+  const walk = (node: PreviewExampleNode) => {
+    if (node.tag.endsWith('breadcrumb-link') || node.tag.endsWith('breadcrumb-page')) {
+      node.slot = sampleFor(node.tag, 'Breadcrumb', index);
+      index += 1;
+    }
+    for (const child of node.children ?? []) walk(child);
+  };
+  for (const node of nodes) walk(node);
+}
+
+function uniquifyAccordionParts(nodes: PreviewExampleNode[]): void {
+  let index = 0;
+  const walk = (node: PreviewExampleNode) => {
+    if (node.tag.endsWith('accordion-trigger')) {
+      node.slot = index === 0 ? 'Overview' : 'Settings';
+    }
+    if (node.tag.endsWith('accordion-content')) {
+      node.slot = index === 0 ? 'Overview panel.' : 'Settings panel.';
+      index += 1;
+    }
+    for (const child of node.children ?? []) walk(child);
+  };
+  for (const node of nodes) walk(node);
+}
+
+function uniquifySummaryRows(nodes: PreviewExampleNode[]): void {
+  let index = 0;
+  const walk = (node: PreviewExampleNode) => {
+    if (node.tag.endsWith('summary-list-row')) {
+      if (node.attrs) node.attrs.question = index === 0 ? 'Full name' : 'Email address';
+      node.slot = index === 0 ? 'Ada Lovelace' : 'ada@example.com';
+      index += 1;
+    }
+    for (const child of node.children ?? []) walk(child);
+  };
+  for (const node of nodes) walk(node);
+}
+
+function uniquifyGroupLabels(nodes: PreviewExampleNode[]): void {
+  let index = 0;
+  const walk = (node: PreviewExampleNode) => {
+    if (node.tag.endsWith('sidebar-group-label')) {
+      node.slot = sampleFor(node.tag, 'Sidebar', index);
+      index += 1;
+    }
+    for (const child of node.children ?? []) walk(child);
+  };
+  for (const node of nodes) walk(node);
+}
+
+function dropEmptyChildren(nodes: PreviewExampleNode[]): void {
+  for (const node of nodes) {
+    if (node.children && !node.children.length) delete node.children;
+    if (node.children?.length) dropEmptyChildren(node.children);
+  }
+}
+
+function dedupeNestedParts(nodes: PreviewExampleNode[]): void {
+  const siblingTags = new Set(nodes.map((node) => node.tag));
+  for (const node of nodes) {
+    if (node.tag.endsWith('-content') && node.children?.length) {
+      node.children = node.children.filter((child) => !siblingTags.has(child.tag) || child.tag === node.tag);
+    }
+    if (node.children?.length) dedupeNestedParts(node.children);
+  }
 }
 
 export function contractHasExamples(contract: ContractLike): boolean {

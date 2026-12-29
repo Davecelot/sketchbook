@@ -416,9 +416,17 @@
           "tag": "radio-group-item",
           "attrs": {
             "value": "item-1",
-            "label": "Group item"
+            "label": "Overview"
           },
-          "slot": "Group item"
+          "slot": "Overview"
+        },
+        {
+          "tag": "radio-group-item",
+          "attrs": {
+            "value": "item-2",
+            "label": "Settings"
+          },
+          "slot": "Settings"
         }
       ]
     }

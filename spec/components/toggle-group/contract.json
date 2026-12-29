@@ -596,7 +596,14 @@
           "attrs": {
             "value": "item-1"
           },
-          "slot": "Group item"
+          "slot": "Overview"
+        },
+        {
+          "tag": "toggle-group-item",
+          "attrs": {
+            "value": "item-2"
+          },
+          "slot": "Settings"
         }
       ]
     }

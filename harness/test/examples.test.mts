@@ -56,13 +56,66 @@ test('default examples cover compound parts and required labels', async () => {
   const pagination = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/pagination/contract.json'))[0];
   assert.equal(pagination?.attrs?.label, 'Pagination');
   const sidebar = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/sidebar/contract.json'))[0];
-  assert.equal(sidebar?.children?.find((child) => child.tag === 'sidebar-header')?.slot, 'Header');
+  assert.equal(sidebar?.children?.find((child) => child.tag === 'sidebar-header')?.slot, 'Workspace');
   const accordionTrigger = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/accordion/contract.json'))[0]
     ?.children?.[0]?.children?.find((child) => child.tag === 'accordion-trigger');
-  assert.equal(accordionTrigger?.slot, 'Trigger 1');
+  assert.equal(accordionTrigger?.slot, 'Overview');
   const crumb = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/breadcrumb/contract.json'))[0];
   const separator = crumb?.children?.[0]?.children?.find((child) => child.tag === 'breadcrumb-separator');
-  assert.equal(separator?.slot ?? '', '');
+  assert.equal(separator?.slot ?? '', '/');
+});
+
+function collectText(node: { slot?: string; attrs?: Record<string, unknown>; children?: unknown[] } | undefined, out: string[] = []): string[] {
+  if (!node) return out;
+  if (typeof node.slot === 'string' && node.slot) out.push(node.slot);
+  if (typeof node.attrs?.label === 'string') out.push(node.attrs.label);
+  for (const child of node.children ?? []) collectText(child as { slot?: string; children?: unknown[] }, out);
+  return out;
+}
+
+test('generated examples keep distinct part text and composed controls', async () => {
+  const table = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/table/contract.json'))[0];
+  const tableText = collectText(table);
+  assert.ok(tableText.includes('Name') && tableText.includes('Status'));
+  assert.ok(tableText.includes('Ada Lovelace') && tableText.includes('Ready'));
+  assert.equal(tableText.includes('Table'), false);
+  const command = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/command/contract.json'))[0];
+  const input = command?.children?.find((child) => child.tag === 'command-input');
+  assert.equal(input?.attrs?.value, undefined);
+  assert.equal(input?.slot, undefined);
+  const items: string[] = [];
+  const walkItems = (node: { tag?: string; slot?: string; children?: unknown[] } | undefined) => {
+    if (node?.tag === 'command-item' && node.slot) items.push(node.slot);
+    for (const child of node?.children ?? []) walkItems(child as { tag?: string; slot?: string; children?: unknown[] });
+  };
+  walkItems(command);
+  assert.ok(items.length >= 2);
+  assert.equal(new Set(items).size, items.length);
+  const dialog = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/dialog/contract.json'))[0];
+  assert.equal(dialog?.children?.[0]?.children?.[0]?.tag, 'button');
+  const group = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/button-group/contract.json'))[0];
+  assert.ok(group?.children?.some((child) => child.tag === 'button'));
+  const tabs = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/tabs/contract.json'))[0];
+  const triggers: Array<{ attrs?: Record<string, unknown>; slot?: string }> = [];
+  const panels: Array<{ attrs?: Record<string, unknown>; slot?: string }> = [];
+  const walkTabs = (node: { tag?: string; attrs?: Record<string, unknown>; slot?: string; children?: unknown[] } | undefined) => {
+    if (node?.tag === 'tabs-trigger') triggers.push(node);
+    if (node?.tag === 'tabs-content') panels.push(node);
+    for (const child of node?.children ?? []) walkTabs(child as { tag?: string; children?: unknown[] });
+  };
+  walkTabs(tabs);
+  assert.ok(triggers.length >= 2 && panels.length >= 2);
+  assert.deepEqual(triggers.map((item) => item.attrs?.value), panels.map((item) => item.attrs?.value));
+  assert.equal(new Set(triggers.map((item) => item.slot)).size, triggers.length);
+  const card = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/card/contract.json'))[0];
+  const cardText = collectText(card).filter((text) => text !== 'medium');
+  assert.equal(new Set(cardText).size, cardText.length);
+  assert.equal(cardText.includes('Card'), false);
+  const avatar = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/avatar/contract.json'))[0];
+  assert.equal(avatar?.children?.find((child) => child.tag === 'avatar-fallback')?.slot, 'AL');
+  const skeleton = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/skeleton/contract.json'))[0];
+  assert.equal(skeleton?.slot, undefined);
+  assert.equal(skeleton?.children, undefined);
 });
 
 test('sketchbook examples writes missing examples and keeps authored ones', async () => {

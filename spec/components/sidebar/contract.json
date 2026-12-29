@@ -795,7 +795,7 @@
       "children": [
         {
           "tag": "sidebar-header",
-          "slot": "Header"
+          "slot": "Workspace"
         },
         {
           "tag": "sidebar-content",
@@ -805,7 +805,7 @@
               "children": [
                 {
                   "tag": "sidebar-group-label",
-                  "slot": "Group label"
+                  "slot": "Main"
                 },
                 {
                   "tag": "sidebar-menu",
@@ -815,7 +815,7 @@
                       "children": [
                         {
                           "tag": "sidebar-menu-button",
-                          "slot": "Menu button"
+                          "slot": "Overview"
                         }
                       ]
                     },
@@ -824,7 +824,7 @@
                       "children": [
                         {
                           "tag": "sidebar-menu-button",
-                          "slot": "Menu button"
+                          "slot": "Settings"
                         }
                       ]
                     }
@@ -837,7 +837,7 @@
               "children": [
                 {
                   "tag": "sidebar-group-label",
-                  "slot": "Group label"
+                  "slot": "Library"
                 },
                 {
                   "tag": "sidebar-menu",
@@ -847,7 +847,7 @@
                       "children": [
                         {
                           "tag": "sidebar-menu-button",
-                          "slot": "Menu button"
+                          "slot": "Activity"
                         }
                       ]
                     },
@@ -856,7 +856,7 @@
                       "children": [
                         {
                           "tag": "sidebar-menu-button",
-                          "slot": "Menu button"
+                          "slot": "Tokens"
                         }
                       ]
                     }
@@ -868,7 +868,7 @@
         },
         {
           "tag": "sidebar-footer",
-          "slot": "Footer"
+          "slot": "Signed in"
         }
       ]
     }

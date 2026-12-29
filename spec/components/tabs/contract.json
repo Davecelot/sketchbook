@@ -530,7 +530,14 @@
               "attrs": {
                 "value": "item-1"
               },
-              "slot": "Trigger 1"
+              "slot": "Overview"
+            },
+            {
+              "tag": "tabs-trigger",
+              "attrs": {
+                "value": "item-2"
+              },
+              "slot": "Settings"
             }
           ]
         },
@@ -539,7 +546,14 @@
           "attrs": {
             "value": "item-1"
           },
-          "slot": "Content"
+          "slot": "Overview panel."
+        },
+        {
+          "tag": "tabs-content",
+          "attrs": {
+            "value": "item-2"
+          },
+          "slot": "Settings panel."
         }
       ]
     }

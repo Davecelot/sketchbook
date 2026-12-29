@@ -3,7 +3,7 @@ import { clear, el } from './dom.js';
 
 const ATTR = /^[a-z][a-z0-9-]*$/;
 const PREFIX = /^[a-z][a-z0-9]*$/;
-const NATIVE = new Set(['option', 'optgroup', 'li', 'a', 'ul', 'ol', 'span', 'p', 'button']);
+const NATIVE = new Set(['option', 'optgroup', 'li', 'a', 'ul', 'ol', 'span', 'p']);
 const BLOCK = /-(alert|accordion|card|table|empty|progress|tabs|breadcrumb|pagination|button-group|input-group|sidebar|scroll-area|stepper|summary-list|field|item)$/;
 const BLOCKED_NAME = /^(?:innerhtml|outerhtml|srcdoc|style)$/i;
 const URL_ATTR = /^(?:href|src|action|formaction|xlink:href|poster|cite|ping|srcset|data)$/i;

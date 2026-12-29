@@ -759,11 +759,7 @@
       },
       "children": [
         {
-          "tag": "command-input",
-          "attrs": {
-            "value": "item-1"
-          },
-          "slot": "Input"
+          "tag": "command-input"
         },
         {
           "tag": "command-list",
@@ -789,13 +785,6 @@
                   "slot": "Open settings"
                 }
               ]
-            },
-            {
-              "tag": "command-item",
-              "attrs": {
-                "value": "item-1"
-              },
-              "slot": "Open overview"
             },
             {
               "tag": "command-separator"
