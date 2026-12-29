@@ -348,13 +348,13 @@ function nodeFor(
   }
   const named = Object.keys(element?.content ?? {}).filter((name) => name !== 'default' && name !== 'action');
   if (named.length) {
-    const extras = named.map((name) => ({
+    const extras: PreviewExampleNode[] = named.map((name) => ({
       tag: 'span',
       attrs: { slot: name },
       slot: name === 'answer' ? (index === 0 ? 'Ada Lovelace' : 'ada@example.com') : sampleFor(tag, label, index, parent, ancestors) || humanize(name),
     }));
+    if (node.slot && !extras.some((child) => child.slot === node.slot)) extras.unshift({ tag: 'span', slot: node.slot });
     node.children = [...(node.children ?? []), ...extras];
-    delete node.slot;
   }
   return node;
 }
