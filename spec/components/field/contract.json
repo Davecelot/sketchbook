@@ -554,36 +554,22 @@
       "children": [
         {
           "tag": "field-label",
-          "slot": "Label"
+          "slot": "Email address"
         },
         {
           "tag": "field-description",
-          "slot": "A short description."
+          "slot": "We'll never share your email."
         },
         {
           "tag": "field-error",
-          "slot": "Error"
+          "slot": "Enter a valid email."
         },
         {
-          "tag": "field-content",
-          "children": [
-            {
-              "tag": "field-label",
-              "slot": "Label"
-            },
-            {
-              "tag": "field-description",
-              "slot": "A short description."
-            },
-            {
-              "tag": "field-title",
-              "slot": "Field title"
-            }
-          ]
+          "tag": "field-content"
         },
         {
           "tag": "field-title",
-          "slot": "Field title"
+          "slot": "Contact"
         },
         {
           "tag": "input",

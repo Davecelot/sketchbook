@@ -372,7 +372,7 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 .decision-row { display: grid; grid-template-columns: 72px 92px 1fr auto; gap: 10px; width: 100%; border: 0; border-bottom: 1px solid var(--hair); background: none; color: inherit; font: inherit; text-align: left; padding: 12px 0; cursor: pointer; }
 .decision-row .meta { font-variant-numeric: tabular-nums; }
 .decision-row.active { background: var(--sunken); }
-.decision-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.decision-title { overflow: visible; white-space: normal; min-width: 0; overflow-wrap: anywhere; }
 .decision-title code, .decision-inspect-title code, .decision-rationale code, .decision-body code { font-family: var(--mono); font-size: 12px; overflow-wrap: anywhere; word-break: break-word; }
 .decision-body, .decision-rationale, .token-drawer { overflow-wrap: anywhere; word-break: break-word; }
 .decision-inspect-title { font-weight: 600; margin: 0 0 8px; }
@@ -403,6 +403,8 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
   display: grid;
   place-items: center;
   min-height: 140px;
+  max-height: 28rem;
+  overflow: auto;
   padding: 32px 24px;
   border: 1px solid var(--hair);
   border-radius: var(--r-inner);
@@ -421,10 +423,14 @@ h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 }
 .component-preview.stage-canvas > * {
   max-width: 100%;
+  max-height: 24rem;
   min-width: 0;
 }
 .component-preview.stage-canvas > :empty {
+  display: block;
+  width: 10rem;
   min-width: 10rem;
+  height: 1.5rem;
   min-height: 1.5rem;
 }
 .preview-controls { display: grid; gap: 8px; margin-top: 24px; }

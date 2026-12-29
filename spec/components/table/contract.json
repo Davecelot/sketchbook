@@ -498,11 +498,11 @@
               "children": [
                 {
                   "tag": "table-head",
-                  "slot": "Head"
+                  "slot": "Name"
                 },
                 {
                   "tag": "table-head",
-                  "slot": "Head"
+                  "slot": "Status"
                 }
               ]
             }
@@ -516,11 +516,11 @@
               "children": [
                 {
                   "tag": "table-cell",
-                  "slot": "Cell"
+                  "slot": "Ada Lovelace"
                 },
                 {
                   "tag": "table-cell",
-                  "slot": "Cell"
+                  "slot": "Ready"
                 }
               ]
             }
@@ -534,11 +534,11 @@
               "children": [
                 {
                   "tag": "table-head",
-                  "slot": "Head"
+                  "slot": "Total"
                 },
                 {
                   "tag": "table-head",
-                  "slot": "Head"
+                  "slot": "1"
                 }
               ]
             }
@@ -546,7 +546,7 @@
         },
         {
           "tag": "table-caption",
-          "slot": "Caption"
+          "slot": "User directory"
         }
       ]
     }

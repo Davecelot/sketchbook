@@ -774,9 +774,34 @@ function render(): void {
   const componentSearchFocused = Boolean(componentSearch && (active === componentSearch || active === componentSearchInput));
   const componentSearchPos = componentSearchInput?.selectionStart ?? null;
   const paletteOpen = Boolean((document.getElementById('palette') as (HTMLElement & { open?: boolean }) | null)?.open) || state.addPrompt;
+  const paletteField = paletteInput();
+  const paletteValue = paletteField?.value ?? '';
+  const palettePos = paletteField?.selectionStart ?? null;
+  const paletteFocused = Boolean(paletteField && (active === paletteField || active === document.querySelector('#palette sb-command-input')));
   const dryOpen = Boolean((document.getElementById('dryrun') as (HTMLElement & { open?: boolean }) | null)?.open);
   const addFocus = document.activeElement?.id === 'add-name';
-  root.innerHTML = shell();
+  const liveProvider = root.querySelector(':scope > sb-sidebar-provider');
+  const livePalette = document.getElementById('palette');
+  const keptPalette = Boolean(livePalette && paletteOpen);
+  if (liveProvider && livePalette) {
+    const template = document.createElement('template');
+    template.innerHTML = shell();
+    const nextShell = template.content.querySelector('.shell');
+    const currentShell = liveProvider.querySelector('.shell');
+    if (nextShell && currentShell) currentShell.replaceWith(nextShell);
+    for (const button of liveProvider.querySelectorAll<HTMLElement>('[data-view]')) {
+      button.toggleAttribute('active', button.dataset.view === state.view);
+    }
+    if (!paletteOpen) {
+      const nextPalette = template.content.querySelector('#palette');
+      if (nextPalette) livePalette.replaceWith(nextPalette);
+    }
+    const liveDry = document.getElementById('dryrun');
+    const nextDry = template.content.querySelector('#dryrun');
+    if (liveDry && nextDry && !dryOpen) liveDry.replaceWith(nextDry);
+  } else {
+    root.innerHTML = shell();
+  }
   const main = document.querySelector('.main');
   if (main) main.scrollTop = scroll;
   scrollLogTail();
@@ -786,7 +811,7 @@ function render(): void {
   const dryrunDialog = document.getElementById('dryrun') as (HTMLElement & { open: boolean }) | null;
   if (palette && paletteOpen) {
     palette.open = true;
-    focusPaletteInput();
+    if (!keptPalette) restorePaletteInput(paletteValue, palettePos, paletteFocused || paletteOpen);
   }
   if (dryrunDialog && dryOpen) dryrunDialog.open = true;
   if (componentSearchFocused) restoreComponentSearch(componentSearchPos);
@@ -800,6 +825,7 @@ function render(): void {
   if (addFocus || state.addPrompt) document.getElementById('add-name')?.focus();
 }
 
+const boundNodes = new WeakSet<EventTarget>();
 let terminalSocket: WebSocket | null = null;
 let terminalTerm: { write: (data: string) => void; dispose: () => void } | null = null;
 
@@ -888,6 +914,8 @@ function mountPages(): void {
 
 function bind(): void {
   document.querySelectorAll('[data-view]').forEach((el) => {
+    if (boundNodes.has(el)) return;
+    boundNodes.add(el);
     el.addEventListener('click', (event) => {
       event.preventDefault();
       switchView((el as HTMLElement).dataset.view ?? 'overview');
@@ -898,7 +926,11 @@ function bind(): void {
     render();
   });
   document.getElementById('search-btn')?.addEventListener('click', openPalette);
-  document.getElementById('footer-live')?.addEventListener('click', openPalette);
+  const footerLive = document.getElementById('footer-live');
+  if (footerLive && !boundNodes.has(footerLive)) {
+    boundNodes.add(footerLive);
+    footerLive.addEventListener('click', openPalette);
+  }
   document.getElementById('dock-toggle')?.addEventListener('click', () => {
     state.dockOpen = !state.dockOpen;
     render();
@@ -1077,7 +1109,10 @@ function bind(): void {
     el.addEventListener('click', () => void api(`/api/runs/${(el as HTMLElement).dataset.cancel}/cancel`, { method: 'POST', body: '{}' }).then(refresh));
   });
   document.getElementById('apply-changes')?.addEventListener('click', () => void applyPreview());
-  document.getElementById('palette')?.addEventListener('sb-select', (event) => {
+  const paletteNode = document.getElementById('palette');
+  if (paletteNode && !boundNodes.has(paletteNode)) {
+    boundNodes.add(paletteNode);
+    paletteNode.addEventListener('sb-select', (event) => {
     const value = (event as CustomEvent<{ value: string }>).detail.value;
     const dialog = document.getElementById('palette') as HTMLElement & { open: boolean };
     if (value.startsWith('cmd:') && value.slice(4) === 'add') {
@@ -1097,7 +1132,8 @@ function bind(): void {
       else void runCommand(cmd, []);
     }
     render();
-  });
+    });
+  }
 }
 
 function switchView(view: string): void {
@@ -1273,16 +1309,29 @@ function paletteInput(): HTMLInputElement | null {
 }
 
 function focusPaletteInput(): void {
+  restorePaletteInput(paletteInput()?.value ?? '', paletteInput()?.selectionStart ?? null, true);
+}
+
+function restorePaletteInput(value: string, pos: number | null, focus: boolean): void {
   const attempt = () => {
+    const host = document.querySelector('#palette sb-command-input') as (HTMLElement & { value?: string; updateComplete?: Promise<unknown> }) | null;
     const input = paletteInput();
+    if (host && value) host.value = value;
     if (input) {
-      input.focus();
+      if (input.value !== value) input.value = value;
+      if (focus) input.focus();
+      if (pos !== null) input.setSelectionRange(pos, pos);
       return;
     }
-    document.querySelector<HTMLElement>('#palette sb-command-input')?.focus();
+    if (focus) host?.focus();
   };
   attempt();
   requestAnimationFrame(() => {
+    attempt();
+    requestAnimationFrame(attempt);
+  });
+  const host = document.querySelector('#palette sb-command-input') as (HTMLElement & { updateComplete?: Promise<unknown> }) | null;
+  void host?.updateComplete?.then(() => {
     attempt();
     requestAnimationFrame(attempt);
   });

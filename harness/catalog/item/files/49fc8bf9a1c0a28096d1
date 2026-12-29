@@ -536,32 +536,32 @@
           "attrs": {
             "variant": "primary"
           },
-          "slot": "Media"
+          "slot": "AL"
         },
         {
           "tag": "item-content",
           "children": [
             {
               "tag": "item-title",
-              "slot": "Item title"
+              "slot": "Project overview"
             },
             {
               "tag": "item-description",
-              "slot": "A short description."
+              "slot": "Active system details."
             }
           ]
         },
         {
           "tag": "item-actions",
-          "slot": "Actions"
+          "slot": "Open"
         },
         {
           "tag": "item-header",
-          "slot": "Header"
+          "slot": "Workspace"
         },
         {
           "tag": "item-footer",
-          "slot": "Footer"
+          "slot": "Updated today"
         }
       ]
     }

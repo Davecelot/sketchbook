@@ -439,7 +439,8 @@
               ]
             },
             {
-              "tag": "breadcrumb-separator"
+              "tag": "breadcrumb-separator",
+              "slot": "/"
             },
             {
               "tag": "breadcrumb-item",
@@ -449,7 +450,7 @@
                   "attrs": {
                     "href": "#preview"
                   },
-                  "slot": "Home"
+                  "slot": "Components"
                 }
               ]
             }

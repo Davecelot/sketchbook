@@ -324,7 +324,7 @@
         },
         {
           "tag": "empty-content",
-          "slot": "Content"
+          "slot": "Overview panel."
         }
       ]
     }

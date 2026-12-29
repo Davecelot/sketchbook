@@ -286,14 +286,14 @@
       "children": [
         {
           "tag": "button",
-          "slot": "Button"
+          "slot": "Save"
         },
         {
           "tag": "button-group-separator"
         },
         {
           "tag": "button-group-text",
-          "slot": "Group text"
+          "slot": "Details"
         }
       ]
     }

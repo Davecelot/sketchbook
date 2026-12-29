@@ -317,11 +317,11 @@
       "children": [
         {
           "tag": "collapsible-trigger",
-          "slot": "Trigger 1"
+          "slot": "Overview"
         },
         {
           "tag": "collapsible-content",
-          "slot": "Content"
+          "slot": "Overview panel."
         }
       ]
     }
