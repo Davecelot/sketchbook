@@ -509,5 +509,39 @@
         }
       ]
     }
-  }
+  },
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "orientation": "horizontal",
+        "activation": "automatic",
+        "aria-label": "Tabs"
+      },
+      "children": [
+        {
+          "tag": "tabs-list",
+          "attrs": {
+            "variant": "primary"
+          },
+          "children": [
+            {
+              "tag": "tabs-trigger",
+              "slot": "Tab 1",
+              "attrs": {
+                "value": "tab-1"
+              }
+            }
+          ]
+        },
+        {
+          "tag": "tabs-content",
+          "slot": "Tab 2 content",
+          "attrs": {
+            "value": "tab-2"
+          }
+        }
+      ]
+    }
+  ]
 }

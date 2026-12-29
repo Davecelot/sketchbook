@@ -74,6 +74,10 @@ export interface ComponentContract {
    * Sub-elements of a component family (shadcn parts as custom elements, e.g. sb-card-header). Each is checked by C3 against its own API.
    */
   elements?: Element[];
+  /**
+   * Optional preview examples for Studio and other consumers. Omit the field to keep an existing contract valid; tools may generate defaults without overwriting authored examples.
+   */
+  examples?: Example[];
 }
 export interface Prop {
   type: "text" | "boolean" | "variant" | "instanceSwap" | "slot" | "fixed" | "number";
@@ -200,4 +204,26 @@ export interface Element {
   };
   role?: string;
   notes?: string;
+}
+export interface Example {
+  name?: string;
+  attrs?: {
+    [k: string]: string | number | boolean;
+  };
+  slot?: string;
+  properties?: {
+    [k: string]: unknown;
+  };
+  children?: ExampleNode[];
+}
+export interface ExampleNode {
+  tag: string;
+  attrs?: {
+    [k: string]: string | number | boolean;
+  };
+  slot?: string;
+  properties?: {
+    [k: string]: unknown;
+  };
+  children?: ExampleNode[];
 }

@@ -482,5 +482,55 @@
         }
       ]
     }
-  }
+  },
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "aria-label": "Table"
+      },
+      "children": [
+        {
+          "tag": "table-header",
+          "children": [
+            {
+              "tag": "table-row",
+              "children": [
+                {
+                  "tag": "table-head",
+                  "slot": "Name"
+                },
+                {
+                  "tag": "table-head",
+                  "slot": "Status"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "table-body",
+          "children": [
+            {
+              "tag": "table-row",
+              "children": [
+                {
+                  "tag": "table-cell",
+                  "slot": "Ada Lovelace"
+                },
+                {
+                  "tag": "table-cell",
+                  "slot": "Ready"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "table-caption",
+          "slot": "Preview rows"
+        }
+      ]
+    }
+  ]
 }

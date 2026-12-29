@@ -212,5 +212,13 @@
         "alternative": "Give the svg role=img and aria-label"
       }
     ]
-  }
+  },
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "aria-label": "Kbd"
+      }
+    }
+  ]
 }

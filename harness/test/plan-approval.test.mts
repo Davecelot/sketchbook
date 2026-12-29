@@ -55,9 +55,9 @@ test('C4 accepts a matching approval and keeps it through build metadata changes
   const dir = await probe();
   await writeFile(join(dir, PLAN), approved('implement'));
   assert.deepEqual((await c4(dir)).errors, []);
-  const built = { ...CONTRACT, status: 'beta', version: '1.0.0', realizations: { web: { files: ['src/components/probe/Probe.ts'] } } };
+  const built = { ...CONTRACT, status: 'beta', version: '1.0.0', realizations: { web: { files: ['src/components/probe/Probe.ts'] } }, examples: [{ slot: 'Preview' }] };
   await writeFile(join(dir, CONTRACT_FILE), JSON.stringify(built, null, 2));
-  assert.deepEqual((await c4(dir)).errors, [], 'status, version and realizations are outside the approved scope');
+  assert.deepEqual((await c4(dir)).errors, [], 'status, version, realizations and examples are outside the approved scope');
   await rm(dir, { recursive: true });
 });
 

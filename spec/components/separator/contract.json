@@ -174,5 +174,13 @@
         "alternative": "Keep the default decorative"
       }
     ]
-  }
+  },
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "orientation": "horizontal"
+      }
+    }
+  ]
 }

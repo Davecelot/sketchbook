@@ -20,6 +20,8 @@ test('studio UI helpers cover palette focus, live search, and preview width', ()
   assert.match(main, /state\.showReady \|\| Boolean\(state\.query\.trim\(\)\)/);
   assert.match(main, /component-search'\)\?\.addEventListener\('input'/);
   assert.match(preview, /data-block/);
+  assert.doesNotMatch(preview, /const RECIPES/);
+  assert.match(preview, /Add a preview example to this contract/);
   assert.match(css, /sb-alert, sb-accordion, sb-card, sb-table, sb-empty, sb-progress, sb-tabs, sb-breadcrumb, sb-pagination/);
   assert.match(css, /sb-sidebar-menu-button::part\(button\):focus-visible/);
   assert.match(css, /padding-bottom: 64px/);

@@ -1713,6 +1713,29 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
       "risk": "read"
     },
     {
+      "name": "examples",
+      "group": "components",
+      "summary": "Write default preview examples into component contracts that do not already declare them. Existing examples are kept.",
+      "usage": "sketchbook examples [component...] [--dry-run] [--json]",
+      "args": [
+        {
+          "name": "component",
+          "required": false,
+          "variadic": true,
+          "description": "Optional component folder names, for example button or date-input"
+        }
+      ],
+      "options": {},
+      "examples": [
+        "sketchbook examples --dry-run",
+        "sketchbook examples button",
+        "sketchbook examples"
+      ],
+      "mutates": true,
+      "risk": "write",
+      "dryRun": true
+    },
+    {
       "name": "help",
       "group": "meta",
       "summary": "Find a command or look up its usage, options, and examples.",

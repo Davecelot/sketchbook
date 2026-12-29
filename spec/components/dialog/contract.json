@@ -586,5 +586,46 @@
     "SB-0009",
     "SB-0102",
     "SB-0165"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "aria-label": "Dialog"
+      },
+      "children": [
+        {
+          "tag": "dialog-trigger",
+          "children": [
+            {
+              "tag": "button",
+              "slot": "Open dialog"
+            }
+          ]
+        },
+        {
+          "tag": "dialog-content",
+          "attrs": {
+            "close-label": "Close"
+          },
+          "slot": "The modal surface: a bordered, shadowed panel centered over a dimmed backdrop, with a close button in its top inline-end corner",
+          "children": [
+            {
+              "tag": "dialog-header",
+              "children": [
+                {
+                  "tag": "dialog-title",
+                  "slot": "Dialog title"
+                },
+                {
+                  "tag": "dialog-description",
+                  "slot": "Dialog description."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

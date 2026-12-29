@@ -131,6 +131,8 @@ test('lifecycle: an implementation-only change stales the evidence but not the d
   await writeFile(join(dir, 'spec/components/probe/contract.json'), JSON.stringify(realizationOnly, null, 2));
   assert.equal(verifyLifecycle(decisionLog(dir), { component: 'Probe', status: 'beta', contract: realizationOnly, needApproval: true }).ok, true, 'realization metadata is outside the digest');
   assert.equal(lifecycleDigest(realizationOnly, entries, PROBE_ID), lifecycleDigest(contract, entries, PROBE_ID));
+  const examplesOnly = { ...contract, examples: [{ slot: 'Preview' }] } as ComponentContract;
+  assert.equal(lifecycleDigest(examplesOnly, entries, PROBE_ID), lifecycleDigest(contract, entries, PROBE_ID), 'preview examples are outside the digest');
   await rm(dir, { recursive: true });
 });
 

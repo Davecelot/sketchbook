@@ -355,5 +355,15 @@
     "SB-0009",
     "SB-0011",
     "SB-0161"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "variant": "ghost",
+        "size": "medium",
+        "aria-label": "Toggle"
+      }
+    }
   ]
 }

@@ -168,6 +168,13 @@
       "items": {
         "$ref": "#/$defs/element"
       }
+    },
+    "examples": {
+      "type": "array",
+      "description": "Optional preview examples for Studio and other consumers. Omit the field to keep an existing contract valid; tools may generate defaults without overwriting authored examples.",
+      "items": {
+        "$ref": "#/$defs/example"
+      }
     }
   },
   "$defs": {
@@ -673,6 +680,74 @@
         },
         "notes": {
           "type": "string"
+        }
+      }
+    },
+    "example": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "slot": {
+          "type": "string"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exampleNode"
+          }
+        }
+      }
+    },
+    "exampleNode": {
+      "type": "object",
+      "required": [
+        "tag"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tag": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "slot": {
+          "type": "string"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exampleNode"
+          }
         }
       }
     }

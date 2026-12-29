@@ -229,5 +229,13 @@
         "alternative": "Always give the control a label"
       }
     ]
-  }
+  },
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "aria-label": "Label"
+      }
+    }
+  ]
 }

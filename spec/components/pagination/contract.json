@@ -508,5 +508,27 @@
     "SB-0009",
     "SB-0115",
     "SB-0149"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "label": "pagination"
+      },
+      "children": [
+        {
+          "tag": "pagination-content",
+          "children": [
+            {
+              "tag": "pagination-item",
+              "attrs": {
+                "value": "item-1"
+              },
+              "slot": "One entry of the row: a link, a previous or next link, or a gap"
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

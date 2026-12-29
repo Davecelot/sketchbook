@@ -275,5 +275,24 @@
     "SB-0009",
     "SB-0011",
     "SB-0136"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "orientation": "horizontal",
+        "aria-label": "ButtonGroup"
+      },
+      "children": [
+        {
+          "tag": "button",
+          "slot": "Action"
+        },
+        {
+          "tag": "button-group-text",
+          "slot": "A non-interactive text or icon cell shaped like a neighbouring button, for a label or a unit inside the strip"
+        }
+      ]
+    }
   ]
 }

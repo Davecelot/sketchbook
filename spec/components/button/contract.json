@@ -570,5 +570,18 @@
     "SB-0006",
     "SB-0115",
     "SB-0135"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "variant": "primary",
+        "size": "medium",
+        "type": "button",
+        "name": "Button",
+        "label": "Button"
+      },
+      "slot": "Button"
+    }
   ]
 }

@@ -218,5 +218,15 @@
     "D-011",
     "SB-0009",
     "SB-0150"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "max": 100,
+        "label": "Progress",
+        "value": 40
+      }
+    }
   ]
 }

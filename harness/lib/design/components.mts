@@ -39,7 +39,7 @@ export function elementContract(contract: ComponentContract, element: string): D
 
 // What the design file shows of a component: the contract and the Behavior paragraph of contract.md (its description).
 // Realizations are what was built from it, so writing them back (sync realize) is not a change to draw again.
-export const contractHash = (contract: DesignContract, md = ''): string => createHash('sha256').update(JSON.stringify({ ...contract, realizations: undefined }) + behaviorOf(md)).digest('hex').slice(0, 16);
+export const contractHash = (contract: DesignContract, md = ''): string => createHash('sha256').update(JSON.stringify({ ...contract, realizations: undefined, examples: undefined }) + behaviorOf(md)).digest('hex').slice(0, 16);
 export const mdOf = (root: string, name: string): Promise<string> => readFile(join(root, 'spec/components', folderOf(name), 'contract.md'), 'utf8').catch(() => '');
 const INPUT_STATES = ['Default', 'Invalid', 'Disabled'];
 

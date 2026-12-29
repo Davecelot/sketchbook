@@ -784,5 +784,51 @@
     "SB-0110",
     "SB-0115",
     "SB-0164"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "label": "Sidebar",
+        "collapsible": "offcanvas"
+      },
+      "children": [
+        {
+          "tag": "sidebar-header",
+          "slot": "Region at the top of the panel that does not scroll (a product name, a search)"
+        },
+        {
+          "tag": "sidebar-content",
+          "children": [
+            {
+              "tag": "sidebar-group",
+              "children": [
+                {
+                  "tag": "sidebar-group-label",
+                  "slot": "The short visible name of a group"
+                },
+                {
+                  "tag": "sidebar-menu",
+                  "children": [
+                    {
+                      "tag": "sidebar-menu-item",
+                      "attrs": {
+                        "value": "item-1"
+                      },
+                      "children": [
+                        {
+                          "tag": "sidebar-menu-button",
+                          "slot": "The interactive row of an item: a link when href is set, otherwise a button"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

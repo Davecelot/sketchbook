@@ -426,5 +426,13 @@
         "alternative": "Give the badge a label, or show the status as text nearby"
       }
     ]
-  }
+  },
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "size": "medium"
+      }
+    }
+  ]
 }

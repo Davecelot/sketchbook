@@ -347,5 +347,14 @@
     "SB-0007",
     "SB-0011",
     "SB-0163"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "kind": "p"
+      },
+      "slot": "Typography"
+    }
   ]
 }

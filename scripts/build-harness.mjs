@@ -1,7 +1,7 @@
 // Compiles harness/**/*.mts, scripts/**/*.mts, apps/docs/scripts/**/*.mts and the Claude hooks (.claude/hooks, .claude/skills/*/hooks) in place (x.mts -> x.mjs, so every `import './x.mjs'` keeps working)
 // and lists each output in a .gitignore beside its tree, so a hand-written .mjs is never ignored by accident.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -107,5 +107,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
     const render = path.join(ROOT, 'scripts/build-agent-catalog.mjs');
     if (existsSync(render)) execFileSync(process.execPath, [render], { cwd: ROOT, stdio: 'inherit' });
   }
+  const cli = path.join(ROOT, 'harness/cli.mjs');
+  if (existsSync(cli)) chmodSync(cli, 0o755);
   console.log(`[build:harness] ${SOURCE_ROOTS.reduce((n, b) => n + compiledOutputs(ROOT, b).filter((f) => f.endsWith('.mjs')).length, 0)} module(s) compiled in place`);
 }

@@ -458,5 +458,14 @@
     "SB-0009",
     "SB-0011",
     "SB-0144"
+  ],
+  "examples": [
+    {
+      "name": "default",
+      "attrs": {
+        "validation": "none",
+        "aria-label": "InputGroup"
+      }
+    }
   ]
 }
