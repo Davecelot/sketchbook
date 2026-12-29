@@ -1,18 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { cpSync } from 'node:fs';
+import { mkdtemp, mkdir, readFile, writeFile, rm, symlink, link, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT } from './helpers.mjs';
+import { ROOT, fixture, edit, readJson } from './helpers.mjs';
 import { defaultExamples, fillWorkspaceExamples } from '../lib/preview-examples.mjs';
-import { validate } from '../lib/schema.mjs';
-import { readFileSync } from 'node:fs';
+import { validate, type Schema } from '../lib/schema.mjs';
+import { parseJson } from '../lib/files.mjs';
+import { runChecks } from '../checks/run.mjs';
+import type { ComponentContract } from '../../generated/types/contract.js';
+import type { HarnessConfigJson } from '../../generated/types/harness-config.js';
 
-const schema = JSON.parse(readFileSync(join(ROOT, 'spec/schemas/contract.schema.json'), 'utf8'));
-
-test('contracts without examples stay valid and examples accept nested children', () => {
-  const button = JSON.parse(readFileSync(join(ROOT, 'spec/components/button/contract.json'), 'utf8'));
+test('contracts without examples stay valid and examples accept nested children', async () => {
+  const schema = parseJson<Schema>(await readFile(join(ROOT, 'spec/schemas/contract.schema.json'), 'utf8'));
+  const button = await readJson<ComponentContract & { examples?: unknown }>(ROOT, 'spec/components/button/contract.json');
   const without = { ...button };
   delete without.examples;
   assert.equal(validate(schema, without).length, 0);
@@ -28,15 +31,26 @@ test('contracts without examples stay valid and examples accept nested children'
   assert.equal(validate(schema, withExamples).length, 0);
 });
 
-test('default examples cover compound parts and required labels', () => {
-  const accordion = defaultExamples(JSON.parse(readFileSync(join(ROOT, 'spec/components/accordion/contract.json'), 'utf8')))[0];
+test('default examples cover compound parts and required labels', async () => {
+  const accordion = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/accordion/contract.json'))[0];
   assert.ok(accordion?.children?.some((child) => child.tag === 'accordion-item'));
-  const command = defaultExamples(JSON.parse(readFileSync(join(ROOT, 'spec/components/command/contract.json'), 'utf8')))[0];
+  const command = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/command/contract.json'))[0];
   assert.equal(command?.attrs?.label, 'Command');
   assert.ok(command?.children?.some((child) => child.tag === 'command-input'));
-  const select = defaultExamples(JSON.parse(readFileSync(join(ROOT, 'spec/components/native-select/contract.json'), 'utf8')))[0];
-  assert.equal(select?.attrs?.label, 'NativeSelect');
+  const select = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/native-select/contract.json'))[0];
+  assert.equal(select?.attrs?.label, 'Native select');
   assert.ok(select?.children?.some((child) => child.tag === 'option'));
+  const card = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/card/contract.json'))[0];
+  assert.ok(card?.children?.some((child) => child.tag === 'card-header' || child.tag === 'card-content'));
+  const tabs = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/tabs/contract.json'))[0];
+  const trigger = tabs?.children?.flatMap((child) => child.children ?? []).find((child) => child.tag === 'tabs-trigger')
+    ?? tabs?.children?.find((child) => child.tag === 'tabs-trigger');
+  const panel = tabs?.children?.find((child) => child.tag === 'tabs-content');
+  assert.equal(trigger?.attrs?.value, panel?.attrs?.value);
+  const groupLabel = defaultExamples({ component: 'DateInput', tag: 'sb-date-input', props: { label: { type: 'text' } } })[0];
+  assert.equal(groupLabel?.attrs?.label, 'Date input');
+  const group = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/button-group/contract.json'))[0];
+  assert.doesNotMatch(JSON.stringify(group), /non-interactive|documentation|shaped like/i);
 });
 
 test('sketchbook examples writes missing examples and keeps authored ones', async () => {
@@ -53,13 +67,99 @@ test('sketchbook examples writes missing examples and keeps authored ones', asyn
     }, null, 2));
     const dry = fillWorkspaceExamples(dir, { dryRun: true });
     assert.deepEqual(dry.updated, ['spec/components/button/contract.json']);
-    assert.equal(JSON.parse(await readFile(join(dir, 'spec/components/button/contract.json'), 'utf8')).examples, undefined);
+    assert.equal((await readJson<{ examples?: unknown }>(dir, 'spec/components/button/contract.json')).examples, undefined);
     const written = fillWorkspaceExamples(dir);
     assert.deepEqual(written.updated, ['spec/components/button/contract.json']);
-    assert.ok(JSON.parse(await readFile(join(dir, 'spec/components/button/contract.json'), 'utf8')).examples.length);
-    assert.equal(JSON.parse(await readFile(join(dir, 'spec/components/badge/contract.json'), 'utf8')).examples[0].slot, 'Keep me');
+    assert.ok((await readJson<{ examples?: unknown[] }>(dir, 'spec/components/button/contract.json')).examples?.length);
+    assert.equal((await readJson<{ examples: { slot: string }[] }>(dir, 'spec/components/badge/contract.json')).examples[0]?.slot, 'Keep me');
     const cli = spawnSync(process.execPath, [join(ROOT, 'harness/cli.mjs'), 'examples', '--dry-run'], { cwd: dir, encoding: 'utf8' });
     assert.equal(cli.status, 0, cli.stdout + cli.stderr);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('sketchbook examples reports an unknown component and exits non-zero', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'sketchbook-examples-missing-'));
+  try {
+    await writeFile(join(dir, 'harness.config.json'), JSON.stringify({ prefix: 'sb' }));
+    await mkdir(join(dir, 'spec/components/button'), { recursive: true });
+    await writeFile(join(dir, 'spec/components/button/contract.json'), JSON.stringify({
+      component: 'Button', tag: 'sb-button', props: {}, examples: [{ slot: 'Keep' }],
+    }, null, 2));
+    const cli = spawnSync(process.execPath, [join(ROOT, 'harness/cli.mjs'), 'examples', 'nope-component'], { cwd: dir, encoding: 'utf8' });
+    assert.notEqual(cli.status, 0, cli.stdout + cli.stderr);
+    assert.match(cli.stdout + cli.stderr, /Unknown component "nope-component"/);
+    assert.doesNotMatch(cli.stdout + cli.stderr, /already has preview examples/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+async function examplesFixture(): Promise<{ dir: string; outside: string }> {
+  const dir = await mkdtemp(join(tmpdir(), 'sketchbook-examples-link-'));
+  const outside = await mkdtemp(join(tmpdir(), 'sketchbook-examples-out-'));
+  await writeFile(join(dir, 'harness.config.json'), JSON.stringify({ prefix: 'sb' }));
+  await writeFile(join(outside, 'contract.json'), JSON.stringify({ component: 'Leak', tag: 'sb-leak', props: {}, marker: 'outside' }, null, 2));
+  return { dir, outside };
+}
+
+test('sketchbook examples refuses a contract.json symlink and leaves the outside file unchanged', async () => {
+  const { dir, outside } = await examplesFixture();
+  try {
+    await mkdir(join(dir, 'spec/components/button'), { recursive: true });
+    await symlink(join(outside, 'contract.json'), join(dir, 'spec/components/button/contract.json'));
+    assert.throws(() => fillWorkspaceExamples(dir), /Symlink is not allowed/);
+    assert.equal((await readJson<{ marker: string }>(outside, 'contract.json')).marker, 'outside');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+    await rm(outside, { recursive: true, force: true });
+  }
+});
+
+test('sketchbook examples refuses a hard-linked contract.json and leaves the outside file unchanged', async () => {
+  const { dir, outside } = await examplesFixture();
+  try {
+    await mkdir(join(dir, 'spec/components/button'), { recursive: true });
+    await link(join(outside, 'contract.json'), join(dir, 'spec/components/button/contract.json'));
+    assert.throws(() => fillWorkspaceExamples(dir), /Hard-linked file is not allowed/);
+    assert.equal((await readJson<{ marker: string }>(outside, 'contract.json')).marker, 'outside');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+    await rm(outside, { recursive: true, force: true });
+  }
+});
+
+test('sketchbook examples refuses a symlinked component folder and leaves the outside file unchanged', async () => {
+  const { dir, outside } = await examplesFixture();
+  try {
+    await mkdir(join(dir, 'spec/components'), { recursive: true });
+    await mkdir(join(outside, 'button'), { recursive: true });
+    await writeFile(join(outside, 'button/contract.json'), JSON.stringify({ component: 'Leak', tag: 'sb-leak', props: {}, marker: 'outside-folder' }, null, 2));
+    await symlink(join(outside, 'button'), join(dir, 'spec/components/button'));
+    assert.throws(() => fillWorkspaceExamples(dir), /Symlink is not allowed/);
+    assert.equal((await readJson<{ marker: string }>(outside, 'button/contract.json')).marker, 'outside-folder');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+    await rm(outside, { recursive: true, force: true });
+  }
+});
+
+test('an older consumer contract without examples still matches the catalog and needs no plan', async () => {
+  const dir = await fixture();
+  try {
+    cpSync(join(ROOT, 'harness/catalog'), join(dir, 'harness/catalog'), { recursive: true });
+    await edit<HarnessConfigJson>(dir, 'harness.config.json', (config) => { config.approval = { ...config.approval, requireRecord: true }; });
+    for (const name of await readdir(join(dir, 'spec/components'))) {
+      const file = join(dir, 'spec/components', name, 'contract.json');
+      const contract = parseJson<Record<string, unknown>>(await readFile(file, 'utf8'));
+      delete contract.examples;
+      await writeFile(file, JSON.stringify(contract, null, 2) + '\n');
+      await rm(join(dir, 'spec/components', name, 'plan.md'), { force: true });
+    }
+    const report = await runChecks(dir, { only: ['C4', 'C5'] });
+    const missing = report.results.flatMap((result) => result.errors.filter((error) => /missing plan/.test(error.msg)));
+    assert.deepEqual(missing, []);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

@@ -521,10 +521,27 @@
           "children": [
             {
               "tag": "pagination-item",
-              "attrs": {
-                "value": "item-1"
-              },
-              "slot": "One entry of the row: a link, a previous or next link, or a gap"
+              "children": [
+                {
+                  "tag": "pagination-link",
+                  "attrs": {
+                    "href": "#preview"
+                  },
+                  "slot": "1"
+                }
+              ]
+            },
+            {
+              "tag": "pagination-item",
+              "children": [
+                {
+                  "tag": "pagination-link",
+                  "attrs": {
+                    "href": "#preview"
+                  },
+                  "slot": "2"
+                }
+              ]
             }
           ]
         }

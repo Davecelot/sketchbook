@@ -10,6 +10,7 @@
 // or customized) needs --yes (SB-0060).
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname, resolve, sep } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import type { ComponentContract } from '../../generated/types/contract.js';
 import type { HarnessConfigJson } from '../../generated/types/harness-config.js';
 import type { ComponentRegistry } from '../../generated/types/registry.js';
@@ -359,15 +360,31 @@ export async function installComponents(root: string, names: string[], { dryRun 
 }
 
 
-// Whether the installed files of a unit differ from what installing it from the catalog would write now.
+const CONTRACT_FILE = /^spec\/components\/[^/]+\/contract\.json$/;
+
+function sameContract(staged: string, now: string): boolean {
+  try {
+    const left = parseJson<Record<string, unknown>>(staged);
+    const right = parseJson<Record<string, unknown>>(now);
+    delete left.examples;
+    delete right.examples;
+    return isDeepStrictEqual(left, right);
+  } catch {
+    return false;
+  }
+}
+
 function unitDiffers(root: string, unitDir: string, manifest: ComponentManifest | KitManifest, roots: string[], now: string[], ctx: InstallContext): boolean {
   let staged: StagedFile[];
   try { staged = stageUnit(root, unitDir, manifest, roots, ctx); } catch { return true; }
   if (now.length !== staged.length) return true;
   return staged.some(({ path, buf }) => {
     if (!existsSync(join(root, path))) return true;
-    const now = readFileSync(join(root, path));
-    return !buf.equals(now) && !(EVIDENCE_RECORD.test(path) && sameRecord(buf.toString('utf8'), now.toString('utf8'), ctx.prefix));
+    const current = readFileSync(join(root, path));
+    if (buf.equals(current)) return false;
+    if (EVIDENCE_RECORD.test(path) && sameRecord(buf.toString('utf8'), current.toString('utf8'), ctx.prefix)) return false;
+    if (CONTRACT_FILE.test(path) && sameContract(buf.toString('utf8'), current.toString('utf8'))) return false;
+    return true;
   });
 }
 

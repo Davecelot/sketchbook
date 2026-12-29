@@ -432,7 +432,20 @@
       "name": "default",
       "attrs": {
         "size": "medium"
-      }
+      },
+      "children": [
+        {
+          "tag": "avatar-image",
+          "slot": "Image"
+        },
+        {
+          "tag": "avatar-fallback",
+          "attrs": {
+            "label": "Avatar"
+          },
+          "slot": "Avatar"
+        }
+      ]
     }
   ]
 }

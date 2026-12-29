@@ -1,9 +1,13 @@
+import { defaultExamples } from '../../../../harness/lib/preview-example-tree.mjs';
 import { clear, el } from './dom.js';
 
 const ATTR = /^[a-z][a-z0-9-]*$/;
 const PREFIX = /^[a-z][a-z0-9]*$/;
-const NATIVE = new Set(['option', 'optgroup']);
-const BLOCK = /-(alert|accordion|card|table|empty|progress|tabs|breadcrumb|pagination)$/;
+const NATIVE = new Set(['option', 'optgroup', 'li', 'a', 'ul', 'ol', 'span', 'p', 'button']);
+const BLOCK = /-(alert|accordion|card|table|empty|progress|tabs|breadcrumb|pagination|button-group|input-group|sidebar|scroll-area|stepper|summary-list|field|item)$/;
+const BLOCKED_NAME = /^(?:innerhtml|outerhtml|srcdoc|style)$/i;
+const URL_ATTR = /^(?:href|src|action|formaction|xlink:href|poster|cite|ping|srcset|data)$/i;
+const BAD_URL = /^\s*(?:javascript|data):/i;
 
 interface ExampleNode {
   tag?: string;
@@ -63,35 +67,31 @@ function examplesOf(contract?: Record<string, unknown> | null): Example[] {
 }
 
 function fallbackExample(tag: string, contract?: Record<string, unknown> | null): Example {
-  const props = contract && typeof contract.props === 'object' && contract.props && !Array.isArray(contract.props)
-    ? contract.props as Record<string, { type?: unknown; default?: unknown; required?: unknown }>
-    : {};
-  const attrs: Record<string, string> = {};
-  for (const [name, spec] of Object.entries(props)) {
-    if (name === 'href' || spec?.default == null || spec.default === '') continue;
-    const type = String(spec.type ?? '');
-    if (type === 'boolean') attrs[name] = spec.default === true ? 'true' : 'false';
-    else if (type === 'variant' || type === 'text' || type === 'number') attrs[name] = String(spec.default);
-  }
-  if (props.label && !attrs.label) attrs.label = String(contract?.component ?? 'Preview');
-  const slot = Object.values(props).some((spec) => spec.type === 'slot')
-    ? String(contract?.component ?? tag)
-    : undefined;
-  return { attrs, slot };
+  const generated = defaultExamples((contract ?? { tag }) as Parameters<typeof defaultExamples>[0])[0];
+  return generated ?? { slot: String(contract?.component ?? tag) };
 }
 
 function exampleFor(tag: string, contract?: Record<string, unknown> | null): Example {
   return examplesOf(contract)[0] ?? fallbackExample(tag, contract);
 }
 
+function blockedName(name: string): boolean {
+  return BLOCKED_NAME.test(name) || name.toLowerCase().startsWith('on');
+}
+
+function unsafeUrl(name: string, value: string): boolean {
+  return URL_ATTR.test(name) && BAD_URL.test(value);
+}
+
 function applyAttrs(node: HTMLElement, attrs: Record<string, string | number | boolean> | undefined): void {
   if (!attrs) return;
   for (const [key, value] of Object.entries(attrs)) {
-    if (!ATTR.test(key) || key.startsWith('on')) continue;
+    if (!ATTR.test(key) || blockedName(key) || unsafeUrl(key, String(value))) continue;
     if (value === false || value === '') node.removeAttribute(key);
     else if (value === true) node.setAttribute(key, '');
     else node.setAttribute(key, String(value));
     const prop = key.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+    if (blockedName(prop)) continue;
     if (prop in node) (node as unknown as Record<string, unknown>)[prop] = value === '' ? '' : value;
   }
 }
@@ -99,20 +99,25 @@ function applyAttrs(node: HTMLElement, attrs: Record<string, string | number | b
 function applyProperties(node: HTMLElement, properties: Record<string, unknown> | undefined): void {
   if (!properties) return;
   for (const [key, value] of Object.entries(properties)) {
-    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(key)) continue;
+    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(key) || blockedName(key)) continue;
+    if (typeof value === 'string' && unsafeUrl(key, value)) continue;
     (node as unknown as Record<string, unknown>)[key] = value;
   }
 }
 
 function escapeAttr(value: string): string {
-  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function escapeText(value: string): string {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
 function nodeMarkup(tag: string, example: ExampleNode): string {
   const parts: string[] = [];
   for (const [raw, value] of Object.entries(example.attrs ?? {})) {
     const name = raw.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-    if (!ATTR.test(name) || name.startsWith('on')) continue;
+    if (!ATTR.test(name) || blockedName(name) || unsafeUrl(name, String(value))) continue;
     if (value === false || value === '') continue;
     parts.push(value === true ? name : `${name}="${escapeAttr(String(value))}"`);
   }
@@ -120,7 +125,7 @@ function nodeMarkup(tag: string, example: ExampleNode): string {
     const childTag = resolveTag(String(child.tag ?? ''));
     return allowedTag(childTag) ? nodeMarkup(childTag, child) : '';
   }).join('');
-  const body = kids || example.slot || '';
+  const body = kids || escapeText(example.slot || '');
   return parts.length ? `<${tag} ${parts.join(' ')}>${body}</${tag}>` : `<${tag}>${body}</${tag}>`;
 }
 
@@ -141,6 +146,8 @@ function buildNode(example: ExampleNode, fallbackTag: string): HTMLElement {
   if (BLOCK.test(tag)) node.classList.add('preview-block');
   applyAttrs(node, example.attrs);
   applyProperties(node, example.properties);
+  if (example.attrs?.width != null) node.style.width = `${example.attrs.width}px`;
+  if (example.attrs?.height != null) node.style.height = `${example.attrs.height}px`;
   if (example.slot && !(example.children ?? []).length) node.textContent = example.slot;
   for (const child of example.children ?? []) node.append(buildNode(child, String(child.tag ?? '')));
   return node;
@@ -187,11 +194,12 @@ export function applyPreviewControls(
   if (!node) return;
   for (const [raw, value] of Object.entries(attrs)) {
     const name = raw.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
-    if (!ATTR.test(name) || name.startsWith('on')) continue;
+    if (!ATTR.test(name) || blockedName(name) || unsafeUrl(name, value)) continue;
     if (value === '' || value === 'false') node.removeAttribute(name);
     else if (value === 'true') node.setAttribute(name, '');
     else node.setAttribute(name, value);
     const prop = name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+    if (blockedName(prop)) continue;
     if (prop in node) {
       const current = (node as unknown as Record<string, unknown>)[prop];
       (node as unknown as Record<string, unknown>)[prop] = value === 'true' ? true : value === 'false' || (value === '' && typeof current === 'boolean') ? false : value;
@@ -203,14 +211,14 @@ export function applyPreviewControls(
 function serializeAttrs(node: HTMLElement): string {
   const parts: string[] = [];
   for (const attr of Array.from(node.attributes)) {
-    if (!ATTR.test(attr.name) || attr.name.startsWith('on') || attr.name === 'class') continue;
-    parts.push(attr.value === '' ? attr.name : `${attr.name}="${attr.value.replaceAll('"', '&quot;')}"`);
+    if (!ATTR.test(attr.name) || blockedName(attr.name) || attr.name === 'class' || unsafeUrl(attr.name, attr.value)) continue;
+    parts.push(attr.value === '' ? attr.name : `${attr.name}="${escapeAttr(attr.value)}"`);
   }
   return parts.join(' ');
 }
 
 function serializeChildren(node: HTMLElement): string {
-  if (!node.children.length) return node.textContent ?? '';
+  if (!node.children.length) return escapeText(node.textContent ?? '');
   let body = '';
   for (const child of Array.from(node.children)) {
     if (!(child instanceof HTMLElement) && typeof (child as HTMLElement).tagName !== 'string') continue;
@@ -218,7 +226,7 @@ function serializeChildren(node: HTMLElement): string {
     const tag = nested.tagName.toLowerCase();
     if (!allowedTag(tag)) continue;
     const attrs = serializeAttrs(nested);
-    const inner = serializeChildren(nested);
+    const inner = nested.children.length ? serializeChildren(nested) : escapeText(nested.textContent ?? '');
     body += attrs ? `<${tag} ${attrs}>${inner}</${tag}>` : `<${tag}>${inner}</${tag}>`;
   }
   return body;

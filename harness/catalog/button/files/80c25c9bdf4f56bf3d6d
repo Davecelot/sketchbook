@@ -579,7 +579,8 @@
         "size": "medium",
         "type": "button",
         "name": "Button",
-        "label": "Button"
+        "label": "Button",
+        "href": "#preview"
       },
       "slot": "Button"
     }

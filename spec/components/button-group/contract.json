@@ -281,7 +281,7 @@
       "name": "default",
       "attrs": {
         "orientation": "horizontal",
-        "aria-label": "ButtonGroup"
+        "aria-label": "Button group"
       },
       "children": [
         {
@@ -289,8 +289,12 @@
           "slot": "Action"
         },
         {
+          "tag": "button-group-separator",
+          "slot": "Separator"
+        },
+        {
           "tag": "button-group-text",
-          "slot": "A non-interactive text or icon cell shaped like a neighbouring button, for a label or a unit inside the strip"
+          "slot": "Details"
         }
       ]
     }

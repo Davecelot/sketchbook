@@ -421,7 +421,42 @@
       "name": "default",
       "attrs": {
         "label": "Breadcrumb"
-      }
+      },
+      "children": [
+        {
+          "tag": "breadcrumb-list",
+          "children": [
+            {
+              "tag": "breadcrumb-item",
+              "children": [
+                {
+                  "tag": "breadcrumb-link",
+                  "attrs": {
+                    "href": "#preview"
+                  },
+                  "slot": "Home"
+                }
+              ]
+            },
+            {
+              "tag": "breadcrumb-separator",
+              "slot": "Breadcrumb"
+            },
+            {
+              "tag": "breadcrumb-item",
+              "children": [
+                {
+                  "tag": "breadcrumb-link",
+                  "attrs": {
+                    "href": "#preview"
+                  },
+                  "slot": "Home"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

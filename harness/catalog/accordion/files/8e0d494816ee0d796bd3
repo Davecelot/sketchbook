@@ -483,14 +483,33 @@
           "children": [
             {
               "tag": "accordion-trigger",
-              "slot": "What is included?",
               "attrs": {
                 "level": 3
-              }
+              },
+              "slot": "Open"
             },
             {
               "tag": "accordion-content",
-              "slot": "A short preview of the section content."
+              "slot": "Preview content."
+            }
+          ]
+        },
+        {
+          "tag": "accordion-item",
+          "attrs": {
+            "value": "item-2"
+          },
+          "children": [
+            {
+              "tag": "accordion-trigger",
+              "attrs": {
+                "level": 3
+              },
+              "slot": "Open"
+            },
+            {
+              "tag": "accordion-content",
+              "slot": "Preview content."
             }
           ]
         }

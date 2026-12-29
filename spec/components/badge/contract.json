@@ -362,6 +362,7 @@
       "name": "default",
       "attrs": {
         "variant": "primary",
+        "href": "#preview",
         "label": "Badge"
       },
       "slot": "Badge"

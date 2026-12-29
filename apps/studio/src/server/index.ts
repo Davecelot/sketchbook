@@ -7,7 +7,7 @@ export { parseInlineCode } from '../shared/inline-code.js';
 export { isComponentName } from '../shared/component-name.js';
 export { clampPan } from '../shared/pan.js';
 export { containedRealpath, readContainedFile, readContainedBytes, writeContainedFile } from './safe-fs.js';
-export { resolveWorkspaceBundle, workspacePreviewAssets, sanitizeWorkspaceFontsCss } from './workspace-assets.js';
+export { resolveWorkspaceBundle, workspacePreviewAssets, sanitizeWorkspaceFontsCss, referencedWorkspaceFonts } from './workspace-assets.js';
 export { listTokenFiles, loadWorkspace, documentedDriftNotes, driftNotesLabel, readStudioFile, isStudioReadablePath } from './workspace.js';
 export { parseMarkdown, safeMarkdownHref } from '../shared/markdown.js';
 export { previewTokenWrite, saveTokenWrite, exportTokens, isTokenWritablePath } from './tokens-edit.js';

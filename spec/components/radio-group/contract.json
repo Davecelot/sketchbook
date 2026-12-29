@@ -407,17 +407,18 @@
     {
       "name": "default",
       "attrs": {
-        "name": "RadioGroup",
+        "name": "Radio group",
         "orientation": "vertical",
-        "aria-label": "RadioGroup"
+        "aria-label": "Radio group"
       },
       "children": [
         {
           "tag": "radio-group-item",
           "attrs": {
-            "value": "Item 1",
-            "label": "Item 1"
-          }
+            "value": "item-1",
+            "label": "Radio group 1"
+          },
+          "slot": "Item 1"
         }
       ]
     }

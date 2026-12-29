@@ -218,7 +218,8 @@
       "name": "default",
       "attrs": {
         "aria-label": "Kbd"
-      }
+      },
+      "slot": "Kbd"
     }
   ]
 }

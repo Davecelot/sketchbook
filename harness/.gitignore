@@ -313,6 +313,8 @@
 /lib/page-outline.d.mts
 /lib/plan-approval.mjs
 /lib/plan-approval.d.mts
+/lib/preview-example-tree.mjs
+/lib/preview-example-tree.d.mts
 /lib/preview-examples.mjs
 /lib/preview-examples.d.mts
 /lib/propagation.mjs

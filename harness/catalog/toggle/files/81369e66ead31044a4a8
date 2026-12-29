@@ -363,7 +363,8 @@
         "variant": "ghost",
         "size": "medium",
         "aria-label": "Toggle"
-      }
+      },
+      "slot": "Toggle"
     }
   ]
 }

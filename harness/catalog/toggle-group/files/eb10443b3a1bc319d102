@@ -588,15 +588,15 @@
         "size": "medium",
         "spacing": 0,
         "orientation": "horizontal",
-        "aria-label": "ToggleGroup"
+        "aria-label": "Toggle group"
       },
       "children": [
         {
           "tag": "toggle-group-item",
-          "slot": "Item 1",
           "attrs": {
-            "value": "Item 1"
-          }
+            "value": "item-1"
+          },
+          "slot": "Toggle group 1"
         }
       ]
     }

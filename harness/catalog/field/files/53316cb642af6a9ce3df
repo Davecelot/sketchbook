@@ -550,7 +550,48 @@
         "orientation": "vertical",
         "validation": "none",
         "aria-label": "Field"
-      }
+      },
+      "children": [
+        {
+          "tag": "field-label",
+          "slot": "Field"
+        },
+        {
+          "tag": "field-description",
+          "slot": "A short description."
+        },
+        {
+          "tag": "field-error",
+          "slot": "Field"
+        },
+        {
+          "tag": "field-content",
+          "children": [
+            {
+              "tag": "field-label",
+              "slot": "Field"
+            },
+            {
+              "tag": "field-description",
+              "slot": "A short description."
+            },
+            {
+              "tag": "field-title",
+              "slot": "Field title"
+            }
+          ]
+        },
+        {
+          "tag": "field-title",
+          "slot": "Field title"
+        },
+        {
+          "tag": "input",
+          "attrs": {
+            "label": "Email"
+          }
+        }
+      ]
     }
   ]
 }

@@ -3,7 +3,7 @@ import type { TokenGraph, TokenNode, TokenTier } from '../shared/token-graph.js'
 import { clear, el, safeCssColor, shortValue, svg } from './dom.js';
 
 const TIERS: TokenTier[] = ['foundation', 'semantic', 'component'];
-const NODE_W = 228;
+const NODE_W_MIN = 228;
 const GUTTER = 120;
 const ROW = 34;
 const GAP = 6;
@@ -113,11 +113,17 @@ function orderTier(nodes: TokenNode[], graph: TokenGraph, tier: TokenTier, neigh
   return scored.map((item) => item.node);
 }
 
-function layout(state: TokenMapState): { nodes: Array<TokenNode & { x: number; y: number }>; hidden: Record<TokenTier, number>; width: number; height: number } {
+function nodeWidth(nodes: TokenNode[]): number {
+  const longest = nodes.reduce((max, node) => Math.max(max, displayName(node).length), 8);
+  return Math.max(NODE_W_MIN, 34 + Math.ceil(longest * 7.2) + 78);
+}
+
+function layout(state: TokenMapState): { nodes: Array<TokenNode & { x: number; y: number }>; hidden: Record<TokenTier, number>; width: number; height: number; nodeW: number } {
   const graph = state.graph;
   const hidden: Record<TokenTier, number> = { foundation: 0, semantic: 0, component: 0 };
-  if (!graph) return { nodes: [], hidden, width: 0, height: 0 };
+  if (!graph) return { nodes: [], hidden, width: 0, height: 0, nodeW: NODE_W_MIN };
   const visible = visibleNodes(state);
+  const nodeW = nodeWidth(visible);
   for (const tier of TIERS) {
     hidden[tier] = graph.nodes.filter((node) => node.tier === tier && node.category !== 'usage' && node.upstream.length + node.downstream.length === 0).length;
   }
@@ -126,15 +132,15 @@ function layout(state: TokenMapState): { nodes: Array<TokenNode & { x: number; y
   TIERS.forEach((tier, column) => {
     const ordered = orderTier(visible, graph, tier, neighborY);
     ordered.forEach((node, row) => {
-      const x = 16 + column * (NODE_W + GUTTER);
+      const x = 16 + column * (nodeW + GUTTER);
       const y = 44 + row * (ROW + GAP);
       neighborY.set(node.id, y);
       placed.push({ ...node, x, y });
     });
   });
-  const width = 16 + TIERS.length * NODE_W + (TIERS.length - 1) * GUTTER + 16;
+  const width = 16 + TIERS.length * nodeW + (TIERS.length - 1) * GUTTER + 16;
   const height = Math.max(240, 64 + Math.max(...TIERS.map((tier) => visible.filter((node) => node.tier === tier).length), 1) * (ROW + GAP));
-  return { nodes: placed, hidden, width, height };
+  return { nodes: placed, hidden, width, height, nodeW };
 }
 
 function bezier(x1: number, y1: number, x2: number, y2: number): string {
@@ -475,7 +481,7 @@ export function mountTokenMap(
   });
   const world = svg('g', { transform: `translate(${state.panX} ${state.panY}) scale(${state.zoom})` });
   TIERS.forEach((tier, column) => {
-    const label = svg('text', { x: String(16 + column * (NODE_W + GUTTER)), y: '18', class: 'token-col' });
+    const label = svg('text', { x: String(16 + column * (laid.nodeW + GUTTER)), y: '18', class: 'token-col' });
     label.textContent = tier[0]?.toUpperCase() + tier.slice(1);
     world.append(label);
   });
@@ -504,7 +510,7 @@ export function mountTokenMap(
     if (!from || !to) return;
     const rest = hideRest && !active ? 'edge-hidden' : 'edge-rest';
     const path = svg('path', {
-      d: bezier(from.x + NODE_W, from.y + NODE_H / 2, to.x, to.y + NODE_H / 2),
+      d: bezier(from.x + laid.nodeW, from.y + NODE_H / 2, to.x, to.y + NODE_H / 2),
       fill: 'none',
       'data-from': edge.from,
       'data-to': edge.to,
@@ -541,7 +547,7 @@ export function mountTokenMap(
       group.setAttribute('opacity', '0.32');
     }
     const rect = svg('rect', {
-      width: String(NODE_W),
+      width: String(laid.nodeW),
       height: String(NODE_H),
       rx: '6',
       class: `token-rect${node.issues.length ? ' bad' : ''}${selectedId === node.id ? ' selected' : ''}`,
@@ -555,11 +561,11 @@ export function mountTokenMap(
     clipIndex += 1;
     const clipId = `token-clip-${clipIndex}`;
     const clip = svg('clipPath', { id: clipId });
-    clip.append(svg('rect', { x: '26', y: '4', width: String(NODE_W - 108), height: '24' }));
+    clip.append(svg('rect', { x: '26', y: '4', width: String(laid.nodeW - 108), height: '24' }));
     const label = svg('text', { x: '26', y: '20', class: 'token-name', 'clip-path': `url(#${clipId})` });
     label.textContent = displayName(node);
     label.setAttribute('title', node.name);
-    const value = svg('text', { x: String(NODE_W - 8), y: '20', class: 'token-value', 'text-anchor': 'end' });
+    const value = svg('text', { x: String(laid.nodeW - 8), y: '20', class: 'token-value', 'text-anchor': 'end' });
     value.textContent = node.issues.includes('cycle') ? 'cycle' : node.issues.includes('unresolved') ? 'missing' : shortValue(node.resolved[currentMode()]);
     const title = svg('title');
     title.textContent = node.name;

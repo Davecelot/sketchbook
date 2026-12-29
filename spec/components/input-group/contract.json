@@ -464,8 +464,37 @@
       "name": "default",
       "attrs": {
         "validation": "none",
-        "aria-label": "InputGroup"
-      }
+        "aria-label": "Input group"
+      },
+      "children": [
+        {
+          "tag": "input-group-addon",
+          "attrs": {
+            "align": "inline-start"
+          },
+          "children": [
+            {
+              "tag": "input-group-text",
+              "slot": "Details"
+            },
+            {
+              "tag": "input-group-button",
+              "attrs": {
+                "variant": "ghost",
+                "size": "tiny",
+                "type": "button"
+              },
+              "slot": "Input group"
+            }
+          ]
+        },
+        {
+          "tag": "input",
+          "attrs": {
+            "label": "Email"
+          }
+        }
+      ]
     }
   ]
 }

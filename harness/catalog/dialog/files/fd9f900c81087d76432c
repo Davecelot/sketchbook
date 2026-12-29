@@ -599,7 +599,7 @@
           "children": [
             {
               "tag": "button",
-              "slot": "Open dialog"
+              "slot": "Action"
             }
           ]
         },
@@ -608,7 +608,6 @@
           "attrs": {
             "close-label": "Close"
           },
-          "slot": "The modal surface: a bordered, shadowed panel centered over a dimmed backdrop, with a close button in its top inline-end corner",
           "children": [
             {
               "tag": "dialog-header",

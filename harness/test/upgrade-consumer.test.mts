@@ -12,7 +12,7 @@ import type { Envelope } from '../cli/types.mjs';
 const CLI = join(ROOT, 'harness/cli.mjs');
 const run = (cwd: string, ...args: string[]) => {
   const r = spawnSync('node', [CLI, ...args], { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
-  let json: Envelope | null = null;
+  let json: Envelope | null;
   try { json = parseJson<Envelope>(r.stdout); } catch { json = null; }
   return { code: r.status, out: r.stdout, err: r.stderr, json };
 };
@@ -28,6 +28,8 @@ test('engine source detection ignores a consumer harness/kits directory', async 
       designAdapter: 'none',
     }));
     await writeFile(join(dir, 'AGENT-WORKFLOWS.md'), '# Civic workflows\n\nDesign adapter is none.\n');
+    assert.equal(isEngineSourceRepo(dir), false);
+    await writeFile(join(dir, 'package.json'), JSON.stringify({ name: '@usesketchbook/cli' }));
     assert.equal(isEngineSourceRepo(dir), false);
     assert.equal(isEngineSourceRepo(ROOT), true);
     assert.equal(projectDesignAdapter(dir), 'none');
@@ -53,7 +55,7 @@ test('upgrade --dry-run treats a consumer harness/kits tree as an installed proj
     assert.doesNotMatch(r.out + r.err, /--from/);
     assert.match(r.out, /installed engine/);
     assert.match(r.out, /Existing agent files kept: AGENT-WORKFLOWS\.md/);
-    assert.doesNotMatch(r.out, /Would (?:add|update)[^\n]*\n(?:  [^\n]+\n)*  AGENT-WORKFLOWS\.md/);
+    assert.doesNotMatch(r.out, /Would (?:add|update)[^\n]*\n(?: {2}[^\n]+\n)* {2}AGENT-WORKFLOWS\.md/);
     assert.doesNotMatch(r.out, /design-figma/);
     assert.equal(await readFile(join(dir, 'AGENT-WORKFLOWS.md'), 'utf8'), '# Civic workflows\n\nThe active adapter is none. Do not route work to design-figma.\n');
   } finally {
@@ -84,7 +86,7 @@ test('designAdapter none does not install Figma-routing AGENT-WORKFLOWS during c
     assert.equal(await readFile(join(dir, 'AGENT-WORKFLOWS.md'), 'utf8'), '# Civic workflows\n\nAdapter none.\n');
     const upgrade = run(dir, 'upgrade', '--dry-run');
     assert.match(upgrade.out, /installed engine/);
-    assert.doesNotMatch(upgrade.out, /Would (?:add|update)[^\n]*\n(?:  [^\n]+\n)*  AGENT-WORKFLOWS\.md/);
+    assert.doesNotMatch(upgrade.out, /Would (?:add|update)[^\n]*\n(?: {2}[^\n]+\n)* {2}AGENT-WORKFLOWS\.md/);
     assert.doesNotMatch(upgrade.out, /design-figma/);
   } finally {
     await rm(dir, { recursive: true, force: true });
