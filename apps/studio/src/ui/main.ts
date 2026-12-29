@@ -793,7 +793,8 @@ function render(): void {
       button.toggleAttribute('active', button.dataset.view === state.view);
     }
     const paletteShowsAdd = Boolean(livePalette.querySelector('.add-prompt'));
-    if (!paletteOpen || paletteShowsAdd !== state.addPrompt) {
+    const paletteShowsError = Boolean(livePalette.querySelector('.add-error'));
+    if (!paletteOpen || paletteShowsAdd !== state.addPrompt || (state.addPrompt && paletteShowsError !== Boolean(state.addError))) {
       const nextPalette = template.content.querySelector('#palette');
       if (nextPalette) livePalette.replaceWith(nextPalette);
     }
@@ -828,13 +829,17 @@ function render(): void {
 
 const boundNodes = new WeakMap<EventTarget, Set<string>>();
 
-function on(target: EventTarget | null | undefined, type: string, listener: EventListener): void {
+function on<K extends string>(
+  target: EventTarget | null | undefined,
+  type: K,
+  listener: (event: K extends keyof HTMLElementEventMap ? HTMLElementEventMap[K] : Event) => void,
+): void {
   if (!target) return;
   const types = boundNodes.get(target) ?? new Set<string>();
   if (types.has(type)) return;
   types.add(type);
   boundNodes.set(target, types);
-  target.addEventListener(type, listener);
+  target.addEventListener(type, listener as EventListener);
 }
 let terminalSocket: WebSocket | null = null;
 let terminalTerm: { write: (data: string) => void; dispose: () => void } | null = null;
@@ -1322,7 +1327,7 @@ function restorePaletteInput(value: string, pos: number | null, focus: boolean):
     const host = document.querySelector('#palette sb-command-input') as (HTMLElement & { value?: string; updateComplete?: Promise<unknown> }) | null;
     const input = paletteInput();
     if (input) {
-      if (!input.value && paletteSeed) input.value = paletteSeed;
+      if (!input.value && paletteSeed) input.value = paletteSeed.slice(0, 64);
       if (focus) input.focus();
       if (writeSeed && pos !== null && input.value === paletteSeed) input.setSelectionRange(pos, pos);
       return;
@@ -1432,18 +1437,27 @@ document.addEventListener('keydown', (event) => {
   }
   const palette = document.getElementById('palette') as (HTMLElement & { open?: boolean }) | null;
   if (palette?.open && event.key.length === 1 && !meta && !event.altKey && !event.isComposing) {
+    const target = event.composedPath()[0];
+    const editing = target instanceof HTMLElement && (
+      target.isContentEditable
+      || target instanceof HTMLInputElement
+      || target instanceof HTMLTextAreaElement
+      || target instanceof HTMLSelectElement
+    );
+    if (editing) return;
     const input = paletteInput();
     if (!input) {
       event.preventDefault();
-      paletteSeed += event.key;
+      if (paletteSeed.length < 64) paletteSeed += event.key;
       return;
     }
-    if (document.activeElement !== input) {
-      event.preventDefault();
-      input.value += event.key;
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      input.focus();
-    }
+    event.preventDefault();
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    input.value = `${input.value.slice(0, start)}${event.key}${input.value.slice(end)}`;
+    input.setSelectionRange(start + 1, start + 1);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
   }
   if (meta && event.key.toLowerCase() === 'j') {
     event.preventDefault();

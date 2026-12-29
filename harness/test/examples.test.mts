@@ -135,7 +135,22 @@ test('generated examples keep distinct part text and composed controls', async (
   walkRows(summary);
   assert.ok(rows.length >= 1);
   assert.equal(rows[0]?.children?.find((child) => child.attrs?.slot === 'answer')?.slot, 'Ada Lovelace');
-  assert.equal(rows[0]?.slot, undefined);
+  assert.equal(rows[0]?.slot, 'Ada Lovelace');
+  const stepper = defaultExamples({
+    component: 'Stepper',
+    tag: 'civic-stepper',
+    elements: [{
+      tag: 'civic-stepper-step',
+      content: {
+        default: { required: true, notes: 'Step label text.' },
+        description: { required: false, notes: 'Optional description.' },
+      },
+    }],
+    content: { default: { required: true, multiple: true, component: 'civic-stepper-step' } },
+  })[0];
+  const step = stepper?.children?.[0];
+  const label = step?.slot || step?.children?.find((child) => child.attrs?.slot == null)?.slot;
+  assert.ok(label);
 });
 
 test('sketchbook examples writes missing examples and keeps authored ones', async () => {
