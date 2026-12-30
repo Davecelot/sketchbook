@@ -33,7 +33,7 @@ async function handle(message: JsonRpc): Promise<void> {
         result: {
           protocolVersion: "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "sketchbook", version: "0.1.4" },
+          serverInfo: { name: "sketchbook", version: "0.1.3" },
         },
       });
       return;

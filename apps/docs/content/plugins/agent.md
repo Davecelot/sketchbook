@@ -11,7 +11,7 @@ The agent plugin brings Sketchbook into Cursor, Grok Build, and other Agent Plug
 Prerequisites:
 
 - **Node `^22.18 || >=24`.**
-- **Sketchbook CLI `^0.17.0`.** The plugin depends on that range. If you want your project to pin its own engine, add the CLI to the project (see [Choose the engine](#choose-the-engine)).
+- **Sketchbook CLI `^0.16.0`.** The plugin depends on that range. If you want your project to pin its own engine, add the CLI to the project (see [Choose the engine](#choose-the-engine)).
 - **A client that can load an Agent Plugin or start an MCP stdio server.** Interactive Cursor and Grok Build GUI loading is not yet verified. See [Evidence and limits](#evidence-and-limits).
 
 Install the npm package when your client starts MCP servers from a command:
@@ -103,6 +103,6 @@ Not verified, and stated as such:
 | A path argument is rejected | Keep the path inside the workspace. Paths that escape the workspace are refused. |
 | The engine resolved isn't the one you expected | Pin `@usesketchbook/cli` in the project. The plugin prefers the project copy, then the CLI it depends on. |
 
-To upgrade the plugin, update `@usesketchbook/agent-plugin` the way you update any npm dependency, and keep the project CLI on `^0.17.0` or the range the plugin version documents.
+To upgrade the plugin, update `@usesketchbook/agent-plugin` the way you update any npm dependency, and keep the project CLI on `^0.16.0` or the range the plugin version documents.
 
 Source of truth: `plugins/agent/README.md`, `docs/agent-plugin-release.md`, `plugins/agent/src/`

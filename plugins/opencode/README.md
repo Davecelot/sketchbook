@@ -7,7 +7,7 @@
 Use a Sketchbook design system from inside OpenCode. The plugin turns the Sketchbook CLI into OpenCode tools, skills, slash commands, and subagents. Commands that support `--dry-run` preview before they write.
 
 [![npm version](https://img.shields.io/npm/v/@usesketchbook/opencode-plugin?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/opencode-plugin?activeTab=readme)
-[![Sketchbook CLI](https://img.shields.io/badge/CLI-%5E0.17.0-3d85c6?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
+[![Sketchbook CLI](https://img.shields.io/badge/CLI-%5E0.16.0-3d85c6?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
 [![License](https://img.shields.io/badge/License-MIT-6aa84f?style=flat-square&labelColor=555)](https://github.com/Davecelot/sketchbook/blob/main/plugins/opencode/LICENSE)
 
 </div>
@@ -16,7 +16,7 @@ Use a Sketchbook design system from inside OpenCode. The plugin turns the Sketch
 
 `@usesketchbook/opencode-plugin` is a permission-aware adapter over the Sketchbook CLI. It discovers the engine in your project, reads `sketchbook capabilities`, and registers the matching OpenCode surfaces. The CLI stays the source of truth.
 
-The current package is `0.7.0`. It depends on `@usesketchbook/cli` `^0.17.0`. It needs an OpenCode V2 host. `@opencode/plugin` is an optional peer that OpenCode supplies. To import the plugin outside OpenCode, install `@opencode/plugin` `>=2.4.3 <3` yourself. The minimum OpenCode host version is not yet verified; see [Status and evidence](#status-and-evidence).
+The current package is `0.6.1`. It depends on `@usesketchbook/cli` `^0.16.0`. It needs an OpenCode V2 host. `@opencode/plugin` is an optional peer that OpenCode supplies. To import the plugin outside OpenCode, install `@opencode/plugin` `>=2.4.3 <3` yourself. The minimum OpenCode host version is not yet verified; see [Status and evidence](#status-and-evidence).
 
 ## Capabilities
 
@@ -112,7 +112,7 @@ Verification for 0.4.0 (December 13, 2026, packed CLI 0.14.0 and plugin 0.4.0, m
 - **47 of 47 sandbox scenarios passed.**
 - **Verified on a real OpenCode 2.4.5 host:** in a folder that held only `opencode.json`, an agent previewed and applied `init` with the blank starter; the palette’s status showed CLI 0.14.0; and the `/sketchbook-*` commands appeared beside OpenCode’s own `/init`.
 
-`0.6.0` restores the brand icon and depends on CLI `^0.16.0`. `0.6.1` ships the rewritten README. `0.7.0` depends on CLI `^0.17.0` and regenerates the capabilities baseline so `examples` is listed. The latest real-host evidence remains December 13, 2026 on OpenCode 2.4.5 with plugin 0.4.0. Windows, Linux, the Desktop GUI beyond registration checks, deeper TUI behavior, and the minimum OpenCode version remain unverified. [Agent compatibility map](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md)
+`0.6.0` restores the brand icon and depends on CLI `^0.16.0`. `0.6.1` ships the rewritten README. The latest real-host evidence remains December 13, 2026 on OpenCode 2.4.5 with plugin 0.4.0. Windows, Linux, the Desktop GUI beyond registration checks, deeper TUI behavior, and the minimum OpenCode version remain unverified. [Agent compatibility map](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md)
 
 ## Development
 
