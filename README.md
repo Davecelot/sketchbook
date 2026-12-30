@@ -161,6 +161,7 @@ These commands come from the CLI registry. Run `npx sketchbook help <command> --
 | `sketchbook list` | Browse installed and available components |
 | `sketchbook kits` | Browse, install, or remove template kits |
 | `sketchbook api` | Look up shared property, event, and state names |
+| `sketchbook examples` | Write default preview examples into component contracts that do not already declare them |
 | `sketchbook tokens` | Set foundation values, rename semantic tokens, or trace impact |
 | `sketchbook presets` | Browse foundation presets by family |
 | `sketchbook brand` | Add, list, or switch brands that share semantic token names |
