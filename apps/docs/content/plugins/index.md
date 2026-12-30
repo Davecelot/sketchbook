@@ -10,14 +10,14 @@ Use a Sketchbook plugin when you want your coding tool to run Sketchbook tools i
 
 | Plugin | Client | Status | Guide |
 | --- | --- | --- | --- |
-| `@usesketchbook/opencode-plugin` | OpenCode V2 | Stable (`0.6.1`) | [OpenCode plugin](/plugins/opencode/) |
-| `@usesketchbook/agent-plugin` | Cursor, Grok Build, Agent Plugins-compatible MCP hosts | `0.1.3` | [Agent plugin](/plugins/agent/) |
+| `@usesketchbook/opencode-plugin` | OpenCode V2 | Stable (`0.7.0`) | [OpenCode plugin](/plugins/opencode/) |
+| `@usesketchbook/agent-plugin` | Cursor, Grok Build, Agent Plugins-compatible MCP hosts | `0.1.4` | [Agent plugin](/plugins/agent/) |
 
-Both plugins depend on `@usesketchbook/cli` `^0.16.0`. Each plugin prefers the CLI installed in your project and falls back to the CLI it depends on when the project has none. See the [OpenCode plugin](/plugins/opencode/) and the [agent plugin](/plugins/agent/) for how each one resolves the CLI.
+Both plugins depend on `@usesketchbook/cli` `^0.17.0`. Each plugin prefers the CLI installed in your project and falls back to the CLI it depends on when the project has none. See the [OpenCode plugin](/plugins/opencode/) and the [agent plugin](/plugins/agent/) for how each one resolves the CLI.
 
 ## Before you start
 
-The OpenCode plugin reads the Sketchbook engine's `capabilities` manifest, which ships in **`@usesketchbook/cli` 0.10.0 and later**. Older CLI versions cannot drive that plugin. The agent plugin requires CLI `^0.16.0`. You don't need to install the CLI yourself first — each plugin depends on a CLI and prefers your project's own copy when your project has one.
+The OpenCode plugin reads the Sketchbook engine's `capabilities` manifest, which ships in **`@usesketchbook/cli` 0.10.0 and later**. Older CLI versions cannot drive that plugin. The agent plugin requires CLI `^0.17.0`. You don't need to install the CLI yourself first — each plugin depends on a CLI and prefers your project's own copy when your project has one.
 
 ## Next step
 
