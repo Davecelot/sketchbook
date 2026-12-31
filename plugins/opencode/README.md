@@ -16,7 +16,7 @@ Use a Sketchbook design system from inside OpenCode. The plugin turns the Sketch
 
 `@usesketchbook/opencode-plugin` is a permission-aware adapter over the Sketchbook CLI. It discovers the engine in your project, reads `sketchbook capabilities`, and registers the matching OpenCode surfaces. The CLI stays the source of truth.
 
-The current package is `0.7.0`. It depends on `@usesketchbook/cli` `^0.17.0`. It needs an OpenCode V2 host. `@opencode/plugin` is an optional peer that OpenCode supplies. To import the plugin outside OpenCode, install `@opencode/plugin` `>=2.4.3 <3` yourself. The minimum OpenCode host version is not yet verified; see [Status and evidence](#status-and-evidence).
+The current package is on [npm](https://www.npmjs.com/package/@usesketchbook/opencode-plugin). It depends on `@usesketchbook/cli` `^0.17.0`. It needs an OpenCode V2 host. `@opencode/plugin` is an optional peer that OpenCode supplies. To import the plugin outside OpenCode, install `@opencode/plugin` `>=2.4.3 <3` yourself. The minimum OpenCode host version is not yet verified; see [Status and evidence](#status-and-evidence).
 
 ## Capabilities
 

@@ -4,7 +4,7 @@ Use this map to check how your coding tool finds project guidance, which edit ho
 
 ## Agent plugin
 
-`@usesketchbook/agent-plugin@0.1.0` ships MCP tools, skills, rules, commands, and edit-guard hooks for Cursor, Grok Build, and other Agent Plugins-compatible MCP hosts. Install and verify it with the [agent plugin README](../plugins/agent/README.md).
+[`@usesketchbook/agent-plugin`](https://www.npmjs.com/package/@usesketchbook/agent-plugin) ships MCP tools, skills, rules, commands, and edit-guard hooks for Cursor, Grok Build, and other Agent Plugins-compatible MCP hosts. Install and verify it with the [agent plugin README](../plugins/agent/README.md).
 
 Verified December 23, 2026, on Linux against merged `main` commit `9ca8650ef7dd78cf0a6f44068285d11a5a96a8e3`:
 

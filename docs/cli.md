@@ -980,6 +980,22 @@ Examples:
 - `sketchbook help`
 - `sketchbook help init`
 
+### version
+
+Print the installed Sketchbook CLI version.
+
+```
+sketchbook version [--json]
+```
+
+Read-only.
+
+Examples:
+
+- `sketchbook --version`
+- `sketchbook -v`
+- `sketchbook version`
+
 ### capabilities
 
 List the engine version, automation protocol, and a structured manifest of every command.

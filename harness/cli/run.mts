@@ -56,6 +56,7 @@ function ancestorProject(start: string): string | null {
 export async function dispatch(argv: string[], { root = process.cwd(), stdout = (s) => process.stdout.write(s), stderr = (s) => process.stderr.write(s), human = Boolean(process.stdout.isTTY), result, expectedHarnessPlan }: DispatchIO = {}): Promise<number> {
   let [name, ...rest] = argv;
   const json = argv.includes('--json');
+  if (name === '--version' || name === '-v') { name = 'version'; rest = json ? ['--json'] : []; }
   if (!name || name === '--help' || name === '-h' || (name === '--json' && rest.length === 0)) { name = 'help'; rest = [...(json ? ['--json'] : []), ...(argv.includes('--details') ? ['--details'] : [])]; }
   const ui = presentation(human && !json);
   const errorUi = presentation(ui.enabled, ui.enabled && Boolean(process.stderr.isTTY) && !('NO_COLOR' in process.env));

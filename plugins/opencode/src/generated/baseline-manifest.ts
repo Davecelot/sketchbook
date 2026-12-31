@@ -1762,6 +1762,22 @@ export const BASELINE_MANIFEST: CapabilitiesManifest = {
       "project": false
     },
     {
+      "name": "version",
+      "group": "meta",
+      "summary": "Print the installed Sketchbook CLI version.",
+      "usage": "sketchbook version [--json]",
+      "args": [],
+      "options": {},
+      "examples": [
+        "sketchbook --version",
+        "sketchbook -v",
+        "sketchbook version"
+      ],
+      "mutates": false,
+      "risk": "read",
+      "project": false
+    },
+    {
       "name": "capabilities",
       "group": "meta",
       "summary": "List the engine version, automation protocol, and a structured manifest of every command.",

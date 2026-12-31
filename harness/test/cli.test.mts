@@ -192,6 +192,15 @@ test('L5 presets lists families, then ids with sources', async () => {
   await rm(dir, { recursive: true });
 });
 
+test('--version and -v print the package.json version and exit 0', async () => {
+  const version = parseJson<{ version: string }>(await readFile(join(ROOT, 'package.json'), 'utf8')).version;
+  for (const args of [['--version'], ['-v'], ['version']]) {
+    const r = cli(ROOT, ...args);
+    assert.equal(r.code, 0, `${args.join(' ')}: ${r.out}${r.err}`);
+    assert.equal(r.out.trim(), version, args.join(' '));
+  }
+});
+
 test('L7 docs/cli.md is generated from the registry', async () => {
   assert.equal(await readFile(join(ROOT, 'docs/cli.md'), 'utf8'), await cliDocs());
 });

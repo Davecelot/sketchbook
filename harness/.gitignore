@@ -167,6 +167,8 @@
 /cli/commands/tokens.d.mts
 /cli/commands/upgrade.mjs
 /cli/commands/upgrade.d.mts
+/cli/commands/version.mjs
+/cli/commands/version.d.mts
 /cli/commands/workspace.mjs
 /cli/commands/workspace.d.mts
 /cli/docs.mjs

@@ -188,6 +188,9 @@
     "help": {
       "summary": "Find a command or look up its usage, options, and examples."
     },
+    "version": {
+      "summary": "Print the installed Sketchbook CLI version."
+    },
     "capabilities": {
       "summary": "List the engine version, automation protocol, and a structured manifest of every command."
     }

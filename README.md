@@ -32,10 +32,10 @@ Sketchbook is the product. The Sketchbook CLI is the command-line tool. The harn
 
 | Package or site | Role | README | Package | Guide |
 | --- | --- | --- | --- | --- |
-| [`@usesketchbook/cli`](https://www.npmjs.com/package/@usesketchbook/cli) `0.17.0` | CLI, harness, checks, and the 38-component reference library | [Root README](https://github.com/Davecelot/sketchbook/blob/main/README.md) | [npm](https://www.npmjs.com/package/@usesketchbook/cli) | [Quickstart](https://sketchbook-docs.vercel.app/start/quickstart/) |
-| [`@usesketchbook/studio`](https://www.npmjs.com/package/@usesketchbook/studio) `0.2.0` | Optional local dashboard on `127.0.0.1` | [Studio README](https://github.com/Davecelot/sketchbook/blob/main/apps/studio/README.md) | [npm](https://www.npmjs.com/package/@usesketchbook/studio) | [Studio guide](https://sketchbook-docs.vercel.app/guides/studio/) |
-| [`@usesketchbook/agent-plugin`](https://www.npmjs.com/package/@usesketchbook/agent-plugin) `0.1.4` | MCP tools, skills, rules, commands, and edit-guard hooks for Cursor, Grok Build, and other Agent Plugins hosts | [Agent plugin README](https://github.com/Davecelot/sketchbook/blob/main/plugins/agent/README.md) | [npm](https://www.npmjs.com/package/@usesketchbook/agent-plugin) | [Agent plugin guide](https://sketchbook-docs.vercel.app/plugins/agent/) |
-| [`@usesketchbook/opencode-plugin`](https://www.npmjs.com/package/@usesketchbook/opencode-plugin) `0.7.0` | OpenCode tools, skills, slash commands, subagents, and `sketchbook.*` permissions | [OpenCode plugin README](https://github.com/Davecelot/sketchbook/blob/main/plugins/opencode/README.md) | [npm](https://www.npmjs.com/package/@usesketchbook/opencode-plugin) | [OpenCode plugin guide](https://sketchbook-docs.vercel.app/plugins/opencode/) |
+| [`@usesketchbook/cli`](https://www.npmjs.com/package/@usesketchbook/cli) | CLI, harness, checks, and the 38-component reference library | [Root README](https://github.com/Davecelot/sketchbook/blob/main/README.md) | [npm](https://www.npmjs.com/package/@usesketchbook/cli) | [Quickstart](https://sketchbook-docs.vercel.app/start/quickstart/) |
+| [`@usesketchbook/studio`](https://www.npmjs.com/package/@usesketchbook/studio) | Optional local dashboard on `127.0.0.1` | [Studio README](https://github.com/Davecelot/sketchbook/blob/main/apps/studio/README.md) | [npm](https://www.npmjs.com/package/@usesketchbook/studio) | [Studio guide](https://sketchbook-docs.vercel.app/guides/studio/) |
+| [`@usesketchbook/agent-plugin`](https://www.npmjs.com/package/@usesketchbook/agent-plugin) | MCP tools, skills, rules, commands, and edit-guard hooks for Cursor, Grok Build, and other Agent Plugins hosts | [Agent plugin README](https://github.com/Davecelot/sketchbook/blob/main/plugins/agent/README.md) | [npm](https://www.npmjs.com/package/@usesketchbook/agent-plugin) | [Agent plugin guide](https://sketchbook-docs.vercel.app/plugins/agent/) |
+| [`@usesketchbook/opencode-plugin`](https://www.npmjs.com/package/@usesketchbook/opencode-plugin) | OpenCode tools, skills, slash commands, subagents, and `sketchbook.*` permissions | [OpenCode plugin README](https://github.com/Davecelot/sketchbook/blob/main/plugins/opencode/README.md) | [npm](https://www.npmjs.com/package/@usesketchbook/opencode-plugin) | [OpenCode plugin guide](https://sketchbook-docs.vercel.app/plugins/opencode/) |
 | [Sketchbook Docs](https://sketchbook-docs.vercel.app) | Setup guides, CLI reference, plugin walkthroughs, and component demos | — | — | [Docs home](https://sketchbook-docs.vercel.app/) |
 
 Studio and both plugins call the Sketchbook CLI. They do not reimplement its commands.
@@ -177,9 +177,10 @@ These commands come from the CLI registry. Run `npx sketchbook help <command> --
 | `sketchbook selftest` | Run the harness test suite |
 | `sketchbook explain` | Trace a token, component, or decision to its source |
 | `sketchbook help` | Find a command or look up usage, options, and examples |
+| `sketchbook --version` | Print the installed Sketchbook CLI version (`-v` and `sketchbook version` do the same) |
 | `sketchbook capabilities` | List the engine version, automation protocol, and command manifest |
 
-Global options include `--json`, `--dry-run` on commands that support it, `--help`, and `--details`.
+Global options include `--json`, `--dry-run` on commands that support it, `--help`, `--details`, and `--version`.
 
 ## Evidence
 

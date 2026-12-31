@@ -16,7 +16,7 @@ Use a Sketchbook design system from Cursor, Grok Build, and other Agent Plugins 
 
 `@usesketchbook/agent-plugin` brings Sketchbook into Agent Plugins-compatible MCP hosts. The CLI stays the source of truth. The plugin runs allowlisted CLI commands and returns their results. Write tools preview first and apply only after you confirm.
 
-The current package is `0.1.4`. It needs Node `^22.18 || >=24` and depends on `@usesketchbook/cli` `^0.17.0`. A project should still pin its own CLI. Interactive Cursor and Grok Build GUI loading is not yet verified; see [Status and evidence](#status-and-evidence).
+The current package is on [npm](https://www.npmjs.com/package/@usesketchbook/agent-plugin). It needs Node `^22.18 || >=24` and depends on `@usesketchbook/cli` `^0.17.0`. A project should still pin its own CLI. Interactive Cursor and Grok Build GUI loading is not yet verified; see [Status and evidence](#status-and-evidence).
 
 ## Capabilities
 
@@ -94,7 +94,7 @@ The plugin resolves the CLI in this order: the project’s `@usesketchbook/cli` 
 
 The plugin needs no extra configuration file beyond the manifests it ships. It never writes your client config.
 
-| Client | What 0.1.4 ships | What is verified |
+| Client | What this package ships | What is verified |
 | --- | --- | --- |
 | Cursor | `.cursor-plugin/plugin.json`, skills, rules, commands, hooks, MCP | Manifest validation and hook scripts on Linux. Interactive Cursor GUI loading is unverified. |
 | Grok Build | Agent Plugins manifests and MCP | Same Linux checks. Interactive Grok Build GUI loading is unverified. |
