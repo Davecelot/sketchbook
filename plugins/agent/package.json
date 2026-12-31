@@ -1,6 +1,6 @@
 {
   "name": "@usesketchbook/agent-plugin",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Agent plugin for Sketchbook: MCP tools, skills, rules, commands, and hooks.",
   "type": "module",
   "license": "MIT",
@@ -62,7 +62,7 @@
     "prepack": "npm run build && npm run sync:catalog && npm run validate"
   },
   "dependencies": {
-    "@usesketchbook/cli": "^0.16.0"
+    "@usesketchbook/cli": "^0.17.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
