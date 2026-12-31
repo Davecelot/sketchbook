@@ -199,6 +199,21 @@ test('--version and -v print the package.json version and exit 0', async () => {
     assert.equal(r.code, 0, `${args.join(' ')}: ${r.out}${r.err}`);
     assert.equal(r.out.trim(), version, args.join(' '));
   }
+  const json = cli(ROOT, '--version', '--json');
+  envelope(json.json, 'version');
+  assert.equal(json.code, 0, json.out + json.err);
+  assert.equal((json.json?.data as { version?: string } | undefined)?.version, version);
+});
+
+test('-v check and --version --bogus exit 1 with the usual error', () => {
+  const extra = cli(ROOT, '-v', 'check');
+  assert.equal(extra.code, 1, extra.out + extra.err);
+  assert.match(extra.err, /Usage: sketchbook version/);
+  assert.match(extra.err, /sketchbook help version/);
+  const bogus = cli(ROOT, '--version', '--bogus');
+  assert.equal(bogus.code, 1, bogus.out + bogus.err);
+  assert.match(bogus.err, /Unknown option '--bogus'/);
+  assert.match(bogus.err, /sketchbook help version/);
 });
 
 test('L7 docs/cli.md is generated from the registry', async () => {

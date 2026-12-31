@@ -56,7 +56,7 @@ function ancestorProject(start: string): string | null {
 export async function dispatch(argv: string[], { root = process.cwd(), stdout = (s) => process.stdout.write(s), stderr = (s) => process.stderr.write(s), human = Boolean(process.stdout.isTTY), result, expectedHarnessPlan }: DispatchIO = {}): Promise<number> {
   let [name, ...rest] = argv;
   const json = argv.includes('--json');
-  if (name === '--version' || name === '-v') { name = 'version'; rest = json ? ['--json'] : []; }
+  if (name === '--version' || name === '-v') name = 'version';
   if (!name || name === '--help' || name === '-h' || (name === '--json' && rest.length === 0)) { name = 'help'; rest = [...(json ? ['--json'] : []), ...(argv.includes('--details') ? ['--details'] : [])]; }
   const ui = presentation(human && !json);
   const errorUi = presentation(ui.enabled, ui.enabled && Boolean(process.stderr.isTTY) && !('NO_COLOR' in process.env));
@@ -109,6 +109,7 @@ export async function dispatch(argv: string[], { root = process.cwd(), stdout = 
   if (values['dry-run'] && !cmd.dryRun) return fail(name, `${name} does not support --dry-run.`, `Run sketchbook help ${name}.`);
   const required = cmd.args.filter((a) => a.required).length;
   if (positionals.length < required) return fail(name, `Usage: ${usage(cmd)}`, `Run sketchbook help ${name}.`);
+  if (cmd.name === 'version' && positionals.length) return fail(name, `Usage: ${usage(cmd)}`, `Run sketchbook help ${name}.`);
   try {
     const dryRun = Boolean(values['dry-run']);
     // changed[] is measured, not declared, so a preview lists what the real run writes, regeneration included.

@@ -180,7 +180,7 @@ These commands come from the CLI registry. Run `npx sketchbook help <command> --
 | `sketchbook --version` | Print the installed Sketchbook CLI version (`-v` and `sketchbook version` do the same) |
 | `sketchbook capabilities` | List the engine version, automation protocol, and command manifest |
 
-Global options include `--json`, `--dry-run` on commands that support it, `--help`, `--details`, and `--version`.
+Global options include `--json`, `--dry-run` on commands that support it, `--help`, and `--details`.
 
 ## Evidence
 
