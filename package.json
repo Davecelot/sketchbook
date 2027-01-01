@@ -179,16 +179,16 @@
   },
   "overrides": {
     "html-encoding-sniffer": "^7.0.0",
-    "glob": "^15.0.0",
+    "glob": "^15.0.14",
     "minimatch": "^11.0.10",
     "cross-spawn": "^8.0.0",
-    "tar": "^8.0.2",
+    "tar": "^8.2.1",
     "ws": "^8.23.1",
     "@opencode/plugin": {
-      "glob": "^15.0.0",
+      "glob": "^15.0.14",
       "minimatch": "^11.0.10",
       "cross-spawn": "^8.0.0",
-      "tar": "^8.0.2"
+      "tar": "^8.2.1"
     }
   },
   "allowScripts": {
