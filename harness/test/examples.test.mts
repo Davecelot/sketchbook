@@ -5,7 +5,7 @@ import { mkdtemp, mkdir, readFile, writeFile, rm, symlink, link, readdir } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, fixture, edit, readJson } from './helpers.mjs';
+import { ROOT, fixture, edit, readJson, sourceRepoOnly } from './helpers.mjs';
 import { defaultExamples, fillWorkspaceExamples } from '../lib/preview-examples.mjs';
 import { validate, type Schema } from '../lib/schema.mjs';
 import { parseJson } from '../lib/files.mjs';
@@ -13,7 +13,7 @@ import { runChecks } from '../checks/run.mjs';
 import type { ComponentContract } from '../../generated/types/contract.js';
 import type { HarnessConfigJson } from '../../generated/types/harness-config.js';
 
-test('contracts without examples stay valid and examples accept nested children', async () => {
+test('contracts without examples stay valid and examples accept nested children', sourceRepoOnly, async () => {
   const schema = parseJson<Schema>(await readFile(join(ROOT, 'spec/schemas/contract.schema.json'), 'utf8'));
   const button = await readJson<ComponentContract & { examples?: unknown }>(ROOT, 'spec/components/button/contract.json');
   const without = { ...button };
@@ -31,7 +31,7 @@ test('contracts without examples stay valid and examples accept nested children'
   assert.equal(validate(schema, withExamples).length, 0);
 });
 
-test('default examples cover compound parts and required labels', async () => {
+test('default examples cover compound parts and required labels', sourceRepoOnly, async () => {
   const accordion = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/accordion/contract.json'))[0];
   assert.ok(accordion?.children?.some((child) => child.tag === 'accordion-item'));
   const command = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/command/contract.json'))[0];
@@ -73,7 +73,7 @@ function collectText(node: { slot?: string; attrs?: Record<string, unknown>; chi
   return out;
 }
 
-test('generated examples keep distinct part text and composed controls', async () => {
+test('generated examples keep distinct part text and composed controls', sourceRepoOnly, async () => {
   const table = defaultExamples(await readJson<ComponentContract>(ROOT, 'spec/components/table/contract.json'))[0];
   const tableText = collectText(table);
   assert.ok(tableText.includes('Name') && tableText.includes('Status'));
