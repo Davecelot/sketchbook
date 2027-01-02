@@ -7,7 +7,7 @@
 Use a Sketchbook design system from Cursor, Grok Build, and other Agent Plugins clients. The plugin ships an MCP server with nine allowlisted tools, plus skills, rules, slash commands, and edit-guard hooks.
 
 [![npm version](https://img.shields.io/npm/v/@usesketchbook/agent-plugin?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/agent-plugin?activeTab=readme)
-[![Sketchbook CLI](https://img.shields.io/badge/CLI-%5E0.17.0-3d85c6?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
+[![Sketchbook CLI](https://img.shields.io/badge/CLI-%5E0.18.0-3d85c6?style=flat-square&labelColor=555)](https://www.npmjs.com/package/@usesketchbook/cli?activeTab=readme)
 [![License](https://img.shields.io/badge/License-MIT-6aa84f?style=flat-square&labelColor=555)](https://github.com/Davecelot/sketchbook/blob/main/plugins/agent/LICENSE)
 
 </div>
@@ -16,7 +16,7 @@ Use a Sketchbook design system from Cursor, Grok Build, and other Agent Plugins 
 
 `@usesketchbook/agent-plugin` brings Sketchbook into Agent Plugins-compatible MCP hosts. The CLI stays the source of truth. The plugin runs allowlisted CLI commands and returns their results. Write tools preview first and apply only after you confirm.
 
-The current package is on [npm](https://www.npmjs.com/package/@usesketchbook/agent-plugin). It needs Node `^22.18 || >=24` and depends on `@usesketchbook/cli` `^0.17.0`. A project should still pin its own CLI. Interactive Cursor and Grok Build GUI loading is not yet verified; see [Status and evidence](#status-and-evidence).
+The current package is on [npm](https://www.npmjs.com/package/@usesketchbook/agent-plugin). It needs Node `^22.18 || >=24` and depends on `@usesketchbook/cli` `^0.18.0`. A project should still pin its own CLI. Interactive Cursor and Grok Build GUI loading is not yet verified; see [Status and evidence](#status-and-evidence).
 
 ## Capabilities
 
@@ -111,7 +111,7 @@ Verified December 23, 2026, on Linux against merged `main` commit `9ca8650ef7dd7
 
 Plugin `0.1.1` kept the same Linux packed-artifact checks. Recorded December 23, 2026: `initialize` returned `serverInfo.version: "0.1.1"`, `tools/list` returned 9 tools, `sketchbook_status` returned `ok: true`, generate preview wrote nothing, and `hooks/guard-generated.mjs` exited `2`. The workspace test run that day reported 23 of 23 agent plugin tests. See the [0.1.1 changelog](https://github.com/Davecelot/sketchbook/blob/main/apps/docs/content/changelog/index.md).
 
-`0.1.2` restores the brand icon, bumps the package version, and depends on `@usesketchbook/cli` `^0.16.0`. `0.1.3` ships the rewritten README. `0.1.4` depends on `@usesketchbook/cli` `^0.17.0`. Interactive Cursor GUI loading, interactive Grok Build GUI loading, macOS, and Windows remain unverified. [Agent compatibility map](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md)
+`0.1.2` restores the brand icon, bumps the package version, and depends on `@usesketchbook/cli` `^0.16.0`. `0.1.3` ships the rewritten README. `0.1.4` depends on `@usesketchbook/cli` `^0.17.0`. `0.1.5` depends on `@usesketchbook/cli` `^0.18.0`. Interactive Cursor GUI loading, interactive Grok Build GUI loading, macOS, and Windows remain unverified. [Agent compatibility map](https://github.com/Davecelot/sketchbook/blob/main/docs/agent-compatibility.md)
 
 ## Development
 
