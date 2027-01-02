@@ -53,7 +53,10 @@
   ".agents/skills/onboarding/SKILL.md": "ce69387421facbcf26bb",
   ".agents/skills/playwright-worker/SKILL.md": "83317ca8d45733f36fc4",
   ".agents/skills/review-rangers/SKILL.md": "2af345ad16fa587f2d5f",
-  ".agents/skills/security-guardian/SKILL.md": "9c5722ea2c0a120ede43",
+  ".agents/skills/security-guardian/SKILL.md": [
+    "9c5722ea2c0a120ede43",
+    "a81982ac1c3aedd7635a"
+  ],
   ".agents/skills/web-components-best-practices/SKILL.md": "7b257ebf2f01131f010f",
   ".agents/skills/web-components-best-practices/references/api-and-interop-conventions.md": "1094aeddc53fff6f9a6b",
   ".agents/skills/web-components-best-practices/references/composition-patterns.md": "0b5e701957336151e4aa",
@@ -180,7 +183,8 @@
   ".claude/skills/review-rangers/assets/safety-guard-template.md": "141e9874002842dd3f0d",
   ".claude/skills/security-guardian/SKILL.md": [
     "e604156b3c1a7028b20a",
-    "f8e6ed1607fd4e772b28"
+    "f8e6ed1607fd4e772b28",
+    "1d664d9487f996b2975d"
   ],
   ".claude/skills/security-guardian/assets/SECURE-CONTRIBUTING-CHECKLIST.md": "61255206da082ecc7f76",
   ".claude/skills/security-guardian/scripts/security-scan.sh": [

@@ -93,9 +93,11 @@ manual-review checklist without failing the gate.
 ## Commands
 
 ```bash
-bash scripts/security-scan.sh            # all gates, staged scope, advisory, exits 0
-bash scripts/security-scan.sh --branch   # branch vs. the default branch
+bash .agents/skills/security-guardian/scripts/security-scan.sh            # all gates, staged scope, advisory, exits 0
+bash .agents/skills/security-guardian/scripts/security-scan.sh --branch   # branch vs. the default branch
 ```
+
+Or run the script beside this skill when `.agents/skills/security-guardian/` is absent, for example in the Sketchbook source repo or a `.claude`-only layout.
 
 ## Resources
 

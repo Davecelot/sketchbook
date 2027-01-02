@@ -1,6 +1,6 @@
 {
   "name": "@usesketchbook/cli",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "description": "Provider-neutral harness for building an accessible, white-label Web Components design system from a spec.",
   "type": "module",
   "publishConfig": {
@@ -179,16 +179,16 @@
   },
   "overrides": {
     "html-encoding-sniffer": "^7.0.0",
-    "glob": "^15.0.14",
-    "minimatch": "^11.0.10",
+    "glob": "^15.0.21",
+    "minimatch": "^11.0.33",
     "cross-spawn": "^8.0.0",
-    "tar": "^8.2.1",
+    "tar": "^8.2.4",
     "ws": "^8.23.1",
     "@opencode/plugin": {
-      "glob": "^15.0.14",
-      "minimatch": "^11.0.10",
+      "glob": "^15.0.21",
+      "minimatch": "^11.0.33",
       "cross-spawn": "^8.0.0",
-      "tar": "^8.2.1"
+      "tar": "^8.2.4"
     }
   },
   "allowScripts": {
