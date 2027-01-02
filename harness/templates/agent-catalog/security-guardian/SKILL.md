@@ -91,6 +91,8 @@ bash .agents/skills/security-guardian/scripts/security-scan.sh            # all 
 bash .agents/skills/security-guardian/scripts/security-scan.sh --branch   # branch vs. the default branch
 ```
 
+Or run the script beside this skill when `.agents/skills/security-guardian/` is absent, for example in the Sketchbook source repo or a `.claude`-only layout.
+
 ## Resources
 
 - [`assets/SECURE-CONTRIBUTING-CHECKLIST.md`](assets/SECURE-CONTRIBUTING-CHECKLIST.md): the short contributor and reviewer checklist this skill enforces (dependencies, secrets, rendering, reviews). Point people at it; a checklist nobody reads protects no one.

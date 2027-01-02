@@ -22,7 +22,7 @@ import type { HookEntry, HookCommand } from '../lib/claude-layer.mjs';
 import { emptyLog, inheritDecisions } from '../lib/decisions.mjs';
 import { AGENT_ENGINE_FILES, agentFileState, claudeDestination, hasClaudeLayer, isAgentFile, profileFiles, renderAgentSetup, selectedAgentProfiles, STAGED, WORKFLOW_SKILLS } from '../lib/agent-config.mjs';
 import type { AgentProfile } from '../lib/agent-config.mjs';
-import { matchesLegacyCatalogFile, recommendedCatalogFiles } from '../lib/agent-catalog.mjs';
+import { catalogPresence, harnessCatalog, matchesLegacyCatalogFile, recommendedCatalogFiles } from '../lib/agent-catalog.mjs';
 import { isAgentWorkflowsPath, projectUsesFigma, workflowsForProject } from '../lib/design-adapter.mjs';
 import { catalogProjections } from '../lib/agent-render.mjs';
 
@@ -152,6 +152,16 @@ export function syncHarness(root: string, {
     copy(source, file, { agent: true, catalog: WORKFLOW_SKILLS.includes(file) });
   }
   for (const { source, path } of recommendedCatalogFiles(profiles)) copy(join(ENGINE, source), path, { agent: true, catalog: true });
+  const refreshed = new Set(recommendedCatalogFiles(profiles).map(({ path }) => path));
+  const catalog = harnessCatalog();
+  for (const { id } of catalogPresence(root)) {
+    const entry = catalog.find((item) => item.id === id);
+    if (!entry) continue;
+    for (const file of entry.files) {
+      if (refreshed.has(file.path) || agentFileState(root, file.path) !== 'file') continue;
+      copy(join(ENGINE, file.source), file.path, { agent: true, catalog: true });
+    }
+  }
   if (profiles.includes('claude')) {
     const base = claudeDestination(root);
     const knownLayer = hasClaudeLayer(root, base);
